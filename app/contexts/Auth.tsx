@@ -1,0 +1,69 @@
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthData, authService } from './authService';
+
+type AuthContextData = {
+  authData?: AuthData;
+  loading: boolean;
+  signIn(token: string): Promise<void>;
+  signOut(): void;
+};
+
+// Create the Auth Context with the data type specified
+const AuthContext = createContext<AuthContextData>({} as AuthContextData);
+
+const AuthProvider = ({ children }: any) => {
+  const [authData, setAuthData] = useState<AuthData>();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Load authentication data from AsyncStorage on app start
+    loadStorageData();
+  }, []);
+
+  async function loadStorageData(): Promise<void> {
+    try {
+      const authDataSerialized = await AsyncStorage.getItem('@AuthData');
+      if (authDataSerialized) {
+        const _authData: AuthData = JSON.parse(authDataSerialized);
+        setAuthData(_authData);
+      }
+    } catch (error) {
+      console.log('Error loading auth data:', error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const signIn = async (token: string) => {
+    const _authData = await authService.signIn(token);
+    setAuthData(_authData);
+    AsyncStorage.setItem('@AuthData', JSON.stringify(_authData));
+  };
+
+  const signOut = async () => {
+    setAuthData(undefined);
+    await AsyncStorage.removeItem('@AuthData');
+  };
+
+  return (
+    // @ts-ignore
+    <AuthContext.Provider value={{ authData, loading, signIn, signOut }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// Hook to facilitate access to the AuthContext
+function useAuth(): AuthContextData {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+
+  return context;
+}
+
+export { AuthContext, AuthProvider, useAuth };
+

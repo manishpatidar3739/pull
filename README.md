@@ -1,97 +1,232 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Pull - React Native App
 
-# Getting Started
+A modern React Native application following industry best practices with a scalable folder structure.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 📁 Project Structure
 
-## Step 1: Start Metro
+```
+Pull/
+├── App.tsx                      # Root component
+├── rootNavigation.tsx           # Navigation reference for programmatic navigation
+├── app/
+│   ├── assets/                  # Images, fonts, and other static assets
+│   ├── components/              # Reusable UI components
+│   │   ├── Button/
+│   │   ├── Input/
+│   │   ├── Modal/
+│   │   ├── Header/
+│   │   └── showAlertMessage.tsx
+│   ├── config/                  # Configuration files
+│   ├── contexts/                # React Context providers
+│   │   ├── Auth.tsx
+│   │   └── authService.ts
+│   ├── navigation/              # Navigation setup
+│   │   ├── navigation.tsx       # Main navigation container
+│   │   ├── tabBar.tsx          # Custom tab bar
+│   │   └── styles.tsx
+│   ├── screens/                 # Application screens
+│   │   ├── authService/        # Authentication screens
+│   │   │   ├── signin/
+│   │   │   ├── signup/
+│   │   │   └── welcomeScreen/
+│   │   └── appService/         # Main app screens
+│   │       ├── home/
+│   │       └── profile/
+│   ├── services/               # API services
+│   │   └── config/
+│   │       └── index.tsx       # API base URL and configuration
+│   ├── theme/                  # Theme configuration
+│   │   ├── colors.tsx
+│   │   ├── Dimensions.tsx
+│   │   ├── Fonts.tsx
+│   │   └── constantImages.tsx
+│   └── utils/                  # Utility functions
+│       ├── apiEndPoints.tsx    # API endpoint definitions
+│       ├── httpClient.tsx      # HTTP client for API calls
+│       ├── UserContext.tsx     # User state management
+│       ├── Loader.tsx          # Loading indicator component
+│       └── scale.tsx           # Responsive scaling utilities
+├── android/                    # Android native code
+├── ios/                       # iOS native code
+└── package.json
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
+## 🚀 Getting Started
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+### Prerequisites
 
-### Android
+- Node.js >= 20
+- React Native development environment set up
+- For iOS: Xcode and CocoaPods
+- For Android: Android Studio and SDK
 
-```sh
-# Using npm
-npm run android
+### Installation
 
-# OR using Yarn
-yarn android
-```
+1. **Clone the repository**
+   ```bash
+   cd Pull
+   ```
 
-### iOS
+2. **Install dependencies**
+   ```bash
+   npm install
+   # or
+   yarn install
+   ```
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+3. **Install iOS dependencies (Mac only)**
+   ```bash
+   cd ios && pod install && cd ..
+   ```
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+4. **Update API Configuration**
+   
+   Edit `app/services/config/index.tsx` to set your API base URL:
+   ```typescript
+   export const BASEURL = 'https://your-api-url.com';
+   ```
 
-```sh
-bundle install
-```
+### Running the App
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+#### iOS
+```bash
 npm run ios
-
-# OR using Yarn
+# or
 yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+#### Android
+```bash
+npm run android
+# or
+yarn android
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🏗️ Architecture
 
-## Step 3: Modify your app
+### Key Features
 
-Now that you have successfully run the app, let's make changes!
+- **Modular Structure**: Organized by feature with clear separation of concerns
+- **Navigation**: React Navigation with Stack and Tab navigators
+- **State Management**: Context API for authentication and user state
+- **API Integration**: Axios-based HTTP client with error handling
+- **Form Validation**: Formik + Yup for form management
+- **Theme System**: Centralized colors, fonts, and dimensions
+- **Responsive Design**: Scale utilities for device-independent UI
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Core Technologies
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+- React Native 0.82.0
+- React Navigation 7.x
+- TypeScript
+- Axios for API calls
+- AsyncStorage for local persistence
+- Formik & Yup for forms
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## 📝 Development Guidelines
 
-## Congratulations! :tada:
+### Adding New Screens
 
-You've successfully run and modified your React Native App. :partying_face:
+1. Create a folder in `app/screens/authService/` or `app/screens/appService/`
+2. Create a `components/` subfolder for screen-specific components
+3. Create `index.tsx` as the main screen component
+4. Add navigation in `app/navigation/navigation.tsx`
 
-### Now what?
+Example:
+```
+app/screens/appService/newScreen/
+├── components/
+│   ├── NewScreenView.tsx
+│   └── styles.tsx
+└── index.tsx
+```
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+### Adding API Endpoints
 
-# Troubleshooting
+1. Add endpoint to `app/utils/apiEndPoints.tsx`
+2. Use `apiCall()` from `app/utils/httpClient.tsx` to make requests
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+Example:
+```typescript
+// In apiEndPoints.tsx
+export default {
+  GET_DATA: '/api/v1/data',
+};
 
-# Learn More
+// In your component
+import { apiCall } from '../utils/httpClient';
+import endpoints from '../utils/apiEndPoints';
 
-To learn more about React Native, take a look at the following resources:
+const response = await apiCall('GET', endpoints.GET_DATA, null, {
+  Authorization: `Bearer ${token}`,
+});
+```
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### Styling
+
+- Use centralized colors from `app/theme/colors.tsx`
+- Use font sizes from `app/theme/Fonts.tsx`
+- Use scale utilities from `app/utils/scale.tsx` for responsive design
+
+## 🎨 Customization
+
+### Theme Colors
+
+Edit `app/theme/colors.tsx` to customize the app's color scheme:
+```typescript
+export const colors = {
+  primaryButtonColor: '#FF6900',
+  commonWhiteColor: '#FFFFFF',
+  // ... add your colors
+};
+```
+
+### Fonts
+
+Place custom fonts in `app/assets/fonts/` and update `app/theme/Fonts.tsx`
+
+## 🔐 Authentication Flow
+
+1. User opens app → Shows Welcome Screen
+2. User signs in → Token saved in AsyncStorage via Auth Context
+3. App navigates to Main Tabs
+4. User logs out → Token cleared, returns to Auth Stack
+
+## 📱 Navigation Structure
+
+```
+Root Stack
+├── Auth Stack (Not authenticated)
+│   ├── Welcome Screen
+│   └── Sign In Screen
+└── App Stack (Authenticated)
+    └── Tab Navigator
+        ├── Home
+        └── Profile
+```
+
+## 🐛 Troubleshooting
+
+### Metro Bundler Issues
+```bash
+npm start -- --reset-cache
+```
+
+### iOS Build Issues
+```bash
+cd ios && pod deintegrate && pod install && cd ..
+```
+
+### Android Build Issues
+```bash
+cd android && ./gradlew clean && cd ..
+```
+
+## 📄 License
+
+This project is private and proprietary.
+
+## 🤝 Contributing
+
+Please follow the existing folder structure and coding patterns when contributing.

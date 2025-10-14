@@ -33,8 +33,24 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to capture photos</string>
+	<key>NSContactsUsageDescription</key>
+	<string>We need access to your contacts to invite friends</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>We need your location to provide better services</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need your location to provide better services</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>We need your location to provide better services</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to upload images</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>We need access to save photos to your library</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need access to your microphone for audio features</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This allows us to provide you a better experience</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
