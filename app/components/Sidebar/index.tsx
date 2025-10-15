@@ -61,10 +61,34 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
   const handleMenuPress = (item: string) => {
     console.log(`Menu item pressed: ${item}`);
     
-    if (item === 'My Stats') {
+    if (item === 'Settings') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('Settings');
+    } else if (item === 'My Stats') {
       onClose();
       // @ts-ignore
       navigation.navigate('MyStats');
+    } else if (item === 'Favourites') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('Favorites');
+    } else if (item === 'Pull of the Day') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('PullOfTheDay');
+    } else if (item === 'Contact Us') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('ContactUs');
+    } else if (item === 'Help Center') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('HelpSupport');
+    } else if (item === 'Report Issue') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('ReportIssue');
     }
     // Add navigation or actions for other items here
   };

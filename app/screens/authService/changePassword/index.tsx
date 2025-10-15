@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import ChangePasswordForm from './components/ChangePasswordForm';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { BACK_GREY_ICON } from '../../../theme/constantImages';
+import { moderateScale } from '../../../utils/scale';
 
 const ChangePasswordScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(false);
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
     tintColor: '#B7C1CC',
   },
   headerTitle: {
-    fontSize: Platform.OS === 'android' ? 19 : 20,
+    fontSize: moderateScale(16),
     fontWeight: '600',
     color: '#FFFFFF',
     flex: 1,

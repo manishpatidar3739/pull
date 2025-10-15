@@ -1,0 +1,145 @@
+import React from 'react';
+import { View, StyleSheet, StatusBar } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import SettingsView from './components/SettingsView';
+import {
+  SETTINGS_KEY_ICON,
+  SETTINGS_MAIL_ICON,
+  SETTINGS_ADMIN_ICON,
+  SETTINGS_NOTIFICATION_ICON,
+  SETTINGS_TERMS_ICON,
+  SETTINGS_PRIVACY_ICON,
+  SETTINGS_DELETE_ICON,
+} from '../../../theme/constantImages';
+
+export interface SettingItem {
+  id: string;
+  title: string;
+  icon: any;
+  onPress: () => void;
+  isDanger?: boolean;
+}
+
+const SettingsScreen = ({ navigation }: any) => {
+  const handleBack = () => {
+    navigation.goBack();
+  };
+
+  const handleChangePassword = () => {
+    console.log('Navigate to Change Password');
+    navigation.navigate('ChangePasswordApp');
+  };
+
+  const handleChangeEmail = () => {
+    console.log('Navigate to Change Email');
+    navigation.navigate('ChangeEmail');
+  };
+
+  const handleParentalControl = () => {
+    console.log('Navigate to Parental Control');
+    // navigation.navigate('ParentalControl');
+  };
+
+  const handleNotificationSetting = () => {
+    console.log('Navigate to Notification Setting');
+    navigation.navigate('NotificationSettings');
+  };
+
+  const handleTermsCondition = () => {
+    console.log('Navigate to Terms & Condition');
+    // navigation.navigate('TermsCondition');
+  };
+
+  const handlePrivacyPolicy = () => {
+    console.log('Navigate to Privacy Policy');
+    // navigation.navigate('PrivacyPolicy');
+  };
+
+  const handleDeleteAccount = () => {
+    console.log('Navigate to Delete Account');
+    // navigation.navigate('DeleteAccount');
+  };
+
+  const settingsItems: SettingItem[] = [
+    {
+      id: '1',
+      title: 'Change Password',
+      icon: SETTINGS_KEY_ICON,
+      onPress: handleChangePassword,
+    },
+    {
+      id: '2',
+      title: 'Change Email',
+      icon: SETTINGS_MAIL_ICON,
+      onPress: handleChangeEmail,
+    },
+    {
+      id: '3',
+      title: 'Parental Control compatibility',
+      icon: SETTINGS_ADMIN_ICON,
+      onPress: handleParentalControl,
+    },
+    {
+      id: '4',
+      title: 'Notification Setting',
+      icon: SETTINGS_NOTIFICATION_ICON,
+      onPress: handleNotificationSetting,
+    },
+    {
+      id: '5',
+      title: 'Terms & Condition',
+      icon: SETTINGS_TERMS_ICON,
+      onPress: handleTermsCondition,
+    },
+    {
+      id: '6',
+      title: 'Privacy Policy',
+      icon: SETTINGS_PRIVACY_ICON,
+      onPress: handlePrivacyPolicy,
+    },
+    {
+      id: '7',
+      title: 'Delete Account',
+      icon: SETTINGS_DELETE_ICON,
+      onPress: handleDeleteAccount,
+      isDanger: true,
+    },
+  ];
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
+      <LinearGradient
+        colors={['#022D5B', '#01050E', '#0A1A09']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        locations={[0, 0.5, 1]}
+        style={styles.gradient}
+      >
+        <View style={styles.safeArea}>
+          <SettingsView
+            settingsItems={settingsItems}
+            onBack={handleBack}
+          />
+        </View>
+      </LinearGradient>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#022D5B',
+  },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
+  },
+});
+
+export default SettingsScreen;
+

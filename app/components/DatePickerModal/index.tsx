@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 15,
     fontWeight: '600',
-    fontFamily: Fonts.semibold,
+    fontFamily: Fonts.semiBold,
     color: '#e5e7eb',
   },
   confirmButton: {

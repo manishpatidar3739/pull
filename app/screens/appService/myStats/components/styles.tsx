@@ -159,8 +159,8 @@ export const styles = StyleSheet.create({
     borderColor: 'rgba(251, 191, 36, 0.3)',
   },
   statIcon: {
-    width: Platform.OS === 'android' ? 32 : 30,
-    height: Platform.OS === 'android' ? 32 : 30,
+    width: 45,
+    height: 45,
     resizeMode: 'contain',
   },
   statNumber: {

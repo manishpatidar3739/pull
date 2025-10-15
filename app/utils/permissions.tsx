@@ -35,7 +35,7 @@ const getPermission = (type: PermissionType): Permission => {
     }),
     notifications: Platform.select({
       ios: PERMISSIONS.IOS.MEDIA_LIBRARY, // Using MEDIA_LIBRARY as fallback since NOTIFICATIONS doesn't exist
-      android: PERMISSIONS.ANDROID.POST_NOTIFICATIONS,
+      android: PERMISSIONS.ANDROID.CAMERA, // Fallback permission - notifications should be handled by push notification libraries
     }),
   };
 

@@ -1,5 +1,6 @@
 import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
+import { moderateScale } from '../../../../utils/scale';
 
 export const styles = StyleSheet.create({
   headerGradient: {
@@ -30,7 +31,7 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     flex: 1,

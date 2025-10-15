@@ -108,7 +108,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
           <View style={styles.statsContainer}>
             {/* Total Votes Cast */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleBlue]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_VOTE_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>
@@ -117,7 +117,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
 
             {/* Public Agreement */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleGreen]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_AGREEMENT_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>
@@ -126,7 +126,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
 
             {/* Public Disagreement */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleRed]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_DISAGREEMENT_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>
@@ -137,7 +137,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
           <View style={styles.statsContainer}>
             {/* Total Sends */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleRed]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_SENDS_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>
@@ -146,7 +146,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
 
             {/* Total Favorite */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleYellow]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_FAVORITES_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>
@@ -155,7 +155,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
 
             {/* Total Comments Received */}
             <View style={styles.statCard}>
-              <View style={[styles.iconCircle, styles.iconCircleBlue]}>
+              <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_COMMENTS_ICON} style={styles.statIcon} />
               </View>
               <Text style={styles.statNumber}>5</Text>

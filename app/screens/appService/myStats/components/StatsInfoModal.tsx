@@ -66,16 +66,8 @@ const StatsInfoModal: React.FC<StatsInfoModalProps> = ({ visible, onClose }) => 
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity 
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={onClose}
-      >
-        <TouchableOpacity 
-          style={styles.modalContainer}
-          activeOpacity={1}
-          onPress={(e) => e.stopPropagation()}
-        >
+      <View style={styles.overlay}>
+        <View style={styles.modalContainer}>
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>My Stats Information</Text>
@@ -102,8 +94,15 @@ const StatsInfoModal: React.FC<StatsInfoModalProps> = ({ visible, onClose }) => 
               </View>
             ))}
           </ScrollView>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        </View>
+
+        {/* Background Overlay - Tap to Close */}
+        <TouchableOpacity 
+          style={styles.backgroundTouchable}
+          activeOpacity={1}
+          onPress={onClose}
+        />
+      </View>
     </Modal>
   );
 };

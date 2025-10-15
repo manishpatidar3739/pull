@@ -1,5 +1,6 @@
 import { StyleSheet, Platform, Dimensions } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
+import { moderateScale } from '../../../../utils/scale';
 
 const { width, height } = Dimensions.get('window');
 
@@ -11,13 +12,21 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
+  backgroundTouchable: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: -1,
+  },
   modalContainer: {
     width: width * 0.88,
+    height:  height * 0.70,
     maxWidth: 450,
     maxHeight: height * 0.75,
-    backgroundColor: '#1a2332',
+    backgroundColor: '#111A2D',
     borderRadius: 16,
-    overflow: 'hidden',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -35,13 +44,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    paddingTop: 30,
+    paddingBottom:10
   },
   headerTitle: {
     color: '#ffffff',
-    fontSize: Platform.OS === 'android' ? 18 : 17,
+    fontSize: moderateScale(16),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     flex: 1,
@@ -52,15 +60,17 @@ export const styles = StyleSheet.create({
   },
   closeIcon: {
     color: '#ffffff',
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '400',
   },
   scrollView: {
     flex: 1,
+    maxHeight: height * 0.6,
   },
   scrollContent: {
     paddingHorizontal: 20,
     paddingVertical: 20,
+    paddingBottom: 30,
   },
   statItem: {
     flexDirection: 'row',
@@ -92,8 +102,8 @@ export const styles = StyleSheet.create({
   },
   statDescription: {
     color: '#9ca3af',
-    fontSize: Platform.OS === 'android' ? 14 : 13,
-    fontFamily: Fonts.regular,
+    fontSize: 14,
+    fontFamily: Fonts.semiBold,
     lineHeight: Platform.OS === 'android' ? 20 : 19,
   },
 });

@@ -17,7 +17,7 @@ import BasicInformationScreen from '../screens/authService/basicInformation';
 import AlmostThereScreen from '../screens/authService/almostThere';
 import ResetPasswordScreen from '../screens/authService/resetPassword';
 import VerifyOTPScreen from '../screens/authService/verifyOTP';
-import ChangePasswordScreen from '../screens/authService/changePassword';
+import AuthChangePasswordScreen from '../screens/authService/changePassword';
 
 // App Screens
 import FeedScreen from '../screens/appService/feed';
@@ -25,6 +25,16 @@ import ExploreScreen from '../screens/appService/explore';
 import NotificationsScreen from '../screens/appService/notifications';
 import ProfileScreen from '../screens/appService/profile';
 import MyStatsScreen from '../screens/appService/myStats';
+import NotificationSettingsScreen from '../screens/appService/notificationSettings';
+import ContactUsScreen from '../screens/appService/contactUs';
+import HelpSupportScreen from '../screens/appService/helpSupport';
+import ReportIssueScreen from '../screens/appService/reportIssue';
+import SettingsScreen from '../screens/appService/settings';
+import ChangePasswordScreen from '../screens/appService/changePassword';
+import ChangeEmailScreen from '../screens/appService/changeEmail';
+import VerifyEmailScreen from '../screens/appService/verifyEmail';
+import FavoritesScreen from '../screens/appService/favorites';
+import PullOfTheDayScreen from '../screens/appService/pullOfTheDay';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -65,7 +75,7 @@ const AuthStackScreen = () => {
       <AuthStack.Screen component={ResetPasswordScreen} name="ResetPassword" />
       <AuthStack.Screen component={VerifyOTPScreen} name="VerifyOTP" />
       <AuthStack.Screen component={BasicInformationScreen} name="BasicInformation" />
-      <AuthStack.Screen component={ChangePasswordScreen} name="ChangePassword" />
+      <AuthStack.Screen component={AuthChangePasswordScreen} name="ChangePassword" />
       <AuthStack.Screen component={OTPVerificationScreen} name="OTPVerification" />
       <AuthStack.Screen component={AlmostThereScreen} name="AlmostThere" />
       <AuthStack.Screen component={WelcomeScreen} name="WelcomeScreen" />
@@ -79,6 +89,16 @@ const AppStackScreen = () => {
     <AppStack.Navigator screenOptions={{ headerShown: false }}>
       <AppStack.Screen component={TabStack} name="MainTabs" />
       <AppStack.Screen component={MyStatsScreen} name="MyStats" />
+      <AppStack.Screen component={NotificationSettingsScreen} name="NotificationSettings" />
+      <AppStack.Screen component={ContactUsScreen} name="ContactUs" />
+      <AppStack.Screen component={HelpSupportScreen} name="HelpSupport" />
+      <AppStack.Screen component={ReportIssueScreen} name="ReportIssue" />
+      <AppStack.Screen component={SettingsScreen} name="Settings" />
+      <AppStack.Screen component={ChangePasswordScreen} name="ChangePasswordApp" />
+      <AppStack.Screen component={ChangeEmailScreen} name="ChangeEmail" />
+      <AppStack.Screen component={VerifyEmailScreen} name="VerifyEmail" />
+      <AppStack.Screen component={FavoritesScreen} name="Favorites" />
+      <AppStack.Screen component={PullOfTheDayScreen} name="PullOfTheDay" />
     </AppStack.Navigator>
   );
 };

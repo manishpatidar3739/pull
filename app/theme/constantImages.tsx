@@ -54,3 +54,22 @@ export const TOTAL_SENDS_ICON = require('../assets/mystats/totalsends.png');
 export const TOTAL_FAVORITES_ICON = require('../assets/mystats/totalfavorites.png');
 export const TOTAL_COMMENTS_ICON = require('../assets/mystats/totalcomments.png');
 
+// Explore Category Images
+export const ENTERTAINMENT_CATEGORY_IMAGE = require('../assets/explore/pngtree-rock-concert-with-enthusiastic-crowd-and-bright-stage-lighting-picture-image_15967406.png');
+
+// Contact Us Icons
+export const DROPDOWN_ICON = require('../assets/contactus/dropdown.png');
+
+// Settings Icons
+export const SETTINGS_KEY_ICON = require('../assets/setting/key_vertical.png');
+export const SETTINGS_MAIL_ICON = require('../assets/setting/mail.png');
+export const SETTINGS_ADMIN_ICON = require('../assets/setting/admin_panel_settings.png');
+export const SETTINGS_NOTIFICATION_ICON = require('../assets/setting/notifications.png');
+export const SETTINGS_TERMS_ICON = require('../assets/setting/beenhere.png');
+export const SETTINGS_PRIVACY_ICON = require('../assets/setting/Group1000003547.png');
+export const SETTINGS_DELETE_ICON = require('../assets/setting/Group.png');
+export const SETTINGS_RIGHT_ARROW_ICON = require('../assets/setting/Vector.png');
+
+// Favorites Icons
+export const STAR_FILLED_ICON = require('../assets/favorites/heart.png');
+export const STAR_UNFILLED_ICON = require('../assets/favorites/unheart.png');

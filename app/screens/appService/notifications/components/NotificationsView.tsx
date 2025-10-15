@@ -1,16 +1,41 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Platform, StatusBar, FlatList, RefreshControl, ListRenderItem } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { MENU_ICON, SEARCH_ICON, MENU_DOT_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
+import { Notification } from '../index';
 
 interface NotificationsViewProps {
+  activeTab: 'all' | 'friend_requests';
+  notifications: Notification[];
+  isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
   onMenuPress: () => void;
   onSearchPress: () => void;
   onMenuDotPress: () => void;
+  onTabChange: (tab: 'all' | 'friend_requests') => void;
+  onRefresh: () => void;
+  renderNotificationItem: ListRenderItem<Notification>;
+  renderListEmpty: () => React.ReactElement;
 }
 
-const NotificationsView: React.FC<NotificationsViewProps> = ({ onMenuPress, onSearchPress, onMenuDotPress }) => {
+const NotificationsView: React.FC<NotificationsViewProps> = ({ 
+  activeTab,
+  notifications,
+  isLoading,
+  isRefreshing,
+  error,
+  onMenuPress, 
+  onSearchPress, 
+  onMenuDotPress,
+  onTabChange,
+  onRefresh,
+  renderNotificationItem,
+  renderListEmpty
+}) => {
+  const keyExtractor = (item: Notification) => item.id;
+
   return (
     <>
       {/* Header with Gradient */}
@@ -43,10 +68,63 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({ onMenuPress, onSe
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
-      {/* Content */}
-      <View style={styles.content}>
-        <Text style={styles.subtitle}>Coming Soon</Text>
+      {/* Tabs */}
+      <View style={styles.tabsContainer}>
+        <TouchableOpacity 
+          style={styles.tab}
+          onPress={() => onTabChange('all')}
+        >
+          <Text style={[
+            styles.tabText, 
+            activeTab === 'all' && styles.tabTextActive
+          ]}>
+            All Notifications
+          </Text>
+          {activeTab === 'all' && <View style={styles.activeIndicator} />}
+        </TouchableOpacity>
+        
+        <TouchableOpacity 
+          style={styles.tab}
+          onPress={() => onTabChange('friend_requests')}
+        >
+          <Text style={[
+            styles.tabText, 
+            activeTab === 'friend_requests' && styles.tabTextActive
+          ]}>
+            Friend Requests
+          </Text>
+          {activeTab === 'friend_requests' && <View style={styles.activeIndicator} />}
+        </TouchableOpacity>
       </View>
+
+      {/* Tab Border */}
+      <View style={styles.tabBorder} />
+
+      {/* Content */}
+      <FlatList
+        data={notifications}
+        renderItem={renderNotificationItem}
+        keyExtractor={keyExtractor}
+        contentContainerStyle={[
+          styles.flatListContent,
+          notifications.length === 0 && styles.flatListContentEmpty
+        ]}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === 'android'}
+        ListEmptyComponent={renderListEmpty()}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#84CC16"
+            colors={['#84CC16', '#2BA4BA', '#0B8DE9']}
+            progressBackgroundColor="#1e2936"
+          />
+        }
+      />
     </>
   );
 };

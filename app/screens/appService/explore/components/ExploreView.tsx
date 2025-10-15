@@ -1,15 +1,35 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Platform, StatusBar, FlatList, RefreshControl, ListRenderItem } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
+import { Category } from '../index';
 
 interface ExploreViewProps {
+  categories: Category[];
+  isLoading: boolean;
+  isRefreshing: boolean;
+  error: string | null;
   onMenuPress: () => void;
   onSearchPress: () => void;
+  onRefresh: () => void;
+  renderCategoryCard: ListRenderItem<Category>;
+  renderListEmpty: () => React.ReactElement;
 }
 
-const ExploreView: React.FC<ExploreViewProps> = ({ onMenuPress, onSearchPress }) => {
+const ExploreView: React.FC<ExploreViewProps> = ({ 
+  categories,
+  isLoading,
+  isRefreshing,
+  error,
+  onMenuPress, 
+  onSearchPress,
+  onRefresh,
+  renderCategoryCard,
+  renderListEmpty
+}) => {
+  const keyExtractor = (item: Category) => item.id;
+
   return (
     <>
       {/* Header with Gradient */}
@@ -38,9 +58,32 @@ const ExploreView: React.FC<ExploreViewProps> = ({ onMenuPress, onSearchPress })
       <View style={styles.headerBorder} />
 
       {/* Content */}
-      <View style={styles.content}>
-        <Text style={styles.subtitle}>Coming Soon</Text>
-      </View>
+      <FlatList
+        data={categories}
+        renderItem={renderCategoryCard}
+        keyExtractor={keyExtractor}
+        numColumns={2}
+        contentContainerStyle={[
+          styles.flatListContent,
+          categories.length === 0 && styles.flatListContentEmpty
+        ]}
+        columnWrapperStyle={categories.length > 0 ? styles.columnWrapper : undefined}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === 'android'}
+        ListEmptyComponent={renderListEmpty()}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#84CC16"
+            colors={['#84CC16', '#2BA4BA', '#0B8DE9']}
+            progressBackgroundColor="#1e2936"
+          />
+        }
+      />
     </>
   );
 };

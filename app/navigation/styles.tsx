@@ -9,6 +9,10 @@ export const navigationStyles = StyleSheet.create({
     fontWeight: '600',
     color: colors.blackColorCode,
   },
-  headerTintColor: colors.primaryButtonColor,
 });
+
+// Navigation options (not styles)
+export const navigationOptions = {
+  headerTintColor: colors.primaryButtonColor,
+};
 
