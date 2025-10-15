@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, TouchableOpacity, Text } from 'react-native';
+import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, TouchableOpacity, Text, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import OTPVerificationForm from './components/OTPVerificationForm';
@@ -8,6 +8,7 @@ import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import API_ENDPOINTS from '../../../utils/apiEndPoints';
+import { BACK_GREY_ICON } from '../../../theme/constantImages';
 
 const OTPVerificationScreen = ({ navigation, route }: any) => {
   const { signIn } = useAuth();
@@ -216,7 +217,7 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
         <SafeAreaView style={styles.safeArea}>
           {/* Back Button */}
           <TouchableOpacity onPress={handleGoBack} style={styles.backButton}>
-            <Text style={styles.backIcon}>←</Text>
+            <Image source={BACK_GREY_ICON} style={styles.backIconImage} />
           </TouchableOpacity>
 
           <KeyboardAvoidingView
@@ -269,6 +270,11 @@ const styles = StyleSheet.create({
     color: '#B7C1CC',
     fontSize: 28,
     fontWeight: '400',
+  },
+  backIconImage: {
+    width: 24,
+    height: 24,
+    tintColor: '#B7C1CC',
   },
   keyboardView: {
     flex: 1,

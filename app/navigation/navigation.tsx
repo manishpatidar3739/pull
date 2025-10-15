@@ -55,10 +55,10 @@ const AuthStackScreen = () => {
       <AuthStack.Screen component={SignUpScreen} name="SignUp" />
       <AuthStack.Screen component={ResetPasswordScreen} name="ResetPassword" />
       <AuthStack.Screen component={VerifyOTPScreen} name="VerifyOTP" />
+      <AuthStack.Screen component={BasicInformationScreen} name="BasicInformation" />
       <AuthStack.Screen component={ChangePasswordScreen} name="ChangePassword" />
       <AuthStack.Screen component={OTPVerificationScreen} name="OTPVerification" />
       <AuthStack.Screen component={AlmostThereScreen} name="AlmostThere" />
-      <AuthStack.Screen component={BasicInformationScreen} name="BasicInformation" />
       <AuthStack.Screen component={WelcomeScreen} name="WelcomeScreen" />
     </AuthStack.Navigator>
   );

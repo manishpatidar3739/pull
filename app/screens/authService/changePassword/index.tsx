@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, ScrollView, TouchableOpacity, Text } from 'react-native';
+import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, ScrollView, TouchableOpacity, Text, Image, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChangePasswordForm from './components/ChangePasswordForm';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { BACK_GREY_ICON } from '../../../theme/constantImages';
 
 const ChangePasswordScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(false);
@@ -54,7 +55,7 @@ const ChangePasswordScreen = ({ navigation, route }: any) => {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleGoBack} style={styles.headerBackButton}>
-              <Text style={styles.headerBackIcon}>←</Text>
+              <Image source={BACK_GREY_ICON} style={styles.headerBackIconImage} />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Change Password</Text>
             <View style={styles.headerSpacer} />
@@ -93,18 +94,19 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 16,
-    paddingTop: 20,
+    paddingVertical: Platform.OS === 'android' ? 12 : 16,
+    paddingTop: Platform.OS === 'android' ? 16 : 20,
   },
   headerBackButton: {
-    width: 40,
-    height: 40,
+    width: Platform.OS === 'android' ? 44 : 40,
+    height: Platform.OS === 'android' ? 44 : 40,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -113,16 +115,21 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '400',
   },
+  headerBackIconImage: {
+    width: Platform.OS === 'android' ? 22 : 24,
+    height: Platform.OS === 'android' ? 22 : 24,
+    tintColor: '#B7C1CC',
+  },
   headerTitle: {
-    fontSize: 20,
+    fontSize: Platform.OS === 'android' ? 19 : 20,
     fontWeight: '600',
     color: '#FFFFFF',
     flex: 1,
     textAlign: 'center',
-    marginHorizontal: 16,
+    marginHorizontal: Platform.OS === 'android' ? 12 : 16,
   },
   headerSpacer: {
-    width: 40,
+    width: Platform.OS === 'android' ? 44 : 40,
   },
   keyboardView: {
     flex: 1,
@@ -132,7 +139,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
+    paddingBottom: Platform.OS === 'android' ? 20 : 40,
   },
 });
 

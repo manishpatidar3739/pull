@@ -35,11 +35,40 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
   };
 
   const handleDateChange = (event: any, date?: Date) => {
-    if (date) {
-      setSelectedDate(date);
+    // On Android, the date picker is dismissed when a date is selected or cancelled
+    if (Platform.OS === 'android') {
+      if (event.type === 'set' && date) {
+        // User selected a date
+        onConfirm(date);
+      } else {
+        // User cancelled
+        onCancel();
+      }
+    } else {
+      // On iOS, just update the selected date
+      if (date) {
+        setSelectedDate(date);
+      }
     }
   };
 
+  // On Android, show native date picker directly
+  if (Platform.OS === 'android') {
+    if (!isVisible) return null;
+    
+    return (
+      <DateTimePicker
+        value={date}
+        mode="date"
+        display="default"
+        onChange={handleDateChange}
+        maximumDate={maximumDate}
+        minimumDate={minimumDate}
+      />
+    );
+  }
+
+  // On iOS, show custom modal with date picker
   return (
     <Modal
       visible={isVisible}
@@ -63,28 +92,17 @@ const DatePickerModal: React.FC<DatePickerModalProps> = ({
 
             {/* Date Picker */}
             <View style={styles.pickerContainer}>
-              {Platform.OS === 'ios' ? (
-                <DateTimePicker
-                  value={selectedDate}
-                  mode="date"
-                  display="spinner"
-                  onChange={handleDateChange}
-                  maximumDate={maximumDate}
-                  minimumDate={minimumDate}
-                  textColor="#FFFFFF"
-                  style={styles.picker}
-                  themeVariant="dark"
-                />
-              ) : (
-                <DateTimePicker
-                  value={selectedDate}
-                  mode="date"
-                  display="default"
-                  onChange={handleDateChange}
-                  maximumDate={maximumDate}
-                  minimumDate={minimumDate}
-                />
-              )}
+              <DateTimePicker
+                value={selectedDate}
+                mode="date"
+                display="spinner"
+                onChange={handleDateChange}
+                maximumDate={maximumDate}
+                minimumDate={minimumDate}
+                textColor="#FFFFFF"
+                style={styles.picker}
+                themeVariant="dark"
+              />
             </View>
 
             {/* Buttons */}

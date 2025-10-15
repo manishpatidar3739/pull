@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { colors } from '../../../../theme/colors';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -6,16 +6,18 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 24,
-    paddingTop: 20,
+    paddingTop: Platform.OS === 'android' ? 16 : 20,
+    paddingBottom: Platform.OS === 'android' ? 20 : 0,
+    justifyContent: Platform.OS === 'android' ? 'flex-start' : undefined,
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: Platform.OS === 'android' ? 18 : 20,
   },
   label: {
     color: '#8e9aaf',
-    fontSize: 13,
+    fontSize: Platform.OS === 'android' ? 13 : 13,
     fontFamily: Fonts.medium,
-    marginBottom: 10,
+    marginBottom: Platform.OS === 'android' ? 8 : 10,
     fontWeight: '500',
   },
   inputWrapper: {
@@ -26,7 +28,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: '#293346',
-    height: 52,
+    height: Platform.OS === 'android' ? 56 : 52,
+    minHeight: Platform.OS === 'android' ? 56 : 52,
   },
   inputIcon: {
     width: 20,
@@ -37,9 +40,10 @@ export const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: colors.commonWhiteColor,
-    fontSize: 14,
+    fontSize: Platform.OS === 'android' ? 15 : 14,
     fontFamily: Fonts.regular,
     backgroundColor: 'transparent',
+    paddingVertical: Platform.OS === 'android' ? 0 : undefined,
   },
   inputError: {
     borderColor: '#ef4444',
@@ -53,22 +57,29 @@ export const styles = StyleSheet.create({
     marginLeft: 4,
   },
   changePasswordButton: {
-    marginTop: 8,
-    marginBottom: 24,
+    marginTop: Platform.OS === 'android' ? 12 : 8,
+    marginBottom: Platform.OS === 'android' ? 20 : 24,
   },
   backContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: Platform.OS === 'android' ? 16 : 12,
+    marginTop: Platform.OS === 'android' ? 8 : 0,
   },
   backIcon: {
     color: '#B7C1CC',
     fontSize: 20,
     marginRight: 8,
   },
+  backIconImage: {
+    width: Platform.OS === 'android' ? 18 : 20,
+    height: Platform.OS === 'android' ? 18 : 20,
+    marginRight: 8,
+    tintColor: '#B7C1CC',
+  },
   backText: {
-    fontSize: 15,
+    fontSize: Platform.OS === 'android' ? 15 : 15,
     fontFamily: Fonts.regular,
     color: '#B7C1CC',
   },

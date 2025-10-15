@@ -91,6 +91,12 @@ export const styles = StyleSheet.create({
     fontSize: 20,
     marginRight: 8,
   },
+  backIconImage: {
+    width: 20,
+    height: 20,
+    marginRight: 8,
+    tintColor: '#B7C1CC',
+  },
   backText: {
     fontSize: 15,
     fontFamily: Fonts.regular,

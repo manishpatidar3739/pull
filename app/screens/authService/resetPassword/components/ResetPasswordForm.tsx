@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, Image } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
-import { LOGO_ICON, EMAIL_ICON } from '../../../../theme/constantImages';
+import { LOGO_ICON, EMAIL_ICON, LEFT_GREY_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles.tsx';
 
@@ -90,7 +90,7 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({
 
           {/* Back to Sign In */}
           <TouchableOpacity onPress={onBackToSignIn} style={styles.backContainer}>
-            <Text style={styles.backIcon}>←</Text>
+            <Image source={LEFT_GREY_ICON} style={styles.backIconImage} />
             <Text style={styles.backText}>Back to sign in</Text>
           </TouchableOpacity>
         </View>

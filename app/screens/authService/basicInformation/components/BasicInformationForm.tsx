@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import DatePickerModal from '../../../../components/DatePickerModal';
 import { colors } from '../../../../theme/colors';
-import { ACCOUNT_ICON, CALENDAR_ICON, GENDER_ICON } from '../../../../theme/constantImages';
+import { ACCOUNT_ICON, CALENDAR_ICON, GENDER_ICON, BACK_WHITE_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 
@@ -267,15 +267,16 @@ const BasicInformationForm: React.FC<BasicInformationFormProps> = ({
       {/* Navigation Buttons */}
       <View style={styles.buttonContainer}>
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image source={BACK_WHITE_ICON} style={styles.backIconImage} />
         </TouchableOpacity>
 
         <GradientButton
-          title="Next →"
+          title="Next"
           onPress={() => handleSubmit()}
           loading={loading}
           disabled={loading}
           style={styles.nextButton}
+          showArrow={true}
         />
       </View>
     </View>

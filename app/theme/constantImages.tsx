@@ -10,3 +10,9 @@ export const ACCOUNT_ICON = require('../assets/basicinformation/account.png');
 export const CALENDAR_ICON = require('../assets/basicinformation/calendar.png');
 export const GENDER_ICON = require('../assets/basicinformation/gender.png');
 
+// Arrow Icons
+export const BACK_WHITE_ICON = require('../assets/login/backwhite.png');
+export const BACK_GREY_ICON = require('../assets/login/backgrey.png');
+export const LEFT_GREY_ICON = require('../assets/login/leftgrey.png');
+export const RIGHT_ARROW_ICON = require('../assets/login/rightarrow.png');
+

@@ -113,6 +113,12 @@ export const styles = StyleSheet.create({
     marginRight: 8,
     fontWeight: '600',
   },
+  backIconImage: {
+    width: 20,
+    height: 20,
+    marginRight: 8,
+    tintColor: '#B7C1CC',
+  },
   backToSignInText: {
     color: '#B7C1CC',
     fontSize: 14,

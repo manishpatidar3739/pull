@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, ScrollView, Alert, Linking } from 'react-native';
+import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, ScrollView, Alert, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import BasicInformationForm from './components/BasicInformationForm';
 import TermsAndConditionsForm from './components/TermsAndConditionsForm';
-import { check, PERMISSIONS, RESULTS, request } from "react-native-permissions";
+import LocationPermissionModal from '../../../components/LocationPermissionModal';
+import { check, request, PERMISSIONS, RESULTS, openSettings } from 'react-native-permissions';
 
 const BasicInformationScreen = ({ navigation, route }: any) => {
   const [step, setStep] = useState(1); // 1 = Basic Info, 2 = Terms & Conditions
@@ -11,6 +12,8 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showGenderPicker, setShowGenderPicker] = useState(false);
   const [userData, setUserData] = useState<any>(null);
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [pendingFormData, setPendingFormData] = useState<any>(null);
 
   // Get email from route params if passed
   const email = route?.params?.email || '';
@@ -33,94 +36,137 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
     setShowDatePicker(false);
   };
 
- const getLocationPermission = async (onGranted: () => void) => {
+  const requestNativePermission = async (type: 'while-using' | 'once') => {
     try {
       const permission =
-        Platform.OS === "ios"
+        Platform.OS === 'ios'
           ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
           : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-  
-      // Request permission first
-      await request(permission);
-  
-      // Check the current status
-      const result = await check(permission);
-  
+
+      // Request permission
+      const result = await request(permission);
+
       switch (result) {
         case RESULTS.UNAVAILABLE:
-          console.log("This feature is not available on this device/context");
+          console.log('This feature is not available on this device');
+          Alert.alert(
+            'Feature Unavailable',
+            'Location services are not available on this device.'
+          );
           break;
-  
+
         case RESULTS.DENIED:
           Alert.alert(
-            "Location Permission Required",
-            "This app needs access to your location. Please enable it in settings.",
+            'Permission Denied',
+            'Location permission was denied. You can enable it later in settings.',
             [
-              { text: "Cancel", style: "cancel" },
-              { text: "Open Settings", onPress: openSettings },
+              { text: 'OK', onPress: () => proceedToNextStep() },
             ]
           );
           break;
-  
+
         case RESULTS.LIMITED:
-          console.log("The location permission is limited.");
+          console.log('Location permission is limited');
+          proceedToNextStep();
           break;
-  
+
         case RESULTS.GRANTED:
-          // ✅ Permission granted — run callback
-          if (onGranted) onGranted();
+          console.log('Location permission granted');
+          proceedToNextStep();
           break;
-  
+
         case RESULTS.BLOCKED:
           Alert.alert(
-            "Location Permission Blocked",
-            "Location access is blocked. Please enable it manually in settings.",
+            'Location Permission Blocked',
+            'Location access is blocked. Please enable it in Settings to continue.',
             [
-              { text: "Cancel", style: "cancel" },
-              { text: "Open Settings", onPress: openSettings },
+              { text: 'Cancel', style: 'cancel', onPress: () => proceedToNextStep() },
+              { 
+                text: 'Open Settings', 
+                onPress: () => {
+                  openSettings();
+                  proceedToNextStep();
+                }
+              },
             ]
           );
           break;
-  
+
         default:
-          console.log("Unhandled permission status:", result);
+          console.log('Unhandled permission status:', result);
+          proceedToNextStep();
+          break;
       }
     } catch (error) {
-      console.log("Error checking location permission:", error);
+      console.error('Error requesting location permission:', error);
+      Alert.alert(
+        'Error',
+        'Failed to request location permission. Please try again.'
+      );
     }
   };
-  
-  // Helper to open app settings
-  const openSettings = () => {
-    if (Platform.OS === "ios") {
-      Linking.openURL("app-settings:");
+
+  const proceedToNextStep = () => {
+    if (pendingFormData) {
+      setLoading(true);
+      console.log('Form Values:', pendingFormData);
+      console.log('Location permission handled! Proceeding to Terms & Conditions...');
+
+      // Store user data and move to Terms & Conditions step
+      setUserData({
+        ...pendingFormData,
+        email: email,
+      });
+      setStep(2);
+      setLoading(false);
+      setPendingFormData(null);
+    }
+  };
+
+  const handleLocationPermissionChoice = (choice: 'while-using' | 'once' | 'deny') => {
+    setShowLocationModal(false);
+
+    if (choice === 'deny') {
+      // User declined permission, just proceed
+      console.log('User declined location permission');
+      proceedToNextStep();
     } else {
-      Linking.openSettings();
+      // Request native permission
+      requestNativePermission(choice);
     }
   };
 
   const handleBasicInfoSubmit = async (values: any) => {
+    // Check if permission was already granted
+    try {
+      const permission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+          : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
 
-    getLocationPermission(() => {
-      // run your logic here when permission is granted
-      console.log("Location permission granted! Proceeding...");
-    });
-    
-    // try {
-    //   setLoading(true);
-    //   console.log('Form Values:', values);
+      const result = await check(permission);
 
-    //   // Store user data and move to Terms & Conditions step
-    //   setUserData({
-    //     ...values,
-    //     email: email,
-    //   });
-    //   setStep(2);
-    //   setLoading(false);
-    // } catch (error: any) {
-    //   console.error('Error:', error);
-    //   setLoading(false);
-    // }
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        // Permission already granted, proceed directly
+        console.log('Location permission already granted');
+        setLoading(true);
+        setUserData({
+          ...values,
+          email: email,
+        });
+        setStep(2);
+        setLoading(false);
+      } else {
+        // Permission not granted, show custom modal
+        setPendingFormData(values);
+        setShowLocationModal(true);
+      }
+    } catch (error) {
+      console.error('Error checking permission:', error);
+      // On error, show modal to be safe
+      setPendingFormData(values);
+      setShowLocationModal(true);
+    }
   };
 
   const handleTermsAccept = async () => {
@@ -190,6 +236,14 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
           </KeyboardAvoidingView>
         </SafeAreaView>
       </LinearGradient>
+
+      {/* Custom Location Permission Modal */}
+      <LocationPermissionModal
+        visible={showLocationModal}
+        onWhileUsing={() => handleLocationPermissionChoice('while-using')}
+        onOnlyOnce={() => handleLocationPermissionChoice('once')}
+        onDontAllow={() => handleLocationPermissionChoice('deny')}
+      />
     </View>
   );
 };
@@ -203,6 +257,7 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0,
   },
   keyboardView: {
     flex: 1,
@@ -212,7 +267,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
+    paddingBottom: Platform.OS === 'android' ? 20 : 40,
   },
 });
 

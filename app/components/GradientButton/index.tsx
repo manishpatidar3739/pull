@@ -1,8 +1,9 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle, View, Image, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../theme/colors';
 import { Fonts } from '../../theme/Fonts';
+import { RIGHT_ARROW_ICON } from '../../theme/constantImages';
 
 interface GradientButtonProps {
   title: string;
@@ -11,6 +12,7 @@ interface GradientButtonProps {
   loading?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
+  showArrow?: boolean;
 }
 
 const GradientButton: React.FC<GradientButtonProps> = ({
@@ -20,6 +22,7 @@ const GradientButton: React.FC<GradientButtonProps> = ({
   loading = false,
   style,
   textStyle,
+  showArrow = false,
 }) => {
   return (
     <TouchableOpacity
@@ -40,7 +43,12 @@ const GradientButton: React.FC<GradientButtonProps> = ({
         {loading ? (
           <ActivityIndicator color={colors.commonWhiteColor} size="small" />
         ) : (
-          <Text style={[styles.buttonText, textStyle]}>{title}</Text>
+          <View style={styles.buttonContent}>
+            <Text style={[styles.buttonText, textStyle]}>{title}</Text>
+            {showArrow && (
+              <Image source={RIGHT_ARROW_ICON} style={styles.arrowIcon} />
+            )}
+          </View>
         )}
       </LinearGradient>
     </TouchableOpacity>
@@ -49,21 +57,43 @@ const GradientButton: React.FC<GradientButtonProps> = ({
 
 const styles = StyleSheet.create({
   gradient: {
-    height: 52,
+    height: Platform.OS === 'android' ? 56 : 52,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
+    ...Platform.select({
+      android: {
+        elevation: 3,
+      },
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+      },
+    }),
   },
   gradientDisabled: {
     opacity: 0.5,
   },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Platform.OS === 'android' ? 6 : 8,
+  },
   buttonText: {
-    fontSize: 16,
+    fontSize: Platform.OS === 'android' ? 16 : 16,
     fontWeight: '600',
     fontFamily: Fonts.bold,
     color: '#000000',
-    letterSpacing: 0.3,
+    letterSpacing: Platform.OS === 'android' ? 0.2 : 0.3,
+  },
+  arrowIcon: {
+    width: Platform.OS === 'android' ? 14 : 12,
+    height: Platform.OS === 'android' ? 14 : 12,
+    tintColor: '#000000',
   },
 });
 

@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
 import GradientButton from '../../../../components/GradientButton';
-import { LOGO_ICON, EMAIL_ICON, LOCK_ICON } from '../../../../theme/constantImages';
+import { LOGO_ICON, EMAIL_ICON, LOCK_ICON, LEFT_GREY_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 interface SignUpFormProps {
@@ -153,7 +153,7 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
 
           {/* Back to Sign In Link */}
           <TouchableOpacity onPress={onBackToSignIn} style={styles.backToSignIn}>
-            <Text style={styles.backIcon}>←</Text>
+            <Image source={LEFT_GREY_ICON} style={styles.backIconImage} />
             <Text style={styles.backToSignInText}>Back to sign in</Text>
           </TouchableOpacity>
         </View>

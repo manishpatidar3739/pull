@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { colors } from '../../../../theme/colors';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -6,11 +6,12 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 24,
-    paddingTop: 20,
+    paddingTop: Platform.OS === 'android' ? 16 : 20,
+    paddingBottom: Platform.OS === 'android' ? 20 : 0,
   },
   progressContainer: {
     flexDirection: 'row',
-    marginBottom: 32,
+    marginBottom: Platform.OS === 'android' ? 24 : 32,
     gap: 8,
   },
   progressBarFilled: {
@@ -28,21 +29,22 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   title: {
-    fontSize: 30,
+    fontSize: Platform.OS === 'android' ? 28 : 30,
     fontWeight: '700',
     fontFamily: Fonts.bold,
     color: colors.commonWhiteColor,
-    marginBottom: 8,
-    letterSpacing: -0.5,
+    marginBottom: Platform.OS === 'android' ? 6 : 8,
+    letterSpacing: Platform.OS === 'android' ? -0.3 : -0.5,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: Platform.OS === 'android' ? 14 : 15,
     fontFamily: Fonts.regular,
     color: '#9ca3af',
-    marginBottom: 32,
+    marginBottom: Platform.OS === 'android' ? 24 : 32,
+    lineHeight: Platform.OS === 'android' ? 20 : undefined,
   },
   inputContainer: {
-    marginBottom: 20,
+    marginBottom: Platform.OS === 'android' ? 16 : 20,
   },
   label: {
     color: '#8e9aaf',
@@ -59,7 +61,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: '#293346',
-    height: 52,
+    height: Platform.OS === 'android' ? 56 : 52,
+    minHeight: Platform.OS === 'android' ? 56 : 52,
   },
   inputIcon: {
     width: 20,
@@ -70,9 +73,10 @@ export const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: colors.commonWhiteColor,
-    fontSize: 14,
+    fontSize: Platform.OS === 'android' ? 15 : 14,
     fontFamily: Fonts.regular,
     backgroundColor: 'transparent',
+    paddingVertical: Platform.OS === 'android' ? 0 : undefined,
   },
   dateText: {
     paddingVertical: 0,
@@ -126,23 +130,42 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 'auto',
-    gap: 16,
+    gap: Platform.OS === 'android' ? 12 : 16,
+    paddingTop: Platform.OS === 'android' ? 16 : 0,
+    paddingBottom: Platform.OS === 'android' ? 8 : 0,
   },
   backButton: {
-    width: 52,
-    height: 52,
+    width: Platform.OS === 'android' ? 50 : 52,
+    height: Platform.OS === 'android' ? 50 : 52,
     backgroundColor: '#374151',
-    borderRadius: 12,
+    borderRadius: Platform.OS === 'android' ? 10 : 12,
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      android: {
+        elevation: 2,
+      },
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+      },
+    }),
   },
   backIcon: {
     color: '#B7C1CC',
     fontSize: 24,
     fontWeight: '600',
   },
+  backIconImage: {
+    width: Platform.OS === 'android' ? 16 : 14,
+    height: Platform.OS === 'android' ? 16 : 14,
+    tintColor: '#FFFFFF',
+  },
   nextButton: {
-    width: 120,
+    // flex: 1,
+    width:120
   },
   inputError: {
     borderColor: '#ef4444',

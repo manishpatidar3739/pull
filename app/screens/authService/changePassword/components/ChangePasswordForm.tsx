@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, Image } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
-import { LOCK_ICON } from '../../../../theme/constantImages';
+import { LOCK_ICON, LEFT_GREY_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 
@@ -55,7 +55,7 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
                 style={styles.inputIcon}
               />
               <TextInput
-                placeholder="Continue with Google"
+                placeholder="Enter Password"
                 placeholderTextColor={colors.placeholderText}
                 value={values.password}
                 onChangeText={handleChange('password')}
@@ -81,7 +81,7 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
                 style={styles.inputIcon}
               />
               <TextInput
-                placeholder="Continue with Google"
+                placeholder="Confirm Password"
                 placeholderTextColor={colors.placeholderText}
                 value={values.confirmPassword}
                 onChangeText={handleChange('confirmPassword')}
@@ -109,7 +109,7 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
 
           {/* Back to Sign In */}
           <TouchableOpacity onPress={onBackToSignIn} style={styles.backContainer}>
-            <Text style={styles.backIcon}>←</Text>
+            <Image source={LEFT_GREY_ICON} style={styles.backIconImage} />
             <Text style={styles.backText}>Back to sign in</Text>
           </TouchableOpacity>
         </View>

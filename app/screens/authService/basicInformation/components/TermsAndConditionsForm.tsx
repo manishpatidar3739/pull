@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Animated, Image } from 'react-native';
 import GradientButton from '../../../../components/GradientButton';
+import { BACK_WHITE_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 interface TermsAndConditionsFormProps {
@@ -98,16 +99,17 @@ const TermsAndConditionsForm: React.FC<TermsAndConditionsFormProps> = ({
       {/* Navigation Buttons */}
       <View style={styles.buttonContainer}>
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
-          <Text style={styles.backIcon}>←</Text>
+          <Image source={BACK_WHITE_ICON} style={styles.backIconImage} />
         </TouchableOpacity>
 
         <View style={{ flex: 1, alignItems: 'flex-end' }}>
           <GradientButton
-            title="Accept & Continue →"
+            title="Accept & Continue"
             onPress={onAccept}
             style={{ width: '70%' }}
             loading={loading}
             disabled={!accepted || loading}
+            showArrow={true}
           />
         </View>
       </View>
