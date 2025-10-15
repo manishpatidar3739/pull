@@ -24,6 +24,7 @@ import FeedScreen from '../screens/appService/feed';
 import ExploreScreen from '../screens/appService/explore';
 import NotificationsScreen from '../screens/appService/notifications';
 import ProfileScreen from '../screens/appService/profile';
+import MyStatsScreen from '../screens/appService/myStats';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -77,6 +78,7 @@ const AppStackScreen = () => {
   return (
     <AppStack.Navigator screenOptions={{ headerShown: false }}>
       <AppStack.Screen component={TabStack} name="MainTabs" />
+      <AppStack.Screen component={MyStatsScreen} name="MyStats" />
     </AppStack.Navigator>
   );
 };

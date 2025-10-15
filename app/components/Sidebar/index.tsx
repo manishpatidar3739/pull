@@ -13,6 +13,7 @@ import {
   Animated,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 import { Fonts } from '../../theme/Fonts';
 import {
   SIDEBAR_SETTINGS_ICON,
@@ -37,6 +38,7 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
   const slideAnim = useRef(new Animated.Value(-320)).current;
+  const navigation = useNavigation();
 
   useEffect(() => {
     if (visible) {
@@ -58,7 +60,13 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
 
   const handleMenuPress = (item: string) => {
     console.log(`Menu item pressed: ${item}`);
-    // Add navigation or actions here
+    
+    if (item === 'My Stats') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('MyStats');
+    }
+    // Add navigation or actions for other items here
   };
 
   return (

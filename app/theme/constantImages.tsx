@@ -46,3 +46,11 @@ export const SIDEBAR_CLOSE_ICON = require('../assets/sidebar/closesidebar.png');
 // Notification Icons
 export const MENU_DOT_ICON = require('../assets/notification/menudot.png');
 
+// My Stats Icons
+export const TOTAL_VOTE_ICON = require('../assets/mystats/totalvote.png');
+export const PUBLIC_AGREEMENT_ICON = require('../assets/mystats/publicagreement.png');
+export const PUBLIC_DISAGREEMENT_ICON = require('../assets/mystats/publicdisagreement.png');
+export const TOTAL_SENDS_ICON = require('../assets/mystats/totalsends.png');
+export const TOTAL_FAVORITES_ICON = require('../assets/mystats/totalfavorites.png');
+export const TOTAL_COMMENTS_ICON = require('../assets/mystats/totalcomments.png');
+
