@@ -8,9 +8,14 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FeedView from './components/FeedView';
+import Sidebar from '../../../components/Sidebar';
+import { useAuth } from '../../../contexts/Auth';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const FeedScreen = () => {
+  const { signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('ForYou');
+  const [sidebarVisible, setSidebarVisible] = useState(false);
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -18,8 +23,21 @@ const FeedScreen = () => {
   };
 
   const handleMenuPress = () => {
-    console.log('Menu pressed');
-    // Add navigation or modal logic here
+    setSidebarVisible(true);
+  };
+
+  const handleCloseSidebar = () => {
+    setSidebarVisible(false);
+  };
+
+  const handleLogout = async () => {
+    try {
+      setSidebarVisible(false);
+      await signOut();
+      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+    } catch (error: any) {
+      showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
+    }
   };
 
   const handleSearchPress = () => {
@@ -32,7 +50,9 @@ const FeedScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       
       <LinearGradient
-        colors={['#012C5A', '#010815', '#0A1A09']}
+        colors={['#022D5B', '#01050E', '#0A1A09']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
@@ -45,6 +65,13 @@ const FeedScreen = () => {
           />
         </View>
       </LinearGradient>
+
+      {/* Sidebar */}
+      <Sidebar
+        visible={sidebarVisible}
+        onClose={handleCloseSidebar}
+        onLogout={handleLogout}
+      />
     </View>
   );
 };
@@ -52,7 +79,7 @@ const FeedScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0E2A42',
+    backgroundColor: '#022D5B',
   },
   gradient: {
     flex: 1,

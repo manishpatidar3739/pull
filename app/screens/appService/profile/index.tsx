@@ -1,15 +1,26 @@
-import React from 'react';
-import { SafeAreaView, StyleSheet, StatusBar, Platform, View } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import Sidebar from '../../../components/Sidebar';
 import ProfileView from './components/ProfileView';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const ProfileScreen = ({ navigation }: any) => {
   const { signOut } = useAuth();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+
+  const handleMenuPress = () => {
+    setSidebarVisible(true);
+  };
+
+  const handleCloseSidebar = () => {
+    setSidebarVisible(false);
+  };
 
   const handleLogout = async () => {
     try {
+      setSidebarVisible(false);
       await signOut();
       showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {
@@ -19,16 +30,29 @@ const ProfileScreen = ({ navigation }: any) => {
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
       <LinearGradient
-        colors={['#003565', '#000816', '#010916', '#091A09']}
-        locations={[0, 0.3, 0.6, 1]}
+        colors={['#022D5B', '#01050E', '#0A1A09']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar barStyle="light-content" backgroundColor="#003565" translucent />
-          <ProfileView onLogout={handleLogout} />
-        </SafeAreaView>
+        <View style={styles.safeArea}>
+          <ProfileView 
+            onMenuPress={handleMenuPress} 
+            onLogout={handleLogout} 
+          />
+        </View>
       </LinearGradient>
+
+      {/* Sidebar */}
+      <Sidebar
+        visible={sidebarVisible}
+        onClose={handleCloseSidebar}
+        onLogout={handleLogout}
+      />
     </View>
   );
 };
@@ -36,13 +60,13 @@ const ProfileScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#022D5B',
   },
   gradient: {
     flex: 1,
   },
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
 });
 

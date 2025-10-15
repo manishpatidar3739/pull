@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   headerGradient: {
   },
   headerBorder: {
-    height: 2,
+    height: 1,
     backgroundColor: '#3a4a5c',
   },
   statusBarSpacer: {

@@ -29,3 +29,20 @@ export const MENU_ICON = require('../assets/feed/menu.png');
 export const SEARCH_ICON = require('../assets/feed/search.png');
 export const BOTTOM_PLUS_ICON = require('../assets/feed/bottomplus.png');
 
+// Sidebar Icons
+export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');
+export const SIDEBAR_MYSTATS_ICON = require('../assets/sidebar/mystats.png');
+export const SIDEBAR_FAVOURITES_ICON = require('../assets/sidebar/favourites.png');
+export const SIDEBAR_PULLOFDAY_ICON = require('../assets/sidebar/pullofday.png');
+export const SIDEBAR_CONTACTUS_ICON = require('../assets/sidebar/contactus.png');
+export const SIDEBAR_HELPCENTRE_ICON = require('../assets/sidebar/helpcentre.png');
+export const SIDEBAR_REPORTISSUE_ICON = require('../assets/sidebar/reportissue.png');
+export const SIDEBAR_ABOUTPULL_ICON = require('../assets/sidebar/aboutpull.png');
+export const SIDEBAR_INVITEFRIENDS_ICON = require('../assets/sidebar/invitefriends.png');
+export const SIDEBAR_RATEAPP_ICON = require('../assets/sidebar/rateapp.png');
+export const SIDEBAR_LOGOUT_ICON = require('../assets/sidebar/logout.png');
+export const SIDEBAR_CLOSE_ICON = require('../assets/sidebar/closesidebar.png');
+
+// Notification Icons
+export const MENU_DOT_ICON = require('../assets/notification/menudot.png');
+

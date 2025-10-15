@@ -1,89 +1,48 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Fonts } from '../../../../theme/Fonts';
-import GradientButton from '../../../../components/GradientButton';
+import { View, Text, ScrollView, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { MENU_ICON } from '../../../../theme/constantImages';
+import { styles } from './styles';
 
 interface ProfileViewProps {
+  onMenuPress: () => void;
   onLogout: () => void;
 }
 
-const ProfileView: React.FC<ProfileViewProps> = ({ onLogout }) => {
+const ProfileView: React.FC<ProfileViewProps> = ({ onMenuPress, onLogout }) => {
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>U</Text>
-          </View>
+    <>
+      {/* Header with Gradient */}
+      <LinearGradient
+        colors={['#0E2A42', '#0E1928', '#0E1015']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.5, 1]}
+        style={styles.headerGradient}
+      >
+        {/* Status Bar Spacer */}
+        <View style={styles.statusBarSpacer} />
+        
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
+            <Image source={MENU_ICON} style={styles.menuIcon} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <View style={styles.headerSpacer} />
         </View>
-        <Text style={styles.title}>Profile</Text>
-        <Text style={styles.subtitle}>Manage your account</Text>
-      </View>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.logoutButton} onPress={onLogout}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      </LinearGradient>
+      
+      {/* Header Border */}
+      <View style={styles.headerBorder} />
+
+      {/* Content */}
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.content}>
+          <Text style={styles.subtitle}>Coming Soon</Text>
+        </View>
+      </ScrollView>
+    </>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarContainer: {
-    marginBottom: 24,
-  },
-  avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'transparent',
-    borderWidth: 3,
-    borderColor: '#ffffff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    color: '#ffffff',
-    fontSize: 48,
-    fontFamily: Fonts.medium,
-    fontWeight: '500',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '600',
-    color: '#ffffff',
-    marginBottom: 8,
-    fontFamily: Fonts.semiBold,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#9ca3af',
-    fontFamily: Fonts.regular,
-  },
-  buttonContainer: {
-    paddingBottom: 40,
-  },
-  logoutButton: {
-    backgroundColor: '#dc2626',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  logoutText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-  },
-});
 
 export default ProfileView;

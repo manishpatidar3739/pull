@@ -1,13 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Dimensions, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '../../../theme/colors';
 import { Fonts } from '../../../theme/Fonts';
 import { LOGO_ICON } from '../../../theme/constantImages';
+import { useAuth } from '../../../contexts/Auth';
 
 const { width, height } = Dimensions.get('window');
 
 const AlmostThereScreen = ({ navigation }: any) => {
+  const { signIn } = useAuth();
   const logoScale = useRef(new Animated.Value(0)).current;
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const titleOpacity = useRef(new Animated.Value(0)).current;
@@ -63,21 +66,30 @@ const AlmostThereScreen = ({ navigation }: any) => {
       }),
     ]).start();
 
-    // Navigate to app after 3 seconds
-    const timer = setTimeout(() => {
-      // This should trigger login/authentication flow
-      // For now, just stay on this screen or navigate back
-      // You'll need to update auth context to mark user as authenticated
-      console.log('Registration complete! Ready to navigate to app.');
+    // Navigate to Feed screen after 3 seconds
+    const timer = setTimeout(async () => {
+      try {
+        // Mark user as authenticated and navigate to Feed
+        const token = '@temp_registration_token'; // Generate or retrieve actual token
+        await AsyncStorage.setItem('userToken', token);
+        await signIn(token);
+        
+        console.log('Registration complete! Navigating to Feed...');
+        // Auth context will automatically handle navigation to Feed
+      } catch (error) {
+        console.error('Error completing registration:', error);
+      }
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [signIn]);
 
   return (
     <LinearGradient
-      colors={['#003565', '#000816', '#010916', '#091A09']}
-      locations={[0, 0.3, 0.6, 1]}
+      colors={['#022D5B', '#01050E', '#0A1A09']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      locations={[0, 0.5, 1]}
       style={styles.container}
     >
       <View style={styles.content}>

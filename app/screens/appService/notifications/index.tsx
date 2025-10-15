@@ -1,24 +1,69 @@
-import React from 'react';
-import { View, Text, StyleSheet, SafeAreaView, StatusBar, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Fonts } from '../../../theme/Fonts';
+import Sidebar from '../../../components/Sidebar';
+import NotificationsView from './components/NotificationsView';
+import { useAuth } from '../../../contexts/Auth';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const NotificationsScreen = () => {
+  const { signOut } = useAuth();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+
+  const handleMenuPress = () => {
+    setSidebarVisible(true);
+  };
+
+  const handleCloseSidebar = () => {
+    setSidebarVisible(false);
+  };
+
+  const handleLogout = async () => {
+    try {
+      setSidebarVisible(false);
+      await signOut();
+      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+    } catch (error: any) {
+      showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
+    }
+  };
+
+  const handleSearchPress = () => {
+    console.log('Search pressed');
+    // Add navigation to search screen here
+  };
+
+  const handleMenuDotPress = () => {
+    console.log('Menu dot pressed');
+    // Add filter/sort options here
+  };
+
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
       <LinearGradient
-        colors={['#003565', '#000816', '#010916', '#091A09']}
-        locations={[0, 0.3, 0.6, 1]}
+        colors={['#022D5B', '#01050E', '#0A1A09']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar barStyle="light-content" backgroundColor="#003565" translucent />
-          <View style={styles.content}>
-            <Text style={styles.title}>Notifications</Text>
-            <Text style={styles.subtitle}>Coming Soon</Text>
-          </View>
-        </SafeAreaView>
+        <View style={styles.safeArea}>
+          <NotificationsView 
+            onMenuPress={handleMenuPress}
+            onSearchPress={handleSearchPress}
+            onMenuDotPress={handleMenuDotPress}
+          />
+        </View>
       </LinearGradient>
+
+      {/* Sidebar */}
+      <Sidebar
+        visible={sidebarVisible}
+        onClose={handleCloseSidebar}
+        onLogout={handleLogout}
+      />
     </View>
   );
 };
@@ -26,30 +71,13 @@ const NotificationsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#022D5B',
   },
   gradient: {
     flex: 1,
   },
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    color: '#ffffff',
-    fontSize: 28,
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  subtitle: {
-    color: '#9ca3af',
-    fontSize: 16,
-    fontFamily: Fonts.regular,
   },
 });
 

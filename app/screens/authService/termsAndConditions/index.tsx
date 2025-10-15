@@ -38,8 +38,10 @@ const TermsAndConditionsScreen = ({ navigation, route }: any) => {
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={['#003565', '#000816', '#010916', '#091A09']}
-        locations={[0, 0.3, 0.6, 1]}
+        colors={['#022D5B', '#01050E', '#0A1A09']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
         <SafeAreaView style={styles.safeArea}>

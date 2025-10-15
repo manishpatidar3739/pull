@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
 import { colors } from '../../../../theme/colors';
 import { Fonts } from '../../../../theme/Fonts';
 import Button from '../../../../components/Button';
@@ -10,7 +10,7 @@ interface WelcomeComponentProps {
 
 const WelcomeComponent: React.FC<WelcomeComponentProps> = ({ onGetStarted }) => {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.title}>Welcome to Pull</Text>
         <Text style={styles.subtitle}>Your journey starts here</Text>
@@ -18,14 +18,13 @@ const WelcomeComponent: React.FC<WelcomeComponentProps> = ({ onGetStarted }) => 
       <View style={styles.buttonContainer}>
         <Button title="Get Started" onPress={onGetStarted} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.commonThemeColor,
     justifyContent: 'space-between',
     paddingHorizontal: 20,
   },
@@ -37,12 +36,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: Fonts.fontSize32,
     fontWeight: 'bold',
-    color: colors.blackColorCode,
+    color: '#FFFFFF',
     marginBottom: 10,
   },
   subtitle: {
     fontSize: Fonts.fontSize16,
-    color: colors.primaryTextColor,
+    color: '#B7C1CC',
     textAlign: 'center',
   },
   buttonContainer: {
