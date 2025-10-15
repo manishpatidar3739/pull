@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import DatePickerModal from '../../../../components/DatePickerModal';
 import { colors } from '../../../../theme/colors';
-import { ACCOUNT_ICON, CALENDAR_ICON, GENDER_ICON, BACK_WHITE_ICON } from '../../../../theme/constantImages';
+import { ACCOUNT_INFO_ICON, CALENDAR_ICON, GENDER_ICON, BACK_WHITE_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 
@@ -140,8 +140,8 @@ const BasicInformationForm: React.FC<BasicInformationFormProps> = ({
       <View style={styles.inputContainer}>
         <Text style={styles.label}>First Name</Text>
         <View style={[styles.inputWrapper, touched.firstName && errors.firstName && styles.inputError]}>
-          <Image 
-            source={ACCOUNT_ICON} 
+              <Image 
+                source={ACCOUNT_INFO_ICON}
             style={styles.inputIcon}
           />
           <TextInput
@@ -163,8 +163,8 @@ const BasicInformationForm: React.FC<BasicInformationFormProps> = ({
       <View style={styles.inputContainer}>
         <Text style={styles.label}>Last Name</Text>
         <View style={[styles.inputWrapper, touched.lastName && errors.lastName && styles.inputError]}>
-          <Image 
-            source={ACCOUNT_ICON} 
+              <Image 
+                source={ACCOUNT_INFO_ICON}
             style={styles.inputIcon}
           />
           <TextInput

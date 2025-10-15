@@ -1,86 +1,168 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { View, TouchableOpacity, Text, StyleSheet, Platform, Image } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../theme/Fonts';
+import { FEED_ICON, EXPLORE_ICON, NOTIFICATIONS_ICON, ACCOUNT_ICON, BOTTOM_PLUS_ICON } from '../theme/constantImages';
 
 const MyTabBar = ({ state, descriptors, navigation }: any) => {
   return (
-    <View style={styles.container}>
-      {state.routes.map((route: any, index: number) => {
-        const { options } = descriptors[route.key];
-        const label =
-          options.tabBarLabel !== undefined
-            ? options.tabBarLabel
-            : options.title !== undefined
-            ? options.title
-            : route.name;
+    <View style={styles.tabBarWrapper}>
+      {/* Center Plus Button - Positioned Above */}
+      <View style={styles.centerButtonContainer} pointerEvents="box-none">
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => {
+            console.log('Create new post');
+          }}
+        >
+          <Image source={BOTTOM_PLUS_ICON} style={styles.centerButtonImage} />
+        </TouchableOpacity>
+      </View>
 
-        const isFocused = state.index === index;
+      {/* Tab Bar with Gradient */}
+      <LinearGradient
+        colors={['#0a1929', '#000000']}
+        locations={[0, 1]}
+        style={styles.gradientContainer}
+      >
+        <View style={styles.container}>
+          {state.routes.map((route: any, index: number) => {
+            const isFocused = state.index === index;
 
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
+            // Don't render anything for Create tab
+            if (route.name === 'Create') {
+              return <View key={index} style={styles.emptySpace} />;
+            }
 
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name);
-          }
-        };
+            const onPress = () => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
 
-        const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
-        };
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name);
+              }
+            };
 
-        return (
-          <TouchableOpacity
-            key={index}
-            accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
-            testID={options.tabBarTestID}
-            onPress={onPress}
-            onLongPress={onLongPress}
-            style={styles.tabButton}
-          >
-            <Text style={[styles.tabText, isFocused && styles.tabTextActive]}>
-              {label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+            const getIcon = () => {
+              switch (route.name) {
+                case 'Feed':
+                  return FEED_ICON;
+                case 'Explore':
+                  return EXPLORE_ICON;
+                case 'Notifications':
+                  return NOTIFICATIONS_ICON;
+                case 'Profile':
+                  return ACCOUNT_ICON;
+                default:
+                  return null;
+              }
+            };
+
+            const getLabel = () => {
+              switch (route.name) {
+                case 'Feed':
+                  return 'Feed';
+                case 'Explore':
+                  return 'Explore';
+                case 'Notifications':
+                  return 'Notifications';
+                case 'Profile':
+                  return 'Profile';
+                default:
+                  return route.name;
+              }
+            };
+
+            const iconSource = getIcon();
+
+            return (
+              <TouchableOpacity
+                key={index}
+                accessibilityRole="button"
+                accessibilityState={isFocused ? { selected: true } : {}}
+                onPress={onPress}
+                style={styles.tabButton}
+              >
+                {iconSource && (
+                  <Image 
+                    source={iconSource} 
+                    style={[styles.icon, isFocused && styles.iconActive]} 
+                  />
+                )}
+                <Text style={[styles.label, isFocused && styles.labelActive]}>
+                  {getLabel()}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </LinearGradient>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  tabBarWrapper: {
+    position: 'relative',
+  },
+  centerButtonContainer: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 100,
+  },
+  centerButtonImage: {
+    width: 100,
+    height: 100,
+    resizeMode: 'contain',
+  },
+  gradientContainer: {
+    borderTopWidth: 1,
+    borderTopColor: '#364154',
+  },
   container: {
     flexDirection: 'row',
-    backgroundColor: colors.commonWhiteColor,
-    paddingVertical: 10,
-    paddingBottom: 20,
-    borderTopWidth: 1,
-    borderTopColor: colors.inputFieldBorderColor,
+    backgroundColor: 'transparent',
+    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    paddingTop: 5,
+    alignItems: 'center',
+  },
+  emptySpace: {
+    flex: 1,
   },
   tabButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
-  tabText: {
-    fontSize: Fonts.fontSize12,
-    color: colors.primaryTextColor,
+  icon: {
+    width: 24,
+    height: 24,
+    marginBottom: 4,
+    tintColor: '#E3E8EF',
   },
-  tabTextActive: {
-    color: colors.primaryButtonColor,
+  iconActive: {
+    tintColor: '#22c55e',
+  },
+  label: {
+    fontSize: 12,
+    color: '#E3E8EF',
     fontWeight: '600',
+    fontFamily: Fonts.medium,
+  },
+  labelActive: {
+    color: '#22c55e',
+    fontFamily: Fonts.medium,
+    fontWeight: '600',
+    fontSize: 12,
   },
 });
 
 export default MyTabBar;
-

@@ -20,13 +20,18 @@ import VerifyOTPScreen from '../screens/authService/verifyOTP';
 import ChangePasswordScreen from '../screens/authService/changePassword';
 
 // App Screens
-import HomeScreen from '../screens/appService/home';
+import FeedScreen from '../screens/appService/feed';
+import ExploreScreen from '../screens/appService/explore';
+import NotificationsScreen from '../screens/appService/notifications';
 import ProfileScreen from '../screens/appService/profile';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
 const AppStack: any = createStackNavigator();
 const Stack: any = createStackNavigator();
+
+// Dummy component for the center button
+const CreateScreen = () => null;
 
 // Tab Navigation
 const TabStack = () => {
@@ -38,7 +43,10 @@ const TabStack = () => {
       }}
       tabBar={(props: any) => <MyTabBar {...props} />}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Feed" component={FeedScreen} />
+      <Tab.Screen name="Explore" component={ExploreScreen} />
+      <Tab.Screen name="Create" component={CreateScreen} />
+      <Tab.Screen name="Notifications" component={NotificationsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
@@ -118,4 +126,3 @@ const Route = () => {
 };
 
 export default Route;
-

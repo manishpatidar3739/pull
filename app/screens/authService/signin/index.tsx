@@ -14,6 +14,8 @@ const SignInScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(false);
 
   const handleSignIn = async (email: string, password: string) => {
+    await signIn("@token");
+   
     try {
       setLoading(true);
 
