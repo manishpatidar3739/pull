@@ -24,8 +24,8 @@ export const styles = StyleSheet.create({
     backgroundColor: '#0a0f1a',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#1f2937',
+    borderWidth: 3,
+    borderColor: '#2563eb',
   },
   logoText: {
     fontSize: 60,
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     color: colors.greenAccent,
   },
   title: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '700',
     fontFamily: Fonts.bold,
     color: colors.commonWhiteColor,
@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 17,
+    fontSize: 15,
     fontFamily: Fonts.regular,
     color: '#9ca3af',
     textAlign: 'center',
@@ -68,17 +68,17 @@ export const styles = StyleSheet.create({
   dividerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 28,
+    marginVertical: 20,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#3d4f62',
+    backgroundColor: '#cbd5e1',
   },
   dividerText: {
-    color: '#7b8794',
+    color: '#677489',
     paddingHorizontal: 20,
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: Fonts.medium,
     fontWeight: '500',
   },
@@ -86,8 +86,8 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    color: '#9ca3af',
-    fontSize: 15,
+    color: '#8e9aaf',
+    fontSize: 13,
     fontFamily: Fonts.medium,
     marginBottom: 10,
     fontWeight: '500',
@@ -95,11 +95,11 @@ export const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#2c3e50',
+    backgroundColor: '#1B2438',
     borderRadius: 12,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#3d4f62',
+    borderColor: '#293346',
     height: 52,
   },
   inputIcon: {
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: colors.commonWhiteColor,
-    fontSize: 17,
+    fontSize: 14,
     fontFamily: Fonts.regular,
     backgroundColor: 'transparent',
   },
@@ -142,8 +142,8 @@ export const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   forgotPassword: {
-    color: '#84cc16',
-    fontSize: 14,
+    color: '#22c55e',
+    fontSize: 13,
     fontFamily: Fonts.medium,
     fontWeight: '500',
     textDecorationLine:'underline'
@@ -153,13 +153,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   signUpText: {
-    color: '#e5e7eb',
-    fontSize: 14,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontFamily: Fonts.regular,
   },
   signUpLink: {
-    color: '#84cc16',
-    fontSize: 14,
+    color: '#22c55e',
+    fontSize: 13,
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     textDecorationLine:'underline'

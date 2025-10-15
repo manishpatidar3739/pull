@@ -4,13 +4,20 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../contexts/Auth';
-import { navigationRef } from '../../rootNavigation';
+import { navigationRef } from '../../rootNavigation.ts';
 import { colors } from '../theme/colors';
 import MyTabBar from './tabBar';
 
 // Auth Screens
 import WelcomeScreen from '../screens/authService/welcomeScreen';
 import SignInScreen from '../screens/authService/signin';
+import SignUpScreen from '../screens/authService/signup';
+import OTPVerificationScreen from '../screens/authService/otpVerification';
+import BasicInformationScreen from '../screens/authService/basicInformation';
+import AlmostThereScreen from '../screens/authService/almostThere';
+import ResetPasswordScreen from '../screens/authService/resetPassword';
+import VerifyOTPScreen from '../screens/authService/verifyOTP';
+import ChangePasswordScreen from '../screens/authService/changePassword';
 
 // App Screens
 import HomeScreen from '../screens/appService/home';
@@ -42,9 +49,16 @@ const AuthStackScreen = () => {
   return (
     <AuthStack.Navigator 
       screenOptions={{ headerShown: false }}
-      initialRouteName="SignIn"
+      // initialRouteName="SignIn"
     >
       <AuthStack.Screen component={SignInScreen} name="SignIn" />
+      <AuthStack.Screen component={SignUpScreen} name="SignUp" />
+      <AuthStack.Screen component={ResetPasswordScreen} name="ResetPassword" />
+      <AuthStack.Screen component={VerifyOTPScreen} name="VerifyOTP" />
+      <AuthStack.Screen component={ChangePasswordScreen} name="ChangePassword" />
+      <AuthStack.Screen component={OTPVerificationScreen} name="OTPVerification" />
+      <AuthStack.Screen component={AlmostThereScreen} name="AlmostThere" />
+      <AuthStack.Screen component={BasicInformationScreen} name="BasicInformation" />
       <AuthStack.Screen component={WelcomeScreen} name="WelcomeScreen" />
     </AuthStack.Navigator>
   );
@@ -77,7 +91,7 @@ const Route = () => {
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle="dark-content"
+        barStyle="light-content"
       />
       {loading || isLoading ? (
         <View

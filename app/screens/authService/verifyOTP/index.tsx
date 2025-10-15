@@ -1,0 +1,206 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, TouchableOpacity, Text } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import VerifyOTPForm from './components/VerifyOTPForm';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+
+const VerifyOTPScreen = ({ navigation, route }: any) => {
+  const [loading, setLoading] = useState(false);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [timer, setTimer] = useState(0);
+  const [canResend, setCanResend] = useState(true);
+  const inputRefs = useRef<Array<any>>([]);
+  const timerRef = useRef<any>(null);
+  
+  // Get email and type from route params
+  const email = route?.params?.email || 'user@example.com';
+  const type = route?.params?.type || 'reset_password'; // 'reset_password' or 'signup'
+
+  useEffect(() => {
+    // Cleanup timer on unmount
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, []);
+
+  const startTimer = () => {
+    setTimer(60);
+    setCanResend(false);
+
+    timerRef.current = setInterval(() => {
+      setTimer((prevTimer) => {
+        if (prevTimer <= 1) {
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+          }
+          setCanResend(true);
+          return 0;
+        }
+        return prevTimer - 1;
+      });
+    }, 1000);
+  };
+
+  const handleOtpChange = (value: string, index: number) => {
+    // Only allow numbers
+    if (value && !/^\d+$/.test(value)) return;
+
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+
+    // Auto focus next input
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyPress = (e: any, index: number) => {
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const isOtpComplete = otp.every(digit => digit !== '');
+
+  const handleVerifyOTP = async () => {
+    const otpCode = otp.join('');
+    
+    try {
+      setLoading(true);
+
+      // Validate OTP
+      if (!otpCode || otpCode.length !== 6) {
+        showCustomAlertMessage('Validation Error', 'Please enter a valid 6-digit code', 'warning');
+        return;
+      }
+
+      // TODO: Implement API call for OTP verification
+      console.log('Verifying OTP:', otpCode, 'for email:', email, 'type:', type);
+
+      // Simulate API call
+      setTimeout(() => {
+        showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
+        
+        if (type === 'reset_password') {
+          // Navigate to change password screen
+          navigation.navigate('ChangePassword', { email });
+        } else {
+          // Navigate to basic information for signup
+          navigation.navigate('BasicInformation', { email });
+        }
+        
+        setLoading(false);
+      }, 1500);
+
+    } catch (error: any) {
+      console.error('OTP Verification Error:', error);
+      showCustomAlertMessage('Verification Failed', 'Invalid verification code. Please try again.', 'danger');
+      setLoading(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    if (!canResend || loading) return;
+
+    try {
+      setLoading(true);
+      
+      // TODO: Implement API call to resend OTP
+      console.log('Resending OTP to:', email);
+
+      // Simulate API call
+      setTimeout(() => {
+        showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
+        startTimer();
+        setLoading(false);
+      }, 1000);
+
+    } catch (error: any) {
+      console.error('Resend OTP Error:', error);
+      showCustomAlertMessage('Error', 'Failed to resend code. Please try again.', 'danger');
+      setLoading(false);
+    }
+  };
+
+  const handleChangeEmail = () => {
+    navigation.goBack();
+  };
+
+  const handleGoBack = () => {
+    navigation.goBack();
+  };
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#003565', '#000816', '#010916', '#091A09']}
+        locations={[0, 0.3, 0.6, 1]}
+        style={styles.gradient}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          {/* Back Button */}
+          <TouchableOpacity onPress={handleGoBack} style={styles.backButton}>
+            <Text style={styles.backIcon}>←</Text>
+          </TouchableOpacity>
+
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.keyboardView}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+          >
+            <VerifyOTPForm
+              email={email}
+              otp={otp}
+              inputRefs={inputRefs}
+              onOtpChange={handleOtpChange}
+              onKeyPress={handleKeyPress}
+              onVerify={handleVerifyOTP}
+              onResendCode={handleResendCode}
+              onChangeEmail={handleChangeEmail}
+              loading={loading}
+              canResend={canResend}
+              timer={timer}
+              isOtpComplete={isOtpComplete}
+            />
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  gradient: {
+    flex: 1,
+  },
+  safeArea: {
+    flex: 1,
+  },
+  backButton: {
+    position: 'absolute',
+    top: 60,
+    left: 24,
+    zIndex: 10,
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  backIcon: {
+    color: '#B7C1CC',
+    fontSize: 28,
+    fontWeight: '400',
+  },
+  keyboardView: {
+    flex: 1,
+  },
+});
+
+export default VerifyOTPScreen;
+

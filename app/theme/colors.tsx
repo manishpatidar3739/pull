@@ -18,8 +18,8 @@ export const colors = {
   dividerColor: '#374151', // Divider line color
   
   // Gradient Colors (Matching Screenshot)
-  gradientStart: '#3B82F6', // Blue gradient start
-  gradientMiddle: '#10B981', // Green middle
+  gradientStart: '#0B8DE9', // Blue gradient start
+  gradientMiddle: '#2BA4BA', // Green middle
   gradientEnd: '#84CC16', // Lime gradient end
   greenAccent: '#84CC16', // Green accent color for links
   

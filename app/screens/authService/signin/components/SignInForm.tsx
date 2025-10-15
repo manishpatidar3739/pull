@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
@@ -39,8 +39,14 @@ const SignInForm: React.FC<SignInFormProps> = ({
         onSignIn(values.email, values.password);
       }}
     >
-      {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-        <View style={styles.container}>
+      {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setTouched }) => (
+        <TouchableWithoutFeedback 
+          onPress={() => {
+            Keyboard.dismiss();
+            setTouched({});
+          }}
+        >
+          <View style={styles.container}>
           {/* Logo */}
           <View style={styles.logoContainer}>
             {LOGO_ICON ? (
@@ -121,6 +127,8 @@ const SignInForm: React.FC<SignInFormProps> = ({
                 onBlur={handleBlur('password')}
                 style={styles.input}
                 secureTextEntry
+                autoComplete="password"
+                textContentType="password"
               />
             </View>
             {touched.password && errors.password && (
@@ -149,6 +157,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
             </View>
           </View>
         </View>
+        </TouchableWithoutFeedback>
       )}
     </Formik>
   );

@@ -59,10 +59,10 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    fontSize: 19,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     fontFamily: Fonts.bold,
-    color: '#1a2332',
+    color: '#000000',
     letterSpacing: 0.3,
   },
 });
