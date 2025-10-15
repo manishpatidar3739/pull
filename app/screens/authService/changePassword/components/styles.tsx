@@ -83,5 +83,15 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     color: '#B7C1CC',
   },
+  eyeIconButton: {
+    padding: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  eyeIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#9ca3af',
+  },
 });
 

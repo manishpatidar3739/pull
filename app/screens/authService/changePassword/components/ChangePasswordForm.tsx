@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
-import { LOCK_ICON, LEFT_GREY_ICON } from '../../../../theme/constantImages';
+import { LOCK_ICON, LEFT_GREY_ICON, SHOW_PASSWORD_ICON, HIDE_PASSWORD_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 
@@ -31,6 +31,9 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
   onBackToSignIn,
   loading = false,
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const initialValues = {
     password: '',
     confirmPassword: '',
@@ -61,11 +64,20 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
                 onChangeText={handleChange('password')}
                 onBlur={handleBlur('password')}
                 style={styles.input}
-                secureTextEntry
+                secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoComplete="new-password"
                 textContentType="newPassword"
               />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIconButton}
+              >
+                <Image
+                  source={showPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
             </View>
             {touched.password && errors.password && (
               <Text style={styles.errorText}>{errors.password}</Text>
@@ -87,11 +99,20 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
                 onChangeText={handleChange('confirmPassword')}
                 onBlur={handleBlur('confirmPassword')}
                 style={styles.input}
-                secureTextEntry
+                secureTextEntry={!showConfirmPassword}
                 autoCapitalize="none"
                 autoComplete="new-password"
                 textContentType="newPassword"
               />
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={styles.eyeIconButton}
+              >
+                <Image
+                  source={showConfirmPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
             </View>
             {touched.confirmPassword && errors.confirmPassword && (
               <Text style={styles.errorText}>{errors.confirmPassword}</Text>
@@ -119,4 +140,3 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
 };
 
 export default ChangePasswordForm;
-

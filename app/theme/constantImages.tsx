@@ -16,3 +16,7 @@ export const BACK_GREY_ICON = require('../assets/login/backgrey.png');
 export const LEFT_GREY_ICON = require('../assets/login/leftgrey.png');
 export const RIGHT_ARROW_ICON = require('../assets/login/rightarrow.png');
 
+// Password Visibility Icons
+export const SHOW_PASSWORD_ICON = require('../assets/login/show.png');
+export const HIDE_PASSWORD_ICON = require('../assets/login/hide.png');
+

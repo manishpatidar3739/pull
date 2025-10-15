@@ -68,6 +68,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#293346',
     height: 52,
+    overflow: 'hidden',
   },
   inputIcon: {
     fontSize: 22,
@@ -81,10 +82,13 @@ export const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: colors.commonWhiteColor,
+    color: '#FFFFFF',
     fontSize: 14,
     fontFamily: Fonts.regular,
-    backgroundColor: 'transparent',
+    backgroundColor: '#1B2438',
+    paddingVertical: 0,
+    height: '100%',
+    zIndex: 10,
   },
   inputError: {
     borderColor: '#ef4444',
@@ -123,6 +127,16 @@ export const styles = StyleSheet.create({
     color: '#B7C1CC',
     fontSize: 14,
     fontFamily: Fonts.regular,
+  },
+  eyeIconButton: {
+    padding: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  eyeIcon: {
+    width: 20,
+    height: 20,
+    tintColor: '#9ca3af',
   },
 });
 

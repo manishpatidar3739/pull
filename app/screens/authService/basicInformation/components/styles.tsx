@@ -164,8 +164,7 @@ export const styles = StyleSheet.create({
     tintColor: '#FFFFFF',
   },
   nextButton: {
-    // flex: 1,
-    width:120
+    flex: 1,
   },
   inputError: {
     borderColor: '#ef4444',

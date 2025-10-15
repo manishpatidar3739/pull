@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
 import SocialButton from '../../../../components/SocialButton';
 import GradientButton from '../../../../components/GradientButton';
-import { LOGO_ICON, EMAIL_ICON, LOCK_ICON } from '../../../../theme/constantImages';
+import { LOGO_ICON, EMAIL_ICON, LOCK_ICON, SHOW_PASSWORD_ICON, HIDE_PASSWORD_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 interface SignInFormProps {
@@ -30,6 +30,7 @@ const SignInForm: React.FC<SignInFormProps> = ({
   onGoogleSignIn,
   loading = false,
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <Formik
@@ -126,10 +127,22 @@ const SignInForm: React.FC<SignInFormProps> = ({
                 onChangeText={handleChange('password')}
                 onBlur={handleBlur('password')}
                 style={styles.input}
-                secureTextEntry
-                autoComplete="password"
-                textContentType="password"
+                secureTextEntry={!showPassword}
+                autoComplete="off"
+                textContentType="none"
+                importantForAutofill="no"
+                autoCorrect={false}
+                spellCheck={false}
               />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIconButton}
+              >
+                <Image
+                  source={showPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
             </View>
             {touched.password && errors.password && (
               <Text style={styles.errorText}>{errors.password}</Text>
@@ -164,4 +177,3 @@ const SignInForm: React.FC<SignInFormProps> = ({
 };
 
 export default SignInForm;
-

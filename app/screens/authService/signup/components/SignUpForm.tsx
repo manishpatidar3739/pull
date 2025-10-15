@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
 import GradientButton from '../../../../components/GradientButton';
-import { LOGO_ICON, EMAIL_ICON, LOCK_ICON, LEFT_GREY_ICON } from '../../../../theme/constantImages';
+import { LOGO_ICON, EMAIL_ICON, LOCK_ICON, LEFT_GREY_ICON, SHOW_PASSWORD_ICON, HIDE_PASSWORD_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 interface SignUpFormProps {
@@ -31,6 +31,8 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
   onBackToSignIn,
   loading = false,
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
     <Formik
@@ -82,8 +84,8 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                autoComplete="email"
-                textContentType="emailAddress"
+                autoComplete="off"
+                textContentType="none"
               />
             </View>
             {touched.email && errors.email && (
@@ -107,10 +109,22 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
                 onChangeText={handleChange('password')}
                 onBlur={handleBlur('password')}
                 style={styles.input}
-                secureTextEntry
-                autoComplete="new-password"
-                textContentType="newPassword"
+                secureTextEntry={showPassword}
+                autoComplete="off"
+                textContentType="none"
+                importantForAutofill="no"
+                autoCorrect={false}
+                spellCheck={false}
               />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeIconButton}
+              >
+                <Image
+                  source={!showPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
             </View>
             {touched.password && errors.password && (
               <Text style={styles.errorText}>{errors.password}</Text>
@@ -127,16 +141,28 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
                 <Text style={styles.inputIcon}>🔒</Text>
               )}
               <TextInput
-                placeholder="Enter Password"
+                placeholder="Confirm Password"
                 placeholderTextColor={colors.placeholderText}
                 value={values.confirmPassword}
                 onChangeText={handleChange('confirmPassword')}
                 onBlur={handleBlur('confirmPassword')}
                 style={styles.input}
-                secureTextEntry
-                autoComplete="new-password"
-                textContentType="newPassword"
+                secureTextEntry={showConfirmPassword}
+                autoComplete="off"
+                textContentType="none"
+                importantForAutofill="no"
+                autoCorrect={false}
+                spellCheck={false}
               />
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={styles.eyeIconButton}
+              >
+                <Image
+                  source={!showConfirmPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                  style={styles.eyeIcon}
+                />
+              </TouchableOpacity>
             </View>
             {touched.confirmPassword && errors.confirmPassword && (
               <Text style={styles.errorText}>{errors.confirmPassword}</Text>
@@ -164,5 +190,4 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
 };
 
 export default SignUpForm;
-
 
