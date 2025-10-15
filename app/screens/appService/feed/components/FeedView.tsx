@@ -6,7 +6,10 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  Platform,
+  StatusBar,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../../../../theme/Fonts';
 import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 
@@ -25,57 +28,71 @@ const FeedView: React.FC<FeedViewProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
-          <Image source={MENU_ICON} style={styles.menuIcon} />
-        </TouchableOpacity>
+      {/* Header with Gradient */}
+      <LinearGradient
+        colors={['#0E2A42', '#0E1928', '#0E1015']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.5, 1]}
+        style={styles.headerGradient}
+      >
+        {/* Status Bar Spacer */}
+        <View style={styles.statusBarSpacer} />
         
-        <View style={styles.tabsContainer}>
-          <TouchableOpacity 
-            style={styles.tab}
-            onPress={() => onTabChange('Message')}
-          >
-            <Text style={[
-              styles.tabText, 
-              activeTab === 'Message' && styles.tabTextActive
-            ]}>
-              Message
-            </Text>
-            {activeTab === 'Message' && <View style={styles.activeIndicator} />}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
+            <Image source={MENU_ICON} style={styles.menuIcon} />
           </TouchableOpacity>
           
-          <TouchableOpacity 
-            style={[styles.tab, activeTab === 'ForYou' && styles.tabActive]}
-            onPress={() => onTabChange('ForYou')}
-          >
-            <Text style={[
-              styles.tabText, 
-              activeTab === 'ForYou' && styles.tabTextActive
-            ]}>
-              For You
-            </Text>
-            {activeTab === 'ForYou' && <View style={styles.activeIndicator} />}
-          </TouchableOpacity>
+          <View style={styles.tabsContainer}>
+            <TouchableOpacity 
+              style={styles.tab}
+              onPress={() => onTabChange('Message')}
+            >
+              <Text style={[
+                styles.tabText, 
+                activeTab === 'Message' && styles.tabTextActive
+              ]}>
+                Message
+              </Text>
+              {activeTab === 'Message' && <View style={styles.activeIndicator} />}
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={[styles.tab, activeTab === 'ForYou' && styles.tabActive]}
+              onPress={() => onTabChange('ForYou')}
+            >
+              <Text style={[
+                styles.tabText, 
+                activeTab === 'ForYou' && styles.tabTextActive
+              ]}>
+                For You
+              </Text>
+              {activeTab === 'ForYou' && <View style={styles.activeIndicator} />}
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.tab}
+              onPress={() => onTabChange('Friends')}
+            >
+              <Text style={[
+                styles.tabText, 
+                activeTab === 'Friends' && styles.tabTextActive
+              ]}>
+                Friends
+              </Text>
+              {activeTab === 'Friends' && <View style={styles.activeIndicator} />}
+            </TouchableOpacity>
+          </View>
           
-          <TouchableOpacity 
-            style={styles.tab}
-            onPress={() => onTabChange('Friends')}
-          >
-            <Text style={[
-              styles.tabText, 
-              activeTab === 'Friends' && styles.tabTextActive
-            ]}>
-              Friends
-            </Text>
-            {activeTab === 'Friends' && <View style={styles.activeIndicator} />}
+          <TouchableOpacity style={styles.searchButton} onPress={onSearchPress}>
+            <Image source={SEARCH_ICON} style={styles.searchIcon} />
           </TouchableOpacity>
         </View>
-        
-        <TouchableOpacity style={styles.searchButton} onPress={onSearchPress}>
-          <Image source={SEARCH_ICON} style={styles.searchIcon} />
-        </TouchableOpacity>
-      </View>
+      </LinearGradient>
+      
+      {/* Header Border */}
+      <View style={styles.headerBorder} />
 
       {/* Content Area */}
       <ScrollView 
@@ -95,14 +112,22 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  headerGradient: {
+  },
+  headerBorder: {
+    height: 2,
+    backgroundColor: '#3a4a5c',
+  },
+  statusBarSpacer: {
+    height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'transparent',
   },
   menuButton: {
     padding: 8,
@@ -126,6 +151,7 @@ const styles = StyleSheet.create({
   tab: {
     paddingVertical: 8,
     paddingHorizontal: 4,
+    paddingBottom: 10,
     position: 'relative',
   },
   tabActive: {
@@ -133,12 +159,12 @@ const styles = StyleSheet.create({
   },
   activeIndicator: {
     position: 'absolute',
-    bottom: 0,
+    bottom: -13,
     left: 0,
     right: 0,
     height: 2,
     backgroundColor: '#22c55e',
-    borderRadius: 2,
+    borderRadius: 0,
   },
   tabText: {
     color: '#9ca3af',

@@ -29,20 +29,21 @@ const FeedScreen = () => {
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
       <LinearGradient
-        colors={['#003565', '#000816', '#010916', '#091A09']}
-        locations={[0, 0.3, 0.6, 1]}
+        colors={['#012C5A', '#010815', '#0A1A09']}
+        locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar barStyle="light-content" backgroundColor="#003565" translucent />
+        <View style={styles.safeArea}>
           <FeedView
             activeTab={activeTab}
             onTabChange={handleTabChange}
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
           />
-        </SafeAreaView>
+        </View>
       </LinearGradient>
     </View>
   );
@@ -51,13 +52,13 @@ const FeedScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0E2A42',
   },
   gradient: {
     flex: 1,
   },
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
 });
 

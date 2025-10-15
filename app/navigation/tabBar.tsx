@@ -21,8 +21,10 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
 
       {/* Tab Bar with Gradient */}
       <LinearGradient
-        colors={['#0a1929', '#000000']}
-        locations={[0, 1]}
+        colors={['#0A0C0F', '#091909']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.5, 1]}
         style={styles.gradientContainer}
       >
         <View style={styles.container}>
