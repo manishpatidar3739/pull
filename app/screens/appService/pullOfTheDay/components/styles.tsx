@@ -41,8 +41,18 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     marginHorizontal: scale(16),
   },
-  placeholder: {
+  filterButton: {
+    padding: scale(8),
     width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  filterIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#B7C1CC',
+    resizeMode: 'contain',
   },
   headerBorder: {
     height: 1,

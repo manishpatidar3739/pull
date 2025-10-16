@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { BACK_GREY_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, FILTER_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles.tsx';
 
 interface PullItem {
@@ -34,6 +34,7 @@ interface PullOfTheDayViewProps {
   isLoading: boolean;
   isRefreshing: boolean;
   onBack: () => void;
+  onFilterPress: () => void;
   onRefresh: () => void;
   onToggleFavorite: (id: string) => void;
   onCardPress: (item: PullItem) => void;
@@ -45,6 +46,7 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
   isLoading,
   isRefreshing,
   onBack,
+  onFilterPress,
   onRefresh,
   onToggleFavorite,
   onCardPress,
@@ -151,7 +153,9 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Pull of the day</Text>
-          <View style={styles.placeholder} />
+          <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
+            <Image source={FILTER_ICON} style={styles.filterIcon} />
+          </TouchableOpacity>
         </View>
       </LinearGradient>
       

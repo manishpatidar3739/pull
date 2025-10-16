@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import PullOfTheDayView from './components/PullOfTheDayView';
+import FilterModal from '../../../components/FilterModal';
 
 interface PullItem {
   id: string;
@@ -21,6 +22,9 @@ interface PullSection {
 const PullOfTheDayScreen = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
   const [pullSections, setPullSections] = useState<PullSection[]>([
     {
       title: 'SEPTEMBER 2025',
@@ -151,6 +155,38 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
     navigation.goBack();
   };
 
+  const handleFilterPress = () => {
+    setFilterModalVisible(true);
+  };
+
+  const handleCloseFilter = () => {
+    setFilterModalVisible(false);
+  };
+
+  const handleClearAll = () => {
+    setSelectedCategories([]);
+  };
+
+  const handleApplyFilter = () => {
+    // Apply filter logic here
+    console.log('Applying filters:', selectedCategories);
+    setFilterModalVisible(false);
+  };
+
+  const handleFilterTabPress = (tab: 'sort' | 'dateRange' | 'categories') => {
+    setActiveFilterTab(tab);
+  };
+
+  const handleCategoryToggle = (category: string) => {
+    setSelectedCategories((prev) => {
+      if (prev.includes(category)) {
+        return prev.filter((c) => c !== category);
+      } else {
+        return [...prev, category];
+      }
+    });
+  };
+
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
@@ -205,6 +241,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onBack={handleBack}
+            onFilterPress={handleFilterPress}
             onRefresh={handleRefresh}
             onToggleFavorite={handleToggleFavorite}
             onCardPress={handleCardPress}
@@ -212,6 +249,18 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
           />
         </View>
       </LinearGradient>
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={filterModalVisible}
+        activeTab={activeFilterTab}
+        selectedCategories={selectedCategories}
+        onClose={handleCloseFilter}
+        onClearAll={handleClearAll}
+        onApply={handleApplyFilter}
+        onTabPress={handleFilterTabPress}
+        onCategoryToggle={handleCategoryToggle}
+      />
     </View>
   );
 };

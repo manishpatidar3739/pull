@@ -1,6 +1,7 @@
 import { StyleSheet, Platform } from 'react-native';
 import { colors } from '../../../../theme/colors';
 import { Fonts } from '../../../../theme/Fonts';
+import { moderateScale } from '../../../../utils/scale';
 
 export const styles = StyleSheet.create({
   container: {
@@ -88,9 +89,9 @@ export const styles = StyleSheet.create({
     color: '#9ca3af',
   },
   dropdownIcon: {
-    color: '#9ca3af',
-    fontSize: 12,
-    marginLeft: 8,
+    width: moderateScale(10),
+    height: moderateScale(10),
+    tintColor: '#6B7280',
   },
   helperText: {
     color: '#6b7280',

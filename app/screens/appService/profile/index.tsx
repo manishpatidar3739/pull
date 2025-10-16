@@ -1,14 +1,120 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import Sidebar from '../../../components/Sidebar';
 import ProfileView from './components/ProfileView';
+import Sidebar from '../../../components/Sidebar';
+import FilterModal from '../../../components/FilterModal';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { 
+  SEARCH_ICON,
+  PROFILE_COPYLINK_ICON,
+  PROFILE_SHARETO_ICON,
+  PROFILE_WHATSAPP_ICON,
+  PROFILE_INSTAGRAM_ICON,
+} from '../../../theme/constantImages';
+import { shareModalStyles } from './components/shareModalStyles';
+import { Fonts } from '../../../theme/Fonts';
+import { moderateScale, verticalScale, scale } from '../../../utils/scale';
+
+interface PullItem {
+  id: string;
+  timestamp: string;
+  question: string;
+  votes: number;
+  comments: number;
+  category: string;
+  isFavorite: boolean;
+}
+
+interface UserStats {
+  pullsCreated: number;
+  followers: string;
+  votesReceived: string;
+}
+
+interface UserProfile {
+  username: string;
+  fullName: string;
+  avatar: string;
+}
+
+interface Contact {
+  id: string;
+  name: string;
+  avatar: string;
+}
 
 const ProfileScreen = ({ navigation }: any) => {
   const { signOut } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [shareModalVisible, setShareModalVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
+  
+  const [userProfile] = useState<UserProfile>({
+    username: 'Alexchen12',
+    fullName: 'Alex Chen',
+    avatar: 'AC',
+  });
+
+  const [userStats] = useState<UserStats>({
+    pullsCreated: 5,
+    followers: '2K+',
+    votesReceived: '20K+',
+  });
+
+  const [userPulls, setUserPulls] = useState<PullItem[]>([
+    {
+      id: '1',
+      timestamp: 'Today | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '2',
+      timestamp: '23 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '3',
+      timestamp: '22 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '4',
+      timestamp: '21 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '5',
+      timestamp: '20 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+  ]);
 
   const handleMenuPress = () => {
     setSidebarVisible(true);
@@ -28,6 +134,258 @@ const ProfileScreen = ({ navigation }: any) => {
     }
   };
 
+  const handleEditProfile = () => {
+    // @ts-ignore
+    navigation.navigate('EditProfile');
+  };
+
+  const handleShareProfile = () => {
+    setShareModalVisible(true);
+  };
+
+  const handleCloseShareModal = () => {
+    setShareModalVisible(false);
+    setSearchQuery('');
+  };
+
+  const handleCopyLink = () => {
+    console.log('Copy Link');
+    // Implement copy link functionality
+    showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
+  };
+
+  const handleShareTo = () => {
+    console.log('Share to');
+    // Implement native share
+  };
+
+  const handleWhatsApp = () => {
+    console.log('WhatsApp');
+    // Implement WhatsApp share
+  };
+
+  const handleInstagram = () => {
+    console.log('Instagram');
+    // Implement Instagram share
+  };
+
+  const handleCopy = () => {
+    console.log('Copy');
+    // Implement copy functionality
+    showCustomAlertMessage('Success', 'Profile link copied', 'success');
+  };
+
+  const handleFilterPress = () => {
+    setFilterModalVisible(true);
+  };
+
+  const handleCloseFilter = () => {
+    setFilterModalVisible(false);
+  };
+
+  const handleClearAll = () => {
+    setSelectedCategories([]);
+  };
+
+  const handleApplyFilter = () => {
+    // Apply filter logic here
+    console.log('Applying filters:', selectedCategories);
+    setFilterModalVisible(false);
+  };
+
+  const handleFilterTabPress = (tab: 'sort' | 'dateRange' | 'categories') => {
+    setActiveFilterTab(tab);
+  };
+
+  const handleCategoryToggle = (category: string) => {
+    setSelectedCategories((prev) => {
+      if (prev.includes(category)) {
+        return prev.filter((c) => c !== category);
+      } else {
+        return [...prev, category];
+      }
+    });
+  };
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      // Simulate API call
+      await new Promise<void>((resolve) => {
+        setTimeout(() => resolve(), 1500);
+      });
+    } catch (error) {
+      console.error('Refresh error:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  const handleToggleFavorite = useCallback((id: string) => {
+    setUserPulls((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
+      )
+    );
+  }, []);
+
+  const handleCardPress = useCallback((item: PullItem) => {
+    console.log('Card pressed:', item.id);
+    // Navigate to poll details
+  }, []);
+
+  // Sample Contacts Data
+  const contacts: Contact[] = [
+    { id: '1', name: 'Jhon Edwert', avatar: '' },
+    { id: '2', name: 'Jhon Edwert', avatar: '' },
+    { id: '3', name: 'Jhon Edwert', avatar: '' },
+    { id: '4', name: 'Jhon Edwert', avatar: '' },
+    { id: '5', name: 'Jhon Edwert', avatar: '' },
+    { id: '6', name: 'Jhon Edwert', avatar: '' },
+    { id: '7', name: 'Jhon Edwert', avatar: '' },
+    { id: '8', name: 'Jhon Edwert', avatar: '' },
+    { id: '9', name: 'Jhon Edwert', avatar: '' },
+    { id: '10', name: 'Jhon Edwert', avatar: '' },
+    { id: '11', name: 'Jhon Edwert', avatar: '' },
+    { id: '12', name: 'Jhon Edwert', avatar: '' },
+  ];
+
+  const filteredContacts = contacts.filter((contact) =>
+    contact.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Share Modal Render Functions
+  const renderContactItem = ({ item }: { item: Contact }) => {
+    return (
+      <TouchableOpacity style={shareModalStyles.contactItem} activeOpacity={0.7}>
+        <View style={shareModalStyles.contactAvatar}>
+          <Text style={{ color: '#ffffff', fontSize: moderateScale(20), fontFamily: Fonts.semiBold }}>
+            {item.name.substring(0, 2).toUpperCase()}
+          </Text>
+        </View>
+        <Text style={shareModalStyles.contactName} numberOfLines={1}>
+          {item.name}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
+  const renderShareModal = () => {
+    return (
+      <Modal
+        visible={shareModalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={handleCloseShareModal}
+      >
+        <TouchableOpacity
+          style={shareModalStyles.modalOverlay}
+          activeOpacity={1}
+          onPress={handleCloseShareModal}
+        >
+          <TouchableOpacity
+            style={shareModalStyles.modalContainer}
+            activeOpacity={1}
+            onPress={(e) => e.stopPropagation()}
+          >
+            {/* Search Bar */}
+            <View style={shareModalStyles.searchContainer}>
+              <View style={shareModalStyles.searchBar}>
+                <Image source={SEARCH_ICON} style={shareModalStyles.searchIcon} />
+                <TextInput
+                  style={shareModalStyles.searchInput}
+                  placeholder="Search"
+                  placeholderTextColor="#677489"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                />
+              </View>
+            </View>
+
+            <View style={shareModalStyles.divider} />
+
+            {/* Contacts Grid */}
+            <FlatList
+              data={filteredContacts}
+              renderItem={renderContactItem}
+              keyExtractor={(item) => item.id}
+              numColumns={3}
+              style={shareModalStyles.contactsContainer}
+              contentContainerStyle={shareModalStyles.contactsGrid}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={shareModalStyles.emptyContainer}>
+                  <Text style={shareModalStyles.emptyText}>No contacts found</Text>
+                </View>
+              }
+            />
+
+            <View style={shareModalStyles.divider} />
+
+            {/* Action Buttons */}
+            <View style={shareModalStyles.actionsContainer}>
+              <TouchableOpacity
+                style={shareModalStyles.actionItem}
+                onPress={handleCopyLink}
+                activeOpacity={0.7}
+              >
+                <View style={[shareModalStyles.actionButton]}>
+                  <Image source={PROFILE_COPYLINK_ICON} style={shareModalStyles.actionIcon} />
+                </View>
+                <Text style={shareModalStyles.actionLabel}>Copy Link</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={shareModalStyles.actionItem}
+                onPress={handleShareTo}
+                activeOpacity={0.7}
+              >
+                <View style={[shareModalStyles.actionButton]}>
+                  <Image source={PROFILE_SHARETO_ICON} style={shareModalStyles.actionIcon} />
+                </View>
+                <Text style={shareModalStyles.actionLabel}>Share to...</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={shareModalStyles.actionItem}
+                onPress={handleWhatsApp}
+                activeOpacity={0.7}
+              >
+                <View style={[shareModalStyles.actionButton]}>
+                  <Image source={PROFILE_WHATSAPP_ICON} style={shareModalStyles.actionIcon} />
+                </View>
+                <Text style={shareModalStyles.actionLabel}>WhatsApp</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={shareModalStyles.actionItem}
+                onPress={handleInstagram}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[shareModalStyles.actionButton]}>
+                  <Image source={PROFILE_INSTAGRAM_ICON} style={shareModalStyles.actionIcon} />
+                </View>
+                <Text style={shareModalStyles.actionLabel}>Instagram</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={shareModalStyles.actionItem}
+                onPress={handleCopy}
+                activeOpacity={0.7}
+              >
+                <View style={[shareModalStyles.actionButton]}>
+                  <Image source={PROFILE_COPYLINK_ICON} style={shareModalStyles.actionIcon} />
+                </View>
+                <Text style={shareModalStyles.actionLabel}>Copy</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -40,9 +398,19 @@ const ProfileScreen = ({ navigation }: any) => {
         style={styles.gradient}
       >
         <View style={styles.safeArea}>
-          <ProfileView 
-            onMenuPress={handleMenuPress} 
-            onLogout={handleLogout} 
+          <ProfileView
+            userProfile={userProfile}
+            userStats={userStats}
+            userPulls={userPulls}
+            isLoading={isLoading}
+            isRefreshing={isRefreshing}
+            onMenuPress={handleMenuPress}
+            onEditProfile={handleEditProfile}
+            onShareProfile={handleShareProfile}
+            onFilterPress={handleFilterPress}
+            onRefresh={handleRefresh}
+            onToggleFavorite={handleToggleFavorite}
+            onCardPress={handleCardPress}
           />
         </View>
       </LinearGradient>
@@ -53,6 +421,21 @@ const ProfileScreen = ({ navigation }: any) => {
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
       />
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={filterModalVisible}
+        activeTab={activeFilterTab}
+        selectedCategories={selectedCategories}
+        onClose={handleCloseFilter}
+        onClearAll={handleClearAll}
+        onApply={handleApplyFilter}
+        onTabPress={handleFilterTabPress}
+        onCategoryToggle={handleCategoryToggle}
+      />
+
+      {/* Share Modal */}
+      {renderShareModal()}
     </View>
   );
 };

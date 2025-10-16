@@ -49,7 +49,7 @@ const CustomToggle: React.FC<CustomToggleProps> = ({ value, onToggle }) => {
     outputRange: [2, 20],
   });
 
-  const backgroundColor = value ? '#84CC16' : '#9ca3af';
+  const backgroundColor = value ? '#3CBD53' : '#9ca3af';
 
   return (
     <TouchableOpacity

@@ -35,6 +35,8 @@ import ChangeEmailScreen from '../screens/appService/changeEmail';
 import VerifyEmailScreen from '../screens/appService/verifyEmail';
 import FavoritesScreen from '../screens/appService/favorites';
 import PullOfTheDayScreen from '../screens/appService/pullOfTheDay';
+import EditProfileScreen from '../screens/appService/editProfile';
+import OtherUserProfileScreen from '../screens/appService/otherUserProfile/index.tsx';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -98,7 +100,9 @@ const AppStackScreen = () => {
       <AppStack.Screen component={ChangeEmailScreen} name="ChangeEmail" />
       <AppStack.Screen component={VerifyEmailScreen} name="VerifyEmail" />
       <AppStack.Screen component={FavoritesScreen} name="Favorites" />
+      <AppStack.Screen component={OtherUserProfileScreen} name="OtherUserPofile" />
       <AppStack.Screen component={PullOfTheDayScreen} name="PullOfTheDay" />
+      <AppStack.Screen component={EditProfileScreen} name="EditProfile" />
     </AppStack.Navigator>
   );
 };

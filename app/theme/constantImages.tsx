@@ -73,3 +73,12 @@ export const SETTINGS_RIGHT_ARROW_ICON = require('../assets/setting/Vector.png')
 // Favorites Icons
 export const STAR_FILLED_ICON = require('../assets/favorites/heart.png');
 export const STAR_UNFILLED_ICON = require('../assets/favorites/unheart.png');
+export const FILTER_ICON = require('../assets/favorites/filter.png');
+
+// Profile Share Icons
+export const PROFILE_COPYLINK_ICON = require('../assets/profile/copylink.png');
+export const PROFILE_SHARETO_ICON = require('../assets/profile/shareto.png');
+export const PROFILE_WHATSAPP_ICON = require('../assets/profile/whatsapp.png');
+export const PROFILE_INSTAGRAM_ICON = require('../assets/profile/instagram.png');
+export const PROFILE_CAMERA_ICON = require('../assets/profile/camera.png');
+export const PROFILE_DISTANCE_ICON = require('../assets/profile/distance.png');

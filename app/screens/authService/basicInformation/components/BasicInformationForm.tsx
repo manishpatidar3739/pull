@@ -4,7 +4,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import DatePickerModal from '../../../../components/DatePickerModal';
 import { colors } from '../../../../theme/colors';
-import { ACCOUNT_INFO_ICON, CALENDAR_ICON, GENDER_ICON, BACK_WHITE_ICON } from '../../../../theme/constantImages';
+import { ACCOUNT_INFO_ICON, CALENDAR_ICON, GENDER_ICON, BACK_WHITE_ICON, DROPDOWN_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 
@@ -236,7 +236,7 @@ const BasicInformationForm: React.FC<BasicInformationFormProps> = ({
           <Text style={[styles.input, values.gender ? styles.selectedText : styles.placeholderText]}>
             {values.gender || 'Select Gender'}
           </Text>
-          <Text style={styles.dropdownIcon}>▼</Text>
+          <Image source={DROPDOWN_ICON} style={styles.dropdownIcon} />
         </TouchableOpacity>
         {touched.gender && errors.gender && (
           <Text style={styles.errorText}>{errors.gender}</Text>
