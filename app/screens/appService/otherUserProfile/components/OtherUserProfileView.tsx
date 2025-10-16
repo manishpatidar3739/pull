@@ -54,6 +54,7 @@ interface OtherUserProfileViewProps {
   onFollow: () => void;
   onMessage: () => void;
   onFilterPress: () => void;
+  onFollowersPress: () => void;
   onRefresh: () => void;
   onToggleFavorite: (id: string) => void;
   onCardPress: (item: PullItem) => void;
@@ -70,6 +71,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   onFollow,
   onMessage,
   onFilterPress,
+  onFollowersPress,
   onRefresh,
   onToggleFavorite,
   onCardPress,
@@ -155,10 +157,10 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
               <Text style={styles.statLabel}>Pulls Created</Text>
             </View>
             <View style={styles.statDivider} />
-            <View style={styles.statItem}>
+            <TouchableOpacity style={styles.statItem} onPress={onFollowersPress} activeOpacity={0.7}>
               <Text style={styles.statValue}>{userStats.followers}</Text>
               <Text style={styles.statLabel}>Followers</Text>
-            </View>
+            </TouchableOpacity>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>{userStats.votesReceived}</Text>

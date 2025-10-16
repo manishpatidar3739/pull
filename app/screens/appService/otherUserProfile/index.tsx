@@ -122,6 +122,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     showCustomAlertMessage('Info', 'Message feature coming soon', 'info');
   }, []);
 
+  const handleFollowersPress = useCallback(() => {
+    // @ts-ignore
+    navigation.navigate('Followers');
+  }, [navigation]);
+
   const handleFilterPress = useCallback(() => {
     console.log('Filter pressed');
     // Open filter modal
@@ -177,6 +182,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             onFollow={handleFollow}
             onMessage={handleMessage}
             onFilterPress={handleFilterPress}
+            onFollowersPress={handleFollowersPress}
             onRefresh={handleRefresh}
             onToggleFavorite={handleToggleFavorite}
             onCardPress={handleCardPress}

@@ -37,6 +37,7 @@ import FavoritesScreen from '../screens/appService/favorites';
 import PullOfTheDayScreen from '../screens/appService/pullOfTheDay';
 import EditProfileScreen from '../screens/appService/editProfile';
 import OtherUserProfileScreen from '../screens/appService/otherUserProfile/index.tsx';
+import FollowersScreen from '../screens/appService/followers';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -103,6 +104,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={OtherUserProfileScreen} name="OtherUserPofile" />
       <AppStack.Screen component={PullOfTheDayScreen} name="PullOfTheDay" />
       <AppStack.Screen component={EditProfileScreen} name="EditProfile" />
+      <AppStack.Screen component={FollowersScreen} name="Followers" />
     </AppStack.Navigator>
   );
 };

@@ -143,6 +143,11 @@ const ProfileScreen = ({ navigation }: any) => {
     setShareModalVisible(true);
   };
 
+  const handleFollowersPress = () => {
+    // @ts-ignore
+    navigation.navigate('Followers');
+  };
+
   const handleCloseShareModal = () => {
     setShareModalVisible(false);
     setSearchQuery('');
@@ -408,6 +413,7 @@ const ProfileScreen = ({ navigation }: any) => {
             onEditProfile={handleEditProfile}
             onShareProfile={handleShareProfile}
             onFilterPress={handleFilterPress}
+            onFollowersPress={handleFollowersPress}
             onRefresh={handleRefresh}
             onToggleFavorite={handleToggleFavorite}
             onCardPress={handleCardPress}
