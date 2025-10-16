@@ -189,7 +189,7 @@ export const styles = StyleSheet.create({
   actionButtons: {
     flexDirection: 'row',
     gap: scale(12),
-    marginTop: verticalScale(8),
+    marginTop: verticalScale(2),
   },
   actionButton: {
     paddingHorizontal: moderateScale(24),

@@ -1,17 +1,10 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import FollowersView from './components/FollowersView';
+import FollowersView, { Follower } from './components/FollowersView';
 import { useNavigation, useRoute } from '@react-navigation/native';
-
-interface Follower {
-  id: string;
-  name: string;
-  bio: string;
-  avatar: string;
-  isFollowing: boolean;
-  followsYou: boolean;
-}
+import { USER_AVATAR_ICON } from '../../../theme/constantImages';
+import { styles as followerStyles } from './components/styles';
 
 const FollowersScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -138,6 +131,64 @@ const FollowersScreen: React.FC = () => {
     setRefreshing(false);
   }, []);
 
+  // Render Functions
+  const renderFollowerItem = useCallback(({ item }: { item: Follower }) => {
+    const showFollowBack = item.followsYou && !item.isFollowing;
+    const showMessage = item.isFollowing;
+
+    return (
+      <View style={followerStyles.followerItem}>
+        <TouchableOpacity 
+          style={followerStyles.followerInfo}
+          onPress={() => handleUserPress(item.id)}
+          activeOpacity={0.7}
+        >
+          <View style={followerStyles.avatarContainer}>
+            <Image
+              source={USER_AVATAR_ICON}
+              style={followerStyles.avatar}
+              resizeMode="cover"
+            />
+          </View>
+          <View style={followerStyles.textContainer}>
+            <Text style={followerStyles.name}>{item.name}</Text>
+            <Text style={followerStyles.bio} numberOfLines={2}>{item.bio}</Text>
+          </View>
+        </TouchableOpacity>
+
+        <View style={followerStyles.buttonsContainer}>
+          {showFollowBack && (
+            <TouchableOpacity
+              style={followerStyles.followBackButton}
+              onPress={() => handleFollowBack(item.id)}
+              activeOpacity={0.7}
+            >
+              <Text style={followerStyles.followBackButtonText}>Follow Back</Text>
+            </TouchableOpacity>
+          )}
+
+          {showMessage && (
+            <TouchableOpacity
+              style={followerStyles.messageButton}
+              onPress={() => handleMessage(item.id)}
+              activeOpacity={0.7}
+            >
+              <Text style={followerStyles.messageButtonText}>Message</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={followerStyles.removeButton}
+            onPress={() => handleRemove(item.id)}
+            activeOpacity={0.7}
+          >
+            <Text style={followerStyles.removeButtonText}>Remove</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }, [handleFollowBack, handleMessage, handleRemove, handleUserPress]);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -154,11 +205,8 @@ const FollowersScreen: React.FC = () => {
             followers={followers}
             refreshing={refreshing}
             onBack={handleBack}
-            onFollowBack={handleFollowBack}
-            onMessage={handleMessage}
-            onRemove={handleRemove}
             onRefresh={handleRefresh}
-            onUserPress={handleUserPress}
+            renderFollowerItem={renderFollowerItem}
           />
         </View>
       </LinearGradient>

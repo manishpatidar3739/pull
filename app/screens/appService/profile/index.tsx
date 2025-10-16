@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import ProfileView from './components/ProfileView';
+import ProfileView, { PullItem, UserStats, UserProfile } from './components/ProfileView';
 import Sidebar from '../../../components/Sidebar';
 import FilterModal from '../../../components/FilterModal';
 import { useAuth } from '../../../contexts/Auth';
@@ -12,32 +12,14 @@ import {
   PROFILE_SHARETO_ICON,
   PROFILE_WHATSAPP_ICON,
   PROFILE_INSTAGRAM_ICON,
+  STAR_FILLED_ICON,
+  STAR_UNFILLED_ICON,
+  FILTER_ICON,
 } from '../../../theme/constantImages';
 import { shareModalStyles } from './components/shareModalStyles';
+import { styles as profileStyles } from './components/styles';
 import { Fonts } from '../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../utils/scale';
-
-interface PullItem {
-  id: string;
-  timestamp: string;
-  question: string;
-  votes: number;
-  comments: number;
-  category: string;
-  isFavorite: boolean;
-}
-
-interface UserStats {
-  pullsCreated: number;
-  followers: string;
-  votesReceived: string;
-}
-
-interface UserProfile {
-  username: string;
-  fullName: string;
-  avatar: string;
-}
 
 interface Contact {
   id: string;
@@ -239,6 +221,115 @@ const ProfileScreen = ({ navigation }: any) => {
     // Navigate to poll details
   }, []);
 
+  // Render Functions
+  const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
+    return (
+      <View style={profileStyles.cardWrapper}>
+        {/* Timestamp - Outside the card */}
+        <Text style={profileStyles.timestamp}>{item.timestamp}</Text>
+
+        {/* Card */}
+        <TouchableOpacity
+          style={profileStyles.card}
+          onPress={() => handleCardPress(item)}
+          activeOpacity={0.8}
+        >
+          <View style={profileStyles.cardContent}>
+            {/* Question and Star */}
+            <View style={profileStyles.questionRow}>
+              <Text style={profileStyles.questionText} numberOfLines={2}>
+                {item.question}
+              </Text>
+              <TouchableOpacity
+                style={profileStyles.starButton}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleToggleFavorite(item.id);
+                }}
+              >
+                <Image 
+                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  style={profileStyles.starIcon}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Footer */}
+            <View style={profileStyles.footer}>
+              <Text style={profileStyles.votesText}>{item.votes} <Text style={profileStyles.lightText}>Votes</Text></Text>
+              <Text style={profileStyles.commentsText}>{item.comments} <Text style={profileStyles.lightText}>Comments</Text></Text>
+              <View style={profileStyles.categoryBadge}>
+                <Text style={profileStyles.categoryIcon}>🏀</Text>
+                <Text style={profileStyles.categoryText}>{item.category}</Text>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [handleCardPress, handleToggleFavorite]);
+
+  const renderHeader = useCallback(() => {
+    return (
+      <>
+        {/* Profile Info Section */}
+        <View style={profileStyles.profileSection}>
+          {/* Avatar */}
+          <LinearGradient
+            colors={['#4CAF50', '#2196F3']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={profileStyles.avatarGradient}
+          >
+            <View style={profileStyles.avatarInner}>
+              <Text style={profileStyles.avatarText}>{userProfile?.avatar}</Text>
+            </View>
+          </LinearGradient>
+
+          {/* Username and Full Name */}
+          <Text style={profileStyles.username}>{userProfile?.username}</Text>
+          <Text style={profileStyles.fullName}>{userProfile?.fullName}</Text>
+
+          {/* Stats */}
+          <View style={profileStyles.statsContainer}>
+            <View style={profileStyles.statItem}>
+              <Text style={profileStyles.statValue}>{userStats.pullsCreated}</Text>
+              <Text style={profileStyles.statLabel}>Pulls Created</Text>
+            </View>
+            <View style={profileStyles.statDivider} />
+            <TouchableOpacity style={profileStyles.statItem} onPress={handleFollowersPress} activeOpacity={0.7}>
+              <Text style={profileStyles.statValue}>{userStats.followers}</Text>
+              <Text style={profileStyles.statLabel}>Followers</Text>
+            </TouchableOpacity>
+            <View style={profileStyles.statDivider} />
+            <View style={profileStyles.statItem}>
+              <Text style={profileStyles.statValue}>{userStats.votesReceived}</Text>
+              <Text style={profileStyles.statLabel}>Votes Received</Text>
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={profileStyles.actionsContainer}>
+            <TouchableOpacity style={profileStyles.actionButton} onPress={handleEditProfile}>
+              <Text style={profileStyles.actionButtonText}>Edit Profile</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={profileStyles.actionButton} onPress={handleShareProfile}>
+              <Text style={profileStyles.actionButtonText}>Share Profile</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Your Pulls Header */}
+        <View style={profileStyles.pullsHeader}>
+          <Text style={profileStyles.pullsHeaderText}>Your Pulls ({userPulls.length})</Text>
+          <TouchableOpacity style={profileStyles.filterButton} onPress={handleFilterPress}>
+            <Image source={FILTER_ICON} style={profileStyles.filterIconImage} />
+          </TouchableOpacity>
+        </View>
+      </>
+    );
+  }, [userProfile, userStats, userPulls, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
+
   // Sample Contacts Data
   const contacts: Contact[] = [
     { id: '1', name: 'Jhon Edwert', avatar: '' },
@@ -415,8 +506,8 @@ const ProfileScreen = ({ navigation }: any) => {
             onFilterPress={handleFilterPress}
             onFollowersPress={handleFollowersPress}
             onRefresh={handleRefresh}
-            onToggleFavorite={handleToggleFavorite}
-            onCardPress={handleCardPress}
+            renderPullCard={renderPullCard}
+            renderHeader={renderHeader}
           />
         </View>
       </LinearGradient>

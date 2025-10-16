@@ -1,23 +1,10 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import PullOfTheDayView from './components/PullOfTheDayView';
+import PullOfTheDayView, { PullItem, PullSection } from './components/PullOfTheDayView';
 import FilterModal from '../../../components/FilterModal';
-
-interface PullItem {
-  id: string;
-  timestamp: string;
-  question: string;
-  votes: number;
-  comments: number;
-  category: string;
-  isFavorite: boolean;
-}
-
-interface PullSection {
-  title: string;
-  data: PullItem[];
-}
+import { STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantImages';
+import { styles as pullStyles } from './components/styles';
 
 const PullOfTheDayScreen = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -217,6 +204,66 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
     // Navigate to poll details
   }, []);
 
+  // Render Functions
+  const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
+    return (
+      <View style={pullStyles.cardWrapper}>
+        {/* Timestamp - Outside the card */}
+        <Text style={pullStyles.timestamp}>{item.timestamp}</Text>
+
+        {/* Card */}
+        <TouchableOpacity
+          style={pullStyles.card}
+          onPress={() => handleCardPress(item)}
+          activeOpacity={0.8}
+        >
+          <View style={pullStyles.cardContent}>
+            {/* Question and Star */}
+            <View style={pullStyles.questionRow}>
+              <Text style={pullStyles.questionText} numberOfLines={2}>
+                {item.question}
+              </Text>
+              <TouchableOpacity
+                style={pullStyles.starButton}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleToggleFavorite(item.id);
+                  console.log('Toggled favorite for:', item.id, 'New state:', !item.isFavorite);
+                }}
+              >
+                <Image 
+                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  style={pullStyles.starIcon}
+                  onError={() => console.log('Error loading icon for item:', item.id)}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Footer */}
+            <View style={pullStyles.footer}>
+              <Text style={pullStyles.votesText}>{item.votes} <Text style={pullStyles.lightText}>Votes</Text></Text>
+              <Text style={pullStyles.commentsText}>{item.comments} <Text style={pullStyles.lightText}>Comments</Text></Text>
+              <View style={pullStyles.categoryBadge}>
+                <Text style={pullStyles.categoryIcon}>🏀</Text>
+                <Text style={pullStyles.categoryText}>{item.category}</Text>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [handleCardPress, handleToggleFavorite]);
+
+  const renderSectionHeader = useCallback(({ section }: { section: PullSection }) => {
+    return (
+      <View style={pullStyles.sectionHeaderContainer}>
+        <View style={pullStyles.sectionHeaderLine} />
+        <Text style={pullStyles.sectionHeaderText}>{section.title}</Text>
+        <View style={pullStyles.sectionHeaderLine} />
+      </View>
+    );
+  }, []);
+
   const renderListEmpty = useCallback(() => {
     if (isLoading) {
       return null;
@@ -243,8 +290,8 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
             onBack={handleBack}
             onFilterPress={handleFilterPress}
             onRefresh={handleRefresh}
-            onToggleFavorite={handleToggleFavorite}
-            onCardPress={handleCardPress}
+            renderPullCard={renderPullCard}
+            renderSectionHeader={renderSectionHeader}
             renderListEmpty={renderListEmpty}
           />
         </View>

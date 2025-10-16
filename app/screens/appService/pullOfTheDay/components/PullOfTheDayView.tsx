@@ -11,10 +11,10 @@ import {
   Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { BACK_GREY_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, FILTER_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, FILTER_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles.tsx';
 
-interface PullItem {
+export interface PullItem {
   id: string;
   timestamp: string;
   question: string;
@@ -24,7 +24,7 @@ interface PullItem {
   isFavorite: boolean;
 }
 
-interface PullSection {
+export interface PullSection {
   title: string;
   data: PullItem[];
 }
@@ -36,8 +36,8 @@ interface PullOfTheDayViewProps {
   onBack: () => void;
   onFilterPress: () => void;
   onRefresh: () => void;
-  onToggleFavorite: (id: string) => void;
-  onCardPress: (item: PullItem) => void;
+  renderPullCard: SectionListRenderItem<PullItem, PullSection>;
+  renderSectionHeader: (info: { section: PullSection }) => React.ReactElement;
   renderListEmpty: () => React.ReactElement | null;
 }
 
@@ -48,69 +48,10 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
   onBack,
   onFilterPress,
   onRefresh,
-  onToggleFavorite,
-  onCardPress,
+  renderPullCard,
+  renderSectionHeader,
   renderListEmpty,
 }) => {
-  const renderPullCard: SectionListRenderItem<PullItem, PullSection> = ({ item }) => {
-    return (
-      <View style={styles.cardWrapper}>
-        {/* Timestamp - Outside the card */}
-        <Text style={styles.timestamp}>{item.timestamp}</Text>
-
-        {/* Card */}
-        <TouchableOpacity
-          style={styles.card}
-          onPress={() => onCardPress(item)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.cardContent}>
-            {/* Question and Star */}
-            <View style={styles.questionRow}>
-              <Text style={styles.questionText} numberOfLines={2}>
-                {item.question}
-              </Text>
-              <TouchableOpacity
-                style={styles.starButton}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite(item.id);
-                  console.log('Toggled favorite for:', item.id, 'New state:', !item.isFavorite);
-                }}
-              >
-                <Image 
-                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
-                  style={styles.starIcon}
-                  onError={() => console.log('Error loading icon for item:', item.id)}
-                />
-              </TouchableOpacity>
-            </View>
-
-            {/* Footer */}
-            <View style={styles.footer}>
-              <Text style={styles.votesText}>{item.votes} <Text style={styles.lightText}>Votes</Text></Text>
-              <Text style={styles.commentsText}>{item.comments} <Text style={styles.lightText}>Comments</Text></Text>
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryIcon}>🏀</Text>
-                <Text style={styles.categoryText}>{item.category}</Text>
-              </View>
-            </View>
-          </View>
-        </TouchableOpacity>
-      </View>
-    );
-  };
-
-  const renderSectionHeader = ({ section }: { section: PullSection }) => {
-    return (
-      <View style={styles.sectionHeaderContainer}>
-        <View style={styles.sectionHeaderLine} />
-        <Text style={styles.sectionHeaderText}>{section.title}</Text>
-        <View style={styles.sectionHeaderLine} />
-      </View>
-    );
-  };
-
   const keyExtractor = (item: PullItem) => item.id;
 
   const renderEmpty = () => {
