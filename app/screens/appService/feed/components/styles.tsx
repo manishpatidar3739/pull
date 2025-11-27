@@ -262,9 +262,9 @@ export const styles = StyleSheet.create({
   },
   friendPullOptionText: {
     color: '#ffffff',
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
-    fontWeight: '400',
+    fontWeight: '500',
     flex: 1,
   },
   friendPullFooter: {
