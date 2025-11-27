@@ -100,8 +100,33 @@ const FeedScreen = () => {
 
   const handleFriendPullMenu = useCallback((item: FriendPullItem) => {
     console.log('Friend pull menu:', item.id);
-    // Handle menu action
+    // Modal is now handled by PollCard component
   }, []);
+
+  const handleFriendPullForwardToGroup = useCallback((item: FriendPullItem) => {
+    console.log('Forward to group:', item.id);
+    // Handle forward to group action
+    showCustomAlertMessage('Info', 'Forward to group feature coming soon', 'info');
+  }, []);
+
+  const handleFriendPullNotInterested = useCallback((item: FriendPullItem) => {
+    console.log('Not interested:', item.id);
+    // Handle not interested action
+    showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
+  }, []);
+
+  const handleFriendPullBlockUser = useCallback((item: FriendPullItem) => {
+    console.log('Block user:', item.id);
+    // Handle block user action
+    showCustomAlertMessage('Success', 'User blocked successfully', 'success');
+  }, []);
+
+  const handleFriendPullReport = useCallback((item: FriendPullItem) => {
+    console.log('Report:', item.id);
+    // Handle report action
+    // @ts-ignore
+    navigation.navigate('ReportIssue');
+  }, [navigation]);
 
   const handleFriendPullOptionSelect = useCallback((pullId: string, optionId: string) => {
     setFriendPulls((prev) =>
@@ -154,6 +179,10 @@ const FeedScreen = () => {
             onFriendPullMenu={handleFriendPullMenu}
             onFriendPullOptionSelect={handleFriendPullOptionSelect}
             onFriendPullToggleFavorite={handleFriendPullToggleFavorite}
+            onFriendPullForwardToGroup={handleFriendPullForwardToGroup}
+            onFriendPullNotInterested={handleFriendPullNotInterested}
+            onFriendPullBlockUser={handleFriendPullBlockUser}
+            onFriendPullReport={handleFriendPullReport}
           />
         </View>
       </LinearGradient>

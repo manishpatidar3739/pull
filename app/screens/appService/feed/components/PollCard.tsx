@@ -1,210 +1,268 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
-import { colors } from '../../../../theme/colors';
-import { Fonts } from '../../../../theme/Fonts';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { styles } from './styles';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
+import PollActionsModal from './PollActionsModal';
 
-interface PollOption {
+/**
+ * PollOption interface - represents a single poll option
+ * @property id - Unique identifier for the option
+ * @property text - The option text to display
+ * @property percentage - Optional percentage value from API (e.g., 32, 68)
+ */
+export interface PollOption {
   id: string;
   text: string;
+  percentage?: number;
 }
 
-interface PollCardProps {
-  userId: string;
-  userName: string;
+/**
+ * PollCardItem interface - represents a complete poll card
+ * All fields are designed to work with API responses
+ * @property id - Unique identifier for the poll
+ * @property friendName - Name of the poll creator
+ * @property friendAvatar - Optional avatar URL (future use)
+ * @property question - The poll question text
+ * @property options - Array of poll options with percentages from API
+ * @property views - Number of views
+ * @property comments - Number of comments
+ * @property shares - Optional number of shares
+ * @property selectedOptionId - Optional ID of selected option (set after user selects)
+ * @property isFavorite - Optional favorite status
+ */
+export interface PollCardItem {
+  id: string;
+  friendName: string;
+  friendAvatar?: string;
   question: string;
   options: PollOption[];
-  votes: number;
+  views: number;
   comments: number;
-  shares: number;
+  shares?: number;
+  selectedOptionId?: string;
   isFavorite?: boolean;
 }
 
+interface PollCardProps {
+  item: PollCardItem;
+  onOptionSelect?: (pullId: string, optionId: string) => void;
+  onToggleFavorite?: (pullId: string) => void;
+  onShare?: (item: PollCardItem) => void;
+  onMenu?: (item: PollCardItem) => void;
+  onPress?: (item: PollCardItem) => void;
+  onForwardToGroup?: (item: PollCardItem) => void;
+  onNotInterested?: (item: PollCardItem) => void;
+  onBlockUser?: (item: PollCardItem) => void;
+  onReport?: (item: PollCardItem) => void;
+}
+
+/**
+ * PollCard Component
+ * 
+ * This component is fully dynamic and ready for API integration.
+ * 
+ * Usage with API data:
+ * ```typescript
+ * // Example API response mapping:
+ * const apiData = {
+ *   poll_id: "123",
+ *   creator_name: "John Doe",
+ *   poll_question: "Your question?",
+ *   poll_options: [
+ *     { option_id: "1", option_text: "Yes", vote_percentage: 32 },
+ *     { option_id: "2", option_text: "No", vote_percentage: 68 }
+ *   ],
+ *   total_views: 1555,
+ *   total_comments: 432,
+ *   total_shares: 432,
+ *   is_favorite: false
+ * };
+ * 
+ * // Map to PollCardItem:
+ * const pollCardItem: PollCardItem = {
+ *   id: apiData.poll_id,
+ *   friendName: apiData.creator_name,
+ *   question: apiData.poll_question,
+ *   options: apiData.poll_options.map(opt => ({
+ *     id: opt.option_id,
+ *     text: opt.option_text,
+ *     percentage: opt.vote_percentage // This comes from API
+ *   })),
+ *   views: apiData.total_views,
+ *   comments: apiData.total_comments,
+ *   shares: apiData.total_shares,
+ *   isFavorite: apiData.is_favorite,
+ *   selectedOptionId: undefined // Set this when user selects an option
+ * };
+ * ```
+ */
 const PollCard: React.FC<PollCardProps> = ({
-  userId,
-  userName,
-  question,
-  options,
-  votes,
-  comments,
-  shares,
-  isFavorite = false,
+  item,
+  onOptionSelect,
+  onToggleFavorite,
+  onShare,
+  onMenu,
+  onPress,
+  onForwardToGroup,
+  onNotInterested,
+  onBlockUser,
+  onReport,
 }) => {
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [favorite, setFavorite] = useState(isFavorite);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handleOptionPress = (optionId: string, e: any) => {
+    e?.stopPropagation();
+    onOptionSelect?.(item.id, optionId);
+  };
+
+  const handleFavoritePress = (e: any) => {
+    e?.stopPropagation();
+    onToggleFavorite?.(item.id);
+  };
+
+  const handleSharePress = (e: any) => {
+    e?.stopPropagation();
+    onShare?.(item);
+  };
+
+  const handleMenuPress = (e: any) => {
+    e?.stopPropagation();
+    setModalVisible(true);
+    onMenu?.(item);
+  };
+
+  const handleCardPress = () => {
+    onPress?.(item);
+  };
+
+  const handleCloseModal = () => {
+    setModalVisible(false);
+  };
 
   return (
-    <View style={styles.card}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.userInfo}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
-          </View>
+    <TouchableOpacity
+      style={styles.friendPullCard}
+      onPress={handleCardPress}
+      activeOpacity={0.8}
+    >
+      {/* Header with Avatar and Star */}
+      <View style={styles.friendPullHeader}>
+        <View style={styles.friendPullAvatarContainer}>
+          <Text style={styles.friendPullAvatarText}>
+            {item.friendName.charAt(0).toUpperCase()}
+          </Text>
         </View>
-        <TouchableOpacity onPress={() => setFavorite(!favorite)}>
-          <Text style={styles.star}>{favorite ? '★' : '☆'}</Text>
+        <TouchableOpacity
+          style={styles.friendPullStarButton}
+          onPress={handleFavoritePress}
+          activeOpacity={0.7}
+        >
+          <Image 
+            source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON} 
+            style={styles.friendPullStarIcon} 
+          />
         </TouchableOpacity>
       </View>
-
+      
       {/* Question */}
-      <Text style={styles.question}>{question}</Text>
-
-      {/* Options */}
-      <View style={styles.optionsContainer}>
-        {options.map((option) => (
+      <Text style={styles.friendPullQuestion}>
+        {item.question}
+      </Text>
+      
+      {/* Poll Options */}
+      <View style={styles.friendPullOptionsContainer}>
+        {item.options.map((option) => {
+          const isSelected = item.selectedOptionId === option.id;
+          const hasSelection = item.selectedOptionId !== undefined;
+          // Use percentage from API data - it's fixed and doesn't change
+          const percentage = option.percentage ?? 0;
+          // Only show percentage and progress bar after user has made a selection
+          const showPercentageAndBar = hasSelection && option.percentage !== undefined && option.percentage !== null;
+          
+          return (
+            <TouchableOpacity
+              key={option.id}
+              style={[
+                styles.friendPullOption,
+                isSelected && styles.friendPullOptionSelected
+              ]}
+              onPress={(e) => handleOptionPress(option.id, e)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.friendPullOptionRow}>
+                <Image 
+                  source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON} 
+                  style={styles.friendPullRadioIcon} 
+                  resizeMode="contain"
+                />
+                <View style={styles.friendPullOptionContent}>
+                  <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
+                  {showPercentageAndBar && (
+                    <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
+                  )}
+                </View>
+              </View>
+              {showPercentageAndBar && (
+                <View style={[
+                  styles.friendPullProgressBarContainer,
+                  isSelected && styles.friendPullProgressBarContainerSelected
+                ]}>
+                  <View 
+                    style={[
+                      styles.friendPullProgressBar,
+                      { width: `${percentage}%` },
+                      isSelected && styles.friendPullProgressBarSelected
+                    ]} 
+                  />
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      
+      {/* Footer with Icons */}
+      <View style={styles.friendPullFooter}>
+        <View style={styles.friendPullIconButton}>
+          <Image source={STATES_ICON} style={styles.friendPullIcon} />
+          <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
+        </View>
+        <View style={styles.friendPullIconButton}>
+          <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
+          <Text style={styles.friendPullIconText}>{item.comments}</Text>
+        </View>
+        <View style={{flexDirection:'row'}}>
           <TouchableOpacity
-            key={option.id}
-            style={styles.option}
-            onPress={() => setSelectedOption(option.id)}
+            style={[styles.friendPullIconButton,{paddingRight:10}]}
+            onPress={handleSharePress}
+            activeOpacity={0.7}
           >
-            <View style={[styles.radio, selectedOption === option.id && styles.radioSelected]}>
-              {selectedOption === option.id && <View style={styles.radioInner} />}
-            </View>
-            <Text style={styles.optionText}>{option.text}</Text>
+            <Image source={SHARE_ICON} style={styles.friendPullIcon} />
+            {item.shares !== undefined && (
+              <Text style={styles.friendPullIconText}>{item.shares}</Text>
+            )}
           </TouchableOpacity>
-        ))}
+          <TouchableOpacity
+            style={styles.friendPullIconButton}
+            onPress={handleMenuPress}
+            activeOpacity={0.7}
+          >
+            <Image source={THREE_DOT_ICON} style={styles.friendPullIcon} />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {/* Stats */}
-      <View style={styles.stats}>
-        <View style={styles.statItem}>
-          <Text style={styles.statIcon}>📊</Text>
-          <Text style={styles.statText}>{votes.toLocaleString()}</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={styles.statIcon}>💬</Text>
-          <Text style={styles.statText}>{comments}</Text>
-          <Text style={styles.statIcon}>🔺</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={styles.statIcon}>✈️</Text>
-          <Text style={styles.statText}>{shares}</Text>
-        </View>
-        <TouchableOpacity>
-          <Text style={styles.moreIcon}>⋮</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      {/* Poll Actions Modal */}
+      <PollActionsModal
+        visible={modalVisible}
+        onClose={handleCloseModal}
+        onForwardToGroup={onForwardToGroup ? () => onForwardToGroup(item) : undefined}
+        onNotInterested={onNotInterested ? () => onNotInterested(item) : undefined}
+        onBlockUser={onBlockUser ? () => onBlockUser(item) : undefined}
+        onReport={onReport ? () => onReport(item) : undefined}
+      />
+    </TouchableOpacity>
   );
 };
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#1a1a1a',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: '#ffffff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontFamily: Fonts.medium,
-  },
-  star: {
-    fontSize: 24,
-    color: '#4a9eff',
-  },
-  question: {
-    color: '#ffffff',
-    fontSize: 17,
-    fontFamily: Fonts.regular,
-    lineHeight: 24,
-    marginBottom: 20,
-  },
-  optionsContainer: {
-    marginBottom: 20,
-  },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#3a3a3a',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-  },
-  radio: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#ffffff',
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioSelected: {
-    borderColor: '#4a9eff',
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#4a9eff',
-  },
-  optionText: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontFamily: Fonts.regular,
-    flex: 1,
-  },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  statIcon: {
-    fontSize: 16,
-  },
-  statText: {
-    color: '#999999',
-    fontSize: 14,
-    fontFamily: Fonts.regular,
-  },
-  moreIcon: {
-    color: '#999999',
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-});
-
 export default PollCard;
-
-
-
-
-
-
-
-
-
-
-
