@@ -121,12 +121,14 @@ const FeedScreen = () => {
     showCustomAlertMessage('Success', 'User blocked successfully', 'success');
   }, []);
 
-  const handleFriendPullReport = useCallback((item: FriendPullItem) => {
-    console.log('Report:', item.id);
-    // Handle report action
+  const handleFriendPullReport = useCallback((item: FriendPullItem, categories: string) => {
+    console.log('Report:', item.id, 'Categories:', categories);
+    // Handle report action with selected categories (comma-separated)
+    showCustomAlertMessage('Success', `Poll reported for: ${categories}`, 'success');
+    // You can also navigate to ReportIssue screen if needed
     // @ts-ignore
-    navigation.navigate('ReportIssue');
-  }, [navigation]);
+    // navigation.navigate('ReportIssue');
+  }, []);
 
   const handleFriendPullOptionSelect = useCallback((pullId: string, optionId: string) => {
     setFriendPulls((prev) =>

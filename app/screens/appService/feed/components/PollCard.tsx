@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
 import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
+import ReportPollModal from './ReportPollModal';
 
 /**
  * PollOption interface - represents a single poll option
@@ -53,7 +54,7 @@ interface PollCardProps {
   onForwardToGroup?: (item: PollCardItem) => void;
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
-  onReport?: (item: PollCardItem) => void;
+  onReport?: (item: PollCardItem, category: string) => void;
 }
 
 /**
@@ -109,6 +110,7 @@ const PollCard: React.FC<PollCardProps> = ({
   onReport,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
 
   const handleOptionPress = (optionId: string, e: any) => {
     e?.stopPropagation();
@@ -137,6 +139,20 @@ const PollCard: React.FC<PollCardProps> = ({
 
   const handleCloseModal = () => {
     setModalVisible(false);
+  };
+
+  const handleReportPress = () => {
+    setModalVisible(false);
+    setReportModalVisible(true);
+  };
+
+  const handleReportSubmit = (category: string) => {
+    onReport?.(item, category);
+    setReportModalVisible(false);
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalVisible(false);
   };
 
   return (
@@ -259,7 +275,14 @@ const PollCard: React.FC<PollCardProps> = ({
         onForwardToGroup={onForwardToGroup ? () => onForwardToGroup(item) : undefined}
         onNotInterested={onNotInterested ? () => onNotInterested(item) : undefined}
         onBlockUser={onBlockUser ? () => onBlockUser(item) : undefined}
-        onReport={onReport ? () => onReport(item) : undefined}
+        onReport={handleReportPress}
+      />
+
+      {/* Report Poll Modal */}
+      <ReportPollModal
+        visible={reportModalVisible}
+        onClose={handleCloseReportModal}
+        onSubmit={handleReportSubmit}
       />
     </TouchableOpacity>
   );

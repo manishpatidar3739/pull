@@ -34,7 +34,7 @@ interface FeedViewProps {
   onFriendPullForwardToGroup?: (item: PollCardItem) => void;
   onFriendPullNotInterested?: (item: PollCardItem) => void;
   onFriendPullBlockUser?: (item: PollCardItem) => void;
-  onFriendPullReport?: (item: PollCardItem) => void;
+  onFriendPullReport?: (item: PollCardItem, category: string) => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({

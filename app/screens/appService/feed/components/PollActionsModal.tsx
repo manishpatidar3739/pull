@@ -124,7 +124,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
                 style={styles.menuItem}
                 onPress={() => {
                   onReport();
-                  onClose();
+                  // Don't close modal here, let PollCard handle it
                 }}
                 activeOpacity={0.7}
               >

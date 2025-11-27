@@ -17,7 +17,7 @@ interface FriendsSectionProps {
   onForwardToGroup?: (item: PollCardItem) => void;
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
-  onReport?: (item: PollCardItem) => void;
+  onReport?: (item: PollCardItem, category: string) => void;
 }
 
 const FriendsSection: React.FC<FriendsSectionProps> = ({
