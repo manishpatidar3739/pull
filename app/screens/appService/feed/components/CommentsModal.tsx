@@ -1,0 +1,464 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  FlatList,
+  TextInput,
+} from 'react-native';
+import { Fonts } from '../../../../theme/Fonts';
+import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+import { COMMENT_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON } from '../../../../theme/constantImages';
+
+export interface Comment {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  text: string;
+  date: string;
+  likes: number;
+  replies?: Comment[];
+  isLiked?: boolean;
+}
+
+interface CommentsModalProps {
+  visible: boolean;
+  onClose: () => void;
+  comments: Comment[];
+  totalComments: number;
+  currentUserAvatar?: string;
+  currentUserName?: string;
+  onSendComment?: (text: string) => void;
+  onReply?: (commentId: string, text: string) => void;
+  onLike?: (commentId: string) => void;
+}
+
+const CommentsModal: React.FC<CommentsModalProps> = ({
+  visible,
+  onClose,
+  comments,
+  totalComments,
+  currentUserAvatar,
+  currentUserName = 'J',
+  onSendComment,
+  onReply,
+  onLike,
+}) => {
+  const [commentText, setCommentText] = useState('');
+  const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+
+  const handleToggleReplies = (commentId: string) => {
+    setExpandedReplies((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(commentId)) {
+        newSet.delete(commentId);
+      } else {
+        newSet.add(commentId);
+      }
+      return newSet;
+    });
+  };
+
+  const handleSendComment = () => {
+    if (commentText.trim()) {
+      if (replyingTo) {
+        onReply?.(replyingTo, commentText.trim());
+        setReplyingTo(null);
+      } else {
+        onSendComment?.(commentText.trim());
+      }
+      setCommentText('');
+    }
+  };
+
+  const handleReply = (commentId: string) => {
+    setReplyingTo(commentId);
+  };
+
+  const renderComment = (comment: Comment, level: number = 0) => {
+    const hasReplies = comment.replies && comment.replies.length > 0;
+    const isExpanded = expandedReplies.has(comment.id);
+    const showReplies = hasReplies && isExpanded;
+    const isLiked = comment.isLiked || false;
+
+    return (
+      <View key={comment.id} style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
+        {/* Avatar */}
+        <View style={styles.commentAvatar}>
+          <Text style={styles.commentAvatarText}>
+            {comment.userName.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+
+        {/* Comment Content */}
+        <View style={styles.commentContent}>
+          {/* Name and Date */}
+          <View style={styles.commentHeader}>
+            <Text style={styles.commentName}>{comment.userName}</Text>
+            <Text style={styles.commentDate}>{comment.date}</Text>
+          </View>
+
+          {/* Comment Text */}
+          <Text style={styles.commentText}>{comment.text}</Text>
+
+          {/* Reply Button */}
+          <TouchableOpacity
+            style={styles.replyButton}
+            onPress={() => handleReply(comment.id)}
+            activeOpacity={0.7}
+          >
+            <Image source={REPLY_COMMENT_ICON} style={styles.replyIcon} />
+            <Text style={styles.replyButtonText}>Reply</Text>
+          </TouchableOpacity>
+
+          {/* View/Hide Replies Link */}
+          {hasReplies && (
+            <TouchableOpacity
+              style={styles.viewRepliesButton}
+              onPress={() => handleToggleReplies(comment.id)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.viewRepliesText}>
+                {isExpanded ? '— Hide replies' : `— View ${comment.replies?.length} more replies`}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          {/* Nested Replies */}
+          {showReplies && comment.replies && (
+            <View style={styles.repliesContainer}>
+              {comment.replies.map((reply) => renderComment(reply, level + 1))}
+            </View>
+          )}
+        </View>
+
+        <TouchableOpacity
+          style={styles.likeContainer}
+          onPress={() => onLike?.(comment.id)}
+          activeOpacity={0.7}
+        >
+          <Image
+            source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
+            style={[styles.likeIcon, { tintColor: isLiked ? '#EF4444' : '#9ca3af' }]}
+            resizeMode="contain"
+          />
+          <Text style={styles.likeCount}>{comment.likes}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent={true}
+      animationType="slide"
+    //   onRequestClose={onClose}
+    >
+      <TouchableOpacity
+        style={styles.modalOverlay}
+        activeOpacity={1}
+        // onPress={onClose}
+      >
+        <View
+          style={styles.modalContainer}
+        >
+          {/* Header */}
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <Image source={COMMENT_ICON} style={styles.headerIcon} />
+              <View>
+                <Text style={styles.headerTitle}>Comments</Text>
+                <Text style={styles.headerSubtitle}>{totalComments} comments</Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={onClose}
+              activeOpacity={0.7}
+            >
+              <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIcon} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Comments List */}
+          <FlatList
+            data={comments}
+            renderItem={({ item }) => renderComment(item)}
+            keyExtractor={(item) => item.id}
+            style={styles.commentsList}
+            contentContainerStyle={styles.commentsListContent}
+            showsVerticalScrollIndicator={true}
+            scrollEnabled={true}
+            nestedScrollEnabled={true}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No comments yet</Text>
+              </View>
+            }
+          />
+
+          {/* Input Field */}
+          <View style={styles.inputContainer}>
+            <View style={styles.inputAvatar}>
+              <Text style={styles.inputAvatarText}>
+                {currentUserName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Start the conversation..."
+              placeholderTextColor="#677489"
+              value={commentText}
+              onChangeText={setCommentText}
+              multiline
+            />
+            <TouchableOpacity
+              style={styles.sendButton}
+              onPress={handleSendComment}
+              activeOpacity={0.7}
+            >
+             <Image source={SHARE_ICON} style={{width:verticalScale(20),height:verticalScale(20),tintColor:"#677489"}} />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'flex-end',
+  },
+  modalContainer: {
+    width: '100%',
+    backgroundColor: '#121826',
+    borderTopLeftRadius: moderateScale(20),
+    borderTopRightRadius: moderateScale(20),
+    maxHeight: '85%',
+    minHeight: verticalScale(500),
+    flexDirection: 'column',
+    flexShrink: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(20),
+    paddingBottom: verticalScale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#ffffff',
+    marginRight: scale(10),
+    resizeMode: 'contain',
+  },
+  headerTitle: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  headerSubtitle: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    marginTop: verticalScale(2),
+  },
+  closeButton: {
+    padding: scale(8),
+  },
+  closeIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#ffffff',
+  },
+  commentsList: {
+    flex: 1,
+    paddingHorizontal: scale(20),
+  },
+  commentsListContent: {
+    paddingTop: verticalScale(16),
+    paddingBottom: verticalScale(16),
+    flexGrow: 1,
+  },
+  commentContainer: {
+    flexDirection: 'row',
+    marginBottom: verticalScale(20),
+  },
+  replyContainer: {
+    marginLeft: scale(40),
+    marginTop: verticalScale(12),
+  },
+  commentAvatar: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: '#3a4a5c',
+    borderWidth: 1,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: scale(12),
+  },
+  commentAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  commentContent: {
+    flex: 1,
+  },
+  commentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: verticalScale(4),
+  },
+  commentName: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    marginRight: scale(8),
+  },
+  commentDate: {
+    color: '#9ca3af',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  commentText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    lineHeight: moderateScale(18),
+    marginBottom: verticalScale(8),
+  },
+  replyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: verticalScale(4),
+  },
+  replyIcon: {
+    width: scale(14),
+    height: scale(14),
+    tintColor: '#9ca3af',
+    marginRight: scale(4),
+    resizeMode: 'contain',
+  },
+  replyButtonText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  viewRepliesButton: {
+    marginTop: verticalScale(6),
+  },
+  viewRepliesText: {
+    color: '#0B8DE9',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  repliesContainer: {
+    marginTop: verticalScale(12),
+  },
+  likeContainer: {
+    alignItems: 'center',
+    marginLeft: scale(8),
+    justifyContent: 'center',
+    paddingBottom:verticalScale(40)
+  },
+  likeIcon: {
+    width: scale(18),
+    height: scale(18),
+    marginBottom: verticalScale(2),
+  },
+  likeCount: {
+    color: '#9ca3af',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(16),
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#121826',
+  },
+  inputAvatar: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: '#3a4a5c',
+    borderWidth: 1,
+    borderColor: '#ffffff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: scale(12),
+  },
+  inputAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  input: {
+    flex: 1,
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    backgroundColor: 'transparent',
+    borderRadius: moderateScale(20),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(15),
+    maxHeight: verticalScale(80),
+  },
+  sendButton: {
+    marginLeft: scale(8),
+    padding: scale(8),
+  },
+  sendIcon: {
+    color: '#0B8DE9',
+    fontSize: moderateScale(18),
+  },
+  emptyContainer: {
+    paddingVertical: verticalScale(40),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+});
+
+export default CommentsModal;
+

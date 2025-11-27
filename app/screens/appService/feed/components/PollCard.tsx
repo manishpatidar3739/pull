@@ -6,6 +6,7 @@ import PollActionsModal from './PollActionsModal';
 import ReportPollModal from './ReportPollModal';
 import SharePollModal from './SharePollModal';
 import PullResultModal from './PullResultModal';
+import CommentsModal, { Comment } from './CommentsModal';
 
 /**
  * PollOption interface - represents a single poll option
@@ -63,6 +64,10 @@ interface PollCardProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
+  comments?: Comment[];
+  onSendComment?: (text: string) => void;
+  onReply?: (commentId: string, text: string) => void;
+  onLike?: (commentId: string) => void;
 }
 
 /**
@@ -122,11 +127,16 @@ const PollCard: React.FC<PollCardProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
+  comments = [],
+  onSendComment,
+  onReply,
+  onLike,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
   const [pullResultModalVisible, setPullResultModalVisible] = useState(false);
+  const [commentsModalVisible, setCommentsModalVisible] = useState(false);
 
   const handleOptionPress = (optionId: string, e: any) => {
     e?.stopPropagation();
@@ -286,10 +296,17 @@ const PollCard: React.FC<PollCardProps> = ({
           <Image source={STATES_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
         </TouchableOpacity>
-        <View style={styles.friendPullIconButton}>
+        <TouchableOpacity
+          style={styles.friendPullIconButton}
+          onPress={(e) => {
+            e?.stopPropagation();
+            setCommentsModalVisible(true);
+          }}
+          activeOpacity={0.7}
+        >
           <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.comments}</Text>
-        </View>
+        </TouchableOpacity>
         <View style={{flexDirection:'row'}}>
           <TouchableOpacity
             style={[styles.friendPullIconButton,{paddingRight:10}]}
@@ -344,6 +361,18 @@ const PollCard: React.FC<PollCardProps> = ({
         visible={pullResultModalVisible}
         onClose={handleClosePullResultModal}
         pollData={item}
+      />
+
+      {/* Comments Modal */}
+      <CommentsModal
+        visible={commentsModalVisible}
+        onClose={() => setCommentsModalVisible(false)}
+        comments={comments}
+        totalComments={item.comments}
+        currentUserName="J"
+        onSendComment={onSendComment}
+        onReply={onReply}
+        onLike={onLike}
       />
     </TouchableOpacity>
   );

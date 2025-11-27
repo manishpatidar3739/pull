@@ -41,6 +41,10 @@ interface FeedViewProps {
   onFriendPullWhatsApp?: () => void;
   onFriendPullInstagram?: () => void;
   onFriendPullCopy?: () => void;
+  comments?: any[];
+  onFriendPullSendComment?: (text: string) => void;
+  onFriendPullReply?: (commentId: string, text: string) => void;
+  onFriendPullLike?: (commentId: string) => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -66,6 +70,10 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFriendPullWhatsApp,
   onFriendPullInstagram,
   onFriendPullCopy,
+  comments = [],
+  onFriendPullSendComment,
+  onFriendPullReply,
+  onFriendPullLike,
 }) => {
   return (
     <View style={styles.container}>
@@ -162,6 +170,10 @@ const FeedView: React.FC<FeedViewProps> = ({
             onWhatsApp={onFriendPullWhatsApp}
             onInstagram={onFriendPullInstagram}
             onCopy={onFriendPullCopy}
+            comments={comments}
+            onSendComment={onFriendPullSendComment}
+            onReply={onFriendPullReply}
+            onLike={onFriendPullLike}
           />
         ) : activeTab === 'ForYou' ? (
           <ForYouSection
@@ -181,6 +193,10 @@ const FeedView: React.FC<FeedViewProps> = ({
             onWhatsApp={onFriendPullWhatsApp}
             onInstagram={onFriendPullInstagram}
             onCopy={onFriendPullCopy}
+            comments={comments}
+            onSendComment={onFriendPullSendComment}
+            onReply={onFriendPullReply}
+            onLike={onFriendPullLike}
           />
         ) : null}
       </ScrollView>

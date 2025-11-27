@@ -12,6 +12,7 @@ import FeedView, { FriendPullItem } from './components/FeedView';
 import Sidebar from '../../../components/Sidebar';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { Comment } from './components/CommentsModal';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -47,9 +48,47 @@ const FeedScreen = () => {
         { id: 'opt2', text: "No, it's morally questionable", percentage: 68 },
       ],
       views: 1555,
-      comments: 432,
+      comments: 3,
       shares: 432,
       isFavorite: false,
+    },
+  ]);
+
+  // Mock comments data
+  const [comments, setComments] = useState<Comment[]>([
+    {
+      id: '1',
+      userId: '1',
+      userName: 'Alex Chen',
+      text: 'This is exactly why we need stricter regulations on tech companies. They have too much power over our daily lives.',
+      date: 'Jan 15',
+      likes: 45,
+      replies: [
+        {
+          id: '2',
+          userId: '1',
+          userName: 'Alex Chen',
+          text: 'This is exactly why we need stricter regulations on tech companies. They have too much power over our daily lives.',
+          date: 'Jan 15',
+          likes: 30,
+        },
+        {
+          id: '3',
+          userId: '2',
+          userName: 'Jhon Edwert',
+          text: 'This is exactly why we need stricter regulations on tech companies. They have too much power over our..',
+          date: 'Jan 15',
+          likes: 15,
+        },
+      ],
+    },
+    {
+      id: '4',
+      userId: '4',
+      userName: 'Jacky Chen',
+      text: 'This is exactly why we need stricter regulations on tech companies. They have too much power over our daily lives.',
+      date: 'Jan 15',
+      likes: 45,
     },
   ]);
 
@@ -193,6 +232,66 @@ const FeedScreen = () => {
     );
   }, []);
 
+  const handleSendComment = useCallback((text: string) => {
+    console.log('Sending comment:', text);
+    const newComment: Comment = {
+      id: Date.now().toString(),
+      userId: 'current',
+      userName: 'J',
+      text,
+      date: 'Jan 15',
+      likes: 0,
+    };
+    setComments((prev) => [newComment, ...prev]);
+    showCustomAlertMessage('Success', 'Comment posted', 'success');
+  }, []);
+
+  const handleReply = useCallback((commentId: string, text: string) => {
+    console.log('Replying to comment:', commentId, text);
+    setComments((prev) =>
+      prev.map((comment) => {
+        if (comment.id === commentId) {
+          const newReply: Comment = {
+            id: Date.now().toString(),
+            userId: 'current',
+            userName: 'J',
+            text,
+            date: 'Jan 15',
+            likes: 0,
+          };
+          return {
+            ...comment,
+            replies: [...(comment.replies || []), newReply],
+          };
+        }
+        return comment;
+      })
+    );
+    showCustomAlertMessage('Success', 'Reply posted', 'success');
+  }, []);
+
+  const handleLike = useCallback((commentId: string) => {
+    console.log('Liking comment:', commentId);
+    setComments((prev) =>
+      prev.map((comment) => {
+        if (comment.id === commentId) {
+          return { ...comment, likes: comment.likes + 1, isLiked: true };
+        }
+        if (comment.replies) {
+          return {
+            ...comment,
+            replies: comment.replies.map((reply) =>
+              reply.id === commentId
+                ? { ...reply, likes: reply.likes + 1, isLiked: true }
+                : reply
+            ),
+          };
+        }
+        return comment;
+      })
+    );
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -228,6 +327,10 @@ const FeedScreen = () => {
             onFriendPullWhatsApp={handleWhatsApp}
             onFriendPullInstagram={handleInstagram}
             onFriendPullCopy={handleCopy}
+            comments={comments}
+            onFriendPullSendComment={handleSendComment}
+            onFriendPullReply={handleReply}
+            onFriendPullLike={handleLike}
           />
         </View>
       </LinearGradient>

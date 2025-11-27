@@ -4,6 +4,7 @@ import { verticalScale } from '../../../../utils/scale';
 import { PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 import PollCard, { PollCardItem } from './PollCard';
+import { Comment } from './CommentsModal';
 
 interface ForYouSectionProps {
   pulls: PollCardItem[];
@@ -22,6 +23,10 @@ interface ForYouSectionProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
+  comments?: Comment[];
+  onSendComment?: (text: string) => void;
+  onReply?: (commentId: string, text: string) => void;
+  onLike?: (commentId: string) => void;
 }
 
 const ForYouSection: React.FC<ForYouSectionProps> = ({
@@ -41,6 +46,10 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
+  comments = [],
+  onSendComment,
+  onReply,
+  onLike,
 }) => {
   if (!pulls || pulls.length === 0) {
     return (
@@ -82,6 +91,10 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
               onWhatsApp={onWhatsApp}
               onInstagram={onInstagram}
               onCopy={onCopy}
+              comments={comments}
+              onSendComment={onSendComment}
+              onReply={onReply}
+              onLike={onLike}
             />
           </View>
         ))}

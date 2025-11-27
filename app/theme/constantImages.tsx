@@ -42,6 +42,9 @@ export const RADIO_BUTTON_UNCHECKED_ICON = require('../assets/feed/radio_button_
 export const SEARCH_FRNDS_ICON = require('../assets/feed/searchicon.png');
 export const NOT_INTERESTED_ICON = require('../assets/feed/notinterest.png');
 export const FORWARD_TO_GROUP_ICON = require('../assets/feed/reply_all.png');
+export const REPLY_COMMENT_ICON = require('../assets/feed/replycomment.png');
+export const UNHEART_COMMENT_ICON = require('../assets/feed/unheartcomment.png');
+export const HEART_COMMENT_ICON = require('../assets/feed/heartcomment.png');
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');
 export const SIDEBAR_MYSTATS_ICON = require('../assets/sidebar/mystats.png');

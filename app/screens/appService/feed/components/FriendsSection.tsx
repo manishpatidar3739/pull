@@ -5,6 +5,7 @@ import { REQUEST_ICON } from '../../../../theme/constantImages';
 import { colors } from '../../../../theme/colors';
 import { styles } from './styles';
 import PollCard, { PollCardItem } from './PollCard';
+import { Comment } from './CommentsModal';
 
 interface FriendsSectionProps {
   pulls: PollCardItem[];
@@ -24,6 +25,10 @@ interface FriendsSectionProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
+  comments?: Comment[];
+  onSendComment?: (text: string) => void;
+  onReply?: (commentId: string, text: string) => void;
+  onLike?: (commentId: string) => void;
 }
 
 const FriendsSection: React.FC<FriendsSectionProps> = ({
@@ -44,6 +49,10 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
+  comments = [],
+  onSendComment,
+  onReply,
+  onLike,
 }) => {
   if (!pulls || pulls.length === 0) {
     return (
@@ -106,7 +115,11 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
             onShareTo={onShareTo}
             onWhatsApp={onWhatsApp}
             onInstagram={onInstagram}
-            onCopy={onCopy}
+              onCopy={onCopy}
+              comments={comments}
+              onSendComment={onSendComment}
+              onReply={onReply}
+              onLike={onLike}
           />
         </View>
       ))}
