@@ -28,6 +28,7 @@ export const ACCOUNT_ICON = require('../assets/feed/account.png');
 export const MENU_ICON = require('../assets/feed/menu.png');
 export const SEARCH_ICON = require('../assets/feed/search.png');
 export const BOTTOM_PLUS_ICON = require('../assets/feed/bottomplus.png');
+export const REQUEST_ICON = require('../assets/feed/request.png');
 
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');

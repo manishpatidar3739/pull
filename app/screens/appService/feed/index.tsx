@@ -45,6 +45,11 @@ const FeedScreen = () => {
     // Add navigation to search screen here
   };
 
+  const handleFindFriendsPress = () => {
+    console.log('Find Friends pressed');
+    // Add navigation to find friends screen here
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -62,6 +67,7 @@ const FeedScreen = () => {
             onTabChange={handleTabChange}
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
+            onFindFriendsPress={handleFindFriendsPress}
           />
         </View>
       </LinearGradient>

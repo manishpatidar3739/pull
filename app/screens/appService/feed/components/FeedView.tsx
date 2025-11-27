@@ -2,23 +2,21 @@ import React from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Image,
-  Platform,
-  StatusBar,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Fonts } from '../../../../theme/Fonts';
-import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
-import { verticalScale } from '../../../../utils/scale';
+import { MENU_ICON, SEARCH_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
+import { colors } from '../../../../theme/colors';
+import { styles } from './styles';
 
 interface FeedViewProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
   onMenuPress: () => void;
   onSearchPress: () => void;
+  onFindFriendsPress?: () => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -26,6 +24,7 @@ const FeedView: React.FC<FeedViewProps> = ({
   onTabChange,
   onMenuPress,
   onSearchPress,
+  onFindFriendsPress,
 }) => {
   return (
     <View style={styles.container}>
@@ -101,116 +100,52 @@ const FeedView: React.FC<FeedViewProps> = ({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyStateText}>Feed content will appear here</Text>
-        </View>
+        {activeTab === 'Friends' ? (
+          <View style={styles.friendsEmptyState}>
+            {/* Friends Icon */}
+            <View style={styles.friendsIconContainer}>
+              <Image 
+                source={REQUEST_ICON} 
+                style={styles.friendsIcon}
+                resizeMode="contain"
+              />
+            </View>
+            
+            {/* Main Message */}
+            <Text style={styles.friendsEmptyTitle}>No Friend Polls Yet</Text>
+            
+            {/* Subtext */}
+            <Text style={styles.friendsEmptySubtext}>
+              Follow friends to see their polls here
+            </Text>
+            
+            {/* Find Friends Button */}
+            <TouchableOpacity
+              style={styles.findFriendsButton}
+              onPress={onFindFriendsPress}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={[colors.gradientStart, colors.gradientMiddle, colors.gradientEnd]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                locations={[0, 0.5, 1]}
+                style={styles.findFriendsButton}
+              >
+                <Text style={styles.findFriendsPlusIcon}>+</Text>
+                <Text style={styles.findFriendsButtonText}>Find Friends</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyStateText}>Feed content will appear here</Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  headerGradient: {
-  },
-  headerBorder: {
-    height: 1,
-    backgroundColor: '#3a4a5c',
-  },
-  statusBarSpacer: {
-    height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: 'transparent',
-  },
-  menuButton: {
-    padding: 8,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#ffffff',
-  },
-  tabsContainer: {
-    flexDirection: 'row',
-    flex: 1,
-    justifyContent: 'center',
-    gap: 32,
-    paddingHorizontal: 16,
-  },
-  tab: {
-    paddingVertical: 8,
-    paddingHorizontal: 4,
-    paddingBottom: 10,
-    position: 'relative',
-  },
-  tabActive: {
-    // Active tab styling
-  },
-  activeIndicator: {
-    position: 'absolute',
-    bottom: -13,
-    left: 0,
-    right: 0,
-    height: 2,
-    backgroundColor: '#22c55e',
-    borderRadius: 0,
-  },
-  tabText: {
-    color: '#9ca3af',
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-    fontWeight: '400',
-  },
-  tabTextActive: {
-    color: '#22c55e',
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-  },
-  searchButton: {
-    padding: 8,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  searchIcon: {
-    width: verticalScale(22),
-    height: verticalScale(22),
-    tintColor: '#97A3B6',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 100,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 100,
-  },
-  emptyStateText: {
-    color: '#9ca3af',
-    fontSize: 16,
-    fontFamily: Fonts.regular,
-  },
-});
 
 export default FeedView;
 
