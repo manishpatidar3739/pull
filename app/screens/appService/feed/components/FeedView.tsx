@@ -7,7 +7,7 @@ import {
   Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { MENU_ICON, SEARCH_ICON, REQUEST_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, RIGHT_ARROW_ICON, PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
+import { MENU_ICON, SEARCH_ICON, REQUEST_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, RIGHT_ARROW_ICON, PULL_OF_THE_DAY_ICON, FRAME_ICON, CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON } from '../../../../theme/constantImages';
 import { colors } from '../../../../theme/colors';
 import { styles } from './styles';
 import { verticalScale } from '../../../../utils/scale';
@@ -15,6 +15,7 @@ import { verticalScale } from '../../../../utils/scale';
 export interface PollOption {
   id: string;
   text: string;
+  percentage?: number;
 }
 
 export interface FriendPullItem {
@@ -170,27 +171,32 @@ const FeedView: React.FC<FeedViewProps> = ({
                   
                   {/* Poll Options */}
                   <View style={styles.friendPullOptionsContainer}>
-                    {item.options.map((option) => (
-                      <TouchableOpacity
-                        key={option.id}
-                        style={styles.friendPullOption}
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          onFriendPullOptionSelect?.(item.id, option.id);
-                        }}
-                        activeOpacity={0.7}
-                      >
-                        <View style={[
-                          styles.friendPullRadio,
-                          item.selectedOptionId === option.id && styles.friendPullRadioSelected
-                        ]}>
-                          {item.selectedOptionId === option.id && (
-                            <View style={styles.friendPullRadioInner} />
-                          )}
-                        </View>
-                        <Text style={styles.friendPullOptionText}>{option.text}</Text>
-                      </TouchableOpacity>
-                    ))}
+                    {item.options.map((option) => {
+                      const isSelected = item.selectedOptionId === option.id;
+                      return (
+                        <TouchableOpacity
+                          key={option.id}
+                          style={[
+                            styles.friendPullOption,
+                            isSelected && styles.friendPullOptionSelected
+                          ]}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            onFriendPullOptionSelect?.(item.id, option.id);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <View style={styles.friendPullOptionRow}>
+                            <Image 
+                              source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON} 
+                              style={styles.friendPullRadioIcon} 
+                              resizeMode="contain"
+                            />
+                            <Text style={styles.friendPullOptionText}>{option.text}</Text>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
                   
                   {/* Footer with Icons */}
@@ -317,27 +323,53 @@ const FeedView: React.FC<FeedViewProps> = ({
                     
                     {/* Poll Options */}
                     <View style={styles.friendPullOptionsContainer}>
-                      {item.options.map((option) => (
-                        <TouchableOpacity
-                          key={option.id}
-                          style={styles.friendPullOption}
-                          onPress={(e) => {
-                            e.stopPropagation();
-                            onFriendPullOptionSelect?.(item.id, option.id);
-                          }}
-                          activeOpacity={0.7}
-                        >
-                          <View style={[
-                            styles.friendPullRadio,
-                            item.selectedOptionId === option.id && styles.friendPullRadioSelected
-                          ]}>
-                            {item.selectedOptionId === option.id && (
-                              <View style={styles.friendPullRadioInner} />
+                      {item.options.map((option) => {
+                        const isSelected = item.selectedOptionId === option.id;
+                        const hasSelection = item.selectedOptionId !== undefined;
+                        const percentage = option.percentage || (isSelected ? 68 : 32);
+                        const showPercentage = hasSelection || option.percentage !== undefined;
+                        
+                        return (
+                          <TouchableOpacity
+                            key={option.id}
+                            style={[
+                              styles.friendPullOption,
+                              isSelected && styles.friendPullOptionSelected
+                            ]}
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              onFriendPullOptionSelect?.(item.id, option.id);
+                            }}
+                            activeOpacity={0.7}
+                          >
+                            <View style={styles.friendPullOptionRow}>
+                              <Image 
+                                source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON} 
+                                style={styles.friendPullRadioIcon} 
+                                resizeMode="contain"
+                              />
+                                <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
+                                {showPercentage && (
+                                  <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
+                                )}
+                            </View>
+                            {hasSelection && (
+                              <View style={[
+                                styles.friendPullProgressBarContainer,
+                                isSelected && styles.friendPullProgressBarContainerSelected
+                              ]}>
+                                <View 
+                                  style={[
+                                    styles.friendPullProgressBar,
+                                    { width: `${percentage}%` },
+                                    isSelected && styles.friendPullProgressBarSelected
+                                  ]} 
+                                />
+                              </View>
                             )}
-                          </View>
-                          <Text style={styles.friendPullOptionText}>{option.text}</Text>
-                        </TouchableOpacity>
-                      ))}
+                          </TouchableOpacity>
+                        );
+                      })}
                     </View>
                     
                     {/* Footer with Icons */}

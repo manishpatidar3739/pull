@@ -43,8 +43,8 @@ const FeedScreen = () => {
       friendName: 'Jhon Edwert',
       question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
       options: [
-        { id: 'opt1', text: "Yes, it's a personal choice" },
-        { id: 'opt2', text: "No, it's morally questionable" },
+        { id: 'opt1', text: "Yes, it's a personal choice", percentage: 32 },
+        { id: 'opt2', text: "No, it's morally questionable", percentage: 68 },
       ],
       views: 1555,
       comments: 432,
