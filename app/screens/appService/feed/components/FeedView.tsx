@@ -275,14 +275,12 @@ const FeedView: React.FC<FeedViewProps> = ({
         ) : activeTab === 'ForYou' ? (
           forYouPulls && forYouPulls.length > 0 ? (
             <>
-            <View style={{paddingHorizontal:verticalScale(16)}}>
+            <View style={{paddingHorizontal:verticalScale(16),paddingTop:verticalScale(30)}}>
               {/* Pull of the Day Header */}
               <View style={styles.pullOfTheDayHeader}>
                 <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
-                <Image source={FRAME_ICON} style={styles.frameImage} resizeMode="contain" />
-                <TouchableOpacity style={styles.timeLeftContainer}>
+                <Image source={FRAME_ICON} style={styles.frameImage} />
                   <Text style={styles.timeLeftText}>TIME LEFT: 12:34</Text>
-                </TouchableOpacity>
               </View>
               
               {/* For You Pulls */}

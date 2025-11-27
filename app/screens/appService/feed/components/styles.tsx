@@ -176,8 +176,9 @@ export const styles = StyleSheet.create({
     position: 'relative',
   },
   frameImage: {
-   width: verticalScale(250),
+   width: '100%',
    height: verticalScale(30),
+   bottom:verticalScale(8)
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -323,6 +324,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(16),
     fontFamily: Fonts.regular,
     fontWeight: '600',
+    bottom:verticalScale(5)
   },
 });
 
