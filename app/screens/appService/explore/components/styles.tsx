@@ -56,10 +56,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchIcon: {
-    width: scale(24),
-    height: scale(24),
-    tintColor: '#ffffff',
-    resizeMode: 'contain',
+    width: verticalScale(22),
+    height: verticalScale(22),
+    tintColor: '#97A3B6',
   },
   headerBorder: {
     height: 1,

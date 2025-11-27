@@ -124,8 +124,13 @@ const ExploreScreen = ({ navigation }: any) => {
 
   const handleCategoryPress = (category: Category) => {
     console.log('Category pressed:', category.title);
-    // Add navigation to category detail screen
-    // navigation.navigate('CategoryDetail', { categoryId: category.id, categoryTitle: category.title });
+    // Navigate to Explore Detail screen
+    // @ts-ignore
+    navigation.navigate('ExploreDetail', {
+      categoryName: `${category.title} Pull`,
+      participantCount: parseInt(category.pullCount.replace('K Pulls', '')) * 1000 || 50,
+      categoryId: category.id,
+    });
   };
 
   const handleRefresh = () => {
@@ -164,7 +169,6 @@ const ExploreScreen = ({ navigation }: any) => {
         {/* Category Info */}
         <View style={styles.categoryInfo}>
           <Text style={styles.categoryTitle}>{item.title}</Text>
-          <Text style={styles.categoryPullCount}>{item.pullCount}</Text>
         </View>
       </TouchableOpacity>
     );

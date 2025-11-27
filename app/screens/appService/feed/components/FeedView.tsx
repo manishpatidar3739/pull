@@ -12,6 +12,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../../../../theme/Fonts';
 import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
+import { verticalScale } from '../../../../utils/scale';
 
 interface FeedViewProps {
   activeTab: string;
@@ -185,9 +186,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchIcon: {
-    width: 20,
-    height: 20,
-    tintColor: '#ffffff',
+    width: verticalScale(22),
+    height: verticalScale(22),
+    tintColor: '#97A3B6',
   },
   scrollView: {
     flex: 1,

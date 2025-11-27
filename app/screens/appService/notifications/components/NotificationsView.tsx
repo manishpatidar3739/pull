@@ -55,9 +55,6 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Notifications</Text>
           <View style={styles.rightActions}>
-            <TouchableOpacity style={styles.searchButton} onPress={onSearchPress}>
-              <Image source={SEARCH_ICON} style={styles.searchIcon} />
-            </TouchableOpacity>
             <TouchableOpacity style={styles.menuDotButton} onPress={onMenuDotPress}>
               <Image source={MENU_DOT_ICON} style={styles.menuDotIcon} />
             </TouchableOpacity>
