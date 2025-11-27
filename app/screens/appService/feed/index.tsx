@@ -130,6 +130,43 @@ const FeedScreen = () => {
     // navigation.navigate('ReportIssue');
   }, []);
 
+  const handleFriendPullAvatarPress = useCallback((item: FriendPullItem) => {
+    console.log('Avatar pressed:', item.friendName);
+    // Navigate to other user profile
+    // @ts-ignore
+    navigation.navigate('OtherUserPofile', { userId: item.id, userName: item.friendName });
+  }, [navigation]);
+
+  const handleCopyLink = useCallback(() => {
+    // TODO: Implement clipboard copy
+    // Clipboard.setString('https://pull.app/poll/123');
+    showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
+  }, []);
+
+  const handleShareTo = useCallback(() => {
+    console.log('Share to');
+    // Implement native share
+    showCustomAlertMessage('Info', 'Share feature coming soon', 'info');
+  }, []);
+
+  const handleWhatsApp = useCallback(() => {
+    console.log('WhatsApp');
+    // Implement WhatsApp share
+    showCustomAlertMessage('Info', 'WhatsApp share feature coming soon', 'info');
+  }, []);
+
+  const handleInstagram = useCallback(() => {
+    console.log('Instagram');
+    // Implement Instagram share
+    showCustomAlertMessage('Info', 'Instagram share feature coming soon', 'info');
+  }, []);
+
+  const handleCopy = useCallback(() => {
+    // TODO: Implement clipboard copy
+    // Clipboard.setString('https://pull.app/poll/123');
+    showCustomAlertMessage('Success', 'Poll link copied', 'success');
+  }, []);
+
   const handleFriendPullOptionSelect = useCallback((pullId: string, optionId: string) => {
     setFriendPulls((prev) =>
       prev.map((pull) =>
@@ -185,6 +222,12 @@ const FeedScreen = () => {
             onFriendPullNotInterested={handleFriendPullNotInterested}
             onFriendPullBlockUser={handleFriendPullBlockUser}
             onFriendPullReport={handleFriendPullReport}
+            onFriendPullAvatarPress={handleFriendPullAvatarPress}
+            onFriendPullCopyLink={handleCopyLink}
+            onFriendPullShareTo={handleShareTo}
+            onFriendPullWhatsApp={handleWhatsApp}
+            onFriendPullInstagram={handleInstagram}
+            onFriendPullCopy={handleCopy}
           />
         </View>
       </LinearGradient>

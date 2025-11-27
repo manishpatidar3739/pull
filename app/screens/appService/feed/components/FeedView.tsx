@@ -35,6 +35,12 @@ interface FeedViewProps {
   onFriendPullNotInterested?: (item: PollCardItem) => void;
   onFriendPullBlockUser?: (item: PollCardItem) => void;
   onFriendPullReport?: (item: PollCardItem, category: string) => void;
+  onFriendPullAvatarPress?: (item: PollCardItem) => void;
+  onFriendPullCopyLink?: () => void;
+  onFriendPullShareTo?: () => void;
+  onFriendPullWhatsApp?: () => void;
+  onFriendPullInstagram?: () => void;
+  onFriendPullCopy?: () => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -54,6 +60,12 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFriendPullNotInterested,
   onFriendPullBlockUser,
   onFriendPullReport,
+  onFriendPullAvatarPress,
+  onFriendPullCopyLink,
+  onFriendPullShareTo,
+  onFriendPullWhatsApp,
+  onFriendPullInstagram,
+  onFriendPullCopy,
 }) => {
   return (
     <View style={styles.container}>
@@ -144,6 +156,12 @@ const FeedView: React.FC<FeedViewProps> = ({
             onNotInterested={onFriendPullNotInterested}
             onBlockUser={onFriendPullBlockUser}
             onReport={onFriendPullReport}
+            onAvatarPress={onFriendPullAvatarPress}
+            onCopyLink={onFriendPullCopyLink}
+            onShareTo={onFriendPullShareTo}
+            onWhatsApp={onFriendPullWhatsApp}
+            onInstagram={onFriendPullInstagram}
+            onCopy={onFriendPullCopy}
           />
         ) : activeTab === 'ForYou' ? (
           <ForYouSection
@@ -157,6 +175,12 @@ const FeedView: React.FC<FeedViewProps> = ({
             onNotInterested={onFriendPullNotInterested}
             onBlockUser={onFriendPullBlockUser}
             onReport={onFriendPullReport}
+            onAvatarPress={onFriendPullAvatarPress}
+            onCopyLink={onFriendPullCopyLink}
+            onShareTo={onFriendPullShareTo}
+            onWhatsApp={onFriendPullWhatsApp}
+            onInstagram={onFriendPullInstagram}
+            onCopy={onFriendPullCopy}
           />
         ) : null}
       </ScrollView>

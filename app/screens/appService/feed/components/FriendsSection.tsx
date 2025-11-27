@@ -18,6 +18,12 @@ interface FriendsSectionProps {
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
+  onAvatarPress?: (item: PollCardItem) => void;
+  onCopyLink?: () => void;
+  onShareTo?: () => void;
+  onWhatsApp?: () => void;
+  onInstagram?: () => void;
+  onCopy?: () => void;
 }
 
 const FriendsSection: React.FC<FriendsSectionProps> = ({
@@ -32,6 +38,12 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onNotInterested,
   onBlockUser,
   onReport,
+  onAvatarPress,
+  onCopyLink,
+  onShareTo,
+  onWhatsApp,
+  onInstagram,
+  onCopy,
 }) => {
   if (!pulls || pulls.length === 0) {
     return (
@@ -89,6 +101,12 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
             onNotInterested={onNotInterested}
             onBlockUser={onBlockUser}
             onReport={onReport}
+            onAvatarPress={onAvatarPress}
+            onCopyLink={onCopyLink}
+            onShareTo={onShareTo}
+            onWhatsApp={onWhatsApp}
+            onInstagram={onInstagram}
+            onCopy={onCopy}
           />
         </View>
       ))}

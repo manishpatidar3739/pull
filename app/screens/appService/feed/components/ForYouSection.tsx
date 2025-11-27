@@ -16,6 +16,12 @@ interface ForYouSectionProps {
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
+  onAvatarPress?: (item: PollCardItem) => void;
+  onCopyLink?: () => void;
+  onShareTo?: () => void;
+  onWhatsApp?: () => void;
+  onInstagram?: () => void;
+  onCopy?: () => void;
 }
 
 const ForYouSection: React.FC<ForYouSectionProps> = ({
@@ -29,6 +35,12 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onNotInterested,
   onBlockUser,
   onReport,
+  onAvatarPress,
+  onCopyLink,
+  onShareTo,
+  onWhatsApp,
+  onInstagram,
+  onCopy,
 }) => {
   if (!pulls || pulls.length === 0) {
     return (
@@ -64,6 +76,12 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
               onNotInterested={onNotInterested}
               onBlockUser={onBlockUser}
               onReport={onReport}
+              onAvatarPress={onAvatarPress}
+              onCopyLink={onCopyLink}
+              onShareTo={onShareTo}
+              onWhatsApp={onWhatsApp}
+              onInstagram={onInstagram}
+              onCopy={onCopy}
             />
           </View>
         ))}

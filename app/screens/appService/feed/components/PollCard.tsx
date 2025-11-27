@@ -4,6 +4,7 @@ import { styles } from './styles';
 import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from './ReportPollModal';
+import SharePollModal from './SharePollModal';
 
 /**
  * PollOption interface - represents a single poll option
@@ -55,6 +56,12 @@ interface PollCardProps {
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
+  onAvatarPress?: (item: PollCardItem) => void;
+  onCopyLink?: () => void;
+  onShareTo?: () => void;
+  onWhatsApp?: () => void;
+  onInstagram?: () => void;
+  onCopy?: () => void;
 }
 
 /**
@@ -108,9 +115,16 @@ const PollCard: React.FC<PollCardProps> = ({
   onNotInterested,
   onBlockUser,
   onReport,
+  onAvatarPress,
+  onCopyLink,
+  onShareTo,
+  onWhatsApp,
+  onInstagram,
+  onCopy,
 }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [shareModalVisible, setShareModalVisible] = useState(false);
 
   const handleOptionPress = (optionId: string, e: any) => {
     e?.stopPropagation();
@@ -124,7 +138,17 @@ const PollCard: React.FC<PollCardProps> = ({
 
   const handleSharePress = (e: any) => {
     e?.stopPropagation();
+    setShareModalVisible(true);
     onShare?.(item);
+  };
+
+  const handleAvatarPress = (e: any) => {
+    e?.stopPropagation();
+    onAvatarPress?.(item);
+  };
+
+  const handleCloseShareModal = () => {
+    setShareModalVisible(false);
   };
 
   const handleMenuPress = (e: any) => {
@@ -163,11 +187,15 @@ const PollCard: React.FC<PollCardProps> = ({
     >
       {/* Header with Avatar and Star */}
       <View style={styles.friendPullHeader}>
-        <View style={styles.friendPullAvatarContainer}>
+        <TouchableOpacity
+          style={styles.friendPullAvatarContainer}
+          onPress={handleAvatarPress}
+          activeOpacity={0.7}
+        >
           <Text style={styles.friendPullAvatarText}>
             {item.friendName.charAt(0).toUpperCase()}
           </Text>
-        </View>
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.friendPullStarButton}
           onPress={handleFavoritePress}
@@ -283,6 +311,17 @@ const PollCard: React.FC<PollCardProps> = ({
         visible={reportModalVisible}
         onClose={handleCloseReportModal}
         onSubmit={handleReportSubmit}
+      />
+
+      {/* Share Poll Modal */}
+      <SharePollModal
+        visible={shareModalVisible}
+        onClose={handleCloseShareModal}
+        onCopyLink={onCopyLink}
+        onShareTo={onShareTo}
+        onWhatsApp={onWhatsApp}
+        onInstagram={onInstagram}
+        onCopy={onCopy}
       />
     </TouchableOpacity>
   );
