@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import {
-  SHARE_ICON,
+  FORWARD_TO_GROUP_ICON,
   NOT_INTERESTED_ICON,
   USER_BLOCK_ICON,
   USER_REPORT_ICON,
@@ -83,7 +83,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
                 }}
                 activeOpacity={0.7}
               >
-                <Image source={SHARE_ICON} style={styles.menuIcon} />
+                <Image source={FORWARD_TO_GROUP_ICON} style={styles.menuIcon} />
                 <Text style={styles.menuText}>Forward To Group</Text>
               </TouchableOpacity>
             )}

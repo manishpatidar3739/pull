@@ -41,6 +41,7 @@ export const CHECK_CIRCLE_ICON = require('../assets/feed/check_circle.png');
 export const RADIO_BUTTON_UNCHECKED_ICON = require('../assets/feed/radio_button_unchecked.png');
 export const SEARCH_FRNDS_ICON = require('../assets/feed/searchicon.png');
 export const NOT_INTERESTED_ICON = require('../assets/feed/notinterest.png');
+export const FORWARD_TO_GROUP_ICON = require('../assets/feed/reply_all.png');
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');
 export const SIDEBAR_MYSTATS_ICON = require('../assets/sidebar/mystats.png');
