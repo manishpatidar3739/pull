@@ -15,6 +15,7 @@ import {
   PROFILE_SHARETO_ICON,
   PROFILE_WHATSAPP_ICON,
   PROFILE_INSTAGRAM_ICON,
+  CHART_ICON,
 } from '../../../../theme/constantImages';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -52,6 +53,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
   contacts = [],
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
 
   // Default contacts if none provided
   const defaultContacts: Contact[] = [
@@ -83,20 +85,47 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
   const handleClose = () => {
     setSearchQuery('');
+    setSelectedContacts([]);
     onClose();
   };
 
+  const handleContactToggle = (contactId: string) => {
+    setSelectedContacts(prev => {
+      if (prev.includes(contactId)) {
+        return prev.filter(id => id !== contactId);
+      } else {
+        return [...prev, contactId];
+      }
+    });
+  };
+
   const renderContactItem = ({ item }: { item: Contact }) => {
+    const isSelected = selectedContacts.includes(item.id);
     return (
-      <TouchableOpacity style={styles.contactItem} activeOpacity={0.7}>
+      <TouchableOpacity 
+        style={styles.contactItem} 
+        activeOpacity={0.7}
+        onPress={() => handleContactToggle(item.id)}
+      >
         <View style={styles.contactAvatar}>
           <Text style={styles.contactAvatarText}>
             {item.name.substring(0, 2).toUpperCase()}
           </Text>
         </View>
-        <Text style={styles.contactName} numberOfLines={1}>
-          {item.name}
-        </Text>
+        <View style={styles.contactInfo}>
+          <Text style={styles.contactName} numberOfLines={1}>
+            {item.name}
+          </Text>
+          <View style={styles.contactStatus}>
+            <Image source={CHART_ICON} style={styles.chartIcon} />
+            <Text style={styles.statusText}>Shared a poll</Text>
+          </View>
+        </View>
+        <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+          {isSelected && (
+            <Text style={styles.checkmark}>✓</Text>
+          )}
+        </View>
       </TouchableOpacity>
     );
   };
@@ -118,6 +147,8 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
           activeOpacity={1}
           onPress={(e) => e.stopPropagation()}
         >
+          <View style={styles.grabHandle} />
+
           {/* Search Bar */}
           <View style={styles.searchContainer}>
             <View style={styles.searchBar}>
@@ -134,14 +165,13 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
           <View style={styles.divider} />
 
-          {/* Contacts Grid */}
+          {/* Contacts List */}
           <FlatList
             data={filteredContacts}
             renderItem={renderContactItem}
             keyExtractor={(item) => item.id}
-            numColumns={3}
             style={styles.contactsContainer}
-            contentContainerStyle={styles.contactsGrid}
+            contentContainerStyle={styles.contactsList}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
@@ -248,6 +278,14 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(20),
     paddingBottom: verticalScale(16),
   },
+    grabHandle: {
+    width: scale(40),
+    height: scale(4),
+    backgroundColor: '#3a4a5c',
+    borderRadius: moderateScale(2),
+    alignSelf: 'center',
+    marginTop: verticalScale(12),
+  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -277,40 +315,81 @@ const styles = StyleSheet.create({
   contactsContainer: {
     paddingTop: verticalScale(16),
     paddingHorizontal: scale(20),
-    maxHeight: verticalScale(320),
+    maxHeight: verticalScale(400),
   },
-  contactsGrid: {
+  contactsList: {
     paddingBottom: verticalScale(10),
   },
   contactItem: {
-    width: '33.33%',
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: verticalScale(20),
-    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(4),
   },
   contactAvatar: {
-    width: scale(55),
-    height: scale(55),
-    borderRadius: scale(32),
+    width: scale(48),
+    height: scale(48),
+    borderRadius: scale(24),
     backgroundColor: '#3a4a5c',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: verticalScale(8),
-    borderWidth: 2,
+    marginRight: scale(12),
+    borderWidth: 1,
     borderColor: '#ffffff',
   },
   contactAvatarText: {
     color: '#ffffff',
-    fontSize: moderateScale(20),
+    fontSize: moderateScale(16),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
   },
+  contactInfo: {
+    flex: 1,
+    flexDirection: 'column',
+  },
   contactName: {
     color: '#ffffff',
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '500',
-    textAlign: 'center',
+    marginBottom: verticalScale(4),
+  },
+  contactStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  chartIcon: {
+    width: scale(14),
+    height: scale(14),
+    marginRight: scale(6),
+    resizeMode: 'contain',
+  },
+  statusText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  checkbox: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: moderateScale(10),
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    marginLeft: scale(12),
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+  },
+  checkboxSelected: {
+    backgroundColor: '#10B981',
+    borderColor: '#10B981',
+  },
+  checkmark: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
   },
   actionsContainer: {
     flexDirection: 'row',
