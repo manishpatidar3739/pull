@@ -171,9 +171,6 @@ export const styles = StyleSheet.create({
   friendPullCardWrapper: {
     marginBottom: verticalScale(16),
     paddingHorizontal: scale(16),
-    justifyContent:'center',
-    alignItems:'center',
-    height:'100%'
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -183,12 +180,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(2),
   },
   friendPullCard: {
-    backgroundColor: '#111111',
-    borderRadius: moderateScale(12),
+    backgroundColor: '#364154',
+    borderRadius: moderateScale(8),
     padding: scale(12),
-    borderWidth:1,
-    borderColor:'#364154',
-    paddingVertical:verticalScale(20)
   },
   friendPullHeader: {
     flexDirection: 'row',
@@ -200,14 +194,14 @@ export const styles = StyleSheet.create({
     width: scale(32),
     height: scale(32),
     borderRadius: scale(16),
-    backgroundColor: '#2D3135',
+    backgroundColor: '#ffffff',
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: '#000000',
     justifyContent: 'center',
     alignItems: 'center',
   },
   friendPullAvatarText: {
-    color: '#fff',
+    color: '#000000',
     fontSize: moderateScale(14),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
@@ -219,6 +213,7 @@ export const styles = StyleSheet.create({
     width: scale(20),
     height: scale(20),
     resizeMode: 'contain',
+    tintColor: '#0081DF',
   },
   friendPullQuestion: {
     color: '#ffffff',
@@ -263,16 +258,15 @@ export const styles = StyleSheet.create({
   },
   friendPullOptionText: {
     color: '#ffffff',
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.regular,
-    fontWeight: '500',
+    fontWeight: '400',
     flex: 1,
   },
   friendPullFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(16),
-    justifyContent:'space-between'
   },
   friendPullIconButton: {
     flexDirection: 'row',
@@ -280,14 +274,14 @@ export const styles = StyleSheet.create({
     gap: scale(4),
   },
   friendPullIcon: {
-    width: scale(18),
-    height: scale(18),
+    width: scale(14),
+    height: scale(14),
     tintColor: '#ffffff',
     resizeMode: 'contain',
   },
   friendPullIconText: {
     color: '#ffffff',
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(10),
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },

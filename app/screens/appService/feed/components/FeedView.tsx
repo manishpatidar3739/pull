@@ -20,6 +20,7 @@ export interface FriendPullItem {
   id: string;
   friendName: string;
   friendAvatar?: string;
+  timestamp: string;
   question: string;
   options: PollOption[];
   views: number;
@@ -135,6 +136,7 @@ const FeedView: React.FC<FeedViewProps> = ({
             friendPulls.map((item) => (
               <View key={item.id} style={styles.friendPullCardWrapper}>
                 {/* Timestamp */}
+                <Text style={styles.friendPullTimestamp}>{item.timestamp}</Text>
                 
                 {/* Card */}
                 <View style={styles.friendPullCard}>
@@ -200,9 +202,8 @@ const FeedView: React.FC<FeedViewProps> = ({
                       <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
                       <Text style={styles.friendPullIconText}>{item.comments}</Text>
                     </View>
-                    <View style={{flexDirection:'row'}} >
                     <TouchableOpacity
-                      style={[styles.friendPullIconButton,{paddingRight:15}]}
+                      style={styles.friendPullIconButton}
                       onPress={(e) => {
                         e.stopPropagation();
                         onFriendPullShare?.(item);
@@ -224,8 +225,6 @@ const FeedView: React.FC<FeedViewProps> = ({
                     >
                       <Image source={THREE_DOT_ICON} style={styles.friendPullIcon} />
                     </TouchableOpacity>
-                    </View>
-
                   </View>
                 </View>
               </View>
