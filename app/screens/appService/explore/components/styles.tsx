@@ -165,7 +165,7 @@ export const styles = StyleSheet.create({
     height: cardHeight,
     marginBottom: verticalScale(16),
     borderRadius: moderateScale(16),
-    backgroundColor: '#111E34',
+    backgroundColor: '#111E32',
     paddingVertical: verticalScale(24),
     paddingHorizontal: moderateScale(16),
     justifyContent: 'center',

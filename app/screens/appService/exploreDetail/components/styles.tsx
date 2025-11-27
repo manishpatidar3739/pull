@@ -47,154 +47,106 @@ export const styles = StyleSheet.create({
   headerBorder: {
     height: 1,
     backgroundColor: '#3a4a5c',
+    
   },
-  scrollView: {
-    flex: 1,
+  flatListContent: {
+    paddingVertical: verticalScale(20)
   },
-  scrollContent: {
-    paddingHorizontal: scale(20),
-    paddingTop: verticalScale(30),
-    paddingBottom: verticalScale(40),
-    alignItems:'center',
-    justifyContent:'center',
-    height:'100%'
+
+  // Card Wrapper (Container for timestamp + card)
+  cardWrapper: {
+    marginBottom: verticalScale(12),
+    paddingHorizontal: scale(16),
   },
-  buttonContainer: {
-    alignItems: 'center',
-    marginBottom: verticalScale(30),
+
+  // Timestamp (Outside the card)
+  timestamp: {
+    color: '#8e9aaf',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    marginBottom: verticalScale(6),
+    paddingHorizontal: scale(2),
   },
-  pullOfDayButton: {
-    paddingHorizontal: scale(24),
-    paddingVertical: verticalScale(8),
-    backgroundColor: '#2560EA',
-    borderRadius: moderateScale(20),
-    borderWidth:1,
-    borderColor:'#908DE5'
+
+  // Card Styles (Same as Pull of the Day)
+  card: {
+    backgroundColor: '#364154',
+    borderRadius: moderateScale(8),
+    overflow: 'hidden',
   },
-  pullOfDayButtonText: {
-    color: '#ffffff',
-    fontSize: moderateScale(11),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-    letterSpacing: 0.5,
+  cardContent: {
+    padding: scale(10),
   },
-  pollCard: {
-    backgroundColor: '#111111',
-    borderRadius: moderateScale(16),
-    padding: scale(20),
-    borderWidth:1,
-    borderColor:'#364154'
-  },
-  pollHeader: {
+
+  // Question Row
+  questionRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(16),
   },
-  avatarContainer: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: scale(20),
-    backgroundColor: '#2D3135',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#ffffff',
-  },
-  avatarText: {
+  questionText: {
+    flex: 1,
     color: '#ffffff',
-    fontSize: moderateScale(18),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.medium,
+    fontWeight: '500',
+    lineHeight: moderateScale(24),
+    marginRight: scale(12),
   },
-  favoriteButton: {
+  starButton: {
     padding: scale(4),
   },
   starIcon: {
     width: scale(24),
     height: scale(24),
+    resizeMode: 'contain',
   },
-  question: {
-    color: '#ffffff',
-    fontSize: moderateScale(16),
-    fontFamily: Fonts.medium,
-    fontWeight: '500',
-    lineHeight: moderateScale(20),
-    marginBottom: verticalScale(20),
-    textAlign: 'center',
-  },
-  optionsContainer: {
-    marginBottom: verticalScale(20),
-  },
-  optionButton: {
+
+  // Footer
+  footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(14),
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#3A4A5C',
-    borderRadius: moderateScale(12),
-    marginBottom: verticalScale(12),
+    gap: scale(12),
   },
-  optionButtonSelected: {
-    borderColor: '#4A7FDF',
-    backgroundColor: 'rgba(74, 127, 223, 0.1)',
-  },
-  radioButton: {
-    width: scale(20),
-    height: scale(20),
-    borderRadius: scale(10),
-    borderWidth: 2,
-    borderColor: '#ffffff',
-    marginRight: scale(12),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioButtonInner: {
-    width: scale(10),
-    height: scale(10),
-    borderRadius: scale(5),
-    backgroundColor: '#4A7FDF',
-  },
-  optionText: {
+  votesText: {
     color: '#ffffff',
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  commentsText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  lightText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
     fontFamily: Fonts.regular,
     fontWeight: '400',
-    flex: 1,
   },
-  pollFooter: {
+  categoryBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    backgroundColor: '#677489',
+    borderRadius: moderateScale(12),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(5),
+    marginLeft: 'auto',
+    maxWidth: '40%',
+    flexShrink: 1,
   },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(4),
+  categoryIcon: {
+    fontSize: moderateScale(12),
+    marginRight: scale(4),
   },
-  statIcon: {
-    fontSize: moderateScale(16),
-  },
-  statText: {
-    color: '#B0BAC9',
-    fontSize: moderateScale(13),
+  categoryText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     fontWeight: '500',
-  },
-  lockIcon: {
-    fontSize: moderateScale(12),
-    marginLeft: scale(2),
-  },
-  menuButton: {
-    padding: scale(4),
-  },
-  menuIcon: {
-    color: '#B0BAC9',
-    fontSize: moderateScale(20),
-    fontFamily: Fonts.bold,
-    fontWeight: '700',
+    flexShrink: 1,
   },
 });
-

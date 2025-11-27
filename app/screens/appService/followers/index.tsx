@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FollowersView, { Follower } from './components/FollowersView';
+import RemoveFollowerModal from './components/RemoveFollowerModal';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as followerStyles } from './components/styles';
@@ -94,6 +95,8 @@ const FollowersScreen: React.FC = () => {
   ]);
 
   const [refreshing, setRefreshing] = useState(false);
+  const [removeModalVisible, setRemoveModalVisible] = useState(false);
+  const [selectedFollower, setSelectedFollower] = useState<Follower | null>(null);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -115,7 +118,23 @@ const FollowersScreen: React.FC = () => {
   }, []);
 
   const handleRemove = useCallback((followerId: string) => {
-    setFollowers((prev) => prev.filter((follower) => follower.id !== followerId));
+    const follower = followers.find((f) => f.id === followerId);
+    if (follower) {
+      setSelectedFollower(follower);
+      setRemoveModalVisible(true);
+    }
+  }, [followers]);
+
+  const handleConfirmRemove = useCallback(() => {
+    if (selectedFollower) {
+      setFollowers((prev) => prev.filter((follower) => follower.id !== selectedFollower.id));
+      setSelectedFollower(null);
+    }
+  }, [selectedFollower]);
+
+  const handleCloseRemoveModal = useCallback(() => {
+    setRemoveModalVisible(false);
+    setSelectedFollower(null);
   }, []);
 
   const handleUserPress = useCallback((followerId: string) => {
@@ -210,6 +229,14 @@ const FollowersScreen: React.FC = () => {
           />
         </View>
       </LinearGradient>
+
+      {/* Remove Follower Modal */}
+      <RemoveFollowerModal
+        visible={removeModalVisible}
+        onClose={handleCloseRemoveModal}
+        onConfirm={handleConfirmRemove}
+        follower={selectedFollower}
+      />
     </View>
   );
 };
