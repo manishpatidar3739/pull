@@ -89,3 +89,4 @@ export const USER_AVATAR_ICON = require('../assets/profile/user.png');
 export const USER_SHARE_ICON = require('../assets/user/share.png');
 export const USER_BLOCK_ICON = require('../assets/user/account_circle_off.png');
 export const USER_REPORT_ICON = require('../assets/user/feedback.png');
+export const USER_DELETE_ACCOUNT_ICON = require('../assets/user/deleteaccount.png');

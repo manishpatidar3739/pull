@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import SettingsView from './components/SettingsView';
+import DeleteAccountModal from './components/DeleteAccountModal';
 import {
   SETTINGS_KEY_ICON,
   SETTINGS_MAIL_ICON,
@@ -11,6 +12,7 @@ import {
   SETTINGS_PRIVACY_ICON,
   SETTINGS_DELETE_ICON,
 } from '../../../theme/constantImages';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 export interface SettingItem {
   id: string;
@@ -21,6 +23,8 @@ export interface SettingItem {
 }
 
 const SettingsScreen = ({ navigation }: any) => {
+  const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
+
   const handleBack = () => {
     navigation.goBack();
   };
@@ -56,8 +60,17 @@ const SettingsScreen = ({ navigation }: any) => {
   };
 
   const handleDeleteAccount = () => {
-    console.log('Navigate to Delete Account');
-    // navigation.navigate('DeleteAccount');
+    setDeleteAccountModalVisible(true);
+  };
+
+  const handleCloseDeleteAccountModal = () => {
+    setDeleteAccountModalVisible(false);
+  };
+
+  const handleConfirmDeleteAccount = () => {
+    console.log('Delete account confirmed');
+    showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
+    // Add actual delete account logic here
   };
 
   const settingsItems: SettingItem[] = [
@@ -124,6 +137,13 @@ const SettingsScreen = ({ navigation }: any) => {
           />
         </View>
       </LinearGradient>
+
+      {/* Delete Account Modal */}
+      <DeleteAccountModal
+        visible={deleteAccountModalVisible}
+        onClose={handleCloseDeleteAccountModal}
+        onConfirm={handleConfirmDeleteAccount}
+      />
     </View>
   );
 };
