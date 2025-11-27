@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FindFriendsView, { User } from './components/FindFriendsView';
@@ -19,7 +19,7 @@ export interface PullItem {
 
 const FindFriendsScreen: React.FC = () => {
   const navigation = useNavigation();
-  const [activeTab, setActiveTab] = useState<'Pull' | 'User'>('User');
+  const [activeTab, setActiveTab] = useState<'Pull' | 'User'>('Pull');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [pulls, setPulls] = useState<PullItem[]>([
@@ -205,6 +205,34 @@ const FindFriendsScreen: React.FC = () => {
     // Navigate to poll details
   }, []);
 
+  const handleClearSearch = useCallback(() => {
+    setSearchQuery('');
+  }, []);
+
+  // Filter pulls based on search query
+  const filteredPulls = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return pulls;
+    }
+    const query = searchQuery.toLowerCase().trim();
+    return pulls.filter((pull) => 
+      pull.question.toLowerCase().includes(query) ||
+      pull.category.toLowerCase().includes(query)
+    );
+  }, [pulls, searchQuery]);
+
+  // Filter users based on search query
+  const filteredUsers = useMemo(() => {
+    if (!searchQuery.trim()) {
+      return users;
+    }
+    const query = searchQuery.toLowerCase().trim();
+    return users.filter((user) => 
+      user.name.toLowerCase().includes(query) ||
+      user.bio.toLowerCase().includes(query)
+    );
+  }, [users, searchQuery]);
+
   // Render Functions
   const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
     return (
@@ -322,10 +350,11 @@ const FindFriendsScreen: React.FC = () => {
             onTabChange={setActiveTab}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
+            onClearSearch={handleClearSearch}
             onBack={handleBack}
-            users={users}
+            users={filteredUsers}
             renderUserItem={renderUserItem}
-            pulls={pulls}
+            pulls={filteredPulls}
             renderPullCard={renderPullCard}
           />
         </View>

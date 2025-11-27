@@ -55,6 +55,24 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     padding: 0,
+    marginRight: scale(8),
+  },
+  clearButton: {
+    padding: scale(4),
+  },
+  clearButtonCircle: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    backgroundColor: '#677489',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontWeight: '600',
+    lineHeight: moderateScale(14),
   },
   headerBorder: {
     height: 1,
@@ -103,6 +121,11 @@ export const styles = StyleSheet.create({
     gap: scale(8),
   },
   trendingIcon: {
+    width: scale(16),
+    height: scale(16),
+    resizeMode: 'contain',
+  },
+  resultIcon: {
     width: scale(16),
     height: scale(16),
     resizeMode: 'contain',
@@ -207,6 +230,16 @@ export const styles = StyleSheet.create({
     color: '#9ca3af',
     fontSize: moderateScale(16),
     fontFamily: Fonts.regular,
+  },
+  emptyStateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: verticalScale(100),
+    paddingBottom: verticalScale(100),
+  },
+  emptyListContent: {
+    flexGrow: 1,
   },
 });
 

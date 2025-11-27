@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, FlatList, Image, TextInput, ListRenderIte
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { styles as exploreDetailStyles } from '../../exploreDetail/components/styles';
-import { BACK_GREY_ICON, SEARCH_ICON, TRENDING_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, SEARCH_ICON, TRENDING_ICON, ACCOUNT_ICON, CHART_ICON, SEARCH_FRNDS_ICON } from '../../../../theme/constantImages';
 import { PullItem } from '../index';
 
 export interface User {
@@ -20,6 +20,7 @@ interface FindFriendsViewProps {
   onTabChange: (tab: 'Pull' | 'User') => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  onClearSearch: () => void;
   onBack: () => void;
   users: User[];
   renderUserItem: ListRenderItem<User>;
@@ -32,6 +33,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   onTabChange,
   searchQuery,
   onSearchChange,
+  onClearSearch,
   onBack,
   users,
   renderUserItem,
@@ -40,6 +42,28 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
 }) => {
   const keyExtractor = (item: User) => item.id;
   const pullKeyExtractor = (item: PullItem) => item.id;
+  
+  const isSearching = searchQuery.trim().length > 0;
+  const hasNoUsers = users.length === 0;
+  const hasNoPulls = pulls.length === 0;
+
+  const renderEmptyState = () => {
+    let message;
+    if (isSearching) {
+      // When searching and no results found
+      message = 'There is not any data';
+    } else {
+      // When not searching and list is empty
+      message = activeTab === 'Pull' 
+        ? 'There is not pull yet' 
+        : 'There is not user yet';
+    }
+    return (
+      <View style={styles.emptyStateContainer}>
+        <Text style={styles.emptyStateText}>{message}</Text>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -73,6 +97,17 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
               value={searchQuery}
               onChangeText={onSearchChange}
             />
+            {isSearching && (
+              <TouchableOpacity
+                style={styles.clearButton}
+                onPress={onClearSearch}
+                activeOpacity={0.7}
+              >
+                <View style={styles.clearButtonCircle}>
+                  <Text style={styles.clearButtonText}>✕</Text>
+                </View>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </LinearGradient>
@@ -120,28 +155,53 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           data={users}
           renderItem={renderUserItem}
           keyExtractor={keyExtractor}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            hasNoUsers && styles.emptyListContent
+          ]}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.trendingHeader}>
-              <Image source={TRENDING_ICON} style={styles.trendingIcon} />
-              <Text style={styles.trendingText}>Trending User</Text>
+              {isSearching ? (
+                <>
+                  <Image source={SEARCH_FRNDS_ICON} style={styles.resultIcon} />
+                  <Text style={styles.trendingText}>Users</Text>
+                </>
+              ) : (
+                <>
+                  <Image source={TRENDING_ICON} style={styles.trendingIcon} />
+                  <Text style={styles.trendingText}>Trending User</Text>
+                </>
+              )}
             </View>
           }
+          ListEmptyComponent={renderEmptyState}
         />
       ) : (
         <FlatList
           data={pulls}
           renderItem={renderPullCard}
           keyExtractor={pullKeyExtractor}
-          contentContainerStyle={exploreDetailStyles.flatListContent}
+          contentContainerStyle={[
+            hasNoPulls && styles.emptyListContent
+          ]}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={styles.trendingHeader}>
-              <Image source={TRENDING_ICON} style={styles.trendingIcon} />
-              <Text style={styles.trendingText}>Trending Pulls</Text>
+              {isSearching ? (
+                <>
+                  <Image source={CHART_ICON} style={styles.resultIcon} />
+                  <Text style={styles.trendingText}>Result</Text>
+                </>
+              ) : (
+                <>
+                  <Image source={TRENDING_ICON} style={styles.trendingIcon} />
+                  <Text style={styles.trendingText}>Trending Pulls</Text>
+                </>
+              )}
             </View>
           }
+          ListEmptyComponent={renderEmptyState}
         />
       )}
     </View>
