@@ -35,6 +35,8 @@ export const SHARE_ICON = require('../assets/feed/share.png');
 export const THREE_DOT_ICON = require('../assets/feed/threedot.png');
 export const STATES_ICON = require('../assets/feed/states.png');
 export const CHART_ICON = require('../assets/feed/chart.png');
+export const PULL_OF_THE_DAY_ICON = require('../assets/feed/pulloftheday.png');
+export const FRAME_ICON = require('../assets/feed/frame.png');
 export const SEARCH_FRNDS_ICON = require('../assets/feed/searchicon.png');
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');

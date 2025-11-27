@@ -7,9 +7,10 @@ import {
   Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { MENU_ICON, SEARCH_ICON, REQUEST_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../../theme/constantImages';
+import { MENU_ICON, SEARCH_ICON, REQUEST_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, RIGHT_ARROW_ICON, PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
 import { colors } from '../../../../theme/colors';
 import { styles } from './styles';
+import { verticalScale } from '../../../../utils/scale';
 
 export interface PollOption {
   id: string;
@@ -36,6 +37,7 @@ interface FeedViewProps {
   onSearchPress: () => void;
   onFindFriendsPress?: () => void;
   friendPulls?: FriendPullItem[];
+  forYouPulls?: FriendPullItem[];
   onFriendPullPress?: (item: FriendPullItem) => void;
   onFriendPullShare?: (item: FriendPullItem) => void;
   onFriendPullMenu?: (item: FriendPullItem) => void;
@@ -50,6 +52,7 @@ const FeedView: React.FC<FeedViewProps> = ({
   onSearchPress,
   onFindFriendsPress,
   friendPulls = [],
+  forYouPulls = [],
   onFriendPullPress,
   onFriendPullShare,
   onFriendPullMenu,
@@ -267,6 +270,122 @@ const FeedView: React.FC<FeedViewProps> = ({
                   <Text style={styles.findFriendsButtonText}>Find Friends</Text>
                 </LinearGradient>
               </TouchableOpacity>
+            </View>
+          )
+        ) : activeTab === 'ForYou' ? (
+          forYouPulls && forYouPulls.length > 0 ? (
+            <>
+            <View style={{paddingHorizontal:verticalScale(16)}}>
+              {/* Pull of the Day Header */}
+              <View style={styles.pullOfTheDayHeader}>
+                <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
+                <Image source={FRAME_ICON} style={styles.frameImage} resizeMode="contain" />
+                <TouchableOpacity style={styles.timeLeftContainer}>
+                  <Text style={styles.timeLeftText}>TIME LEFT: 12:34</Text>
+                </TouchableOpacity>
+              </View>
+              
+              {/* For You Pulls */}
+              {forYouPulls.map((item) => (
+                <View key={item.id} style={{paddingTop:verticalScale(20)}}>
+                  {/* Card */}
+                  <View style={styles.friendPullCard}>
+                    {/* Header with Avatar and Star */}
+                    <View style={styles.friendPullHeader}>
+                      <View style={styles.friendPullAvatarContainer}>
+                        <Text style={styles.friendPullAvatarText}>
+                          {item.friendName.charAt(0).toUpperCase()}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        style={styles.friendPullStarButton}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          onFriendPullToggleFavorite?.(item.id);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <Image 
+                          source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON} 
+                          style={styles.friendPullStarIcon} 
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    
+                    {/* Question */}
+                    <Text style={styles.friendPullQuestion}>
+                      {item.question}
+                    </Text>
+                    
+                    {/* Poll Options */}
+                    <View style={styles.friendPullOptionsContainer}>
+                      {item.options.map((option) => (
+                        <TouchableOpacity
+                          key={option.id}
+                          style={styles.friendPullOption}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            onFriendPullOptionSelect?.(item.id, option.id);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <View style={[
+                            styles.friendPullRadio,
+                            item.selectedOptionId === option.id && styles.friendPullRadioSelected
+                          ]}>
+                            {item.selectedOptionId === option.id && (
+                              <View style={styles.friendPullRadioInner} />
+                            )}
+                          </View>
+                          <Text style={styles.friendPullOptionText}>{option.text}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                    
+                    {/* Footer with Icons */}
+                    <View style={styles.friendPullFooter}>
+                      <View style={styles.friendPullIconButton}>
+                        <Image source={STATES_ICON} style={styles.friendPullIcon} />
+                        <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
+                      </View>
+                      <View style={styles.friendPullIconButton}>
+                        <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
+                        <Text style={styles.friendPullIconText}>{item.comments}</Text>
+                      </View>
+                      <View style={{flexDirection:'row'}}>
+                        <TouchableOpacity
+                          style={[styles.friendPullIconButton,{paddingRight:10}]}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            onFriendPullShare?.(item);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <Image source={SHARE_ICON} style={styles.friendPullIcon} />
+                          {item.shares !== undefined && (
+                            <Text style={styles.friendPullIconText}>{item.shares}</Text>
+                          )}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.friendPullIconButton}
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            onFriendPullMenu?.(item);
+                          }}
+                          activeOpacity={0.7}
+                        >
+                          <Image source={THREE_DOT_ICON} style={styles.friendPullIcon} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              ))}
+              </View>
+            </>
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>Feed content will appear here</Text>
             </View>
           )
         ) : (

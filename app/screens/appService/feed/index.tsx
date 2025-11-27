@@ -36,6 +36,23 @@ const FeedScreen = () => {
     },
   ]);
 
+  // For You pulls data - Pull of the Day
+  const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([
+    {
+      id: 'foryou-1',
+      friendName: 'Jhon Edwert',
+      question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
+      options: [
+        { id: 'opt1', text: "Yes, it's a personal choice" },
+        { id: 'opt2', text: "No, it's morally questionable" },
+      ],
+      views: 1555,
+      comments: 432,
+      shares: 432,
+      isFavorite: false,
+    },
+  ]);
+
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     console.log('Tab changed to:', tab);
@@ -61,8 +78,8 @@ const FeedScreen = () => {
 
   const handleSearchPress = () => {
     console.log('Search pressed');
+    // @ts-ignore
     navigation.navigate('FindFriends');
-
     // Add navigation to search screen here
   };
 
@@ -92,10 +109,20 @@ const FeedScreen = () => {
         pull.id === pullId ? { ...pull, selectedOptionId: optionId } : pull
       )
     );
+    setForYouPulls((prev) =>
+      prev.map((pull) =>
+        pull.id === pullId ? { ...pull, selectedOptionId: optionId } : pull
+      )
+    );
   }, []);
 
   const handleFriendPullToggleFavorite = useCallback((pullId: string) => {
     setFriendPulls((prev) =>
+      prev.map((pull) =>
+        pull.id === pullId ? { ...pull, isFavorite: !pull.isFavorite } : pull
+      )
+    );
+    setForYouPulls((prev) =>
       prev.map((pull) =>
         pull.id === pullId ? { ...pull, isFavorite: !pull.isFavorite } : pull
       )
@@ -121,6 +148,7 @@ const FeedScreen = () => {
             onSearchPress={handleSearchPress}
             onFindFriendsPress={handleFindFriendsPress}
             friendPulls={friendPulls}
+            forYouPulls={forYouPulls}
             onFriendPullPress={handleFriendPullPress}
             onFriendPullShare={handleFriendPullShare}
             onFriendPullMenu={handleFriendPullMenu}

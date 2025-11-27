@@ -172,7 +172,12 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(16),
     paddingHorizontal: scale(16),
     height:'100%',
-    justifyContent:'center'
+    justifyContent:'center',
+    position: 'relative',
+  },
+  frameImage: {
+   width: verticalScale(250),
+   height: verticalScale(30),
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -187,7 +192,9 @@ export const styles = StyleSheet.create({
     padding: scale(12),
     borderWidth:1,
     borderColor:'#364154',
-    paddingVertical:verticalScale(20)
+    paddingVertical:verticalScale(20),
+    position: 'relative',
+    zIndex: 1,
   },
   friendPullHeader: {
     flexDirection: 'row',
@@ -289,6 +296,33 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+  },
+  // Pull of the Day Header Styles
+  pullOfTheDayHeader: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(20),
+    paddingBottom: verticalScale(16),
+    alignItems: 'center',
+  },
+  pullOfTheDayImage: {
+    width: scale(250),
+    height: verticalScale(45),
+  },
+  timeLeftContainer: {
+    alignItems: 'center',
+    gap: scale(8),
+  },
+  timeLeftArrow: {
+    width: scale(16),
+    height: scale(16),
+    tintColor: '#ffffff',
+    resizeMode: 'contain',
+  },
+  timeLeftText: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.regular,
+    fontWeight: '600',
   },
 });
 
