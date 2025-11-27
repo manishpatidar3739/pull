@@ -7,9 +7,27 @@ import {
   Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { MENU_ICON, SEARCH_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
+import { MENU_ICON, SEARCH_ICON, REQUEST_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../../theme/constantImages';
 import { colors } from '../../../../theme/colors';
 import { styles } from './styles';
+
+export interface PollOption {
+  id: string;
+  text: string;
+}
+
+export interface FriendPullItem {
+  id: string;
+  friendName: string;
+  friendAvatar?: string;
+  question: string;
+  options: PollOption[];
+  views: number;
+  comments: number;
+  shares?: number;
+  selectedOptionId?: string;
+  isFavorite?: boolean;
+}
 
 interface FeedViewProps {
   activeTab: string;
@@ -17,6 +35,12 @@ interface FeedViewProps {
   onMenuPress: () => void;
   onSearchPress: () => void;
   onFindFriendsPress?: () => void;
+  friendPulls?: FriendPullItem[];
+  onFriendPullPress?: (item: FriendPullItem) => void;
+  onFriendPullShare?: (item: FriendPullItem) => void;
+  onFriendPullMenu?: (item: FriendPullItem) => void;
+  onFriendPullOptionSelect?: (pullId: string, optionId: string) => void;
+  onFriendPullToggleFavorite?: (pullId: string) => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -25,6 +49,12 @@ const FeedView: React.FC<FeedViewProps> = ({
   onMenuPress,
   onSearchPress,
   onFindFriendsPress,
+  friendPulls = [],
+  onFriendPullPress,
+  onFriendPullShare,
+  onFriendPullMenu,
+  onFriendPullOptionSelect,
+  onFriendPullToggleFavorite,
 }) => {
   return (
     <View style={styles.container}>
@@ -101,42 +131,143 @@ const FeedView: React.FC<FeedViewProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {activeTab === 'Friends' ? (
-          <View style={styles.friendsEmptyState}>
-            {/* Friends Icon */}
-            <View style={styles.friendsIconContainer}>
-              <Image 
-                source={REQUEST_ICON} 
-                style={styles.friendsIcon}
-                resizeMode="contain"
-              />
-            </View>
-            
-            {/* Main Message */}
-            <Text style={styles.friendsEmptyTitle}>No Friend Polls Yet</Text>
-            
-            {/* Subtext */}
-            <Text style={styles.friendsEmptySubtext}>
-              Follow friends to see their polls here
-            </Text>
-            
-            {/* Find Friends Button */}
-            <TouchableOpacity
-              style={styles.findFriendsButton}
-              onPress={onFindFriendsPress}
-              activeOpacity={0.8}
-            >
-              <LinearGradient
-                colors={[colors.gradientStart, colors.gradientMiddle, colors.gradientEnd]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                locations={[0, 0.5, 1]}
+          friendPulls && friendPulls.length > 0 ? (
+            friendPulls.map((item) => (
+              <View key={item.id} style={styles.friendPullCardWrapper}>
+                {/* Timestamp */}
+                
+                {/* Card */}
+                <View style={styles.friendPullCard}>
+                  {/* Header with Avatar and Star */}
+                  <View style={styles.friendPullHeader}>
+                    <View style={styles.friendPullAvatarContainer}>
+                      <Text style={styles.friendPullAvatarText}>
+                        {item.friendName.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.friendPullStarButton}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        onFriendPullToggleFavorite?.(item.id);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Image 
+                        source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON} 
+                        style={styles.friendPullStarIcon} 
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  
+                  {/* Question */}
+                  <Text style={styles.friendPullQuestion}>
+                    {item.question}
+                  </Text>
+                  
+                  {/* Poll Options */}
+                  <View style={styles.friendPullOptionsContainer}>
+                    {item.options.map((option) => (
+                      <TouchableOpacity
+                        key={option.id}
+                        style={styles.friendPullOption}
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          onFriendPullOptionSelect?.(item.id, option.id);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[
+                          styles.friendPullRadio,
+                          item.selectedOptionId === option.id && styles.friendPullRadioSelected
+                        ]}>
+                          {item.selectedOptionId === option.id && (
+                            <View style={styles.friendPullRadioInner} />
+                          )}
+                        </View>
+                        <Text style={styles.friendPullOptionText}>{option.text}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  
+                  {/* Footer with Icons */}
+                  <View style={styles.friendPullFooter}>
+                    <View style={styles.friendPullIconButton}>
+                      <Image source={STATES_ICON} style={styles.friendPullIcon} />
+                      <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
+                    </View>
+                    <View style={styles.friendPullIconButton}>
+                      <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
+                      <Text style={styles.friendPullIconText}>{item.comments}</Text>
+                    </View>
+                    <View style={{flexDirection:'row'}} >
+                    <TouchableOpacity
+                      style={[styles.friendPullIconButton,{paddingRight:15}]}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        onFriendPullShare?.(item);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Image source={SHARE_ICON} style={styles.friendPullIcon} />
+                      {item.shares !== undefined && (
+                        <Text style={styles.friendPullIconText}>{item.shares}</Text>
+                      )}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.friendPullIconButton}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        onFriendPullMenu?.(item);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <Image source={THREE_DOT_ICON} style={styles.friendPullIcon} />
+                    </TouchableOpacity>
+                    </View>
+
+                  </View>
+                </View>
+              </View>
+            ))
+          ) : (
+            <View style={styles.friendsEmptyState}>
+              {/* Friends Icon */}
+              <View style={styles.friendsIconContainer}>
+                <Image 
+                  source={REQUEST_ICON} 
+                  style={styles.friendsIcon}
+                  resizeMode="contain"
+                />
+              </View>
+              
+              {/* Main Message */}
+              <Text style={styles.friendsEmptyTitle}>No Friend Polls Yet</Text>
+              
+              {/* Subtext */}
+              <Text style={styles.friendsEmptySubtext}>
+                Follow friends to see their polls here
+              </Text>
+              
+              {/* Find Friends Button */}
+              <TouchableOpacity
                 style={styles.findFriendsButton}
+                onPress={onFindFriendsPress}
+                activeOpacity={0.8}
               >
-                <Text style={styles.findFriendsPlusIcon}>+</Text>
-                <Text style={styles.findFriendsButtonText}>Find Friends</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          </View>
+                <LinearGradient
+                  colors={[colors.gradientStart, colors.gradientMiddle, colors.gradientEnd]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  locations={[0, 0.5, 1]}
+                  style={styles.findFriendsButton}
+                >
+                  <Text style={styles.findFriendsPlusIcon}>+</Text>
+                  <Text style={styles.findFriendsButtonText}>Find Friends</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
+          )
         ) : (
           <View style={styles.emptyState}>
             <Text style={styles.emptyStateText}>Feed content will appear here</Text>

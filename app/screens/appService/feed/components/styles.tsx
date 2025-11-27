@@ -88,7 +88,6 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: scale(16),
     paddingTop: verticalScale(20),
     paddingBottom: verticalScale(100),
   },
@@ -167,6 +166,130 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
      paddingLeft:verticalScale(10)
+  },
+  // Friend Pull Card Styles
+  friendPullCardWrapper: {
+    marginBottom: verticalScale(16),
+    paddingHorizontal: scale(16),
+    justifyContent:'center',
+    alignItems:'center',
+    height:'100%'
+  },
+  friendPullTimestamp: {
+    color: '#8e9aaf',
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.regular,
+    marginBottom: verticalScale(6),
+    paddingHorizontal: scale(2),
+  },
+  friendPullCard: {
+    backgroundColor: '#111111',
+    borderRadius: moderateScale(12),
+    padding: scale(12),
+    borderWidth:1,
+    borderColor:'#364154',
+    paddingVertical:verticalScale(20)
+  },
+  friendPullHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(12),
+  },
+  friendPullAvatarContainer: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: '#2D3135',
+    borderWidth: 1,
+    borderColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  friendPullAvatarText: {
+    color: '#fff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  friendPullStarButton: {
+    padding: scale(4),
+  },
+  friendPullStarIcon: {
+    width: scale(20),
+    height: scale(20),
+    resizeMode: 'contain',
+  },
+  friendPullQuestion: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    lineHeight: moderateScale(20),
+    marginBottom: verticalScale(16),
+    textAlign: 'center',
+  },
+  friendPullOptionsContainer: {
+    marginBottom: verticalScale(12),
+  },
+  friendPullOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#9ca3af',
+    borderRadius: moderateScale(8),
+    padding: scale(12),
+    marginBottom: verticalScale(10),
+  },
+  friendPullRadio: {
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    borderWidth: 1.5,
+    borderColor: '#ffffff',
+    marginRight: scale(12),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  friendPullRadioSelected: {
+    borderColor: '#0081DF',
+  },
+  friendPullRadioInner: {
+    width: scale(8),
+    height: scale(8),
+    borderRadius: scale(4),
+    backgroundColor: '#0081DF',
+  },
+  friendPullOptionText: {
+    color: '#ffffff',
+    fontSize: moderateScale(13),
+    fontFamily: Fonts.regular,
+    fontWeight: '500',
+    flex: 1,
+  },
+  friendPullFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(16),
+    justifyContent:'space-between'
+  },
+  friendPullIconButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(4),
+  },
+  friendPullIcon: {
+    width: scale(18),
+    height: scale(18),
+    tintColor: '#ffffff',
+    resizeMode: 'contain',
+  },
+  friendPullIconText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
   },
 });
 

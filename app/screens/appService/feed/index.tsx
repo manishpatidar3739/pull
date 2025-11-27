@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import FeedView from './components/FeedView';
+import FeedView, { FriendPullItem } from './components/FeedView';
 import Sidebar from '../../../components/Sidebar';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
@@ -18,6 +18,23 @@ const FeedScreen = () => {
   const { signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('ForYou');
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  
+  // Friend pulls data - only show when user has friends and friends have posted pulls
+  const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([
+    {
+      id: '1',
+      friendName: 'Jhon Edwert',
+      question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
+      options: [
+        { id: 'opt1', text: "Yes, it's a personal choice" },
+        { id: 'opt2', text: "No, it's morally questionable" },
+      ],
+      views: 1555,
+      comments: 432,
+      shares: 432,
+      isFavorite: false,
+    },
+  ]);
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -52,6 +69,37 @@ const FeedScreen = () => {
     navigation.navigate('FindFriends');
   };
 
+  const handleFriendPullPress = useCallback((item: FriendPullItem) => {
+    console.log('Friend pull pressed:', item.id);
+    // Navigate to pull detail screen
+  }, []);
+
+  const handleFriendPullShare = useCallback((item: FriendPullItem) => {
+    console.log('Share friend pull:', item.id);
+    // Handle share action
+  }, []);
+
+  const handleFriendPullMenu = useCallback((item: FriendPullItem) => {
+    console.log('Friend pull menu:', item.id);
+    // Handle menu action
+  }, []);
+
+  const handleFriendPullOptionSelect = useCallback((pullId: string, optionId: string) => {
+    setFriendPulls((prev) =>
+      prev.map((pull) =>
+        pull.id === pullId ? { ...pull, selectedOptionId: optionId } : pull
+      )
+    );
+  }, []);
+
+  const handleFriendPullToggleFavorite = useCallback((pullId: string) => {
+    setFriendPulls((prev) =>
+      prev.map((pull) =>
+        pull.id === pullId ? { ...pull, isFavorite: !pull.isFavorite } : pull
+      )
+    );
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -70,6 +118,12 @@ const FeedScreen = () => {
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
             onFindFriendsPress={handleFindFriendsPress}
+            friendPulls={friendPulls}
+            onFriendPullPress={handleFriendPullPress}
+            onFriendPullShare={handleFriendPullShare}
+            onFriendPullMenu={handleFriendPullMenu}
+            onFriendPullOptionSelect={handleFriendPullOptionSelect}
+            onFriendPullToggleFavorite={handleFriendPullToggleFavorite}
           />
         </View>
       </LinearGradient>

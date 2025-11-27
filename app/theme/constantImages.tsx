@@ -30,6 +30,10 @@ export const SEARCH_ICON = require('../assets/feed/search.png');
 export const BOTTOM_PLUS_ICON = require('../assets/feed/bottomplus.png');
 export const REQUEST_ICON = require('../assets/feed/request.png');
 export const TRENDING_ICON = require('../assets/feed/trending.png');
+export const COMMENT_ICON = require('../assets/feed/comment.png');
+export const SHARE_ICON = require('../assets/feed/share.png');
+export const THREE_DOT_ICON = require('../assets/feed/threedot.png');
+export const STATES_ICON = require('../assets/feed/states.png');
 
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');
