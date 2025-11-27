@@ -173,6 +173,10 @@ const FeedView: React.FC<FeedViewProps> = ({
                   <View style={styles.friendPullOptionsContainer}>
                     {item.options.map((option) => {
                       const isSelected = item.selectedOptionId === option.id;
+                      const hasSelection = item.selectedOptionId !== undefined;
+                      const percentage = option.percentage ?? 0;
+                      // Only show percentage and progress bar after user has made a selection
+                      const showPercentageAndBar = hasSelection && option.percentage !== undefined && option.percentage !== null;
                       return (
                         <TouchableOpacity
                           key={option.id}
@@ -192,8 +196,27 @@ const FeedView: React.FC<FeedViewProps> = ({
                               style={styles.friendPullRadioIcon} 
                               resizeMode="contain"
                             />
-                            <Text style={styles.friendPullOptionText}>{option.text}</Text>
+                            <View style={styles.friendPullOptionContent}>
+                              <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
+                              {showPercentageAndBar && (
+                                <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
+                              )}
+                            </View>
                           </View>
+                          {showPercentageAndBar && (
+                            <View style={[
+                              styles.friendPullProgressBarContainer,
+                              isSelected && styles.friendPullProgressBarContainerSelected
+                            ]}>
+                              <View 
+                                style={[
+                                  styles.friendPullProgressBar,
+                                  { width: `${percentage}%` },
+                                  isSelected && styles.friendPullProgressBarSelected
+                                ]} 
+                              />
+                            </View>
+                          )}
                         </TouchableOpacity>
                       );
                     })}
@@ -326,8 +349,10 @@ const FeedView: React.FC<FeedViewProps> = ({
                       {item.options.map((option) => {
                         const isSelected = item.selectedOptionId === option.id;
                         const hasSelection = item.selectedOptionId !== undefined;
-                        const percentage = option.percentage || (isSelected ? 68 : 32);
-                        const showPercentage = hasSelection || option.percentage !== undefined;
+                        // Use fixed percentage from data, don't change based on selection
+                        const percentage = option.percentage ?? 0;
+                        // Only show percentage and progress bar after user has made a selection
+                        const showPercentageAndBar = hasSelection && option.percentage !== undefined && option.percentage !== null;
                         
                         return (
                           <TouchableOpacity
@@ -348,12 +373,14 @@ const FeedView: React.FC<FeedViewProps> = ({
                                 style={styles.friendPullRadioIcon} 
                                 resizeMode="contain"
                               />
+                              <View style={styles.friendPullOptionContent}>
                                 <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
-                                {showPercentage && (
+                                {showPercentageAndBar && (
                                   <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
                                 )}
+                              </View>
                             </View>
-                            {hasSelection && (
+                            {showPercentageAndBar && (
                               <View style={[
                                 styles.friendPullProgressBarContainer,
                                 isSelected && styles.friendPullProgressBarContainerSelected
