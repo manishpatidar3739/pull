@@ -2,7 +2,9 @@ import React from 'react';
 import { View, Text, TouchableOpacity, FlatList, Image, TextInput, ListRenderItem, Platform, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
+import { styles as exploreDetailStyles } from '../../exploreDetail/components/styles';
 import { BACK_GREY_ICON, SEARCH_ICON, TRENDING_ICON } from '../../../../theme/constantImages';
+import { PullItem } from '../index';
 
 export interface User {
   id: string;
@@ -21,6 +23,8 @@ interface FindFriendsViewProps {
   onBack: () => void;
   users: User[];
   renderUserItem: ListRenderItem<User>;
+  pulls: PullItem[];
+  renderPullCard: ListRenderItem<PullItem>;
 }
 
 const FindFriendsView: React.FC<FindFriendsViewProps> = ({
@@ -31,8 +35,11 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   onBack,
   users,
   renderUserItem,
+  pulls,
+  renderPullCard,
 }) => {
   const keyExtractor = (item: User) => item.id;
+  const pullKeyExtractor = (item: PullItem) => item.id;
 
   return (
     <View style={styles.container}>
@@ -123,9 +130,19 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           }
         />
       ) : (
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyStateText}>Pull content will appear here</Text>
-        </View>
+        <FlatList
+          data={pulls}
+          renderItem={renderPullCard}
+          keyExtractor={pullKeyExtractor}
+          contentContainerStyle={exploreDetailStyles.flatListContent}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <View style={styles.trendingHeader}>
+              <Image source={TRENDING_ICON} style={styles.trendingIcon} />
+              <Text style={styles.trendingText}>Trending Pulls</Text>
+            </View>
+          }
+        />
       )}
     </View>
   );

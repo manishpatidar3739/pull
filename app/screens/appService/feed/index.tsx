@@ -24,7 +24,6 @@ const FeedScreen = () => {
     {
       id: '1',
       friendName: 'Jhon Edwert',
-      timestamp: '2h',
       question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
       options: [
         { id: 'opt1', text: "Yes, it's a personal choice" },
@@ -34,20 +33,6 @@ const FeedScreen = () => {
       comments: 432,
       shares: 432,
       isFavorite: false,
-    },
-    {
-      id: '2',
-      friendName: 'Sarah Johnson',
-      timestamp: '5h',
-      question: 'Which framework do you prefer for mobile development?',
-      options: [
-        { id: 'opt1', text: 'React Native' },
-        { id: 'opt2', text: 'Flutter' },
-      ],
-      views: 892,
-      comments: 156,
-      shares: 89,
-      isFavorite: true,
     },
   ]);
 
@@ -76,6 +61,8 @@ const FeedScreen = () => {
 
   const handleSearchPress = () => {
     console.log('Search pressed');
+    navigation.navigate('FindFriends');
+
     // Add navigation to search screen here
   };
 

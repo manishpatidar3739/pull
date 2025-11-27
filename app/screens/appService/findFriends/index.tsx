@@ -3,13 +3,81 @@ import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text } from 'reac
 import LinearGradient from 'react-native-linear-gradient';
 import FindFriendsView, { User } from './components/FindFriendsView';
 import { useNavigation } from '@react-navigation/native';
-import { USER_AVATAR_ICON } from '../../../theme/constantImages';
+import { USER_AVATAR_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantImages';
 import { styles as findFriendsStyles } from './components/styles';
+import { styles as pullStyles } from '../exploreDetail/components/styles';
+
+export interface PullItem {
+  id: string;
+  timestamp: string;
+  question: string;
+  votes: number;
+  comments: number;
+  category: string;
+  isFavorite: boolean;
+}
 
 const FindFriendsScreen: React.FC = () => {
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState<'Pull' | 'User'>('User');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [pulls, setPulls] = useState<PullItem[]>([
+    {
+      id: '1',
+      timestamp: 'Today | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: false,
+    },
+    {
+      id: '2',
+      timestamp: '23 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: false,
+    },
+    {
+      id: '3',
+      timestamp: '20 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '4',
+      timestamp: '23 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '5',
+      timestamp: '23 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+    {
+      id: '6',
+      timestamp: '23 Sep, 25 | 10:00 am',
+      question: 'Is it ethical to have children, knowing they will inherit a world...',
+      votes: 1088,
+      comments: 345,
+      category: 'Sports',
+      isFavorite: true,
+    },
+  ]);
 
   const [users, setUsers] = useState<User[]>([
     {
@@ -124,7 +192,73 @@ const FindFriendsScreen: React.FC = () => {
     navigation.navigate('OtherUserPofile', { userId });
   }, [navigation]);
 
+  const handleToggleFavorite = useCallback((id: string) => {
+    setPulls((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
+      )
+    );
+  }, []);
+
+  const handleCardPress = useCallback((item: PullItem) => {
+    console.log('Card pressed:', item.id);
+    // Navigate to poll details
+  }, []);
+
   // Render Functions
+  const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
+    return (
+      <View style={pullStyles.cardWrapper}>
+        {/* Timestamp - Outside the card */}
+        <Text style={pullStyles.timestamp}>{item.timestamp}</Text>
+
+        {/* Card */}
+        <TouchableOpacity
+          style={pullStyles.card}
+          onPress={() => handleCardPress(item)}
+          activeOpacity={0.8}
+        >
+          <View style={pullStyles.cardContent}>
+            {/* Question and Star */}
+            <View style={pullStyles.questionRow}>
+              <Text style={pullStyles.questionText} numberOfLines={2}>
+                {item.question}
+              </Text>
+              <TouchableOpacity
+                style={pullStyles.starButton}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleToggleFavorite(item.id);
+                }}
+              >
+                <Image 
+                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  style={pullStyles.starIcon}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Footer */}
+            <View style={pullStyles.footer}>
+              <Text style={pullStyles.votesText}>{item.votes} <Text style={pullStyles.lightText}>Votes</Text></Text>
+              <Text style={pullStyles.commentsText}>{item.comments} <Text style={pullStyles.lightText}>Comments</Text></Text>
+              <View style={pullStyles.categoryBadge}>
+                <Text style={pullStyles.categoryIcon}>🏀</Text>
+                <Text 
+                  style={pullStyles.categoryText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {item.category}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [handleCardPress, handleToggleFavorite]);
+
   const renderUserItem = useCallback(({ item }: { item: User }) => {
     return (
       <View style={findFriendsStyles.userItem}>
@@ -191,6 +325,8 @@ const FindFriendsScreen: React.FC = () => {
             onBack={handleBack}
             users={users}
             renderUserItem={renderUserItem}
+            pulls={pulls}
+            renderPullCard={renderPullCard}
           />
         </View>
       </LinearGradient>

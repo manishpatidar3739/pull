@@ -171,6 +171,8 @@ export const styles = StyleSheet.create({
   friendPullCardWrapper: {
     marginBottom: verticalScale(16),
     paddingHorizontal: scale(16),
+    height:'100%',
+    justifyContent:'center'
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -180,9 +182,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(2),
   },
   friendPullCard: {
-    backgroundColor: '#364154',
+    backgroundColor: '#111111',
     borderRadius: moderateScale(8),
     padding: scale(12),
+    borderWidth:1,
+    borderColor:'#364154',
+    paddingVertical:verticalScale(20)
   },
   friendPullHeader: {
     flexDirection: 'row',
@@ -194,14 +199,14 @@ export const styles = StyleSheet.create({
     width: scale(32),
     height: scale(32),
     borderRadius: scale(16),
-    backgroundColor: '#ffffff',
+    backgroundColor: '#2D3135',
     borderWidth: 1,
-    borderColor: '#000000',
+    borderColor: '#ffffff',
     justifyContent: 'center',
     alignItems: 'center',
   },
   friendPullAvatarText: {
-    color: '#000000',
+    color: '#ffffff',
     fontSize: moderateScale(14),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
@@ -213,7 +218,6 @@ export const styles = StyleSheet.create({
     width: scale(20),
     height: scale(20),
     resizeMode: 'contain',
-    tintColor: '#0081DF',
   },
   friendPullQuestion: {
     color: '#ffffff',
@@ -267,6 +271,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(16),
+    justifyContent:'space-between'
   },
   friendPullIconButton: {
     flexDirection: 'row',
@@ -274,14 +279,14 @@ export const styles = StyleSheet.create({
     gap: scale(4),
   },
   friendPullIcon: {
-    width: scale(14),
-    height: scale(14),
+    width: scale(20),
+    height: scale(20),
     tintColor: '#ffffff',
     resizeMode: 'contain',
   },
   friendPullIconText: {
     color: '#ffffff',
-    fontSize: moderateScale(10),
+    fontSize: moderateScale(12),
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
