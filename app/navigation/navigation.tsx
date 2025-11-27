@@ -39,6 +39,7 @@ import EditProfileScreen from '../screens/appService/editProfile';
 import OtherUserProfileScreen from '../screens/appService/otherUserProfile/index.tsx';
 import FollowersScreen from '../screens/appService/followers';
 import ExploreDetailScreen from '../screens/appService/exploreDetail';
+import FindFriendsScreen from '../screens/appService/findFriends';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -107,6 +108,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={EditProfileScreen} name="EditProfile" />
       <AppStack.Screen component={FollowersScreen} name="Followers" />
       <AppStack.Screen component={ExploreDetailScreen} name="ExploreDetail" />
+      <AppStack.Screen component={FindFriendsScreen} name="FindFriends" />
     </AppStack.Navigator>
   );
 };

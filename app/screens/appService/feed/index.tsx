@@ -7,12 +7,14 @@ import {
   Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 import FeedView from './components/FeedView';
 import Sidebar from '../../../components/Sidebar';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const FeedScreen = () => {
+  const navigation = useNavigation();
   const { signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('ForYou');
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -46,8 +48,8 @@ const FeedScreen = () => {
   };
 
   const handleFindFriendsPress = () => {
-    console.log('Find Friends pressed');
-    // Add navigation to find friends screen here
+    // @ts-ignore
+    navigation.navigate('FindFriends');
   };
 
   return (
