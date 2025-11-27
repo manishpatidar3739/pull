@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import OtherUserProfileView from './components/OtherUserProfileView';
+import UserProfileActionsModal from './components/UserProfileActionsModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 interface PullItem {
@@ -31,6 +32,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
+  const [userActionsModalVisible, setUserActionsModalVisible] = useState(false);
 
   // Get user data from route params or use default
   const userId = route?.params?.userId || 'jhon.anderson';
@@ -101,9 +103,28 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, [navigation]);
 
   const handleMenuPress = useCallback(() => {
-    console.log('Menu pressed');
-    // Show options: Report, Block, etc.
+    setUserActionsModalVisible(true);
   }, []);
+
+  const handleCloseUserActionsModal = useCallback(() => {
+    setUserActionsModalVisible(false);
+  }, []);
+
+  const handleShareProfile = useCallback(() => {
+    console.log('Share profile');
+    showCustomAlertMessage('Info', 'Share profile feature coming soon', 'info');
+  }, []);
+
+  const handleBlockUser = useCallback(() => {
+    console.log('Block user');
+    showCustomAlertMessage('Success', 'User blocked successfully', 'success');
+  }, []);
+
+  const handleReportUser = useCallback(() => {
+    console.log('Report user');
+    // @ts-ignore
+    navigation.navigate('ReportIssue');
+  }, [navigation]);
 
   const handleFollow = useCallback(() => {
     setUserProfile((prev) => ({
@@ -199,6 +220,15 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           />
         </View>
       </LinearGradient>
+
+      {/* User Profile Actions Modal */}
+      <UserProfileActionsModal
+        visible={userActionsModalVisible}
+        onClose={handleCloseUserActionsModal}
+        onShare={handleShareProfile}
+        onBlock={handleBlockUser}
+        onReport={handleReportUser}
+      />
     </View>
   );
 };

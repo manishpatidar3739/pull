@@ -84,3 +84,8 @@ export const PROFILE_INSTAGRAM_ICON = require('../assets/profile/instagram.png')
 export const PROFILE_CAMERA_ICON = require('../assets/profile/camera.png');
 export const PROFILE_DISTANCE_ICON = require('../assets/profile/distance.png');
 export const USER_AVATAR_ICON = require('../assets/profile/user.png');
+
+// User Profile Action Icons
+export const USER_SHARE_ICON = require('../assets/user/share.png');
+export const USER_BLOCK_ICON = require('../assets/user/account_circle_off.png');
+export const USER_REPORT_ICON = require('../assets/user/feedback.png');
