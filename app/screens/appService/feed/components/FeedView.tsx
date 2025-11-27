@@ -280,7 +280,7 @@ const FeedView: React.FC<FeedViewProps> = ({
               <View style={styles.pullOfTheDayHeader}>
                 <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
                 <Image source={FRAME_ICON} style={styles.frameImage} />
-                  <Text style={styles.timeLeftText}>TIME LEFT: 12:34</Text>
+                  <Text style={styles.timeLeftText}>TIME LEFT: <Text style={[styles.timeLeftText,{fontSize:verticalScale(17),fontWeight:'800'}]}>12:34</Text></Text>
               </View>
               
               {/* For You Pulls */}

@@ -321,7 +321,7 @@ export const styles = StyleSheet.create({
   },
   timeLeftText: {
     color: '#ffffff',
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '600',
     bottom:verticalScale(5)
