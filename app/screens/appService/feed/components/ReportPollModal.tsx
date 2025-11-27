@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     width: '100%',
-    backgroundColor: '#0F1525',
+    backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
     maxHeight: '90%',

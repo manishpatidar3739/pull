@@ -5,6 +5,7 @@ import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from './ReportPollModal';
 import SharePollModal from './SharePollModal';
+import PullResultModal from './PullResultModal';
 
 /**
  * PollOption interface - represents a single poll option
@@ -125,6 +126,7 @@ const PollCard: React.FC<PollCardProps> = ({
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
+  const [pullResultModalVisible, setPullResultModalVisible] = useState(false);
 
   const handleOptionPress = (optionId: string, e: any) => {
     e?.stopPropagation();
@@ -149,6 +151,15 @@ const PollCard: React.FC<PollCardProps> = ({
 
   const handleCloseShareModal = () => {
     setShareModalVisible(false);
+  };
+
+  const handleStatesPress = (e: any) => {
+    e?.stopPropagation();
+    setPullResultModalVisible(true);
+  };
+
+  const handleClosePullResultModal = () => {
+    setPullResultModalVisible(false);
   };
 
   const handleMenuPress = (e: any) => {
@@ -267,10 +278,14 @@ const PollCard: React.FC<PollCardProps> = ({
       
       {/* Footer with Icons */}
       <View style={styles.friendPullFooter}>
-        <View style={styles.friendPullIconButton}>
+        <TouchableOpacity
+          style={styles.friendPullIconButton}
+          onPress={handleStatesPress}
+          activeOpacity={0.7}
+        >
           <Image source={STATES_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
-        </View>
+        </TouchableOpacity>
         <View style={styles.friendPullIconButton}>
           <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.comments}</Text>
@@ -322,6 +337,13 @@ const PollCard: React.FC<PollCardProps> = ({
         onWhatsApp={onWhatsApp}
         onInstagram={onInstagram}
         onCopy={onCopy}
+      />
+
+      {/* Pull Result Modal */}
+      <PullResultModal
+        visible={pullResultModalVisible}
+        onClose={handleClosePullResultModal}
+        pollData={item}
       />
     </TouchableOpacity>
   );

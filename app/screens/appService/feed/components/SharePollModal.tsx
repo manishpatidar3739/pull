@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(20),
     paddingBottom: verticalScale(16),
   },
-    grabHandle: {
+  grabHandle: {
     width: scale(40),
     height: scale(4),
     backgroundColor: '#3a4a5c',
