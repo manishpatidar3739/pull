@@ -15,6 +15,7 @@ import {
   STAR_FILLED_ICON,
   STAR_UNFILLED_ICON,
   FILTER_ICON,
+  PAGE_INFO,
 } from '../../../theme/constantImages';
 import { shareModalStyles } from './components/shareModalStyles';
 import { styles as profileStyles } from './components/styles';
@@ -35,6 +36,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
   
@@ -322,13 +324,27 @@ const ProfileScreen = ({ navigation }: any) => {
         {/* Your Pulls Header */}
         <View style={profileStyles.pullsHeader}>
           <Text style={profileStyles.pullsHeaderText}>Your Pulls ({userPulls.length})</Text>
+        </View>
+
+        {/* Search Bar */}
+        <View style={profileStyles.searchContainer}>
+          <View style={profileStyles.searchBar}>
+            <Image source={SEARCH_ICON} style={profileStyles.searchIcon} />
+            <TextInput
+              style={profileStyles.searchInput}
+              placeholder="Search Pulls"
+              placeholderTextColor="#677489"
+              value={pullsSearchQuery}
+              onChangeText={setPullsSearchQuery}
+            />
+          </View>
           <TouchableOpacity style={profileStyles.filterButton} onPress={handleFilterPress}>
-            <Image source={FILTER_ICON} style={profileStyles.filterIconImage} />
+            <Image source={PAGE_INFO} style={profileStyles.filterIconImage} />
           </TouchableOpacity>
         </View>
       </>
     );
-  }, [userProfile, userStats, userPulls, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
+  }, [userProfile, userStats, userPulls, pullsSearchQuery, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
 
   // Sample Contacts Data
   const contacts: Contact[] = [
@@ -348,6 +364,12 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const filteredContacts = contacts.filter((contact) =>
     contact.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Filter pulls based on search query
+  const filteredPulls = userPulls.filter((pull) =>
+    pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
+    pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())
   );
 
   // Share Modal Render Functions
@@ -497,7 +519,7 @@ const ProfileScreen = ({ navigation }: any) => {
           <ProfileView
             userProfile={userProfile}
             userStats={userStats}
-            userPulls={userPulls}
+            userPulls={filteredPulls}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onMenuPress={handleMenuPress}

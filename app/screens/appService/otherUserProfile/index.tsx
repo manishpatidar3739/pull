@@ -30,6 +30,7 @@ interface UserProfile {
 const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pullsSearchQuery, setPullsSearchQuery] = useState('');
 
   // Get user data from route params or use default
   const userId = route?.params?.userId || 'jhon.anderson';
@@ -159,6 +160,12 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     // Navigate to poll details
   }, []);
 
+  // Filter pulls based on search query
+  const filteredPulls = userPulls.filter((pull) =>
+    pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
+    pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())
+  );
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -174,7 +181,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           <OtherUserProfileView
             userProfile={userProfile}
             userStats={userStats}
-            userPulls={userPulls}
+            userPulls={filteredPulls}
+            totalPullsCount={userPulls.length}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onBack={handleBack}
@@ -186,6 +194,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             onRefresh={handleRefresh}
             onToggleFavorite={handleToggleFavorite}
             onCardPress={handleCardPress}
+            pullsSearchQuery={pullsSearchQuery}
+            onPullsSearchChange={setPullsSearchQuery}
           />
         </View>
       </LinearGradient>

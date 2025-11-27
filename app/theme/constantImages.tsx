@@ -74,6 +74,7 @@ export const SETTINGS_RIGHT_ARROW_ICON = require('../assets/setting/Vector.png')
 export const STAR_FILLED_ICON = require('../assets/favorites/heart.png');
 export const STAR_UNFILLED_ICON = require('../assets/favorites/unheart.png');
 export const FILTER_ICON = require('../assets/favorites/filter.png');
+export const PAGE_INFO = require('../assets/favorites/pageinfo.png');
 
 // Profile Share Icons
 export const PROFILE_COPYLINK_ICON = require('../assets/profile/copylink.png');

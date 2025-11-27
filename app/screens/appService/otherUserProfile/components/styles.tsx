@@ -173,22 +173,57 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: scale(16),
-    paddingVertical: scale(10),
+    paddingBottom: scale(10),
+    paddingTop:verticalScale(20)
   },
   pullsHeaderText: {
     color: '#ffffff',
     fontSize: moderateScale(16),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
-    paddingBottom:verticalScale(10)
+  },
+  // Search Container
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(16),
+    paddingBottom: scale(16),
+    gap: scale(12),
+  },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#202A3A',
+    borderRadius: moderateScale(25),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+  },
+  searchIcon: {
+    width: scale(18),
+    height: scale(18),
+    tintColor: '#9ca3af',
+    marginRight: scale(10),
+    resizeMode: 'contain',
+  },
+  searchInput: {
+    flex: 1,
+    color: '#677489',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
   },
   filterButton: {
-    padding: scale(8),
+    width: scale(35),
+    height: scale(35),
+    borderRadius: scale(22),
+    backgroundColor: '#202A3A',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   filterIconImage: {
-    width: scale(20),
-    height: scale(20),
-    tintColor: '#B7C1CC',
+    width: scale(15),
+    height: scale(15),
     resizeMode: 'contain',
   },
 

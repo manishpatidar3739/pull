@@ -9,6 +9,7 @@ import {
   FlatList,
   ListRenderItem,
   RefreshControl,
+  TextInput,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -17,6 +18,8 @@ import {
   STAR_FILLED_ICON,
   STAR_UNFILLED_ICON,
   FILTER_ICON,
+  SEARCH_ICON,
+  PAGE_INFO,
 } from '../../../../theme/constantImages';
 import { styles } from './styles.tsx';
 
@@ -47,6 +50,7 @@ interface OtherUserProfileViewProps {
   userProfile: UserProfile;
   userStats: UserStats;
   userPulls: PullItem[];
+  totalPullsCount: number;
   isLoading: boolean;
   isRefreshing: boolean;
   onBack: () => void;
@@ -58,12 +62,15 @@ interface OtherUserProfileViewProps {
   onRefresh: () => void;
   onToggleFavorite: (id: string) => void;
   onCardPress: (item: PullItem) => void;
+  pullsSearchQuery: string;
+  onPullsSearchChange: (query: string) => void;
 }
 
 const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   userProfile,
   userStats,
   userPulls,
+  totalPullsCount,
   isLoading,
   isRefreshing,
   onBack,
@@ -75,6 +82,8 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   onRefresh,
   onToggleFavorite,
   onCardPress,
+  pullsSearchQuery,
+  onPullsSearchChange,
 }) => {
   const renderPullCard: ListRenderItem<PullItem> = ({ item }) => {
     return (
@@ -181,10 +190,24 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 
         {/* Your Pulls Header */}
         <View style={styles.pullsHeader}>
-          <Text style={styles.pullsHeaderText}>Your Pulls ({userPulls.length})</Text>
-          {/* <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
-            <Image source={FILTER_ICON} style={styles.filterIconImage} />
-          </TouchableOpacity> */}
+          <Text style={styles.pullsHeaderText}>Your Pulls ({totalPullsCount})</Text>
+        </View>
+
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <View style={styles.searchBar}>
+            <Image source={SEARCH_ICON} style={styles.searchIcon} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search Pulls"
+              placeholderTextColor="#677489"
+              value={pullsSearchQuery}
+              onChangeText={onPullsSearchChange}
+            />
+          </View>
+          <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
+            <Image source={PAGE_INFO} style={styles.filterIconImage} />
+          </TouchableOpacity>
         </View>
       </>
     );
