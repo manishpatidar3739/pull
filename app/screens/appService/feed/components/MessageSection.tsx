@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
-import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON } from '../../../../theme/constantImages';
+import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
 import { verticalScale } from '../../../../utils/scale';
 
 export interface Message {
@@ -15,6 +15,7 @@ export interface Message {
   isRead: boolean;
   isPinned?: boolean;
   unreadCount?: number;
+  type?: 'user' | 'group' | 'community'; // Conversation type
 }
 
 interface MessageSectionProps {
@@ -81,6 +82,7 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
       message: 'Shared a poll',
       timestamp: '12:00 PM',
       isRead: false,
+      type: 'user',
     },
     {
       id: '2',
@@ -90,6 +92,7 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
       message: 'Shared a poll',
       timestamp: '2d ago',
       isRead: false,
+      type: 'user',
     },
     {
       id: '3',
@@ -99,6 +102,7 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
       message: 'Anyone up for lunch?',
       timestamp: '5w ago',
       isRead: true,
+      type: 'group',
     },
     {
       id: '4',
@@ -108,6 +112,7 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
       message: 'Shared a poll',
       timestamp: '99w ago',
       isRead: true,
+      type: 'community',
     },
   ];
 
@@ -136,6 +141,8 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
 
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
     const isSharedPoll = item.message === 'Shared a poll';
+    const conversationType = item.type || 'user';
+    
     const getInitials = (name: string) => {
       return name
         .split(' ')
@@ -145,19 +152,49 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
         .substring(0, 2);
     };
 
+    // Render different avatar shapes based on type
+    const renderAvatar = () => {
+      if (conversationType === 'community') {
+        // House shape only with gradient border
+        return (
+       
+            <View style={styles.houseShapeContainer}>
+              <View style={styles.houseRoof} />
+              <View style={styles.houseBody} />
+            </View>
+        );
+      }
+
+      const gradientStyle = conversationType === 'group' 
+        ? styles.conversationAvatarGradientSquare
+        : styles.conversationAvatarGradient;
+      
+      const avatarStyle = conversationType === 'group'
+        ? styles.conversationAvatarSquare
+        : styles.conversationAvatar;
+
+      return (
+        <LinearGradient
+          colors={['#4CAF50', '#2196F3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={gradientStyle}
+        >
+          <View style={avatarStyle}>
+            {conversationType === 'group' ? (
+              <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+            ) : (
+              <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
+            )}
+          </View>
+        </LinearGradient>
+      );
+    };
+
     return (
       <TouchableOpacity style={styles.conversationItem} activeOpacity={0.7}>
         <View style={styles.conversationAvatarContainer}>
-          <LinearGradient
-            colors={['#4CAF50', '#2196F3']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.conversationAvatarGradient}
-          >
-            <View style={styles.conversationAvatar}>
-              <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
-            </View>
-          </LinearGradient>
+          {renderAvatar()}
         </View>
         
         <View style={styles.conversationContent}>
