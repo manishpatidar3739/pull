@@ -41,6 +41,7 @@ export const CHECK_CIRCLE_ICON = require('../assets/feed/check_circle.png');
 export const RADIO_BUTTON_UNCHECKED_ICON = require('../assets/feed/radio_button_unchecked.png');
 export const SEARCH_FRNDS_ICON = require('../assets/feed/searchicon.png');
 export const NOT_INTERESTED_ICON = require('../assets/feed/notinterest.png');
+export const PIN_ICON = require('../assets/feed/pin.png');
 export const FORWARD_TO_GROUP_ICON = require('../assets/feed/reply_all.png');
 export const REPLY_COMMENT_ICON = require('../assets/feed/replycomment.png');
 export const UNHEART_COMMENT_ICON = require('../assets/feed/unheartcomment.png');

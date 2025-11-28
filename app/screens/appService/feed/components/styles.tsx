@@ -1,6 +1,7 @@
 import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+import { colors } from '../../../../theme/colors';
 
 export const styles = StyleSheet.create({
   container: {
@@ -101,6 +102,222 @@ export const styles = StyleSheet.create({
     color: '#9ca3af',
     fontSize: moderateScale(16),
     fontFamily: Fonts.regular,
+  },
+  // Message Section Styles
+  messageContainer: {
+    flex: 1,
+    // paddingHorizontal: scale(16),
+    paddingTop: verticalScale(16),
+  },
+  messageSearchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: verticalScale(20),
+    gap: scale(12),
+    paddingHorizontal: scale(16),
+  },
+  messageSearchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#102542',
+    borderRadius: moderateScale(25),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(8),
+    borderWidth:1,
+    borderColor:"#28364B"
+  },
+  messageSearchIcon: {
+    width: scale(18),
+    height: scale(18),
+    tintColor: '#9ca3af',
+    marginRight: scale(10),
+    resizeMode: 'contain',
+  },
+  messageSearchInput: {
+    flex: 1,
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    padding: 0,
+  },
+  messagePlusButton: {
+    width: scale(25),
+    height: scale(25),
+    borderRadius: moderateScale(5),
+    borderWidth:1,
+    borderColor:"#97A3B6",
+    // backgroundColor: '#202A3A',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  messagePlusIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#ffffff',
+  },
+  pinnedSection: {
+    marginBottom: verticalScale(20),
+    paddingHorizontal: scale(16),
+  },
+  pinnedHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: verticalScale(12),
+  },
+  pinnedIcon: {
+    width: scale(14),
+    height: scale(14),
+    tintColor: colors.greenAccent,
+    marginRight: scale(6),
+  },
+  pinnedLabel: {
+    color: '#fff',
+    fontSize: moderateScale(14),
+    fontWeight: '500',
+  },
+  pinnedList: {
+    paddingRight: scale(16),
+    paddingTop:verticalScale(10)
+  },
+  pinnedAvatarContainer: {
+    alignItems: 'center',
+    marginRight: scale(16),
+  },
+  pinnedAvatarWrapper: {
+    position: 'relative',
+    marginBottom: verticalScale(6),
+  },
+  pinnedAvatar: {
+    width: scale(55),
+    height: scale(55),
+    borderRadius: scale(27.5),
+    backgroundColor: '#364154',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#ffffff',
+  },
+  pinnedAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  unreadBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    backgroundColor: colors.greenAccent,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#020A18',
+  },
+  unreadBadgeText: {
+    color: '#ffffff',
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  pinnedName: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    textAlign: 'center',
+    maxWidth: scale(60),
+  },
+  conversationsList: {
+    paddingBottom: verticalScale(20),
+    paddingHorizontal: scale(16),
+  },
+  conversationItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: verticalScale(12),
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  conversationAvatarContainer: {
+    marginRight: scale(12),
+  },
+  conversationAvatar: {
+    width: scale(45),
+    height: scale(45),
+    borderRadius: scale(22.5),
+    backgroundColor: '#364154',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  conversationAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
+  conversationContent: {
+    flex: 1,
+  },
+  conversationHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: verticalScale(4),
+  },
+  conversationNameContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  conversationName: {
+    color: '#ffffff',
+    fontSize: moderateScale(13),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    marginRight: scale(4),
+  },
+  conversationStatus: {
+    fontSize: moderateScale(12),
+  },
+  conversationTimestamp: {
+    color: '#9ca3af',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  conversationMessageContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  chartIcon: {
+    width: scale(12),
+    height: scale(12),
+    tintColor: '#9ca3af',
+    marginRight: scale(4),
+  },
+  conversationMessage: {
+    color: '#B0BAC9',
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    flex: 1,
+  },
+  statusDot: {
+    width: scale(8),
+    height: scale(8),
+    borderRadius: scale(4),
+    marginLeft: scale(8),
+  },
+  statusDotUnread: {
+    backgroundColor: colors.greenAccent,
+  },
+  statusDotRead: {
+    backgroundColor: '#9ca3af',
   },
   friendsEmptyState: {
     flex: 1,
