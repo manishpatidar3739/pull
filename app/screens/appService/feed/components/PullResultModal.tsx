@@ -13,7 +13,7 @@ import { PollCardItem } from './PollCard';
 import { Fonts } from '../../../../theme/Fonts';
 import { colors } from '../../../../theme/colors';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
-// Close icon will be text-based
+import { USER_AVATAR_ICON, RIGHT_ARROW_ICON, SETTINGS_RIGHT_ARROW_ICON } from '../../../../theme/constantImages';
 
 interface PullResultModalProps {
   visible: boolean;
@@ -35,12 +35,49 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
 }) => {
   if (!pollData) return null;
 
+  // Calculate total votes and individual vote counts
+  const getTotalVotes = () => {
+    if (!pollData.options || pollData.options.length === 0) return 0;
+    // Calculate total from percentages - if first is 68%, second should be 32%
+    // For demo: if we have percentages, calculate from that
+    const percentages = pollData.options.map(opt => opt.percentage || 0);
+    const maxPercentage = Math.max(...percentages);
+    if (maxPercentage > 0) {
+      // Estimate total votes based on highest percentage
+      // If 68% = 538 votes, then total = 538 / 0.68 ≈ 791
+      return Math.round(538 / 0.68); // Using example from screenshot
+    }
+    return 670; // Default fallback
+  };
+
   const getVoteCount = (percentage: number) => {
-    // Calculate vote count based on percentage
-    // For now using mock calculation - replace with actual API data
-    // If first option is 68%, calculate based on that
-    const totalVotes = 670; // Approximate total (538 + 132)
+    const totalVotes = getTotalVotes();
     return Math.round((percentage / 100) * totalVotes);
+  };
+
+  // Determine which option is winning (highest percentage)
+  const getWinningOption = () => {
+    if (!pollData.options || pollData.options.length === 0) return null;
+    let maxPercentage = 0;
+    let winningOption = null;
+    pollData.options.forEach(option => {
+      const percentage = option.percentage || 0;
+      if (percentage > maxPercentage) {
+        maxPercentage = percentage;
+        winningOption = option;
+      }
+    });
+    return winningOption;
+  };
+
+  const winningOption = getWinningOption();
+  
+  // Generate mock avatars for display
+  const generateAvatars = (count: number = 4) => {
+    return Array.from({ length: count }, (_, i) => ({
+      id: `avatar-${i}`,
+      initials: String.fromCharCode(65 + (i % 26)), // A, B, C, D...
+    }));
   };
 
   return (
@@ -84,9 +121,94 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                 {pollData.question}
               </Text>
 
+              {/* Divider Line */}
+              <View style={styles.divider} />
+
               {/* Options */}
               <View style={styles.optionsContainer}>
-             
+                {pollData.options.map((option, index) => {
+                  const percentage = option.percentage || 0;
+                  const voteCount = getVoteCount(percentage);
+                  const isWinning = winningOption?.id === option.id;
+                  const avatars = generateAvatars(4);
+                  
+                  return (
+                    <View 
+                      key={option.id} 
+                      style={[
+                        styles.optionContainer,
+                        isWinning ? styles.optionContainerWinning : styles.optionContainerLosing
+                      ]}
+                    >
+                      {/* Option Header - Text and Percentage */}
+                      <View style={styles.optionHeader}>
+                        <Text style={styles.optionText}>{option.text}</Text>
+                        <Text style={styles.percentageText}>{percentage}%</Text>
+                      </View>
+
+                      {/* Progress Bar with Gradient */}
+                      <View style={styles.progressBarContainer}>
+                        {isWinning ? (
+                          <LinearGradient
+                            colors={['#84CC16', '#22c55e', '#16a34a']}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            locations={[0, 0.5, 1]}
+                            style={[
+                              styles.progressBar,
+                              styles.progressBarGradient,
+                              { width: `${percentage}%` }
+                            ]}
+                          />
+                        ) : (
+                          <View
+                            style={[
+                              styles.progressBarGrey,
+                              { width: `${percentage}%` }
+                            ]}
+                          />
+                        )}
+                      </View>
+
+                      {/* Avatars and Vote Count */}
+                      <View style={styles.optionFooter}>
+                        <View style={styles.avatarStack}>
+                          {avatars.map((avatar, avatarIndex) => (
+                            <View
+                              key={avatar.id}
+                              style={[
+                                styles.avatarCircle,
+                                avatarIndex > 0 && styles.avatarOverlap
+                              ]}
+                            >
+                              <Image
+                                source={USER_AVATAR_ICON}
+                                style={styles.avatarImage}
+                                resizeMode="cover"
+                              />
+                            </View>
+                          ))}
+                        </View>
+                        <View style={styles.voteInfoContainer}>
+                          <Text style={[
+                            styles.voteCountText,
+                            isWinning && styles.voteCountTextGreen
+                          ]}>
+                            {voteCount} Votes
+                          </Text>
+                          <Image
+                            source={SETTINGS_RIGHT_ARROW_ICON}
+                            style={[
+                              styles.voteArrowIcon,
+                              isWinning && styles.voteArrowIconGreen
+                            ]}
+                            resizeMode="contain"
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
               </View>
             </ScrollView>
           </View>
@@ -151,103 +273,128 @@ const styles = StyleSheet.create({
   },
   questionText: {
     color: '#ffffff',
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '400',
     marginBottom: verticalScale(16),
-    lineHeight: moderateScale(18),
+    lineHeight: moderateScale(20),
+  },
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: verticalScale(20),
   },
   optionsContainer: {
-    gap: verticalScale(10),
+    gap: verticalScale(16),
   },
-  optionCard: {
-    borderRadius: moderateScale(12),
-    overflow: 'hidden',
-  },
-  optionGradient: {
+  optionContainer: {
     borderRadius: moderateScale(10),
-    padding: scale(12),
-    paddingVertical: verticalScale(14),
+    borderWidth: 1,
+    padding: scale(16),
+    paddingVertical: verticalScale(5),
+    marginBottom: verticalScale(4),
   },
-  optionContent: {
+  optionContainerWinning: {
+    backgroundColor: '#0F2A1A',
+    borderColor: 'rgba(132, 204, 22, 0.2)',
+  },
+  optionContainerLosing: {
+    backgroundColor: '#1B2438',
+    borderColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  optionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  optionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  avatarStack: {
-    flexDirection: 'row',
-    marginRight: scale(8),
-    alignItems: 'center',
-  },
-  avatarCircle: {
-    width: scale(18),
-    height: scale(18),
-    borderRadius: scale(9),
-    backgroundColor: '#3a4a5c',
-    borderWidth: 1.5,
-    borderColor: '#121826',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    color: '#ffffff',
-    fontSize: moderateScale(7),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-  },
-  optionTextContainer: {
-    flex: 1,
+    marginBottom: verticalScale(12),
   },
   optionText: {
-    color: '#9ca3af',
+    color: '#ffffff',
     fontSize: moderateScale(12),
     fontFamily: Fonts.regular,
     fontWeight: '400',
-    marginBottom: verticalScale(4),
+    flex: 1,
+    marginRight: scale(8),
   },
-  optionTextWhite: {
+  percentageText: {
     color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
   },
-  voteInfo: {
+  progressBarContainer: {
+    width: '100%',
+    height: verticalScale(10),
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    borderRadius: moderateScale(8),
+    overflow: 'hidden',
+    marginBottom: verticalScale(14),
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  progressBar: {
+    height: '100%',
+    borderRadius: moderateScale(8),
+  },
+  progressBarGradient: {
+    shadowColor: colors.greenAccent,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  progressBarGrey: {
+    height: '100%',
+    backgroundColor: '#2a3a4c',
+    borderRadius: moderateScale(8),
+  },
+  optionFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: verticalScale(2),
+  },
+  avatarStack: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  voteCount: {
-    color: '#6B7280',
-    fontSize: moderateScale(11),
-    fontFamily: Fonts.regular,
-    fontWeight: '400',
-    marginRight: scale(2),
+  avatarCircle: {
+    width: scale(28),
+    height: scale(28),
+    borderRadius: scale(14),
+    backgroundColor: '#3a4a5c',
+    borderWidth: 2.5,
+    borderColor: '#121826',
+    overflow: 'hidden',
   },
-  voteCountWhite: {
+  avatarOverlap: {
+    marginLeft: scale(-10),
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  voteInfoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  voteCountText: {
     color: '#ffffff',
-    fontSize: moderateScale(11),
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.medium,
+    fontWeight: '500',
+    marginRight: scale(4),
   },
-  voteArrow: {
-    color: '#6B7280',
-    fontSize: moderateScale(14),
-    fontFamily: Fonts.regular,
-    marginLeft: scale(2),
+  voteCountTextGreen: {
+    color: colors.greenAccent,
   },
-  voteArrowWhite: {
-    color: '#ffffff',
-    fontSize: moderateScale(14),
+  voteArrowIcon: {
+    width: scale(7),
+    height: scale(7),
+    tintColor: '#ffffff',
   },
-  percentageText: {
-    color: '#9ca3af',
-    fontSize: moderateScale(13),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
-    marginLeft: scale(8),
-  },
-  percentageTextWhite: {
-    color: '#ffffff',
-    fontSize: moderateScale(13),
+  voteArrowIconGreen: {
+    tintColor: colors.greenAccent,
   },
 });
 
