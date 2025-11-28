@@ -8,6 +8,8 @@ import {
   StyleSheet,
   FlatList,
   TextInput,
+  ScrollView,
+  Platform,
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -164,10 +166,12 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
       <TouchableOpacity
         style={styles.modalOverlay}
         activeOpacity={1}
-        // onPress={onClose}
+      // onPress={onClose}
       >
-        <View
+        <TouchableOpacity
           style={styles.modalContainer}
+          activeOpacity={1}
+          onPress={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <View style={styles.header}>
@@ -188,25 +192,34 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
           </View>
 
           {/* Comments List */}
-          <FlatList
-            data={comments}
-            renderItem={({ item }) => renderComment(item)}
-            keyExtractor={(item) => item.id}
-            style={styles.commentsList}
-            contentContainerStyle={styles.commentsListContent}
-            showsVerticalScrollIndicator={true}
-            scrollEnabled={true}
-            nestedScrollEnabled={true}
-            keyboardShouldPersistTaps="handled"
-            bounces={true}
-            alwaysBounceVertical={false}
-            scrollEventThrottle={16}
-            ListEmptyComponent={
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No comments yet</Text>
+
+          <View style={{ height: '75%' }}>
+            <ScrollView style={{}}>
+              <View style={{ flex: 1 }} onStartShouldSetResponder={() => true}>
+                <FlatList
+                  data={comments}
+                  renderItem={({ item }) => renderComment(item)}
+                  keyExtractor={(item) => item.id}
+                  style={styles.commentsList}
+                  contentContainerStyle={styles.commentsListContent}
+                  showsVerticalScrollIndicator={true}
+                  scrollEnabled={true}
+                  nestedScrollEnabled={false}
+                  keyboardShouldPersistTaps="handled"
+                  bounces={true}
+                  alwaysBounceVertical={false}
+                  scrollEventThrottle={16}
+                  removeClippedSubviews={false}
+                  keyboardDismissMode="on-drag"
+                  ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                      <Text style={styles.emptyText}>No comments yet</Text>
+                    </View>
+                  }
+                />
               </View>
-            }
-          />
+            </ScrollView>
+          </View>
 
           {/* Input Field */}
           <View style={styles.inputContainer}>
@@ -228,10 +241,10 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
               onPress={handleSendComment}
               activeOpacity={0.7}
             >
-             <Image source={SHARE_ICON} style={{width:verticalScale(20),height:verticalScale(20),tintColor:"#677489"}} />
+              <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
             </TouchableOpacity>
           </View>
-        </View>
+        </TouchableOpacity>
       </TouchableOpacity>
     </Modal>
   );
@@ -251,7 +264,6 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
     minHeight: verticalScale(500),
     flexDirection: 'column',
-    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',
@@ -302,7 +314,6 @@ const styles = StyleSheet.create({
   commentsListContent: {
     paddingTop: verticalScale(16),
     paddingBottom: verticalScale(16),
-    flexGrow: 1,
   },
   commentContainer: {
     flexDirection: 'row',
