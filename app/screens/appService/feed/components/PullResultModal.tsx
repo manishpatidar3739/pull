@@ -326,8 +326,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarCircle: {
-    width: scale(28),
-    height: scale(28),
+    width: scale(25),
+    height: scale(25),
     borderRadius: scale(14),
     backgroundColor: '#3a4a5c',
     borderWidth: 2.5,
