@@ -8,6 +8,7 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { PollCardItem } from './PollCard';
 import { Fonts } from '../../../../theme/Fonts';
@@ -20,6 +21,7 @@ interface PullResultModalProps {
   onClose: () => void;
   pollData: PollCardItem | null;
   onOptionPress?: (optionId: string) => void;
+  onVotePress?: (optionId: string, optionText: string) => void;
 }
 
 /**
@@ -32,6 +34,7 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
   onClose,
   pollData,
   onOptionPress,
+  onVotePress,
 }) => {
   if (!pollData) return null;
 
@@ -71,6 +74,7 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
   };
 
   const winningOption = getWinningOption();
+  const navigation = useNavigation();
   
   // Generate mock avatars for display
   const generateAvatars = (count: number = 4) => {
@@ -78,6 +82,21 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
       id: `avatar-${i}`,
       initials: String.fromCharCode(65 + (i % 26)), // A, B, C, D...
     }));
+  };
+
+  const handleVotePress = (optionId: string, optionText: string) => {
+    if (onVotePress) {
+      onVotePress(optionId, optionText);
+    } else {
+      // Default navigation if handler not provided
+      // @ts-ignore
+      navigation.navigate('PullResultDetail', {
+        optionId,
+        optionText,
+        pollId: pollData.id,
+      });
+      onClose(); // Close modal when navigating
+    }
   };
 
   return (
@@ -169,7 +188,11 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                             </View>
                           ))}
                         </View>
-                        <View style={styles.voteInfoContainer}>
+                        <TouchableOpacity
+                          style={styles.voteInfoContainer}
+                          onPress={() => handleVotePress(option.id, option.text)}
+                          activeOpacity={0.7}
+                        >
                           <Text style={[
                             styles.voteCountText,
                             isWinning && styles.voteCountTextGreen
@@ -184,7 +207,7 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                             ]}
                             resizeMode="contain"
                           />
-                        </View>
+                        </TouchableOpacity>
                       </View>
                     </View>
                   );
@@ -286,8 +309,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal:verticalScale(10)
-    // marginBottom: verticalScale(12),
+    paddingHorizontal: scale(16),
+    marginBottom: verticalScale(12),
   },
   optionText: {
     color: '#ffffff',
