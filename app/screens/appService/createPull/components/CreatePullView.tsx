@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,13 @@ import {
   KeyboardAvoidingView,
   Modal,
   FlatList,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
+import { Formik } from 'formik';
+import * as Yup from 'yup';
 import LinearGradient from 'react-native-linear-gradient';
-import { BACK_GREY_ICON, DROPDOWN_ICON, PUBLIC_ICON, FRIENDS_ONLY_ICON, ANONYMOUS_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, SETTINGS_RIGHT_ARROW_ICON, PUBLIC_ICON, FRIENDS_ONLY_ICON, ANONYMOUS_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { CreatePullFormData } from '../index';
 import { styles } from './styles.tsx';
@@ -23,16 +27,33 @@ interface CreatePullViewProps {
   showCategoryPicker: boolean;
   categories: string[];
   onBack: () => void;
-  onInputChange: (field: keyof CreatePullFormData, value: any) => void;
-  onOptionChange: (index: number, value: string) => void;
-  onAddOption: () => void;
-  onRemoveOption: (index: number) => void;
   onCategoryPress: () => void;
-  onCategoryToggle: (category: string) => void;
   onCategoryPickerClose: () => void;
-  onVisibilitySelect: (visibility: 'public' | 'friends' | 'anonymous') => void;
-  onSubmit: () => void;
+  onSubmit: (values: CreatePullFormData) => void;
 }
+
+// Validation Schema
+const CreatePullSchema = Yup.object().shape({
+  question: Yup.string()
+    .trim()
+    .min(10, 'Question must be at least 10 characters')
+    .required('Question is required'),
+  options: Yup.array()
+    .of(Yup.string().trim().required('Option cannot be empty'))
+    .min(2, 'At least 2 options are required')
+    .test('valid-options', 'At least 2 options must be filled', function(value) {
+      if (!value) return false;
+      const validOptions = value.filter(opt => opt && opt.trim().length > 0);
+      return validOptions.length >= 2;
+    })
+    .required('Poll options are required'),
+  categories: Yup.array()
+    .of(Yup.string())
+    .optional(),
+  visibility: Yup.string()
+    .oneOf(['public', 'friends', 'anonymous'], 'Please select a visibility option')
+    .required('Visibility is required'),
+});
 
 const CreatePullView: React.FC<CreatePullViewProps> = ({
   formData,
@@ -40,24 +61,87 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
   showCategoryPicker,
   categories,
   onBack,
-  onInputChange,
-  onOptionChange,
-  onAddOption,
-  onRemoveOption,
   onCategoryPress,
-  onCategoryToggle,
   onCategoryPickerClose,
-  onVisibilitySelect,
   onSubmit,
 }) => {
-  const validOptionsCount = formData.options.filter(opt => opt.trim().length > 0).length;
+  const initialValues: CreatePullFormData = {
+    question: formData.question,
+    options: formData.options,
+    categories: formData.categories,
+    visibility: formData.visibility,
+  };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+    <Formik
+      initialValues={initialValues}
+      validationSchema={CreatePullSchema}
+      enableReinitialize={true}
+      onSubmit={(values) => {
+        onSubmit(values);
+      }}
+      validateOnChange={true}
+      validateOnBlur={true}
     >
+      {({ 
+        values, 
+        errors, 
+        touched, 
+        handleChange, 
+        handleBlur, 
+        handleSubmit, 
+        setFieldValue,
+        setFieldTouched,
+        isValid,
+      }) => {
+        // Calculate valid options count (non-empty options)
+        // This recalculates on every render when values.options changes
+        const validOptionsCount = (() => {
+          if (!values.options || !Array.isArray(values.options)) {
+            return 0;
+          }
+          return values.options.filter(opt => {
+            return opt !== null && opt !== undefined && typeof opt === 'string' && opt.trim().length > 0;
+          }).length;
+        })();
+
+        const handleOptionChange = (index: number, value: string) => {
+          const newOptions = [...values.options];
+          newOptions[index] = value;
+          setFieldValue('options', newOptions, true); // Set shouldValidate to true
+          setFieldTouched('options', true);
+        };
+
+        const handleAddOption = () => {
+          if (values.options.length < 4) {
+            setFieldValue('options', [...values.options, '']);
+          }
+        };
+
+        const handleVisibilitySelect = (visibility: 'public' | 'friends' | 'anonymous') => {
+          setFieldValue('visibility', visibility);
+          setFieldTouched('visibility', true);
+        };
+
+        const handleCategoryToggle = (category: string) => {
+          const newCategories = values.categories.includes(category)
+            ? values.categories.filter(c => c !== category)
+            : [...values.categories, category];
+          setFieldValue('categories', newCategories);
+        };
+
+        return (
+          <TouchableWithoutFeedback onPress={() => {
+            Keyboard.dismiss();
+            setFieldTouched('question', false);
+            setFieldTouched('options', false);
+            setFieldTouched('visibility', false);
+          }}>
+            <KeyboardAvoidingView
+              style={styles.container}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
       {/* Header with Gradient */}
       <LinearGradient
         colors={['#0E2A42', '#0E1928', '#0E1015']}
@@ -94,40 +178,55 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
             What's your question? <Text style={styles.requiredStar}>*</Text>
           </Text>
           <TextInput
-            style={[styles.input, styles.questionInput]}
+            style={[
+              styles.input, 
+              styles.questionInput,
+              touched.question && errors.question && styles.inputError
+            ]}
             placeholder="Ask something that will spark debate."
             placeholderTextColor="#6B7280"
-            value={formData.question}
-            onChangeText={(value) => onInputChange('question', value)}
+            value={values.question}
+            onChangeText={handleChange('question')}
+            onBlur={handleBlur('question')}
             multiline
             numberOfLines={4}
             textAlignVertical="top"
             editable={!isLoading}
           />
+          {touched.question && errors.question && (
+            <Text style={styles.errorText}>{errors.question}</Text>
+          )}
         </View>
 
         {/* Poll Options */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>
-            Poll Options ({validOptionsCount}/4) <Text style={styles.requiredStar}>*</Text>
+            Poll Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
           </Text>
-          {formData.options.map((option, index) => (
+          {values.options.map((option, index) => (
             <View key={index} style={styles.optionRow}>
               <Text style={styles.optionNumber}>{index + 1}</Text>
               <TextInput
-                style={styles.optionInput}
+                style={[
+                  styles.optionInput,
+                  touched.options && errors.options && styles.inputError
+                ]}
                 placeholder={`Option ${index + 1}`}
                 placeholderTextColor="#6B7280"
                 value={option}
-                onChangeText={(value) => onOptionChange(index, value)}
+                onChangeText={(value) => handleOptionChange(index, value)}
+                onBlur={() => setFieldTouched('options', true)}
                 editable={!isLoading}
               />
             </View>
           ))}
-          {formData.options.length < 4 && (
+          {touched.options && errors.options && (
+            <Text style={styles.errorText}>{errors.options}</Text>
+          )}
+          {values.options.length < 4 && (
             <TouchableOpacity
               style={styles.addOptionButton}
-              onPress={onAddOption}
+              onPress={handleAddOption}
               disabled={isLoading}
               activeOpacity={0.7}
             >
@@ -144,12 +243,12 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
             onPress={onCategoryPress}
             disabled={isLoading}
           >
-            <Text style={[styles.selectText, formData.categories.length > 0 && styles.selectTextSelected]}>
-              {formData.categories.length > 0 
-                ? `${formData.categories.length} selected` 
+            <Text style={[styles.selectText, values.categories.length > 0 && styles.selectTextSelected]}>
+              {values.categories.length > 0 
+                ? `${values.categories.length} selected` 
                 : 'Select a category'}
             </Text>
-            <Image source={DROPDOWN_ICON} style={styles.selectArrowIcon} />
+            <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode="contain" style={styles.selectArrowIcon} />
           </TouchableOpacity>
         </View>
 
@@ -163,9 +262,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           <TouchableOpacity
             style={[
               styles.visibilityCard,
-              formData.visibility === 'public' && styles.visibilityCardSelected,
+              values.visibility === 'public' && styles.visibilityCardSelected,
             ]}
-            onPress={() => onVisibilitySelect('public')}
+            onPress={() => handleVisibilitySelect('public')}
             disabled={isLoading}
             activeOpacity={0.7}
           >
@@ -174,7 +273,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 source={PUBLIC_ICON} 
                 style={[
                   styles.visibilityIconImage,
-                  { tintColor: formData.visibility === 'public' ? '#ffffff' : '#97A3B6' }
+                  { tintColor: values.visibility === 'public' ? '#ffffff' : '#97A3B6' }
                 ]} 
                 resizeMode="contain" 
               />
@@ -191,9 +290,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           <TouchableOpacity
             style={[
               styles.visibilityCard,
-              formData.visibility === 'friends' && styles.visibilityCardSelected,
+              values.visibility === 'friends' && styles.visibilityCardSelected,
             ]}
-            onPress={() => onVisibilitySelect('friends')}
+            onPress={() => handleVisibilitySelect('friends')}
             disabled={isLoading}
             activeOpacity={0.7}
           >
@@ -202,7 +301,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 source={FRIENDS_ONLY_ICON} 
                 style={[
                   styles.visibilityIconImage,
-                  { tintColor: formData.visibility === 'friends' ? '#ffffff' : '#97A3B6' }
+                  { tintColor: values.visibility === 'friends' ? '#ffffff' : '#97A3B6' }
                 ]} 
                 resizeMode="contain" 
               />
@@ -219,9 +318,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           <TouchableOpacity
             style={[
               styles.visibilityCard,
-              formData.visibility === 'anonymous' && styles.visibilityCardSelected,
+              values.visibility === 'anonymous' && styles.visibilityCardSelected,
             ]}
-            onPress={() => onVisibilitySelect('anonymous')}
+            onPress={() => handleVisibilitySelect('anonymous')}
             disabled={isLoading}
             activeOpacity={0.7}
           >
@@ -230,7 +329,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 source={ANONYMOUS_ICON} 
                 style={[
                   styles.visibilityIconImage,
-                  { tintColor: formData.visibility === 'anonymous' ? '#ffffff' : '#97A3B6' }
+                  { tintColor: values.visibility === 'anonymous' ? '#ffffff' : '#97A3B6' }
                 ]} 
                 resizeMode="contain" 
               />
@@ -242,14 +341,17 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
               </Text>
             </View>
           </TouchableOpacity>
+          {touched.visibility && errors.visibility && (
+            <Text style={styles.errorText}>{errors.visibility}</Text>
+          )}
         </View>
 
         {/* Create Pull Button */}
         <View style={styles.submitButtonWrapper}>
           <GradientButton
             title="Create Pull"
-            onPress={onSubmit}
-            disabled={isLoading}
+            onPress={handleSubmit}
+            disabled={isLoading || !isValid}
             loading={isLoading}
           />
         </View>
@@ -277,14 +379,14 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 data={categories}
                 keyExtractor={(item: string, index: number) => index.toString()}
                 renderItem={({ item, index }: { item: string; index: number }) => {
-                  const isSelected = formData.categories.includes(item);
+                  const isSelected = values.categories.includes(item);
                   return (
                     <TouchableOpacity
                       style={[
                         styles.pickerItem,
                         index !== categories.length - 1 && styles.pickerItemWithBorder,
                       ]}
-                      onPress={() => onCategoryToggle(item)}
+                      onPress={() => handleCategoryToggle(item)}
                       activeOpacity={0.7}
                     >
                       <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
@@ -306,7 +408,11 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-    </KeyboardAvoidingView>
+            </KeyboardAvoidingView>
+          </TouchableWithoutFeedback>
+        );
+      }}
+    </Formik>
   );
 };
 

@@ -81,7 +81,7 @@ export const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#1B2438',
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     paddingHorizontal: scale(16),
     paddingVertical: moderateScale(12),
     color: '#ffffff',
@@ -89,6 +89,16 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     borderWidth: 1,
     borderColor: '#2a3a4c',
+  },
+  inputError: {
+    borderColor: '#EF4444',
+  },
+  errorText: {
+    color: '#EF4444',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    marginTop: verticalScale(6),
   },
   questionInput: {
     minHeight: verticalScale(100),
@@ -113,7 +123,7 @@ export const styles = StyleSheet.create({
   optionInput: {
     flex: 1,
     backgroundColor: '#1B2438',
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     paddingHorizontal: scale(16),
     paddingVertical: moderateScale(12),
     color: '#ffffff',
@@ -135,7 +145,7 @@ export const styles = StyleSheet.create({
   // Select Button Styles
   selectButton: {
     backgroundColor: '#1B2438',
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     paddingHorizontal: scale(16),
     paddingVertical: moderateScale(12),
     flexDirection: 'row',
@@ -154,9 +164,10 @@ export const styles = StyleSheet.create({
     color: '#ffffff',
   },
   selectArrowIcon: {
-    width: moderateScale(10),
-    height: moderateScale(10),
+    width: moderateScale(11),
+    height: moderateScale(11),
     tintColor: '#6B7280',
+    transform: [{ rotate: '90deg' }],
   },
 
   // Visibility Card Styles

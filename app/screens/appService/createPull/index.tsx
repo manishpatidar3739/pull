@@ -35,67 +35,13 @@ const CreatePullScreen = ({ navigation }: any) => {
     navigation.goBack();
   };
 
-  const handleInputChange = (field: keyof CreatePullFormData, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleOptionChange = (index: number, value: string) => {
-    const newOptions = [...formData.options];
-    newOptions[index] = value;
-    setFormData(prev => ({ ...prev, options: newOptions }));
-  };
-
-  const handleAddOption = () => {
-    if (formData.options.length < 4) {
-      setFormData(prev => ({
-        ...prev,
-        options: [...prev.options, ''],
-      }));
-    }
-  };
-
-  const handleRemoveOption = (index: number) => {
-    if (formData.options.length > 2) {
-      const newOptions = formData.options.filter((_, i) => i !== index);
-      setFormData(prev => ({ ...prev, options: newOptions }));
-    }
-  };
-
-  const handleCategoryToggle = (category: string) => {
-    setFormData(prev => {
-      const categories = prev.categories.includes(category)
-        ? prev.categories.filter(c => c !== category)
-        : [...prev.categories, category];
-      return { ...prev, categories };
-    });
-  };
+  // Category toggle is now handled in Formik within CreatePullView
 
   const handleCategoryPickerClose = () => {
     setShowCategoryPicker(false);
   };
 
-  const handleVisibilitySelect = (visibility: 'public' | 'friends' | 'anonymous') => {
-    setFormData(prev => ({ ...prev, visibility }));
-  };
-
-  const handleSubmit = async () => {
-    // Validation
-    if (!formData.question.trim()) {
-      showCustomAlertMessage('Error', 'Please enter your question', 'danger');
-      return;
-    }
-
-    const validOptions = formData.options.filter(opt => opt.trim().length > 0);
-    if (validOptions.length < 2) {
-      showCustomAlertMessage('Error', 'Please add at least 2 poll options', 'danger');
-      return;
-    }
-
-    if (!formData.visibility) {
-      showCustomAlertMessage('Error', 'Please select who can see this poll', 'danger');
-      return;
-    }
-
+  const handleSubmit = async (values: CreatePullFormData) => {
     setIsLoading(true);
 
     try {
@@ -149,14 +95,8 @@ const CreatePullScreen = ({ navigation }: any) => {
             showCategoryPicker={showCategoryPicker}
             categories={categories}
             onBack={handleBack}
-            onInputChange={handleInputChange}
-            onOptionChange={handleOptionChange}
-            onAddOption={handleAddOption}
-            onRemoveOption={handleRemoveOption}
             onCategoryPress={() => setShowCategoryPicker(true)}
-            onCategoryToggle={handleCategoryToggle}
             onCategoryPickerClose={handleCategoryPickerClose}
-            onVisibilitySelect={handleVisibilitySelect}
             onSubmit={handleSubmit}
           />
         </View>
