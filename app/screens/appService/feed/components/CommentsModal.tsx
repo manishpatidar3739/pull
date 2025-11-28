@@ -137,6 +137,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
           )}
         </View>
 
+        {/* Heart Icon - Show for all comments (parent and children) */}
         <TouchableOpacity
           style={styles.likeContainer}
           onPress={() => onLike?.(comment.id)}
@@ -197,6 +198,9 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
             scrollEnabled={true}
             nestedScrollEnabled={true}
             keyboardShouldPersistTaps="handled"
+            bounces={true}
+            alwaysBounceVertical={false}
+            scrollEventThrottle={16}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No comments yet</Text>
@@ -387,8 +391,8 @@ const styles = StyleSheet.create({
   likeContainer: {
     alignItems: 'center',
     marginLeft: scale(8),
-    justifyContent: 'center',
-    paddingBottom:verticalScale(40)
+    justifyContent: 'flex-start',
+    paddingTop: verticalScale(2),
   },
   likeIcon: {
     width: scale(18),
