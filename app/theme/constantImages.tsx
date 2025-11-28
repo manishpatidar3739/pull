@@ -111,3 +111,6 @@ export const USER_DELETE_ACCOUNT_ICON = require('../assets/user/deleteaccount.pn
 export const PUBLIC_ICON = require('../assets/createpull/public.png');
 export const FRIENDS_ONLY_ICON = require('../assets/createpull/friendsonly.png');
 export const ANONYMOUS_ICON = require('../assets/createpull/anonymous.png');
+export const DOWNSIDE_ICON = require('../assets/createpull/downside.png');
+export const DELETE_OPTION_ICON = require('../assets/createpull/deletegrouop.png');
+export const UPSIDE_ICON = require('../assets/createpull/upside.png');

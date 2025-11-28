@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,11 +12,13 @@ import {
   FlatList,
   TouchableWithoutFeedback,
   Keyboard,
+  Animated,
 } from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
+import { Swipeable } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
-import { BACK_GREY_ICON, SETTINGS_RIGHT_ARROW_ICON, PUBLIC_ICON, FRIENDS_ONLY_ICON, ANONYMOUS_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, SETTINGS_RIGHT_ARROW_ICON, PUBLIC_ICON, FRIENDS_ONLY_ICON, ANONYMOUS_ICON, SETTINGS_DELETE_ICON, UPSIDE_ICON, DOWNSIDE_ICON, DELETE_OPTION_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { CreatePullFormData } from '../index';
 import { styles } from './styles.tsx';
@@ -54,6 +56,163 @@ const CreatePullSchema = Yup.object().shape({
     .oneOf(['public', 'friends', 'anonymous'], 'Please select a visibility option')
     .required('Visibility is required'),
 });
+
+// Swipeable Option Row Component
+interface SwipeableOptionRowProps {
+  index: number;
+  option: string;
+  totalOptions: number;
+  isLoading: boolean;
+  hasError: boolean;
+  onOptionChange: (index: number, value: string) => void;
+  onBlur: () => void;
+  onMoveUp: (index: number) => void;
+  onMoveDown: (index: number) => void;
+  onDelete: (index: number) => void;
+}
+
+const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
+  index,
+  option,
+  totalOptions,
+  isLoading,
+  hasError,
+  onOptionChange,
+  onBlur,
+  onMoveUp,
+  onMoveDown,
+  onDelete,
+}) => {
+  const swipeableRef = useRef<Swipeable>(null);
+
+  const renderRightActions = (progress: Animated.AnimatedInterpolation<number>) => {
+    const scaleValue = progress.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.8, 1],
+      extrapolate: 'clamp',
+    });
+
+    const canMoveUp = index > 0;
+    const canMoveDown = index < totalOptions - 1;
+    const canDelete = totalOptions > 2;
+
+    return (
+      <View style={styles.swipeActionsContainer}>
+        {/* Move Up Button */}
+        <TouchableOpacity
+          style={[
+            styles.swipeActionButton, 
+            styles.swipeActionUp,
+            !canMoveUp && styles.swipeActionDisabled
+          ]}
+          onPress={() => {
+            if (canMoveUp) {
+              onMoveUp(index);
+              swipeableRef.current?.close();
+            }
+          }}
+          disabled={!canMoveUp}
+          activeOpacity={canMoveUp ? 0.7 : 1}
+        >
+          <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+            <Image 
+              source={UPSIDE_ICON} 
+              style={[
+                styles.swipeActionIcon, 
+                !canMoveUp && styles.swipeActionIconDisabled
+              ]} 
+              resizeMode="contain" 
+            />
+          </Animated.View>
+        </TouchableOpacity>
+
+        {/* Move Down Button */}
+        <TouchableOpacity
+          style={[
+            styles.swipeActionButton, 
+            styles.swipeActionDown,
+            !canMoveDown && styles.swipeActionDisabled
+          ]}
+          onPress={() => {
+            if (canMoveDown) {
+              onMoveDown(index);
+              swipeableRef.current?.close();
+            }
+          }}
+          disabled={!canMoveDown}
+          activeOpacity={canMoveDown ? 0.7 : 1}
+        >
+          <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+            <Image 
+              source={DOWNSIDE_ICON} 
+              style={[
+                styles.swipeActionIcon,
+                !canMoveDown && styles.swipeActionIconDisabled
+              ]} 
+              resizeMode="contain" 
+            />
+          </Animated.View>
+        </TouchableOpacity>
+
+        {/* Delete Button */}
+        <TouchableOpacity
+          style={[
+            styles.swipeActionButton, 
+            styles.swipeActionDelete,
+            !canDelete && styles.swipeActionDisabled
+          ]}
+          onPress={() => {
+            if (canDelete) {
+              onDelete(index);
+              swipeableRef.current?.close();
+            }
+          }}
+          disabled={!canDelete}
+          activeOpacity={canDelete ? 0.7 : 1}
+        >
+          <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
+            <Image 
+              source={DELETE_OPTION_ICON} 
+              style={[
+                styles.swipeActionIcon,
+                !canDelete && styles.swipeActionIconDisabled
+              ]} 
+              resizeMode="contain" 
+            />
+          </Animated.View>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  return (
+    <Swipeable
+      ref={swipeableRef}
+      renderRightActions={renderRightActions}
+      overshootRight={false}
+      friction={2}
+    >
+      <View style={styles.optionRow}>
+        <Text style={styles.optionNumber}>{index + 1}</Text>
+        <TextInput
+          style={[
+            styles.optionInput,
+            hasError && styles.inputError
+          ]}
+          placeholder={`Option ${index + 1}`}
+          placeholderTextColor="#6B7280"
+          value={option}
+          onChangeText={(value) => {
+            onOptionChange(index, value);
+            swipeableRef.current?.close();
+          }}
+          onBlur={onBlur}
+          editable={!isLoading}
+        />
+      </View>
+    </Swipeable>
+  );
+};
 
 const CreatePullView: React.FC<CreatePullViewProps> = ({
   formData,
@@ -117,6 +276,27 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
             setFieldValue('options', [...values.options, '']);
           }
         };
+
+        const handleMoveOptionUp = (index: number) => {
+          if (index === 0) return;
+          const newOptions = [...values.options];
+          [newOptions[index - 1], newOptions[index]] = [newOptions[index], newOptions[index - 1]];
+          setFieldValue('options', newOptions);
+        };
+
+        const handleMoveOptionDown = (index: number) => {
+          if (index === values.options.length - 1) return;
+          const newOptions = [...values.options];
+          [newOptions[index], newOptions[index + 1]] = [newOptions[index + 1], newOptions[index]];
+          setFieldValue('options', newOptions);
+        };
+
+        const handleDeleteOption = (index: number) => {
+          if (values.options.length <= 2) return; // Minimum 2 options required
+          const newOptions = values.options.filter((_, i) => i !== index);
+          setFieldValue('options', newOptions);
+        };
+
 
         const handleVisibilitySelect = (visibility: 'public' | 'friends' | 'anonymous') => {
           setFieldValue('visibility', visibility);
@@ -204,21 +384,19 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
             Poll Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
           </Text>
           {values.options.map((option, index) => (
-            <View key={index} style={styles.optionRow}>
-              <Text style={styles.optionNumber}>{index + 1}</Text>
-              <TextInput
-                style={[
-                  styles.optionInput,
-                  touched.options && errors.options && styles.inputError
-                ]}
-                placeholder={`Option ${index + 1}`}
-                placeholderTextColor="#6B7280"
-                value={option}
-                onChangeText={(value) => handleOptionChange(index, value)}
-                onBlur={() => setFieldTouched('options', true)}
-                editable={!isLoading}
-              />
-            </View>
+            <SwipeableOptionRow
+              key={index}
+              index={index}
+              option={option}
+              totalOptions={values.options.length}
+              isLoading={isLoading}
+              hasError={!!(touched.options && errors.options)}
+              onOptionChange={handleOptionChange}
+              onBlur={() => setFieldTouched('options', true)}
+              onMoveUp={handleMoveOptionUp}
+              onMoveDown={handleMoveOptionDown}
+              onDelete={handleDeleteOption}
+            />
           ))}
           {touched.options && errors.options && (
             <Text style={styles.errorText}>{errors.options}</Text>

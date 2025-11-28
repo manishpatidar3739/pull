@@ -113,12 +113,12 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
   optionNumber: {
-    color: '#ffffff',
-    fontSize: moderateScale(14),
-    fontFamily: Fonts.medium,
-    fontWeight: '500',
+    color: '#6B7280',
+    fontSize: moderateScale(13),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
     marginRight: scale(12),
-    width: scale(20),
+    minWidth: scale(20),
   },
   optionInput: {
     flex: 1,
@@ -293,6 +293,42 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     flex: 1,
+  },
+  // Swipe Actions Styles
+  swipeActionsContainer: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    justifyContent: 'flex-end',
+    marginVertical: verticalScale(4),
+    paddingRight: scale(8),
+  },
+  swipeActionButton: {
+    width: scale(28),
+    height:scale(28),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: scale(3),
+    borderRadius: moderateScale(44),
+  },
+  swipeActionUp: {
+    backgroundColor: '#1C2739',
+  },
+  swipeActionDown: {
+    backgroundColor: '#1C2739',
+  },
+  swipeActionDelete: {
+    backgroundColor: '#EF4444',
+  },
+  swipeActionDisabled: {
+    opacity: 0.4,
+  },
+  swipeActionIcon: {
+    width: scale(14),
+    height: scale(14),
+    tintColor: '#ffffff',
+  },
+  swipeActionIconDisabled: {
+    opacity: 0.5,
   },
 });
 
