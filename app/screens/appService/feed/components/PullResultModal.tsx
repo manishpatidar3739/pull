@@ -121,8 +121,6 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                 {pollData.question}
               </Text>
 
-              {/* Divider Line */}
-              <View style={styles.divider} />
 
               {/* Options */}
               <View style={styles.optionsContainer}>
@@ -227,7 +225,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: moderateScale(16),
     fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+    fontWeight: '500',
     flex: 1,
     textAlign: 'center',
   },
@@ -260,6 +258,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     marginBottom: verticalScale(16),
     lineHeight: moderateScale(20),
+    textAlign:'center'
   },
   divider: {
     height: 1,
@@ -272,7 +271,6 @@ const styles = StyleSheet.create({
   optionContainer: {
     borderRadius: moderateScale(10),
     borderWidth: 1,
-    padding: scale(16),
     paddingVertical: verticalScale(5),
     marginBottom: verticalScale(4),
   },
@@ -288,6 +286,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal:verticalScale(10)
     // marginBottom: verticalScale(12),
   },
   optionText: {
@@ -302,7 +301,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: moderateScale(12),
     fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+    fontWeight: '400',
   },
   optionBorderLine: {
     width: '100%',
@@ -320,6 +319,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: verticalScale(2),
+    paddingHorizontal:verticalScale(10)
   },
   avatarStack: {
     flexDirection: 'row',
