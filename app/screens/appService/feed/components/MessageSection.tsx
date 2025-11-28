@@ -215,10 +215,10 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
             ) : (
               <Text style={styles.conversationMessage}>{item.message}</Text>
             )}
+        <View style={[styles.statusDot, item.isRead ? styles.statusDotRead : styles.statusDotUnread]} />
           </View>
         </View>
         
-        <View style={[styles.statusDot, item.isRead ? styles.statusDotRead : styles.statusDotUnread]} />
       </TouchableOpacity>
     );
   };

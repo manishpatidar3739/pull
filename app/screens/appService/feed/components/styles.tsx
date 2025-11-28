@@ -107,7 +107,6 @@ export const styles = StyleSheet.create({
   messageContainer: {
     flex: 1,
     // paddingHorizontal: scale(16),
-    paddingTop: verticalScale(16),
   },
   messageSearchContainer: {
     flexDirection: 'row',
@@ -217,7 +216,7 @@ export const styles = StyleSheet.create({
     width: scale(20),
     height: scale(20),
     borderRadius: scale(10),
-    backgroundColor: colors.greenAccent,
+    backgroundColor: "#3CBD53",
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
