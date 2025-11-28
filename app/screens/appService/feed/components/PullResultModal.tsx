@@ -56,10 +56,10 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
   };
 
   // Determine which option is winning (highest percentage)
-  const getWinningOption = () => {
+  const getWinningOption = (): typeof pollData.options[0] | null => {
     if (!pollData.options || pollData.options.length === 0) return null;
     let maxPercentage = 0;
-    let winningOption = null;
+    let winningOption: typeof pollData.options[0] | null = null;
     pollData.options.forEach(option => {
       const percentage = option.percentage || 0;
       if (percentage > maxPercentage) {
@@ -146,29 +146,11 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                         <Text style={styles.percentageText}>{percentage}%</Text>
                       </View>
 
-                      {/* Progress Bar with Gradient */}
-                      <View style={styles.progressBarContainer}>
-                        {isWinning ? (
-                          <LinearGradient
-                            colors={['#84CC16', '#22c55e', '#16a34a']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 0 }}
-                            locations={[0, 0.5, 1]}
-                            style={[
-                              styles.progressBar,
-                              styles.progressBarGradient,
-                              { width: `${percentage}%` }
-                            ]}
-                          />
-                        ) : (
-                          <View
-                            style={[
-                              styles.progressBarGrey,
-                              { width: `${percentage}%` }
-                            ]}
-                          />
-                        )}
-                      </View>
+                      {/* Border Line */}
+                      <View style={[
+                        styles.optionBorderLine,
+                        isWinning && styles.optionBorderLineWinning
+                      ]} />
 
                       {/* Avatars and Vote Count */}
                       <View style={styles.optionFooter}>
@@ -306,7 +288,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: verticalScale(12),
+    // marginBottom: verticalScale(12),
   },
   optionText: {
     color: '#ffffff',
@@ -322,31 +304,16 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
   },
-  progressBarContainer: {
+  optionBorderLine: {
     width: '100%',
-    height: verticalScale(10),
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderRadius: moderateScale(8),
-    overflow: 'hidden',
-    marginBottom: verticalScale(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    marginVertical:verticalScale(10),
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    // marginBottom: verticalScale(12),
+    // marginTop: verticalScale(8),
   },
-  progressBar: {
-    height: '100%',
-    borderRadius: moderateScale(8),
-  },
-  progressBarGradient: {
-    shadowColor: colors.greenAccent,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  progressBarGrey: {
-    height: '100%',
-    backgroundColor: '#2a3a4c',
-    borderRadius: moderateScale(8),
+  optionBorderLineWinning: {
+    backgroundColor: 'rgba(132, 204, 22, 0.3)',
   },
   optionFooter: {
     flexDirection: 'row',
@@ -380,7 +347,7 @@ const styles = StyleSheet.create({
   },
   voteCountText: {
     color: '#ffffff',
-    fontSize: moderateScale(10),
+    fontSize: moderateScale(11),
     fontFamily: Fonts.medium,
     fontWeight: '500',
     marginRight: scale(4),
@@ -389,8 +356,8 @@ const styles = StyleSheet.create({
     color: colors.greenAccent,
   },
   voteArrowIcon: {
-    width: scale(7),
-    height: scale(7),
+    width: scale(8),
+    height: scale(8),
     tintColor: '#ffffff',
   },
   voteArrowIconGreen: {
