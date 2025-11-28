@@ -12,7 +12,12 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => {
-            console.log('Create new post');
+            const parent = navigation.getParent();
+            if (parent) {
+              parent.navigate('CreatePull');
+            } else {
+              navigation.navigate('CreatePull');
+            }
           }}
         >
           <Image source={BOTTOM_PLUS_ICON} style={styles.centerButtonImage} />
