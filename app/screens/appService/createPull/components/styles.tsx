@@ -178,6 +178,49 @@ export const styles = StyleSheet.create({
     transform: [{ rotate: '90deg' }],
   },
 
+  // Category Chips Styles
+  categoryChipsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: verticalScale(12),
+  },
+  categoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#010B1D',
+    borderRadius: moderateScale(16),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(6),
+    borderWidth: 1,
+    borderColor: '#677489',
+    marginRight: scale(8),
+    marginBottom: verticalScale(8),
+  },
+  categoryChipText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '300',
+    marginRight: scale(8),
+  },
+  categoryChipCloseButton: {
+    marginLeft: scale(4),
+  },
+  categoryChipCloseIconContainer: {
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: '#2a3a4c',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  categoryChipCloseIcon: {
+    color: '#ffffff',
+    fontSize: moderateScale(10),
+    fontWeight: '600',
+    lineHeight: moderateScale(10),
+  },
+
   // Visibility Card Styles
   visibilityCard: {
     flexDirection: 'row',

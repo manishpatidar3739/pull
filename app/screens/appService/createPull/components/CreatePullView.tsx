@@ -431,12 +431,31 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     disabled={isLoading}
                   >
                     <Text style={[styles.selectText, values.categories.length > 0 && styles.selectTextSelected]}>
-                      {values.categories.length > 0
-                        ? `${values.categories.length} selected`
-                        : 'Select a category'}
+                      Select a category
                     </Text>
                     <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode="contain" style={styles.selectArrowIcon} />
                   </TouchableOpacity>
+                  
+                  {/* Selected Categories Chips */}
+                  {values.categories.length > 0 && (
+                    <View style={styles.categoryChipsContainer}>
+                      {values.categories.map((category: string, index: number) => (
+                        <View key={index} style={styles.categoryChip}>
+                          <Text style={styles.categoryChipText}>{category}</Text>
+                          <TouchableOpacity
+                            style={styles.categoryChipCloseButton}
+                            onPress={() => handleCategoryToggle(category)}
+                            disabled={isLoading}
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          >
+                            <View style={styles.categoryChipCloseIconContainer}>
+                              <Text style={styles.categoryChipCloseIcon}>✕</Text>
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+                      ))}
+                    </View>
+                  )}
                 </View>
 
                 {/* Visibility Options */}
