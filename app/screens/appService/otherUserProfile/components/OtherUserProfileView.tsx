@@ -126,7 +126,6 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
                 {item.comments} <Text style={styles.lightText}>Comments</Text>
               </Text>
               <View style={styles.categoryBadge}>
-                <Text style={styles.categoryIcon}>🏀</Text>
                 <Text style={styles.categoryText}>{item.category}</Text>
               </View>
             </View>

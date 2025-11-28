@@ -244,7 +244,6 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
               <Text style={pullStyles.votesText}>{item.votes} <Text style={pullStyles.lightText}>Votes</Text></Text>
               <Text style={pullStyles.commentsText}>{item.comments} <Text style={pullStyles.lightText}>Comments</Text></Text>
               <View style={pullStyles.categoryBadge}>
-                <Text style={pullStyles.categoryIcon}>🏀</Text>
                 <Text style={pullStyles.categoryText}>{item.category}</Text>
               </View>
             </View>

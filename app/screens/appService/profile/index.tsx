@@ -261,7 +261,6 @@ const ProfileScreen = ({ navigation }: any) => {
               <Text style={profileStyles.votesText}>{item.votes} <Text style={profileStyles.lightText}>Votes</Text></Text>
               <Text style={profileStyles.commentsText}>{item.comments} <Text style={profileStyles.lightText}>Comments</Text></Text>
               <View style={profileStyles.categoryBadge}>
-                <Text style={profileStyles.categoryIcon}>🏀</Text>
                 <Text style={profileStyles.categoryText}>{item.category}</Text>
               </View>
             </View>

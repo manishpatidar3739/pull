@@ -77,7 +77,6 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
               <Text style={styles.votesText}>{item.votes} <Text style={styles.lightText}>Votes</Text></Text>
               <Text style={styles.commentsText}>{item.comments} <Text style={styles.lightText}>Comments</Text></Text>
               <View style={styles.categoryBadge}>
-                <Text style={styles.categoryIcon}>🏀</Text>
                 <Text style={styles.categoryText}>{item.category}</Text>
               </View>
             </View>
