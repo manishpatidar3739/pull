@@ -189,15 +189,20 @@ export const styles = StyleSheet.create({
     position: 'relative',
     marginBottom: verticalScale(6),
   },
+  pinnedAvatarGradient: {
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(29),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   pinnedAvatar: {
-    width: scale(55),
-    height: scale(55),
+    width: scale(46),
+    height: scale(46),
     borderRadius: scale(27.5),
     backgroundColor: '#364154',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#ffffff',
   },
   pinnedAvatarText: {
     color: '#ffffff',
@@ -246,9 +251,16 @@ export const styles = StyleSheet.create({
   conversationAvatarContainer: {
     marginRight: scale(12),
   },
-  conversationAvatar: {
+  conversationAvatarGradient: {
     width: scale(45),
     height: scale(45),
+    borderRadius: scale(24),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  conversationAvatar: {
+    width: scale(42),
+    height: scale(42),
     borderRadius: scale(22.5),
     backgroundColor: '#364154',
     justifyContent: 'center',

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON } from '../../../../theme/constantImages';
 import { verticalScale } from '../../../../utils/scale';
@@ -113,9 +114,16 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
   const renderPinnedItem = ({ item }: { item: Message }) => (
     <View style={styles.pinnedAvatarContainer}>
       <View style={styles.pinnedAvatarWrapper}>
-        <View style={styles.pinnedAvatar}>
-          <Text style={styles.pinnedAvatarText}>{item.avatar}</Text>
-        </View>
+        <LinearGradient
+          colors={['#4CAF50', '#2196F3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.pinnedAvatarGradient}
+        >
+          <View style={styles.pinnedAvatar}>
+            <Text style={styles.pinnedAvatarText}>{item.avatar}</Text>
+          </View>
+        </LinearGradient>
         {item.unreadCount && item.unreadCount > 0 && (
           <View style={styles.unreadBadge}>
             <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
@@ -140,9 +148,16 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
     return (
       <TouchableOpacity style={styles.conversationItem} activeOpacity={0.7}>
         <View style={styles.conversationAvatarContainer}>
-          <View style={styles.conversationAvatar}>
-            <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
-          </View>
+          <LinearGradient
+            colors={['#4CAF50', '#2196F3']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.conversationAvatarGradient}
+          >
+            <View style={styles.conversationAvatar}>
+              <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
+            </View>
+          </LinearGradient>
         </View>
         
         <View style={styles.conversationContent}>
