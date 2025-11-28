@@ -246,6 +246,7 @@ export const styles = StyleSheet.create({
     borderColor: '#9ca3af',
     borderRadius: moderateScale(8),
     padding: scale(12),
+    paddingVertical:verticalScale(10),
     marginBottom: verticalScale(10),
     overflow: 'hidden',
     position: 'relative',
@@ -258,7 +259,6 @@ export const styles = StyleSheet.create({
   friendPullOptionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: verticalScale(8),
   },
   friendPullRadioIcon: {
     width: scale(20),

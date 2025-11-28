@@ -7,6 +7,7 @@ import ReportPollModal from './ReportPollModal';
 import SharePollModal from './SharePollModal';
 import PullResultModal from './PullResultModal';
 import CommentsModal, { Comment } from './CommentsModal';
+import { verticalScale } from '../../../../utils/scale';
 
 /**
  * PollOption interface - represents a single poll option
@@ -254,7 +255,7 @@ const PollCard: React.FC<PollCardProps> = ({
               onPress={(e) => handleOptionPress(option.id, e)}
               activeOpacity={0.7}
             >
-              <View style={styles.friendPullOptionRow}>
+              <View style={[styles.friendPullOptionRow,{  marginBottom: showPercentageAndBar ? verticalScale(8): 0 }]}>
                 <Image 
                   source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON} 
                   style={styles.friendPullRadioIcon} 
