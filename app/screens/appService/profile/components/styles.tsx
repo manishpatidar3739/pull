@@ -103,7 +103,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     width: '100%',
-    backgroundColor: '#0E1928',
+    backgroundColor: '#031024',
     borderRadius: moderateScale(12),
     borderWidth: 1,
     borderColor: '#1e2d3d',

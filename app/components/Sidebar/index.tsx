@@ -28,6 +28,7 @@ import {
   SIDEBAR_RATEAPP_ICON,
   SIDEBAR_LOGOUT_ICON,
   SIDEBAR_CLOSE_ICON,
+  USER_BLOCK_ICON,
 } from '../../theme/constantImages';
 
 interface SidebarProps {
@@ -89,6 +90,10 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
       onClose();
       // @ts-ignore
       navigation.navigate('ReportIssue');
+    } else if (item === 'Blocked Users') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('BlockedUsers');
     }
     // Add navigation or actions for other items here
   };
@@ -228,6 +233,14 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
                   <Image source={SIDEBAR_RATEAPP_ICON} style={styles.menuIconImageGreen} />
                   <Text style={styles.menuTextGreen}>Rate the App</Text>
                 </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.menuItem}
+                  onPress={() => handleMenuPress('Blocked Users')}
+                >
+                  <Image source={USER_BLOCK_ICON} style={styles.menuIconImageGreen} />
+                  <Text style={styles.menuTextGreen}>Blocked Users</Text>
+                </TouchableOpacity>
               </View>
 
               {/* Logout Button */}
@@ -318,7 +331,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 16,
-    tintColor: '#22c55e',
+    tintColor: '#FFFFFF',
   },
   menuText: {
     fontSize: Platform.OS === 'android' ? 17 : 16,
@@ -331,7 +344,7 @@ const styles = StyleSheet.create({
     fontSize: Platform.OS === 'android' ? 17 : 16,
     fontFamily: Fonts.medium,
     fontWeight: '500',
-    color: '#22c55e',
+    color: '#FFFFFF',
     letterSpacing: 0.2,
   },
   logoutButton: {
