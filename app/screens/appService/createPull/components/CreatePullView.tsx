@@ -38,14 +38,13 @@ interface CreatePullViewProps {
 const CreatePullSchema = Yup.object().shape({
   question: Yup.string()
     .trim()
-    .min(10, 'Question must be at least 10 characters')
+    .min(1, 'Question is required')
     .required('Question is required'),
   options: Yup.array()
-    .of(Yup.string().trim().required('Option cannot be empty'))
-    .min(2, 'At least 2 options are required')
-    .test('valid-options', 'At least 2 options must be filled', function(value) {
-      if (!value) return false;
-      const validOptions = value.filter(opt => opt && opt.trim().length > 0);
+    .of(Yup.string().nullable())
+    .test('valid-options', 'At least 2 options must be filled', function (value) {
+      if (!value || !Array.isArray(value)) return false;
+      const validOptions = value.filter(opt => opt && typeof opt === 'string' && opt.trim().length > 0);
       return validOptions.length >= 2;
     })
     .required('Poll options are required'),
@@ -101,7 +100,7 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
         {/* Move Up Button */}
         <TouchableOpacity
           style={[
-            styles.swipeActionButton, 
+            styles.swipeActionButton,
             styles.swipeActionUp,
             !canMoveUp && styles.swipeActionDisabled
           ]}
@@ -115,13 +114,13 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
           activeOpacity={canMoveUp ? 0.7 : 1}
         >
           <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
-            <Image 
-              source={UPSIDE_ICON} 
+            <Image
+              source={UPSIDE_ICON}
               style={[
-                styles.swipeActionIcon, 
+                styles.swipeActionIcon,
                 !canMoveUp && styles.swipeActionIconDisabled
-              ]} 
-              resizeMode="contain" 
+              ]}
+              resizeMode="contain"
             />
           </Animated.View>
         </TouchableOpacity>
@@ -129,7 +128,7 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
         {/* Move Down Button */}
         <TouchableOpacity
           style={[
-            styles.swipeActionButton, 
+            styles.swipeActionButton,
             styles.swipeActionDown,
             !canMoveDown && styles.swipeActionDisabled
           ]}
@@ -143,13 +142,13 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
           activeOpacity={canMoveDown ? 0.7 : 1}
         >
           <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
-            <Image 
-              source={DOWNSIDE_ICON} 
+            <Image
+              source={DOWNSIDE_ICON}
               style={[
                 styles.swipeActionIcon,
                 !canMoveDown && styles.swipeActionIconDisabled
-              ]} 
-              resizeMode="contain" 
+              ]}
+              resizeMode="contain"
             />
           </Animated.View>
         </TouchableOpacity>
@@ -157,7 +156,7 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
         {/* Delete Button */}
         <TouchableOpacity
           style={[
-            styles.swipeActionButton, 
+            styles.swipeActionButton,
             styles.swipeActionDelete,
             !canDelete && styles.swipeActionDisabled
           ]}
@@ -171,13 +170,13 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
           activeOpacity={canDelete ? 0.7 : 1}
         >
           <Animated.View style={{ transform: [{ scale: scaleValue }] }}>
-            <Image 
-              source={DELETE_OPTION_ICON} 
+            <Image
+              source={DELETE_OPTION_ICON}
               style={[
                 styles.swipeActionIcon,
                 !canDelete && styles.swipeActionIconDisabled
-              ]} 
-              resizeMode="contain" 
+              ]}
+              resizeMode="contain"
             />
           </Animated.View>
         </TouchableOpacity>
@@ -193,7 +192,9 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
       friction={2}
     >
       <View style={styles.optionRow}>
-        <Text style={styles.optionNumber}>{index + 1}</Text>
+        <View style={styles.optionNumberView}>
+          <Text style={styles.optionNumber}>{index + 1}</Text>
+        </View>
         <TextInput
           style={[
             styles.optionInput,
@@ -242,13 +243,13 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
       validateOnChange={true}
       validateOnBlur={true}
     >
-      {({ 
-        values, 
-        errors, 
-        touched, 
-        handleChange, 
-        handleBlur, 
-        handleSubmit, 
+      {({
+        values,
+        errors,
+        touched,
+        handleChange,
+        handleBlur,
+        handleSubmit,
         setFieldValue,
         setFieldTouched,
         isValid,
@@ -262,6 +263,14 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           return values.options.filter(opt => {
             return opt !== null && opt !== undefined && typeof opt === 'string' && opt.trim().length > 0;
           }).length;
+        })();
+
+        // Custom validation check
+        const isFormValid = (() => {
+          const hasQuestion = values.question && values.question.trim().length > 0;
+          const hasValidOptions = validOptionsCount >= 2;
+          const hasVisibility = values.visibility && ['public', 'friends', 'anonymous'].includes(values.visibility);
+          return hasQuestion && hasValidOptions && hasVisibility;
         })();
 
         const handleOptionChange = (index: number, value: string) => {
@@ -299,8 +308,8 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
 
 
         const handleVisibilitySelect = (visibility: 'public' | 'friends' | 'anonymous') => {
-          setFieldValue('visibility', visibility);
-          setFieldTouched('visibility', true);
+          setFieldValue('visibility', visibility, true); // Set shouldValidate to true to clear errors
+          setFieldTouched('visibility', true, false); // Mark as touched, don't re-validate
         };
 
         const handleCategoryToggle = (category: string) => {
@@ -322,270 +331,270 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
             >
-      {/* Header with Gradient */}
-      <LinearGradient
-        colors={['#0E2A42', '#0E1928', '#0E1015']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        locations={[0, 0.5, 1]}
-        style={styles.headerGradient}
-      >
-        {/* Status Bar Spacer */}
-        <View style={styles.statusBarSpacer} />
-        
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={onBack}>
-            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Pull</Text>
-          <View style={styles.placeholder} />
-        </View>
-      </LinearGradient>
-      
-      {/* Header Border */}
-      <View style={styles.headerBorder} />
+              {/* Header with Gradient */}
+              <LinearGradient
+                colors={['#0E2A42', '#0E1928', '#0E1015']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                locations={[0, 0.5, 1]}
+                style={styles.headerGradient}
+              >
+                {/* Status Bar Spacer */}
+                <View style={styles.statusBarSpacer} />
 
-      {/* Content */}
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Question Input */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>
-            What's your question? <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          <TextInput
-            style={[
-              styles.input, 
-              styles.questionInput,
-              touched.question && errors.question && styles.inputError
-            ]}
-            placeholder="Ask something that will spark debate."
-            placeholderTextColor="#6B7280"
-            value={values.question}
-            onChangeText={handleChange('question')}
-            onBlur={handleBlur('question')}
-            multiline
-            numberOfLines={4}
-            textAlignVertical="top"
-            editable={!isLoading}
-          />
-          {touched.question && errors.question && (
-            <Text style={styles.errorText}>{errors.question}</Text>
-          )}
-        </View>
+                <View style={styles.header}>
+                  <TouchableOpacity style={styles.backButton} onPress={onBack}>
+                    <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+                  </TouchableOpacity>
+                  <Text style={styles.headerTitle}>Create Pull</Text>
+                  <View style={styles.placeholder} />
+                </View>
+              </LinearGradient>
 
-        {/* Poll Options */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>
-            Poll Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          {values.options.map((option, index) => (
-            <SwipeableOptionRow
-              key={index}
-              index={index}
-              option={option}
-              totalOptions={values.options.length}
-              isLoading={isLoading}
-              hasError={!!(touched.options && errors.options)}
-              onOptionChange={handleOptionChange}
-              onBlur={() => setFieldTouched('options', true)}
-              onMoveUp={handleMoveOptionUp}
-              onMoveDown={handleMoveOptionDown}
-              onDelete={handleDeleteOption}
-            />
-          ))}
-          {touched.options && errors.options && (
-            <Text style={styles.errorText}>{errors.options}</Text>
-          )}
-          {values.options.length < 4 && (
-            <TouchableOpacity
-              style={styles.addOptionButton}
-              onPress={handleAddOption}
-              disabled={isLoading}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.addOptionText}>+ Add another option</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+              {/* Header Border */}
+              <View style={styles.headerBorder} />
 
-        {/* Category Dropdown */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Category (optional)</Text>
-          <TouchableOpacity
-            style={styles.selectButton}
-            onPress={onCategoryPress}
-            disabled={isLoading}
-          >
-            <Text style={[styles.selectText, values.categories.length > 0 && styles.selectTextSelected]}>
-              {values.categories.length > 0 
-                ? `${values.categories.length} selected` 
-                : 'Select a category'}
-            </Text>
-            <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode="contain" style={styles.selectArrowIcon} />
-          </TouchableOpacity>
-        </View>
+              {/* Content */}
+              <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {/* Question Input */}
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>
+                    What's your question? <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      styles.questionInput,
+                      touched.question && errors.question && styles.inputError
+                    ]}
+                    placeholder="Ask something that will spark debate."
+                    placeholderTextColor="#6B7280"
+                    value={values.question}
+                    onChangeText={handleChange('question')}
+                    onBlur={handleBlur('question')}
+                    multiline
+                    numberOfLines={4}
+                    textAlignVertical="top"
+                    editable={!isLoading}
+                  />
+                  {touched.question && errors.question && (
+                    <Text style={styles.errorText}>{errors.question}</Text>
+                  )}
+                </View>
 
-        {/* Visibility Options */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>
-            Who can see this poll? <Text style={styles.requiredStar}>*</Text>
-          </Text>
-          
-          {/* Public Option */}
-          <TouchableOpacity
-            style={[
-              styles.visibilityCard,
-              values.visibility === 'public' && styles.visibilityCardSelected,
-            ]}
-            onPress={() => handleVisibilitySelect('public')}
-            disabled={isLoading}
-            activeOpacity={0.7}
-          >
-            <View style={styles.visibilityIconContainer}>
-              <Image 
-                source={PUBLIC_ICON} 
-                style={[
-                  styles.visibilityIconImage,
-                  { tintColor: values.visibility === 'public' ? '#ffffff' : '#97A3B6' }
-                ]} 
-                resizeMode="contain" 
-              />
-            </View>
-            <View style={styles.visibilityContent}>
-              <Text style={styles.visibilityTitle}>Public</Text>
-              <Text style={styles.visibilityDescription}>
-                Anyone can see and vote on this Pull
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          {/* Friends Only Option */}
-          <TouchableOpacity
-            style={[
-              styles.visibilityCard,
-              values.visibility === 'friends' && styles.visibilityCardSelected,
-            ]}
-            onPress={() => handleVisibilitySelect('friends')}
-            disabled={isLoading}
-            activeOpacity={0.7}
-          >
-            <View style={styles.visibilityIconContainer}>
-              <Image 
-                source={FRIENDS_ONLY_ICON} 
-                style={[
-                  styles.visibilityIconImage,
-                  { tintColor: values.visibility === 'friends' ? '#ffffff' : '#97A3B6' }
-                ]} 
-                resizeMode="contain" 
-              />
-            </View>
-            <View style={styles.visibilityContent}>
-              <Text style={styles.visibilityTitle}>Friends Only</Text>
-              <Text style={styles.visibilityDescription}>
-                Only your friends can see and vote on this Pull
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          {/* Anonymous Option */}
-          <TouchableOpacity
-            style={[
-              styles.visibilityCard,
-              values.visibility === 'anonymous' && styles.visibilityCardSelected,
-            ]}
-            onPress={() => handleVisibilitySelect('anonymous')}
-            disabled={isLoading}
-            activeOpacity={0.7}
-          >
-            <View style={styles.visibilityIconContainer}>
-              <Image 
-                source={ANONYMOUS_ICON} 
-                style={[
-                  styles.visibilityIconImage,
-                  { tintColor: values.visibility === 'anonymous' ? '#ffffff' : '#97A3B6' }
-                ]} 
-                resizeMode="contain" 
-              />
-            </View>
-            <View style={styles.visibilityContent}>
-              <Text style={styles.visibilityTitle}>Anonymous</Text>
-              <Text style={styles.visibilityDescription}>
-                Anyone can see and vote on this pull, but no one knows you made it
-              </Text>
-            </View>
-          </TouchableOpacity>
-          {touched.visibility && errors.visibility && (
-            <Text style={styles.errorText}>{errors.visibility}</Text>
-          )}
-        </View>
-
-        {/* Create Pull Button */}
-        <View style={styles.submitButtonWrapper}>
-          <GradientButton
-            title="Create Pull"
-            onPress={handleSubmit}
-            disabled={isLoading || !isValid}
-            loading={isLoading}
-          />
-        </View>
-      </ScrollView>
-
-      {/* Category Picker Modal */}
-      <Modal
-        visible={showCategoryPicker}
-        transparent
-        animationType="fade"
-        onRequestClose={onCategoryPickerClose}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={onCategoryPickerClose}
-        >
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <View style={styles.pickerContainer}>
-              <Text style={styles.pickerTitle}>Category popup</Text>
-              <FlatList
-                data={categories}
-                keyExtractor={(item: string, index: number) => index.toString()}
-                renderItem={({ item, index }: { item: string; index: number }) => {
-                  const isSelected = values.categories.includes(item);
-                  return (
+                {/* Poll Options */}
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>
+                    Poll Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  {values.options.map((option, index) => (
+                    <SwipeableOptionRow
+                      key={index}
+                      index={index}
+                      option={option}
+                      totalOptions={values.options.length}
+                      isLoading={isLoading}
+                      hasError={!!(touched.options && errors.options)}
+                      onOptionChange={handleOptionChange}
+                      onBlur={() => setFieldTouched('options', true)}
+                      onMoveUp={handleMoveOptionUp}
+                      onMoveDown={handleMoveOptionDown}
+                      onDelete={handleDeleteOption}
+                    />
+                  ))}
+                  {touched.options && errors.options && (
+                    <Text style={styles.errorText}>{errors.options}</Text>
+                  )}
+                  {values.options.length < 4 && (
                     <TouchableOpacity
-                      style={[
-                        styles.pickerItem,
-                        index !== categories.length - 1 && styles.pickerItemWithBorder,
-                      ]}
-                      onPress={() => handleCategoryToggle(item)}
+                      style={styles.addOptionButton}
+                      onPress={handleAddOption}
+                      disabled={isLoading}
                       activeOpacity={0.7}
                     >
-                      <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-                        {isSelected && <Text style={styles.checkmark}>✓</Text>}
-                      </View>
-                      <Text style={styles.pickerItemText}>
-                        {item}
-                      </Text>
+                      <Text style={styles.addOptionText}>+ Add another option</Text>
                     </TouchableOpacity>
-                  );
-                }}
-                showsVerticalScrollIndicator={false}
-                initialNumToRender={5}
-                maxToRenderPerBatch={5}
-                windowSize={5}
-                removeClippedSubviews={Platform.OS === 'android'}
-              />
-            </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+                  )}
+                </View>
+
+                {/* Category Dropdown */}
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Category (optional)</Text>
+                  <TouchableOpacity
+                    style={styles.selectButton}
+                    onPress={onCategoryPress}
+                    disabled={isLoading}
+                  >
+                    <Text style={[styles.selectText, values.categories.length > 0 && styles.selectTextSelected]}>
+                      {values.categories.length > 0
+                        ? `${values.categories.length} selected`
+                        : 'Select a category'}
+                    </Text>
+                    <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode="contain" style={styles.selectArrowIcon} />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Visibility Options */}
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>
+                    Who can see this poll? <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+
+                  {/* Public Option */}
+                  <TouchableOpacity
+                    style={[
+                      styles.visibilityCard,
+                      values.visibility === 'public' && styles.visibilityCardSelected,
+                    ]}
+                    onPress={() => handleVisibilitySelect('public')}
+                    disabled={isLoading}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.visibilityIconContainer}>
+                      <Image
+                        source={PUBLIC_ICON}
+                        style={[
+                          styles.visibilityIconImage,
+                          { tintColor: values.visibility === 'public' ? '#ffffff' : '#97A3B6' }
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={styles.visibilityContent}>
+                      <Text style={styles.visibilityTitle}>Public</Text>
+                      <Text style={styles.visibilityDescription}>
+                        Anyone can see and vote on this Pull
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Friends Only Option */}
+                  <TouchableOpacity
+                    style={[
+                      styles.visibilityCard,
+                      values.visibility === 'friends' && styles.visibilityCardSelected,
+                    ]}
+                    onPress={() => handleVisibilitySelect('friends')}
+                    disabled={isLoading}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.visibilityIconContainer}>
+                      <Image
+                        source={FRIENDS_ONLY_ICON}
+                        style={[
+                          styles.visibilityIconImage,
+                          { tintColor: values.visibility === 'friends' ? '#ffffff' : '#97A3B6' }
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={styles.visibilityContent}>
+                      <Text style={styles.visibilityTitle}>Friends Only</Text>
+                      <Text style={styles.visibilityDescription}>
+                        Only your friends can see and vote on this Pull
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  {/* Anonymous Option */}
+                  <TouchableOpacity
+                    style={[
+                      styles.visibilityCard,
+                      values.visibility === 'anonymous' && styles.visibilityCardSelected,
+                    ]}
+                    onPress={() => handleVisibilitySelect('anonymous')}
+                    disabled={isLoading}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.visibilityIconContainer}>
+                      <Image
+                        source={ANONYMOUS_ICON}
+                        style={[
+                          styles.visibilityIconImage,
+                          { tintColor: values.visibility === 'anonymous' ? '#ffffff' : '#97A3B6' }
+                        ]}
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <View style={styles.visibilityContent}>
+                      <Text style={styles.visibilityTitle}>Anonymous</Text>
+                      <Text style={styles.visibilityDescription}>
+                        Anyone can see and vote on this pull, but no one knows you made it
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  {touched.visibility && errors.visibility && !values.visibility && (
+                    <Text style={styles.errorText}>{errors.visibility}</Text>
+                  )}
+                </View>
+
+                {/* Create Pull Button */}
+                <View style={styles.submitButtonWrapper}>
+                  <GradientButton
+                    title="Create Pull"
+                    onPress={handleSubmit}
+                    disabled={isLoading || !isFormValid}
+                    loading={isLoading}
+                  />
+                </View>
+              </ScrollView>
+
+              {/* Category Picker Modal */}
+              <Modal
+                visible={showCategoryPicker}
+                transparent
+                animationType="fade"
+                onRequestClose={onCategoryPickerClose}
+              >
+                <TouchableOpacity
+                  style={styles.modalOverlay}
+                  activeOpacity={1}
+                  onPress={onCategoryPickerClose}
+                >
+                  <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={(e) => e.stopPropagation()}
+                  >
+                    <View style={styles.pickerContainer}>
+                      <Text style={styles.pickerTitle}>Category popup</Text>
+                      <FlatList
+                        data={categories}
+                        keyExtractor={(item: string, index: number) => index.toString()}
+                        renderItem={({ item, index }: { item: string; index: number }) => {
+                          const isSelected = values.categories.includes(item);
+                          return (
+                            <TouchableOpacity
+                              style={[
+                                styles.pickerItem,
+                                index !== categories.length - 1 && styles.pickerItemWithBorder,
+                              ]}
+                              onPress={() => handleCategoryToggle(item)}
+                              activeOpacity={0.7}
+                            >
+                              <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+                                {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                              </View>
+                              <Text style={styles.pickerItemText}>
+                                {item}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        }}
+                        showsVerticalScrollIndicator={false}
+                        initialNumToRender={5}
+                        maxToRenderPerBatch={5}
+                        windowSize={5}
+                        removeClippedSubviews={Platform.OS === 'android'}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </TouchableOpacity>
+              </Modal>
             </KeyboardAvoidingView>
           </TouchableWithoutFeedback>
         );

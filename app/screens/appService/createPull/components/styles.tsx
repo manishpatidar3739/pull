@@ -113,12 +113,20 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
   optionNumber: {
-    color: '#6B7280',
+    color: '#ffffff',
     fontSize: moderateScale(13),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+    borderRadius:20,
+  },
+  optionNumberView: {
+    alignItems:'center',
+    justifyContent:'center',
+    width:scale(28),
+    height:scale(28),
+    borderRadius:scale(20),
+    backgroundColor:'#364154',
     marginRight: scale(12),
-    minWidth: scale(20),
   },
   optionInput: {
     flex: 1,
