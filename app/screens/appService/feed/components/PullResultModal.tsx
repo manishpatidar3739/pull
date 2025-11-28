@@ -275,11 +275,11 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(4),
   },
   optionContainerWinning: {
-    backgroundColor: '#0F2A1A',
+    backgroundColor: '#142626',
     borderColor: 'rgba(132, 204, 22, 0.2)',
   },
   optionContainerLosing: {
-    backgroundColor: '#1B2438',
+    backgroundColor: '#1A2430',
     borderColor: 'rgba(255, 255, 255, 0.05)',
   },
   optionHeader: {
