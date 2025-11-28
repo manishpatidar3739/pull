@@ -314,7 +314,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(4),
   },
   privacySubtitle: {
-    color: '#6B7280',
+    color: '#97A3B6',
     fontSize: moderateScale(11),
     fontFamily: Fonts.regular,
     fontWeight: '400',

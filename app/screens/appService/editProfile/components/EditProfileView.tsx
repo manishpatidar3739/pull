@@ -231,9 +231,10 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
           <Text style={styles.fieldLabel}>Privacy Settings</Text>
           <View style={styles.privacyContainer}>
             <View style={styles.privacyInfo}>
-              <Text style={styles.privacyTitle}>Private Account</Text>
+              <Text style={styles.privacyTitle}>Ghost Mode</Text>
               <Text style={styles.privacySubtitle}>
-                Only approved followers can see your polls
+              Appear offline and comment anonymously on Pulls
+              in your feeds
               </Text>
             </View>
             <CustomToggle value={isPrivateAccount} onToggle={onPrivacyToggle} />
