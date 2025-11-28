@@ -325,13 +325,13 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 16,
-    tintColor: '#FFFFFF',
+    tintColor: '#97A3B6',
   },
   menuIconImageGreen: {
     width: 24,
     height: 24,
     marginRight: 16,
-    tintColor: '#FFFFFF',
+    tintColor: '#97A3B6',
   },
   menuText: {
     fontSize: Platform.OS === 'android' ? 17 : 16,
