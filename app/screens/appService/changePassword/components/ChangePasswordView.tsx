@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -24,8 +24,14 @@ interface ChangePasswordFormValues {
 
 interface ChangePasswordViewProps {
   isLoading: boolean;
+  showOldPassword: boolean;
+  showNewPassword: boolean;
+  showConfirmPassword: boolean;
   onBack: () => void;
   onSubmit: (values: ChangePasswordFormValues) => void | Promise<void>;
+  onToggleShowOldPassword: () => void;
+  onToggleShowNewPassword: () => void;
+  onToggleShowConfirmPassword: () => void;
 }
 
 // Validation Schema
@@ -46,12 +52,15 @@ const validationSchema = Yup.object().shape({
 
 const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
   isLoading,
+  showOldPassword,
+  showNewPassword,
+  showConfirmPassword,
   onBack,
   onSubmit,
+  onToggleShowOldPassword,
+  onToggleShowNewPassword,
+  onToggleShowConfirmPassword,
 }) => {
-  const [showOldPassword, setShowOldPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const initialValues = {
     oldPassword: '',
@@ -120,7 +129,7 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
                   editable={!isLoading}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowOldPassword(!showOldPassword)} style={styles.eyeButton}>
+                <TouchableOpacity onPress={onToggleShowOldPassword} style={styles.eyeButton}>
                   <Image
                     source={showOldPassword ? SHOW_PASSWORD_ICON : HIDE_PASSWORD_ICON}
                     style={styles.eyeIcon}
@@ -151,7 +160,7 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
                   editable={!isLoading}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowNewPassword(!showNewPassword)} style={styles.eyeButton}>
+                <TouchableOpacity onPress={onToggleShowNewPassword} style={styles.eyeButton}>
                   <Image
                     source={showNewPassword ? SHOW_PASSWORD_ICON : HIDE_PASSWORD_ICON}
                     style={styles.eyeIcon}
@@ -182,7 +191,7 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
                   editable={!isLoading}
                   autoCapitalize="none"
                 />
-                <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)} style={styles.eyeButton}>
+                <TouchableOpacity onPress={onToggleShowConfirmPassword} style={styles.eyeButton}>
                   <Image
                     source={showConfirmPassword ? SHOW_PASSWORD_ICON : HIDE_PASSWORD_ICON}
                     style={styles.eyeIcon}

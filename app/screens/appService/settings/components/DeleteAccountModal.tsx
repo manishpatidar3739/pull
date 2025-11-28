@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -13,17 +13,19 @@ import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 
 interface DeleteAccountModalProps {
   visible: boolean;
+  isChecked: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  onToggleCheck: () => void;
 }
 
 const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
   visible,
+  isChecked,
   onClose,
   onConfirm,
+  onToggleCheck,
 }) => {
-  const [isChecked, setIsChecked] = useState(false);
-
   const handleConfirm = () => {
     if (isChecked) {
       onConfirm();
@@ -69,7 +71,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           {/* Checkbox and Disclaimer */}
           <TouchableOpacity
             style={styles.checkboxContainer}
-            onPress={() => setIsChecked(!isChecked)}
+            onPress={onToggleCheck}
             activeOpacity={0.7}
           >
             <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>

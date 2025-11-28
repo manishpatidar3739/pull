@@ -24,6 +24,7 @@ export interface SettingItem {
 
 const SettingsScreen = ({ navigation }: any) => {
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
+  const [deleteAccountIsChecked, setDeleteAccountIsChecked] = useState(false);
 
   const handleBack = () => {
     navigation.goBack();
@@ -65,11 +66,17 @@ const SettingsScreen = ({ navigation }: any) => {
 
   const handleCloseDeleteAccountModal = () => {
     setDeleteAccountModalVisible(false);
+    setDeleteAccountIsChecked(false);
+  };
+
+  const handleToggleDeleteAccountCheck = () => {
+    setDeleteAccountIsChecked(!deleteAccountIsChecked);
   };
 
   const handleConfirmDeleteAccount = () => {
     console.log('Delete account confirmed');
     showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
+    setDeleteAccountIsChecked(false);
     // Add actual delete account logic here
   };
 
@@ -141,8 +148,10 @@ const SettingsScreen = ({ navigation }: any) => {
       {/* Delete Account Modal */}
       <DeleteAccountModal
         visible={deleteAccountModalVisible}
+        isChecked={deleteAccountIsChecked}
         onClose={handleCloseDeleteAccountModal}
         onConfirm={handleConfirmDeleteAccount}
+        onToggleCheck={handleToggleDeleteAccountCheck}
       />
     </View>
   );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, Image, ScrollView, Platform, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { 
@@ -15,28 +15,21 @@ import { styles } from './styles';
 
 interface MyStatsViewProps {
   activeTab: 'voting' | 'pull';
+  showInfoModal: boolean;
   onBack: () => void;
   onInfo: () => void;
   onTabChange: (tab: 'voting' | 'pull') => void;
+  onCloseInfoModal: () => void;
 }
 
 const MyStatsView: React.FC<MyStatsViewProps> = ({ 
   activeTab, 
+  showInfoModal,
   onBack, 
   onInfo, 
-  onTabChange 
+  onTabChange,
+  onCloseInfoModal,
 }) => {
-  const [showInfoModal, setShowInfoModal] = useState(false);
-
-  const handleInfoPress = () => {
-    console.log('Info button pressed');
-    setShowInfoModal(true);
-  };
-
-  const handleCloseModal = () => {
-    console.log('Modal closed');
-    setShowInfoModal(false);
-  };
   return (
     <>
       {/* Header with Gradient */}
@@ -55,7 +48,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
             <Image source={BACK_WHITE_ICON} style={styles.backIcon} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>My Stats</Text>
-          <TouchableOpacity style={styles.infoButton} onPress={handleInfoPress}>
+          <TouchableOpacity style={styles.infoButton} onPress={onInfo}>
             <View style={styles.infoIconCircle}>
               <Text style={styles.infoIconText}>i</Text>
             </View>
@@ -168,7 +161,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
       {/* Stats Info Modal */}
       <StatsInfoModal 
         visible={showInfoModal}
-        onClose={handleCloseModal}
+        onClose={onCloseInfoModal}
       />
     </>
   );

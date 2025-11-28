@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
@@ -19,124 +19,48 @@ export interface Message {
 }
 
 interface MessageSectionProps {
-  // Add props as needed for message section
+  pinnedMessages: Message[];
+  conversations: Message[];
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  onPlusPress?: () => void;
+  onConversationPress?: (item: Message) => void;
+  onPinnedPress?: (item: Message) => void;
 }
 
-const MessageSection: React.FC<MessageSectionProps> = () => {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Mock data - in real app, this would come from API
-  const pinnedMessages: Message[] = [
-    {
-      id: 'pinned-1',
-      name: 'Alex Chen',
-      status: '',
-      avatar: 'A',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-2',
-      name: 'College F..',
-      status: '',
-      avatar: 'CF',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-3',
-      name: 'Sarah will..',
-      status: '',
-      avatar: 'S',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-4',
-      name: 'Mike Joh..',
-      status: '',
-      avatar: 'M',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-  ];
-
-  const conversations: Message[] = [
-    {
-      id: '1',
-      name: 'Alex Chen',
-      status: '😟',
-      avatar: 'A',
-      message: 'Shared a poll',
-      timestamp: '12:00 PM',
-      isRead: false,
-      type: 'user',
-    },
-    {
-      id: '2',
-      name: 'Sarah Willsom',
-      status: '😘',
-      avatar: 'S',
-      message: 'Shared a poll',
-      timestamp: '2d ago',
-      isRead: false,
-      type: 'user',
-    },
-    {
-      id: '3',
-      name: 'College Group',
-      status: '',
-      avatar: 'CG',
-      message: 'Anyone up for lunch?',
-      timestamp: '5w ago',
-      isRead: true,
-      type: 'group',
-    },
-    {
-      id: '4',
-      name: 'Pull Communities Name',
-      status: '',
-      avatar: 'PC',
-      message: 'Shared a poll',
-      timestamp: '99w ago',
-      isRead: true,
-      type: 'community',
-    },
-  ];
+const MessageSection: React.FC<MessageSectionProps> = ({
+  pinnedMessages,
+  conversations,
+  searchQuery,
+  onSearchChange,
+  onPlusPress,
+  onConversationPress,
+  onPinnedPress,
+}) => {
 
   const renderPinnedItem = ({ item }: { item: Message }) => (
-    <View style={styles.pinnedAvatarContainer}>
-      <View style={styles.pinnedAvatarWrapper}>
-        <LinearGradient
-          colors={['#4CAF50', '#2196F3']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.pinnedAvatarGradient}
-        >
-          <View style={styles.pinnedAvatar}>
-            <Text style={styles.pinnedAvatarText}>{item.avatar}</Text>
-          </View>
-        </LinearGradient>
-        {item.unreadCount && item.unreadCount > 0 && (
-          <View style={styles.unreadBadge}>
-            <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
-          </View>
-        )}
+    <TouchableOpacity onPress={() => onPinnedPress?.(item)} activeOpacity={0.7}>
+      <View style={styles.pinnedAvatarContainer}>
+        <View style={styles.pinnedAvatarWrapper}>
+          <LinearGradient
+            colors={['#4CAF50', '#2196F3']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.pinnedAvatarGradient}
+          >
+            <View style={styles.pinnedAvatar}>
+              <Text style={styles.pinnedAvatarText}>{item.avatar}</Text>
+            </View>
+          </LinearGradient>
+          {item.unreadCount && item.unreadCount > 0 && (
+            <View style={styles.unreadBadge}>
+              <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={styles.pinnedName} numberOfLines={1}>{item.name}</Text>
       </View>
-      <Text style={styles.pinnedName} numberOfLines={1}>{item.name}</Text>
-    </View>
+    </TouchableOpacity>
   );
 
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
@@ -192,7 +116,11 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
     };
 
     return (
-      <TouchableOpacity style={styles.conversationItem} activeOpacity={0.7}>
+      <TouchableOpacity 
+        style={styles.conversationItem} 
+        activeOpacity={0.7}
+        onPress={() => onConversationPress?.(item)}
+      >
         <View style={styles.conversationAvatarContainer}>
           {renderAvatar()}
         </View>
@@ -234,10 +162,10 @@ const MessageSection: React.FC<MessageSectionProps> = () => {
             placeholder="Search"
             placeholderTextColor="#677489"
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={onSearchChange}
           />
         </View>
-        <TouchableOpacity style={styles.messagePlusButton} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.messagePlusButton} activeOpacity={0.7} onPress={onPlusPress}>
           <Text style={{color:"#97A3B6",fontSize:verticalScale(15)}}>+</Text>
 
         </TouchableOpacity>

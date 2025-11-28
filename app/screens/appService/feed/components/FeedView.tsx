@@ -11,7 +11,7 @@ import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 import ForYouSection from './ForYouSection';
 import FriendsSection from './FriendsSection';
-import MessageSection from './MessageSection';
+import MessageSection, { Message } from './MessageSection';
 import { PollCardItem } from './PollCard';
 
 // Re-export types from PollCard for backward compatibility
@@ -45,6 +45,14 @@ interface FeedViewProps {
   onFriendPullSendComment?: (text: string) => void;
   onFriendPullReply?: (commentId: string, text: string) => void;
   onFriendPullLike?: (commentId: string) => void;
+  // Message Section Props
+  pinnedMessages?: Message[];
+  conversations?: Message[];
+  messageSearchQuery?: string;
+  onMessageSearchChange?: (query: string) => void;
+  onMessagePlusPress?: () => void;
+  onConversationPress?: (item: Message) => void;
+  onPinnedPress?: (item: Message) => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -74,6 +82,13 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFriendPullSendComment,
   onFriendPullReply,
   onFriendPullLike,
+  pinnedMessages = [],
+  conversations = [],
+  messageSearchQuery = '',
+  onMessageSearchChange,
+  onMessagePlusPress,
+  onConversationPress,
+  onPinnedPress,
 }) => {
   return (
     <View style={styles.container}>
@@ -150,7 +165,15 @@ const FeedView: React.FC<FeedViewProps> = ({
         showsVerticalScrollIndicator={false}
       >
         {activeTab === 'Message' ? (
-          <MessageSection />
+          <MessageSection
+            pinnedMessages={pinnedMessages}
+            conversations={conversations}
+            searchQuery={messageSearchQuery}
+            onSearchChange={onMessageSearchChange || (() => {})}
+            onPlusPress={onMessagePlusPress}
+            onConversationPress={onConversationPress}
+            onPinnedPress={onPinnedPress}
+          />
         ) : activeTab === 'Friends' ? (
           <FriendsSection
             pulls={friendPulls || []}

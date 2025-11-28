@@ -6,9 +6,24 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const ChangePasswordScreen = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleBack = () => {
     navigation.goBack();
+  };
+
+  const handleToggleShowOldPassword = () => {
+    setShowOldPassword(!showOldPassword);
+  };
+
+  const handleToggleShowNewPassword = () => {
+    setShowNewPassword(!showNewPassword);
+  };
+
+  const handleToggleShowConfirmPassword = () => {
+    setShowConfirmPassword(!showConfirmPassword);
   };
 
   const handleChangePassword = async (values: any) => {
@@ -57,8 +72,14 @@ const ChangePasswordScreen = ({ navigation }: any) => {
         <View style={styles.safeArea}>
           <ChangePasswordView
             isLoading={isLoading}
+            showOldPassword={showOldPassword}
+            showNewPassword={showNewPassword}
+            showConfirmPassword={showConfirmPassword}
             onBack={handleBack}
             onSubmit={handleChangePassword}
+            onToggleShowOldPassword={handleToggleShowOldPassword}
+            onToggleShowNewPassword={handleToggleShowNewPassword}
+            onToggleShowConfirmPassword={handleToggleShowConfirmPassword}
           />
         </View>
       </LinearGradient>

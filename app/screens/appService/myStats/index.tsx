@@ -5,6 +5,7 @@ import MyStatsView from './components/MyStatsView';
 
 const MyStatsScreen = ({ navigation }: any) => {
   const [activeTab, setActiveTab] = useState<'voting' | 'pull'>('voting');
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
   const handleBack = () => {
     navigation.goBack();
@@ -12,7 +13,11 @@ const MyStatsScreen = ({ navigation }: any) => {
 
   const handleInfo = () => {
     console.log('Info pressed');
-    // Add info modal here
+    setShowInfoModal(true);
+  };
+
+  const handleCloseInfoModal = () => {
+    setShowInfoModal(false);
   };
 
   const handleTabChange = (tab: 'voting' | 'pull') => {
@@ -33,9 +38,11 @@ const MyStatsScreen = ({ navigation }: any) => {
         <View style={styles.safeArea}>
           <MyStatsView 
             activeTab={activeTab}
+            showInfoModal={showInfoModal}
             onBack={handleBack}
             onInfo={handleInfo}
             onTabChange={handleTabChange}
+            onCloseInfoModal={handleCloseInfoModal}
           />
         </View>
       </LinearGradient>

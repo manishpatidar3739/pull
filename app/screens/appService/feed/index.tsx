@@ -13,12 +13,105 @@ import Sidebar from '../../../components/Sidebar';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { Comment } from './components/CommentsModal';
+import { Message } from './components/MessageSection';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
   const { signOut } = useAuth();
   const [activeTab, setActiveTab] = useState('ForYou');
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [messageSearchQuery, setMessageSearchQuery] = useState('');
+  
+  // Message data - in real app, this would come from API
+  const [pinnedMessages] = useState<Message[]>([
+    {
+      id: 'pinned-1',
+      name: 'Alex Chen',
+      status: '',
+      avatar: 'A',
+      message: '',
+      timestamp: '',
+      isRead: false,
+      isPinned: true,
+      unreadCount: 1,
+    },
+    {
+      id: 'pinned-2',
+      name: 'College F..',
+      status: '',
+      avatar: 'CF',
+      message: '',
+      timestamp: '',
+      isRead: false,
+      isPinned: true,
+      unreadCount: 1,
+    },
+    {
+      id: 'pinned-3',
+      name: 'Sarah will..',
+      status: '',
+      avatar: 'S',
+      message: '',
+      timestamp: '',
+      isRead: false,
+      isPinned: true,
+      unreadCount: 1,
+    },
+    {
+      id: 'pinned-4',
+      name: 'Mike Joh..',
+      status: '',
+      avatar: 'M',
+      message: '',
+      timestamp: '',
+      isRead: false,
+      isPinned: true,
+      unreadCount: 1,
+    },
+  ]);
+
+  const [conversations] = useState<Message[]>([
+    {
+      id: '1',
+      name: 'Alex Chen',
+      status: '😟',
+      avatar: 'A',
+      message: 'Shared a poll',
+      timestamp: '12:00 PM',
+      isRead: false,
+      type: 'user',
+    },
+    {
+      id: '2',
+      name: 'Sarah Willsom',
+      status: '😘',
+      avatar: 'S',
+      message: 'Shared a poll',
+      timestamp: '2d ago',
+      isRead: false,
+      type: 'user',
+    },
+    {
+      id: '3',
+      name: 'College Group',
+      status: '',
+      avatar: 'CG',
+      message: 'Anyone up for lunch?',
+      timestamp: '5w ago',
+      isRead: true,
+      type: 'group',
+    },
+    {
+      id: '4',
+      name: 'Pull Communities Name',
+      status: '',
+      avatar: 'PC',
+      message: 'Shared a poll',
+      timestamp: '99w ago',
+      isRead: true,
+      type: 'community',
+    },
+  ]);
   
   // Friend pulls data - only show when user has friends and friends have posted pulls
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([
@@ -125,6 +218,25 @@ const FeedScreen = () => {
   const handleFindFriendsPress = () => {
     // @ts-ignore
     navigation.navigate('FindFriends');
+  };
+
+  const handleMessageSearchChange = (query: string) => {
+    setMessageSearchQuery(query);
+  };
+
+  const handleMessagePlusPress = () => {
+    console.log('Message plus pressed');
+    // Handle new message creation
+  };
+
+  const handleConversationPress = (item: Message) => {
+    console.log('Conversation pressed:', item.id);
+    // Navigate to chat screen
+  };
+
+  const handlePinnedPress = (item: Message) => {
+    console.log('Pinned pressed:', item.id);
+    // Navigate to chat screen
   };
 
   const handleFriendPullPress = useCallback((item: FriendPullItem) => {
@@ -331,6 +443,13 @@ const FeedScreen = () => {
             onFriendPullSendComment={handleSendComment}
             onFriendPullReply={handleReply}
             onFriendPullLike={handleLike}
+            pinnedMessages={pinnedMessages}
+            conversations={conversations}
+            messageSearchQuery={messageSearchQuery}
+            onMessageSearchChange={handleMessageSearchChange}
+            onMessagePlusPress={handleMessagePlusPress}
+            onConversationPress={handleConversationPress}
+            onPinnedPress={handlePinnedPress}
           />
         </View>
       </LinearGradient>
