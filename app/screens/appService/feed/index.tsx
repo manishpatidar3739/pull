@@ -255,11 +255,25 @@ const FeedScreen = () => {
   const handleConversationPress = (item: Message) => {
     console.log('Conversation pressed:', item.id);
     // Navigate to chat screen
+    // @ts-ignore
+    navigation.navigate('Chat', {
+      contactName: item.name,
+      contactStatus: item.status || '',
+      contactAvatar: item.avatar || null,
+      contactId: item.id,
+    });
   };
 
   const handlePinnedPress = (item: Message) => {
     console.log('Pinned pressed:', item.id);
     // Navigate to chat screen
+    // @ts-ignore
+    navigation.navigate('Chat', {
+      contactName: item.name,
+      contactStatus: item.status || '',
+      contactAvatar: item.avatar || null,
+      contactId: item.id,
+    });
   };
 
   const handleFriendPullPress = useCallback((item: FriendPullItem) => {

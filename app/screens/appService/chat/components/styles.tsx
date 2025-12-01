@@ -1,0 +1,223 @@
+import { StyleSheet, Platform, StatusBar, Dimensions } from 'react-native';
+import { Fonts } from '../../../../theme/Fonts';
+import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+
+const { width } = Dimensions.get('window');
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  headerGradient: {
+    backgroundColor: 'transparent',
+  },
+  statusBarSpacer: {
+    height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    backgroundColor: 'transparent',
+  },
+  backButton: {
+    padding: scale(8),
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
+  backIcon: {
+    width: 24,
+    height: 24,
+    tintColor: '#B7C1CC',
+  },
+  headerProfileContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginLeft: scale(12),
+  },
+  headerAvatar: {
+    width: scale(45),
+    height: scale(45),
+    borderRadius: scale(24),
+    backgroundColor: '#364154',
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: scale(12),
+    flexShrink: 0,
+  },
+  headerAvatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  headerAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  headerInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  headerName: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    marginBottom: verticalScale(2),
+    lineHeight: moderateScale(20),
+  },
+  headerStatus: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    lineHeight: moderateScale(16),
+  },
+  menuButton: {
+    padding: scale(8),
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  menuIcon: {
+    width: scale(24),
+    height: scale(24),
+    tintColor: '#B7C1CC',
+  },
+  headerBorder: {
+    height: 1,
+    backgroundColor: '#3a4a5c',
+  },
+  messagesContainer: {
+    flex: 1,
+    backgroundColor: '#0f1419',
+  },
+  messagesList: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(16),
+    paddingBottom: verticalScale(20),
+  },
+  messageItem: {
+    marginBottom: verticalScale(16),
+  },
+  messageLeft: {
+    alignItems: 'flex-start',
+  },
+  messageRight: {
+    alignItems: 'flex-end',
+  },
+  messageHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: verticalScale(4),
+    paddingHorizontal: scale(4),
+    width: '100%',
+  },
+  senderName: {
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.medium,
+    fontWeight: '500',
+  },
+  senderNameLeft: {
+    color: '#84CC16', // Green for EMILY
+  },
+  senderNameRight: {
+    color: '#0B8DE9', // Blue for ME
+  },
+  messageBubble: {
+    maxWidth: width * 0.85,
+    paddingLeft: scale(12),
+    paddingRight: scale(16),
+    paddingVertical: verticalScale(8),
+    alignSelf: 'flex-start',
+  },
+  messageBubbleLeft: {
+    backgroundColor: 'transparent',
+    borderLeftWidth: 3,
+    borderLeftColor: '#84CC16',
+  },
+  messageBubbleRight: {
+    backgroundColor: 'transparent',
+    borderLeftWidth: 3,
+    borderLeftColor: '#0B8DE9',
+  },
+  messageText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    lineHeight: moderateScale(20),
+  },
+  messageTimestamp: {
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    color: '#9ca3af',
+    marginLeft: scale(8),
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    backgroundColor: '#364154',
+    borderTopWidth: 1,
+    borderTopColor: '#3a4a5c',
+  },
+  plusButton: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    backgroundColor: '#677489',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: scale(12),
+  },
+  plusIcon: {
+    color: '#ffffff',
+    fontSize: moderateScale(20),
+    fontWeight: '500',
+  },
+  textInput: {
+    flex: 1,
+    backgroundColor: '#364154',
+    borderRadius: moderateScale(20),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(10),
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    maxHeight: verticalScale(100),
+    borderWidth:1,
+    borderColor:"#677489"
+  },
+  sendButton: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    backgroundColor: '#364154',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: scale(12),
+  },
+  sendIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#97A3B6',
+  },
+  keyboardView: {
+    flex: 1,
+  },
+});
+

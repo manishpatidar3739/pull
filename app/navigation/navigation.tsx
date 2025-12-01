@@ -45,6 +45,7 @@ import BlockedUsersScreen from '../screens/appService/blockedUsers';
 import PullResultDetailScreen from '../screens/appService/pullResultDetail';
 import NewGroupScreen from '../screens/appService/newGroup';
 import CreateGroupDetailsScreen from '../screens/appService/createGroupDetails';
+import ChatScreen from '../screens/appService/chat';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -119,6 +120,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={PullResultDetailScreen} name="PullResultDetail" />
       <AppStack.Screen component={NewGroupScreen} name="NewGroup" />
       <AppStack.Screen component={CreateGroupDetailsScreen} name="CreateGroupDetails" />
+      <AppStack.Screen component={ChatScreen} name="Chat" />
     </AppStack.Navigator>
   );
 };
