@@ -239,11 +239,9 @@ const FeedScreen = () => {
   };
 
   const handleNewGroup = () => {
-    console.log('New Group pressed');
-    showCustomAlertMessage('Info', 'New Group feature coming soon', 'info');
     // Navigate to new group screen
     // @ts-ignore
-    // navigation.navigate('NewGroup');
+    navigation.navigate('NewGroup');
   };
 
   const handleNewCommunity = () => {
