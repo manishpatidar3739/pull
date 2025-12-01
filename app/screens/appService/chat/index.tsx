@@ -2,7 +2,9 @@ import React, { useState, useCallback, useRef } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatView, { ChatMessage } from './components/ChatView';
+import ChatMenuModal from './components/ChatMenuModal';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 const ChatScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -15,8 +17,11 @@ const ChatScreen: React.FC = () => {
   const contactStatus = routeParams.contactStatus || '😘😘😘 Fall in Love';
   const contactAvatar = routeParams.contactAvatar || null;
   const contactId = routeParams.contactId || '';
+  const isGroupChat = routeParams.isGroupChat || false; // Check if it's a group chat
+  const groupId = routeParams.groupId || null;
 
   const [messageText, setMessageText] = useState('');
+  const [menuModalVisible, setMenuModalVisible] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -46,8 +51,65 @@ const ChatScreen: React.FC = () => {
   }, [navigation]);
 
   const handleMenuPress = useCallback(() => {
-    console.log('Menu pressed');
-    // TODO: Show chat menu (block, delete, etc.)
+    setMenuModalVisible(true);
+  }, []);
+
+  const handleCloseMenuModal = useCallback(() => {
+    setMenuModalVisible(false);
+  }, []);
+
+  // Menu action handlers for Group Chat
+  const handleGroupInfo = useCallback(() => {
+    console.log('Group Info pressed');
+    // @ts-ignore
+    navigation.navigate('GroupInfo', {
+      groupId: groupId,
+      groupName: contactName,
+      groupStatus: contactStatus,
+      groupAvatar: contactAvatar,
+    });
+  }, [navigation, groupId, contactName, contactStatus, contactAvatar]);
+
+  const handleSearch = useCallback(() => {
+    console.log('Search pressed');
+    showCustomAlertMessage('Info', 'Search in chat feature coming soon', 'info');
+  }, []);
+
+  const handleAddMembers = useCallback(() => {
+    console.log('Add Members pressed');
+    // @ts-ignore
+    navigation.navigate('NewGroup', {
+      existingGroupId: groupId,
+      isAddingMembers: true,
+    });
+  }, [navigation, groupId]);
+
+  const handleClearChat = useCallback(() => {
+    console.log('Clear Chat pressed');
+    showCustomAlertMessage('Info', 'Clear chat feature coming soon', 'info');
+    // TODO: Implement clear chat functionality
+  }, []);
+
+  const handleLeaveGroup = useCallback(() => {
+    console.log('Leave Group pressed');
+    showCustomAlertMessage('Info', 'Leave group feature coming soon', 'info');
+    // TODO: Implement leave group functionality
+  }, []);
+
+  // Menu action handlers for 1-1 Chat
+  const handleViewProfile = useCallback(() => {
+    console.log('View Profile pressed');
+    // @ts-ignore
+    navigation.navigate('OtherUserPofile', {
+      userId: contactId,
+      userName: contactName,
+    });
+  }, [navigation, contactId, contactName]);
+
+  const handleBlockUser = useCallback(() => {
+    console.log('Block User pressed');
+    showCustomAlertMessage('Info', 'Block user feature coming soon', 'info');
+    // TODO: Implement block user functionality
   }, []);
 
   const handleMessageTextChange = useCallback((text: string) => {
@@ -106,6 +168,20 @@ const ChatScreen: React.FC = () => {
             onSendMessage={handleSendMessage}
             onPlusPress={handlePlusPress}
             flatListRef={flatListRef}
+          />
+
+          {/* Chat Menu Modal */}
+          <ChatMenuModal
+            visible={menuModalVisible}
+            onClose={handleCloseMenuModal}
+            isGroupChat={isGroupChat}
+            onGroupInfo={isGroupChat ? handleGroupInfo : undefined}
+            onSearch={isGroupChat ? handleSearch : undefined}
+            onAddMembers={isGroupChat ? handleAddMembers : undefined}
+            onClearChat={handleClearChat}
+            onLeaveGroup={isGroupChat ? handleLeaveGroup : undefined}
+            onViewProfile={!isGroupChat ? handleViewProfile : undefined}
+            onBlockUser={!isGroupChat ? handleBlockUser : undefined}
           />
         </View>
       </LinearGradient>

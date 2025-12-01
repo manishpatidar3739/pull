@@ -1,0 +1,209 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  FlatList,
+  ScrollView,
+  ListRenderItem,
+  Platform,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON } from '../../../../theme/constantImages';
+import { styles } from './styles';
+
+export interface GroupMember {
+  id: string;
+  name: string;
+  status: string;
+  avatar: string | null;
+  isAdmin?: boolean;
+  postsDisabled?: boolean;
+}
+
+interface GroupInfoViewProps {
+  groupName: string;
+  groupStatus: string;
+  groupAvatar: string | null;
+  members: GroupMember[];
+  onBack: () => void;
+  onMenuPress: () => void;
+  onMemberPress?: (member: GroupMember) => void;
+  renderMemberItem?: ListRenderItem<GroupMember>;
+}
+
+const GroupInfoView: React.FC<GroupInfoViewProps> = ({
+  groupName,
+  groupStatus,
+  groupAvatar,
+  members,
+  onBack,
+  onMenuPress,
+  onMemberPress,
+  renderMemberItem,
+}) => {
+  // Helper function to check if avatar is a valid URI
+  const isValidImageUri = (uri: string | null): boolean => {
+    if (!uri || typeof uri !== 'string') return false;
+    const trimmedUri = uri.trim();
+    if (trimmedUri === '') return false;
+    
+    const validUriPatterns = [
+      /^https?:\/\//i,
+      /^file:\/\//i,
+      /^content:\/\//i,
+      /^data:image\//i,
+    ];
+    
+    return validUriPatterns.some(pattern => pattern.test(trimmedUri));
+  };
+
+  // Default render function for member item
+  const defaultRenderMemberItem: ListRenderItem<GroupMember> = ({ item }) => {
+    const getInitials = (name: string) => {
+      return name
+        .split(' ')
+        .map(word => word[0])
+        .join('')
+        .toUpperCase()
+        .substring(0, 2);
+    };
+
+    return (
+      <TouchableOpacity
+        style={styles.memberItem}
+        onPress={() => onMemberPress?.(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.memberInfo}>
+          <View style={styles.memberAvatar}>
+            {isValidImageUri(item.avatar) ? (
+              <Image
+                source={{ uri: item.avatar! }}
+                style={styles.memberAvatarImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={styles.memberAvatarText}>
+                {getInitials(item.name)}
+              </Text>
+            )}
+          </View>
+          <View style={styles.memberDetails}>
+            <Text style={styles.memberName} numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text style={styles.memberStatus} numberOfLines={1}>
+              {item.status || ''}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.memberBadges}>
+          {item.isAdmin && (
+            <View style={styles.adminBadge}>
+              <Text style={styles.adminBadgeText}>Admin</Text>
+            </View>
+          )}
+          {item.postsDisabled && (
+            <Text style={styles.postsDisabledText}>Posts Disabled</Text>
+          )}
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const renderMember = renderMemberItem || defaultRenderMemberItem;
+
+  return (
+    <View style={styles.container}>
+      {/* Header with Gradient */}
+      <LinearGradient
+        colors={['#0E2A42', '#0E1928', '#0E1015']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.5, 1]}
+        style={styles.headerGradient}
+      >
+        {/* Status Bar Spacer */}
+        <View style={styles.statusBarSpacer} />
+
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onBack}
+            activeOpacity={0.7}
+          >
+            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Group Info</Text>
+          <TouchableOpacity
+            style={styles.menuButton}
+            onPress={onMenuPress}
+            activeOpacity={0.7}
+          >
+            <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
+          </TouchableOpacity>
+        </View>
+      </LinearGradient>
+
+      {/* Header Border */}
+      <View style={styles.headerBorder} />
+
+      {/* Scrollable Content */}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Group Profile Section */}
+        <View style={styles.profileSection}>
+          <View style={styles.groupAvatar}>
+            {isValidImageUri(groupAvatar) ? (
+              <Image
+                source={{ uri: groupAvatar! }}
+                style={styles.groupAvatarImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={styles.groupAvatarText}>
+                {groupName
+                  .split(' ')
+                  .map(word => word[0])
+                  .join('')
+                  .toUpperCase()
+                  .substring(0, 2)}
+              </Text>
+            )}
+          </View>
+          <Text style={styles.groupName}>{groupName}</Text>
+        </View>
+
+        {/* Bio Section */}
+        {groupStatus && (
+          <View style={styles.bioSection}>
+            <Text style={styles.bioLabel}>Bio</Text>
+            <Text style={styles.bioText}>{groupStatus}</Text>
+          </View>
+        )}
+
+        {/* Group Members Section */}
+        <View style={styles.membersSection}>
+          <Text style={styles.membersLabel}>
+            Group Members ({members.length})
+          </Text>
+          <FlatList
+            data={members}
+            renderItem={renderMember}
+            keyExtractor={(item) => item.id}
+            scrollEnabled={false}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default GroupInfoView;
+

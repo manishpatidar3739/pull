@@ -255,24 +255,30 @@ const FeedScreen = () => {
   const handleConversationPress = (item: Message) => {
     console.log('Conversation pressed:', item.id);
     // Navigate to chat screen
+    const isGroupChat = item.type === 'group' || item.type === 'community';
     // @ts-ignore
     navigation.navigate('Chat', {
       contactName: item.name,
       contactStatus: item.status || '',
       contactAvatar: item.avatar || null,
       contactId: item.id,
+      isGroupChat: isGroupChat,
+      groupId: isGroupChat ? item.id : null,
     });
   };
 
   const handlePinnedPress = (item: Message) => {
     console.log('Pinned pressed:', item.id);
     // Navigate to chat screen
+    const isGroupChat = item.type === 'group' || item.type === 'community';
     // @ts-ignore
     navigation.navigate('Chat', {
       contactName: item.name,
       contactStatus: item.status || '',
       contactAvatar: item.avatar || null,
       contactId: item.id,
+      isGroupChat: isGroupChat,
+      groupId: isGroupChat ? item.id : null,
     });
   };
 
