@@ -145,5 +145,23 @@ export const styles = StyleSheet.create({
   buttonWrapper: {
     paddingHorizontal: scale(16),
   },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(60),
+  },
+  emptyContactsContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyContactsText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    textAlign: 'center',
+  },
 });
 

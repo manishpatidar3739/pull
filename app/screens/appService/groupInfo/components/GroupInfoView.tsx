@@ -190,14 +190,19 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
         {/* Group Members Section */}
         <View style={styles.membersSection}>
           <Text style={styles.membersLabel}>
-            Group Members ({members.length})
+            Group Members ({members && Array.isArray(members) ? members.length : 0})
           </Text>
           <FlatList
-            data={members}
+            data={members && Array.isArray(members) ? members : []}
             renderItem={renderMember}
             keyExtractor={(item) => item.id}
             scrollEnabled={false}
             showsVerticalScrollIndicator={false}
+            ListEmptyComponent={() => (
+              <View style={styles.emptyMembersContainer}>
+                <Text style={styles.emptyMembersText}>No members found</Text>
+              </View>
+            )}
           />
         </View>
       </ScrollView>

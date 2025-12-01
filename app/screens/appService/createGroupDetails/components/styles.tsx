@@ -190,5 +190,18 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingBottom: verticalScale(8),
   },
+  emptyMembersContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+    width: '100%',
+  },
+  emptyMembersText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    textAlign: 'center',
+  },
 });
 

@@ -80,11 +80,19 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
 
       {/* Contacts List */}
       <FlatList
-        data={contacts}
+        data={contacts && Array.isArray(contacts) ? contacts : []}
         renderItem={renderContactItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          (!contacts || contacts.length === 0) && styles.emptyListContent,
+        ]}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContactsContainer}>
+            <Text style={styles.emptyContactsText}>No contacts available</Text>
+          </View>
+        )}
       />
       
     </View>

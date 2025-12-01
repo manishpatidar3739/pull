@@ -106,6 +106,30 @@ export const styles = StyleSheet.create({
     paddingTop: verticalScale(16),
     paddingBottom: verticalScale(20),
   },
+  emptyMessagesList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(60),
+  },
+  emptyMessagesContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyMessagesText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    marginBottom: verticalScale(8),
+  },
+  emptyMessagesSubtext: {
+    color: '#677489',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
   messageItem: {
     marginBottom: verticalScale(16),
   },

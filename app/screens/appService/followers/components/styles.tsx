@@ -152,5 +152,23 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontWeight: '500',
   },
+  emptyListContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(60),
+  },
+  emptyFollowersContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyFollowersText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    textAlign: 'center',
+  },
 });
 

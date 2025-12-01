@@ -71,15 +71,17 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     { id: '12', name: 'Jhon Edwert', avatar: '' },
   ];
 
-  const contactsList = contacts.length > 0 ? contacts : defaultContacts;
+  const safeContacts = contacts && Array.isArray(contacts) ? contacts : [];
+  const contactsList = safeContacts.length > 0 ? safeContacts : defaultContacts;
 
   const filteredContacts = useMemo(() => {
+    if (!Array.isArray(contactsList)) return [];
     if (!searchQuery.trim()) {
       return contactsList;
     }
     const query = searchQuery.toLowerCase().trim();
     return contactsList.filter((contact) =>
-      contact.name.toLowerCase().includes(query)
+      contact && contact.name && contact.name.toLowerCase().includes(query)
     );
   }, [contactsList, searchQuery]);
 
@@ -91,10 +93,11 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
   const handleContactToggle = (contactId: string) => {
     setSelectedContacts(prev => {
-      if (prev.includes(contactId)) {
-        return prev.filter(id => id !== contactId);
+      const safePrev = Array.isArray(prev) ? prev : [];
+      if (safePrev.includes(contactId)) {
+        return safePrev.filter(id => id !== contactId);
       } else {
-        return [...prev, contactId];
+        return [...safePrev, contactId];
       }
     });
   };

@@ -59,15 +59,15 @@ const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={categories}
+        data={categories && Array.isArray(categories) ? categories : []}
         renderItem={renderCategoryCard}
         keyExtractor={keyExtractor}
         numColumns={2}
         contentContainerStyle={[
           styles.flatListContent,
-          categories.length === 0 && styles.flatListContentEmpty
+          (!categories || categories.length === 0) && styles.flatListContentEmpty
         ]}
-        columnWrapperStyle={categories.length > 0 ? styles.columnWrapper : undefined}
+        columnWrapperStyle={(categories && categories.length > 0) ? styles.columnWrapper : undefined}
         showsVerticalScrollIndicator={false}
         initialNumToRender={8}
         maxToRenderPerBatch={8}

@@ -55,11 +55,19 @@ const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={pulls}
+        data={pulls && Array.isArray(pulls) ? pulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
-        contentContainerStyle={styles.flatListContent}
+        contentContainerStyle={[
+          styles.flatListContent,
+          (!pulls || pulls.length === 0) && styles.emptyListContent,
+        ]}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No pulls found in this category</Text>
+          </View>
+        )}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}

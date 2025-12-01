@@ -174,14 +174,23 @@ const ChatView: React.FC<ChatViewProps> = ({
         <View style={styles.messagesContainer}>
           <FlatList
             ref={listRef}
-            data={messages}
+            data={messages || []}
             renderItem={renderMessage}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={styles.messagesList}
+            contentContainerStyle={[
+              styles.messagesList,
+              (!messages || messages.length === 0) && styles.emptyMessagesList,
+            ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={() => (
+              <View style={styles.emptyMessagesContainer}>
+                <Text style={styles.emptyMessagesText}>No messages yet</Text>
+                <Text style={styles.emptyMessagesSubtext}>Start a conversation</Text>
+              </View>
+            )}
             onContentSizeChange={() => {
-              if (messages.length > 0) {
+              if (messages && messages.length > 0) {
                 listRef.current?.scrollToEnd({ animated: false });
               }
             }}

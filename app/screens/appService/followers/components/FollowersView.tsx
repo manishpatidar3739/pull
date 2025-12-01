@@ -66,13 +66,21 @@ const FollowersView: React.FC<FollowersViewProps> = ({
 
       {/* Followers List */}
       <FlatList
-        data={followers}
+        data={followers && Array.isArray(followers) ? followers : []}
         renderItem={renderFollowerItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          (!followers || followers.length === 0) && styles.emptyListContent,
+        ]}
         showsVerticalScrollIndicator={false}
         refreshing={refreshing}
         onRefresh={onRefresh}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyFollowersContainer}>
+            <Text style={styles.emptyFollowersText}>No followers found</Text>
+          </View>
+        )}
       />
     </View>
   );

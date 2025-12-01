@@ -432,12 +432,12 @@ const FeedScreen = () => {
         if (comment.id === commentId) {
           return { ...comment, likes: comment.likes + 1, isLiked: true };
         }
-        if (comment.replies) {
+        if (comment.replies && Array.isArray(comment.replies)) {
           return {
             ...comment,
             replies: comment.replies.map((reply) =>
               reply.id === commentId
-                ? { ...reply, likes: reply.likes + 1, isLiked: true }
+                ? { ...reply, likes: (reply.likes || 0) + 1, isLiked: true }
                 : reply
             ),
           };

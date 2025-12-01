@@ -240,12 +240,20 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
       <View style={styles.headerBorder} />
 
       <FlatList
-        data={userPulls}
+        data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
-        contentContainerStyle={styles.flatListContent}
+        contentContainerStyle={[
+          styles.flatListContent,
+          (!userPulls || userPulls.length === 0) && styles.emptyListContent,
+        ]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={renderHeader()}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No pulls found</Text>
+          </View>
+        )}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}

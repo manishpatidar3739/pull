@@ -35,7 +35,6 @@ interface CreateGroupDetailsViewProps {
   keyboardHeight: number;
   insets: { bottom: number };
   renderFileUri: () => React.ReactNode;
-  buttonHeight: number;
 }
 
 const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
@@ -135,31 +134,37 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
 
         {/* Members Section */}
         <View style={styles.membersSection}>
-          <Text style={styles.membersLabel}>Members {memberCount}</Text>
+          <Text style={styles.membersLabel}>Members {memberCount || 0}</Text>
           <View style={styles.membersList}>
-            {selectedMembers.map((member, index) => {
-              const isLastInRow = (index + 1) % 4 === 0;
-              return (
-                <View 
-                  key={member.id} 
-                  style={[
-                    styles.memberItem,
-                    isLastInRow && styles.memberItemLastInRow
-                  ]}
-                >
-                  <View style={styles.memberAvatar}>
-                    <Image
-                      source={USER_AVATAR_ICON}
-                      style={styles.memberAvatarImage}
-                      resizeMode="cover"
-                    />
+            {selectedMembers && Array.isArray(selectedMembers) && selectedMembers.length > 0 ? (
+              selectedMembers.map((member, index) => {
+                const isLastInRow = (index + 1) % 4 === 0;
+                return (
+                  <View 
+                    key={member?.id || index} 
+                    style={[
+                      styles.memberItem,
+                      isLastInRow && styles.memberItemLastInRow
+                    ]}
+                  >
+                    <View style={styles.memberAvatar}>
+                      <Image
+                        source={USER_AVATAR_ICON}
+                        style={styles.memberAvatarImage}
+                        resizeMode="cover"
+                      />
+                    </View>
+                    <Text style={styles.memberName} numberOfLines={1}>
+                      {member?.name || 'Unknown'}
+                    </Text>
                   </View>
-                  <Text style={styles.memberName} numberOfLines={1}>
-                    {member.name}
-                  </Text>
-                </View>
-              );
-            })}
+                );
+              })
+            ) : (
+              <View style={styles.emptyMembersContainer}>
+                <Text style={styles.emptyMembersText}>No members selected</Text>
+              </View>
+            )}
           </View>
         </View>
         </ScrollView>

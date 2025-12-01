@@ -44,8 +44,10 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   const pullKeyExtractor = (item: PullItem) => item.id;
   
   const isSearching = searchQuery.trim().length > 0;
-  const hasNoUsers = users.length === 0;
-  const hasNoPulls = pulls.length === 0;
+  const safeUsers = Array.isArray(users) ? users : [];
+  const safePulls = Array.isArray(pulls) ? pulls : [];
+  const hasNoUsers = safeUsers.length === 0;
+  const hasNoPulls = safePulls.length === 0;
 
   const renderEmptyState = () => {
     let message;
@@ -152,7 +154,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       {/* Content */}
       {activeTab === 'User' ? (
         <FlatList
-          data={users}
+          data={safeUsers}
           renderItem={renderUserItem}
           keyExtractor={keyExtractor}
           contentContainerStyle={[
@@ -179,7 +181,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
         />
       ) : (
         <FlatList
-          data={pulls}
+          data={safePulls}
           renderItem={renderPullCard}
           keyExtractor={pullKeyExtractor}
           contentContainerStyle={[

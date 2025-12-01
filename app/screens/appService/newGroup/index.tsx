@@ -91,20 +91,25 @@ const NewGroupScreen: React.FC = () => {
   }, []);
 
   const handleContactToggle = useCallback((contactId: string) => {
-    setContacts((prev) =>
-      prev.map((contact) =>
+    setContacts((prev) => {
+      if (!prev || !Array.isArray(prev)) return [];
+      return prev.map((contact) =>
         contact.id === contactId
           ? { ...contact, isSelected: !contact.isSelected }
           : contact
-      )
-    );
+      );
+    });
   }, []);
 
   const handleSelectMembers = useCallback(() => {
-    const selectedContacts = contacts.filter(c => c.isSelected);
+    if (!contacts || !Array.isArray(contacts)) {
+      showCustomAlertMessage('Error', 'No contacts available', 'danger');
+      return;
+    }
+    const selectedContacts = (contacts || []).filter(c => c.isSelected);
     
     if (selectedContacts.length === 0) {
-      showCustomAlertMessage('Error', 'Please select at least one member', 'error');
+      showCustomAlertMessage('Error', 'Please select at least one member', 'danger');
       return;
     }
 

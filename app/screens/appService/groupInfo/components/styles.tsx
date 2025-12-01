@@ -205,5 +205,16 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
+  emptyMembersContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyMembersText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
 });
 

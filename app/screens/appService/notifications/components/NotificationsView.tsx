@@ -99,12 +99,12 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={notifications}
+        data={notifications && Array.isArray(notifications) ? notifications : []}
         renderItem={renderNotificationItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={[
           styles.flatListContent,
-          notifications.length === 0 && styles.flatListContentEmpty
+          (!notifications || notifications.length === 0) && styles.flatListContentEmpty
         ]}
         showsVerticalScrollIndicator={false}
         initialNumToRender={10}

@@ -51,7 +51,7 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onReply,
   onLike,
 }) => {
-  if (!pulls || pulls.length === 0) {
+  if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
     return (
       <View style={styles.emptyState}>
         <Text style={styles.emptyStateText}>Feed content will appear here</Text>
@@ -72,7 +72,7 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
         </View>
         
         {/* For You Pulls */}
-        {pulls.map((item) => (
+        {(pulls || []).map((item) => (
           <View key={item.id} style={{paddingTop:verticalScale(20)}}>
             <PollCard
               item={item}

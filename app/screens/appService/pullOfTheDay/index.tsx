@@ -189,14 +189,15 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   }, []);
 
   const handleToggleFavorite = useCallback((id: string) => {
-    setPullSections((prev) =>
-      prev.map((section) => ({
+    setPullSections((prev) => {
+      if (!prev || !Array.isArray(prev)) return [];
+      return prev.map((section) => ({
         ...section,
-        data: section.data.map((item) =>
+        data: Array.isArray(section.data) ? section.data.map((item) =>
           item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
-        ),
-      }))
-    );
+        ) : [],
+      }));
+    });
   }, []);
 
   const handleCardPress = useCallback((item: PullItem) => {

@@ -185,12 +185,13 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           <Text style={styles.pinnedLabel}>Pinned</Text>
         </View>
         <FlatList
-          data={pinnedMessages}
+          data={pinnedMessages && Array.isArray(pinnedMessages) ? pinnedMessages : []}
           renderItem={renderPinnedItem}
           keyExtractor={(item) => item.id}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.pinnedList}
+          ListEmptyComponent={null}
         />
       </View>
       <View style={{
@@ -202,11 +203,20 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
       {/* Conversations List */}
       <FlatList
-        data={conversations}
+        data={conversations && Array.isArray(conversations) ? conversations : []}
         renderItem={renderConversationItem}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.conversationsList}
+        contentContainerStyle={[
+          styles.conversationsList,
+          (!conversations || conversations.length === 0) && styles.emptyConversationsList,
+        ]}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyConversationsContainer}>
+            <Text style={styles.emptyConversationsText}>No conversations yet</Text>
+            <Text style={styles.emptyConversationsSubtext}>Start a new conversation</Text>
+          </View>
+        )}
       />
     </View>
   );

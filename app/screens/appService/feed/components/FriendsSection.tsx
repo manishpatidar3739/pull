@@ -54,7 +54,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onReply,
   onLike,
 }) => {
-  if (!pulls || pulls.length === 0) {
+  if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
     return (
       <View style={styles.friendsEmptyState}>
         {/* Friends Icon */}
@@ -97,7 +97,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
 
   return (
     <>
-      {pulls.map((item) => (
+      {(pulls || []).map((item) => (
         <View key={item.id} style={styles.friendPullCardWrapper}>
           <PollCard
             item={item}

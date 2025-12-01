@@ -240,6 +240,30 @@ export const styles = StyleSheet.create({
     paddingBottom: verticalScale(20),
     paddingHorizontal: scale(16),
   },
+  emptyConversationsList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(60),
+  },
+  emptyConversationsContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyConversationsText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    marginBottom: verticalScale(8),
+  },
+  emptyConversationsSubtext: {
+    color: '#677489',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
   conversationItem: {
     flexDirection: 'row',
     alignItems: 'center',

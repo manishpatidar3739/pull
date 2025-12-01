@@ -103,13 +103,14 @@ const FollowersScreen: React.FC = () => {
   }, [navigation]);
 
   const handleFollowBack = useCallback((followerId: string) => {
-    setFollowers((prev) =>
-      prev.map((follower) =>
+    setFollowers((prev) => {
+      if (!prev || !Array.isArray(prev)) return [];
+      return prev.map((follower) =>
         follower.id === followerId
           ? { ...follower, isFollowing: !follower.isFollowing }
           : follower
-      )
-    );
+      );
+    });
   }, []);
 
   const handleMessage = useCallback((followerId: string) => {
@@ -118,6 +119,7 @@ const FollowersScreen: React.FC = () => {
   }, []);
 
   const handleRemove = useCallback((followerId: string) => {
+    if (!followers || !Array.isArray(followers)) return;
     const follower = followers.find((f) => f.id === followerId);
     if (follower) {
       setSelectedFollower(follower);
@@ -127,7 +129,10 @@ const FollowersScreen: React.FC = () => {
 
   const handleConfirmRemove = useCallback(() => {
     if (selectedFollower) {
-      setFollowers((prev) => prev.filter((follower) => follower.id !== selectedFollower.id));
+      setFollowers((prev) => {
+        if (!prev || !Array.isArray(prev)) return [];
+        return prev.filter((follower) => follower.id !== selectedFollower.id);
+      });
       setSelectedFollower(null);
     }
   }, [selectedFollower]);

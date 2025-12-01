@@ -137,12 +137,12 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={favorites}
+        data={favorites && Array.isArray(favorites) ? favorites : []}
         renderItem={renderFavoriteCard}
         keyExtractor={keyExtractor}
         contentContainerStyle={[
           styles.flatListContent,
-          favorites.length === 0 && styles.flatListContentEmpty,
+          (!favorites || favorites.length === 0) && styles.flatListContentEmpty,
         ]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmpty}

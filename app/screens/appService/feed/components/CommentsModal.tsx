@@ -132,7 +132,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
           )}
 
           {/* Nested Replies */}
-          {showReplies && comment.replies && (
+          {showReplies && comment.replies && Array.isArray(comment.replies) && comment.replies.length > 0 && (
             <View style={styles.repliesContainer}>
               {comment.replies.map((reply) => renderComment(reply, level + 1))}
             </View>

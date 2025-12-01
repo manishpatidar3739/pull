@@ -93,12 +93,20 @@ const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={userPulls}
+        data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
         ListHeaderComponent={renderHeader}
-        contentContainerStyle={styles.flatListContent}
+        contentContainerStyle={[
+          styles.flatListContent,
+          (!userPulls || userPulls.length === 0) && styles.emptyListContent,
+        ]}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No pulls created yet</Text>
+          </View>
+        )}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
