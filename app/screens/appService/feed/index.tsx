@@ -14,6 +14,7 @@ import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { Comment } from './components/CommentsModal';
 import { Message } from './components/MessageSection';
+import NewMessageModal from './components/NewMessageModal';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -21,6 +22,7 @@ const FeedScreen = () => {
   const [activeTab, setActiveTab] = useState('ForYou');
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
+  const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
   
   // Message data - in real app, this would come from API
   const [pinnedMessages] = useState<Message[]>([
@@ -225,8 +227,31 @@ const FeedScreen = () => {
   };
 
   const handleMessagePlusPress = () => {
-    console.log('Message plus pressed');
-    // Handle new message creation
+    setNewMessageModalVisible(true);
+  };
+
+  const handleNewChat = () => {
+    console.log('New Chat pressed');
+    showCustomAlertMessage('Info', 'New Chat feature coming soon', 'info');
+    // Navigate to new chat screen
+    // @ts-ignore
+    // navigation.navigate('NewChat');
+  };
+
+  const handleNewGroup = () => {
+    console.log('New Group pressed');
+    showCustomAlertMessage('Info', 'New Group feature coming soon', 'info');
+    // Navigate to new group screen
+    // @ts-ignore
+    // navigation.navigate('NewGroup');
+  };
+
+  const handleNewCommunity = () => {
+    console.log('New Community pressed');
+    showCustomAlertMessage('Info', 'New Community feature coming soon', 'info');
+    // Navigate to new community screen
+    // @ts-ignore
+    // navigation.navigate('NewCommunity');
   };
 
   const handleConversationPress = (item: Message) => {
@@ -459,6 +484,15 @@ const FeedScreen = () => {
         visible={sidebarVisible}
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
+      />
+
+      {/* New Message Modal */}
+      <NewMessageModal
+        visible={newMessageModalVisible}
+        onClose={() => setNewMessageModalVisible(false)}
+        onNewChat={handleNewChat}
+        onNewGroup={handleNewGroup}
+        onNewCommunity={handleNewCommunity}
       />
     </View>
   );
