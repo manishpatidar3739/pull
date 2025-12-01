@@ -13,6 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import GradientButton from '../../../../components/GradientButton';
 import DatePickerModal from '../../../../components/DatePickerModal';
 import CustomToggle from '../../notificationSettings/components/CustomToggle';
+import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
 import { BACK_GREY_ICON, BACK_WHITE_ICON, CALENDAR_ICON, DROPDOWN_ICON, GENDER_ICON, PROFILE_CAMERA_ICON, PROFILE_DISTANCE_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles.tsx';
 
@@ -43,7 +44,8 @@ interface EditProfileViewProps {
   onSetLocation: () => void;
   onPrivacyToggle: () => void;
   onSave: () => void;
-  onCameraPress: () => void;
+  profileImage: string | null;
+  onImageChange: (source: any) => void;
 }
 
 const EditProfileView: React.FC<EditProfileViewProps> = ({
@@ -73,8 +75,15 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
   onSetLocation,
   onPrivacyToggle,
   onSave,
-  onCameraPress,
+  profileImage,
+  onImageChange,
 }) => {
+  // Get initials from first and last name
+  const getInitials = () => {
+    const firstInitial = firstName ? firstName.charAt(0).toUpperCase() : '';
+    const lastInitial = lastName ? lastName.charAt(0).toUpperCase() : '';
+    return firstInitial + lastInitial || 'AC';
+  };
   return (
     <>
       {/* Header */}
@@ -105,21 +114,41 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
       >
         {/* Avatar Section */}
         <View style={styles.avatarSection}>
-          <LinearGradient
-            colors={['#ffff', '#ffff']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.avatarGradient}
-          >
-            <View style={styles.avatarInner}>
-              <Text style={styles.avatarText}>AC</Text>
-            </View>
-          </LinearGradient>
-          <TouchableOpacity style={styles.cameraButton} onPress={onCameraPress}>
-            <View style={styles.cameraIconContainer}>
-              <Image source={PROFILE_CAMERA_ICON} style={styles.cameraIconImage} />
-            </View>
-          </TouchableOpacity>
+          <FormImagePicker
+            onImageChange={onImageChange}
+            showPreview={true}
+            renderTrigger={(selectImg: any) => (
+              <>
+                <LinearGradient
+                  colors={['#ffff', '#ffff']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.avatarGradient}
+                >
+                  <View style={styles.avatarInner}>
+                    {profileImage ? (
+                      <Image
+                        source={{ uri: profileImage }}
+                        style={styles.avatarImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Text style={styles.avatarText}>{getInitials()}</Text>
+                    )}
+                  </View>
+                </LinearGradient>
+                <TouchableOpacity
+                  style={styles.cameraButton}
+                  onPress={() => selectImg()}
+                  activeOpacity={0.7}
+                >
+                  <View style={styles.cameraIconContainer}>
+                    <Image source={PROFILE_CAMERA_ICON} style={styles.cameraIconImage} />
+                  </View>
+                </TouchableOpacity>
+              </>
+            )}
+          />
         </View>
 
         {/* First Name */}

@@ -76,6 +76,11 @@ export const styles = StyleSheet.create({
     backgroundColor: '#6B7280',
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
     color: '#ffffff',

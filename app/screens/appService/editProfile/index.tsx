@@ -34,6 +34,8 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
   const [showGenderPicker, setShowGenderPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date(2000, 0, 1));
   const [isPrivateAccount, setIsPrivateAccount] = useState(true);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [profileImageData, setProfileImageData] = useState<any>(null);
 
   const genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
 
@@ -50,19 +52,22 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
     navigation.goBack();
   }, [navigation]);
 
-  const handleCameraPress = useCallback(() => {
-    console.log('Open camera/gallery');
-    // Implement image picker
+  const handleImageChange = useCallback((source: any) => {
+    setProfileImage(source.uri);
+    setProfileImageData(source);
+    console.log('Profile image selected:', source);
   }, []);
 
   const handleSubmit = useCallback((values: typeof initialValues) => {
     console.log('Saving profile:', {
       ...values,
       isPrivateAccount,
+      profileImage: profileImage,
+      profileImageData: profileImageData,
     });
     // Save profile logic here
     navigation.goBack();
-  }, [isPrivateAccount, navigation]);
+  }, [isPrivateAccount, navigation, profileImage, profileImageData]);
 
   return (
     <View style={styles.container}>
@@ -145,7 +150,8 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                 onSetLocation={handleLocationPermission}
                 onPrivacyToggle={() => setIsPrivateAccount(!isPrivateAccount)}
                 onSave={formikSubmit}
-                onCameraPress={handleCameraPress}
+                profileImage={profileImage}
+                onImageChange={handleImageChange}
               />
             );
           }}
