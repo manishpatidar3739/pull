@@ -13,9 +13,11 @@ node_require('react-native-permissions/scripts/setup.rb')
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-# Setup permissions - only LocationWhenInUse
+# Setup permissions
 setup_permissions([
   'LocationWhenInUse',
+  'Camera',
+  'PhotoLibrary',
 ])
 
 linkage = ENV['USE_FRAMEWORKS']

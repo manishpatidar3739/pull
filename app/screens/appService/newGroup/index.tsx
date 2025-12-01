@@ -102,12 +102,23 @@ const NewGroupScreen: React.FC = () => {
 
   const handleSelectMembers = useCallback(() => {
     const selectedContacts = contacts.filter(c => c.isSelected);
-    console.log('Selected members:', selectedContacts.map(c => c.name));
-    showCustomAlertMessage('Success', `Selected ${selectedContacts.length} member(s)`, 'success');
-    // Navigate to next screen to create group with selected members
+    
+    if (selectedContacts.length === 0) {
+      showCustomAlertMessage('Error', 'Please select at least one member', 'error');
+      return;
+    }
+
+    // Map selected contacts to SelectedMember format
+    const selectedMembers = selectedContacts.map((contact) => ({
+      id: contact.id,
+      name: contact.name,
+      avatar: contact.avatar,
+    }));
+
+    // Navigate to CreateGroupDetails screen with selected members
     // @ts-ignore
-    // navigation.navigate('CreateGroupDetails', { members: selectedContacts });
-  }, [contacts]);
+    navigation.navigate('CreateGroupDetails', { selectedMembers });
+  }, [contacts, navigation]);
 
   // Render Functions
   const renderContactItem = useCallback(({ item }: { item: Contact }) => {
