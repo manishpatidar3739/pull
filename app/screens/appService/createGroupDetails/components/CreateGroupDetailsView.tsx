@@ -6,6 +6,8 @@ import {
   Image,
   ScrollView,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +15,7 @@ import GradientButton from '../../../../components/GradientButton';
 import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
 import { styles } from './styles';
 import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, USER_AVATAR_ICON } from '../../../../theme/constantImages';
+import { verticalScale } from '../../../../utils/scale';
 
 export interface SelectedMember {
   id: string;
@@ -29,6 +32,10 @@ interface CreateGroupDetailsViewProps {
   onImageChange: (source: any) => void;
   onCreateGroup: () => void;
   memberCount: number;
+  keyboardHeight: number;
+  insets: { bottom: number };
+  renderFileUri: () => React.ReactNode;
+  buttonHeight: number;
 }
 
 const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
@@ -40,28 +47,10 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
   onImageChange,
   onCreateGroup,
   memberCount,
+  keyboardHeight,
+  insets,
+  renderFileUri,
 }) => {
-  const renderFileUri = () => {
-    if (groupImage) {
-      return (
-        <Image
-          source={{ uri: groupImage }}
-          style={styles.groupImage}
-          resizeMode="cover"
-        />
-      );
-    } else {
-      return (
-        <View style={styles.cameraIconContainer}>
-          <Image
-            source={ADD_A_PHOTO_ICON}
-            style={styles.cameraIcon}
-            resizeMode="contain"
-          />
-        </View>
-      );
-    }
-  };
   return (
     <View style={styles.container}>
       {/* Header with Gradient */}
@@ -97,11 +86,20 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
       <View style={styles.headerBorder} />
 
       {/* Content */}
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: verticalScale(120) + insets.bottom }
+          ]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
         {/* Group Image and Name Section */}
         <View style={styles.groupImageSection}>
           <View style={{ alignItems: 'center' }}>
@@ -164,10 +162,19 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
             })}
           </View>
         </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-      {/* Create Group Button */}
-      <View style={styles.buttonContainerWrapper} pointerEvents="box-none">
+      {/* Create Group Button - Outside KeyboardAvoidingView to stay fixed */}
+      <View 
+        style={[
+          styles.buttonContainerWrapper,
+          keyboardHeight > 0 && { 
+            bottom: keyboardHeight + 10
+          }
+        ]} 
+        pointerEvents="box-none"
+      >
         <LinearGradient
           colors={['#0C0E16', '#0B1316', 'rgba(10, 26, 9, 0.4)', '#0A0E16']}
           start={{ x: 0, y: 1 }}
@@ -176,15 +183,25 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
           style={styles.buttonContainer}
           pointerEvents="box-none"
         >
-          <SafeAreaView edges={['bottom']} style={styles.buttonSafeArea}>
-            <View style={styles.buttonWrapper}>
+          {keyboardHeight > 0 ? (
+            <View style={[styles.buttonWrapper, { paddingBottom: verticalScale(16) }]}>
               <GradientButton
                 title="Create Group"
                 onPress={onCreateGroup}
                 disabled={!groupName.trim()}
               />
             </View>
-          </SafeAreaView>
+          ) : (
+            <SafeAreaView edges={['bottom']} style={[styles.buttonSafeArea, { paddingBottom: insets.bottom + verticalScale(16) }]}>
+              <View style={styles.buttonWrapper}>
+                <GradientButton
+                  title="Create Group"
+                  onPress={onCreateGroup}
+                  disabled={!groupName.trim()}
+                />
+              </View>
+            </SafeAreaView>
+          )}
         </LinearGradient>
       </View>
     </View>

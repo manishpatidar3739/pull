@@ -6,9 +6,12 @@ import { DimensionsScale } from '../../../../theme/Dimensions';
 const { width } = Dimensions.get('window');
 
 export const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+      container: {
+        flex: 1,
+      },
+      keyboardView: {
+        flex: 1,
+      },
   headerGradient: {
     backgroundColor: 'transparent',
   },
@@ -18,7 +21,6 @@ export const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     backgroundColor: 'transparent',
@@ -61,11 +63,13 @@ export const styles = StyleSheet.create({
     width:DimensionsScale.width,
     alignSelf:'center'
   },
-  scrollContent: {
-    paddingHorizontal: scale(20),
-    paddingTop: verticalScale(24),
-    paddingBottom: verticalScale(120),
-  },
+      scrollView: {
+        flex: 1,
+      },
+      scrollContent: {
+        paddingHorizontal: scale(20),
+        paddingTop: verticalScale(24),
+      },
   // Calculate grid item width for 4 items per row
   // Available width = screen width - left padding - right padding
   // Gap between items = 12px, so 3 gaps for 4 items
@@ -176,6 +180,7 @@ export const styles = StyleSheet.create({
   buttonContainer: {
     width: '100%',
     paddingTop: verticalScale(20),
+    minHeight: Platform.OS === 'android' ? 96 : 92, // Button height (52-56) + padding (20 top + 16 bottom)
   },
   buttonSafeArea: {
     paddingTop: 0,

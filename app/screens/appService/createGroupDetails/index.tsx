@@ -1,13 +1,17 @@
-import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useCallback, useEffect } from 'react';
+import { View, StyleSheet, StatusBar, Platform, Keyboard, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import CreateGroupDetailsView, { SelectedMember } from './components/CreateGroupDetailsView';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ADD_A_PHOTO_ICON } from '../../../theme/constantImages';
+import { styles as viewStyles } from './components/styles';
 
 const CreateGroupDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
+  const insets = useSafeAreaInsets();
   
   // Get selected members from route params
   const routeParams = (route.params as any) || {};
@@ -16,6 +20,52 @@ const CreateGroupDetailsScreen: React.FC = () => {
   const [groupName, setGroupName] = useState('');
   const [groupImage, setGroupImage] = useState<string | null>(null);
   const [groupImageData, setGroupImageData] = useState<any>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  
+  // Keyboard listeners
+  useEffect(() => {
+    // Listen to keyboard events for both iOS and Android
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    
+    const keyboardWillShow = Keyboard.addListener(showEvent, (e) => {
+      console.log('Keyboard showing, height:', e.endCoordinates.height);
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    
+    const keyboardWillHide = Keyboard.addListener(hideEvent, () => {
+      console.log('Keyboard hiding');
+      setKeyboardHeight(0);
+    });
+    
+    return () => {
+      keyboardWillShow.remove();
+      keyboardWillHide.remove();
+    };
+  }, []);
+  
+  // Render function for file URI
+  const renderFileUri = useCallback(() => {
+    if (groupImage) {
+      return (
+        <Image
+          source={{ uri: groupImage }}
+          style={viewStyles.groupImage}
+          resizeMode="cover"
+        />
+      );
+    } else {
+      return (
+        <View style={viewStyles.cameraIconContainer}>
+          <Image
+            source={ADD_A_PHOTO_ICON}
+            style={viewStyles.cameraIcon}
+            resizeMode="contain"
+          />
+        </View>
+      );
+    }
+  }, [groupImage]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -72,6 +122,9 @@ const CreateGroupDetailsScreen: React.FC = () => {
             onImageChange={handleImageChange}
             onCreateGroup={handleCreateGroup}
             memberCount={memberCount}
+            keyboardHeight={keyboardHeight}
+            insets={insets}
+            renderFileUri={renderFileUri}
           />
         </View>
       </LinearGradient>

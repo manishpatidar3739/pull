@@ -4,6 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../theme/colors';
 import { Fonts } from '../../theme/Fonts';
 import { RIGHT_ARROW_ICON } from '../../theme/constantImages';
+import { scale } from '../../utils/scale';
 
 interface GradientButtonProps {
   title: string;
@@ -58,7 +59,7 @@ const GradientButton: React.FC<GradientButtonProps> = ({
 const styles = StyleSheet.create({
   gradient: {
     height: Platform.OS === 'android' ? 56 : 52,
-    borderRadius: 12,
+    borderRadius: scale(8),
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',

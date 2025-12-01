@@ -21,14 +21,14 @@ const NewGroupScreen: React.FC = () => {
       name: 'Jhon Edwert',
       bio: '🥰🥰🥰 Fall in Love',
       avatar: 'user1',
-      isSelected: true,
+      isSelected: false,
     },
     {
       id: '2',
       name: 'Jhon Edwert',
       bio: '🥰🥰🥰 Fall in Love',
       avatar: 'user2',
-      isSelected: true,
+      isSelected: false,
     },
     {
       id: '3',
