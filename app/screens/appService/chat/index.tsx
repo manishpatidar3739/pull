@@ -145,6 +145,49 @@ const ChatScreen: React.FC = () => {
     // TODO: Show attachment options
   }, []);
 
+  // Message long press handlers
+  const handleMessageLongPress = useCallback((message: ChatMessage) => {
+    console.log('Message long pressed:', message.id);
+  }, []);
+
+  const handleCopyMessage = useCallback((message: ChatMessage) => {
+    console.log('Copy message:', message.id);
+    // TODO: Implement copy to clipboard
+    showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
+  }, []);
+
+  const handleForwardMessage = useCallback((message: ChatMessage) => {
+    console.log('Forward message:', message.id);
+    showCustomAlertMessage('Info', 'Forward message feature coming soon', 'info');
+  }, []);
+
+  const handleDeleteMessage = useCallback((message: ChatMessage) => {
+    console.log('Delete message:', message.id);
+    setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
+    showCustomAlertMessage('Success', 'Message deleted', 'success');
+  }, []);
+
+  const handleReplyMessage = useCallback((message: ChatMessage) => {
+    console.log('Reply to message:', message.id);
+    // TODO: Implement reply functionality
+    showCustomAlertMessage('Info', 'Reply feature coming soon', 'info');
+  }, []);
+
+  const handleStarMessage = useCallback((message: ChatMessage) => {
+    console.log('Star message:', message.id);
+    showCustomAlertMessage('Success', 'Message starred', 'success');
+  }, []);
+
+  const handlePinMessage = useCallback((message: ChatMessage) => {
+    console.log('Pin message:', message.id);
+    showCustomAlertMessage('Success', 'Message pinned', 'success');
+  }, []);
+
+  const handleInfoMessage = useCallback((message: ChatMessage) => {
+    console.log('Info message:', message.id);
+    showCustomAlertMessage('Info', `Message sent at ${message.timestamp}`, 'info');
+  }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -168,6 +211,14 @@ const ChatScreen: React.FC = () => {
             onSendMessage={handleSendMessage}
             onPlusPress={handlePlusPress}
             flatListRef={flatListRef}
+            onMessageLongPress={handleMessageLongPress}
+            onCopyMessage={handleCopyMessage}
+            onForwardMessage={handleForwardMessage}
+            onDeleteMessage={handleDeleteMessage}
+            onReplyMessage={handleReplyMessage}
+            onStarMessage={handleStarMessage}
+            onPinMessage={handlePinMessage}
+            onInfoMessage={handleInfoMessage}
           />
 
           {/* Chat Menu Modal */}

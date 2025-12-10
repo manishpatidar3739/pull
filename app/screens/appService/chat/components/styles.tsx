@@ -22,6 +22,10 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(12),
     backgroundColor: 'transparent',
   },
+  headerActionsMode: {
+    justifyContent: 'flex-start',
+    paddingHorizontal: scale(8),
+  },
   backButton: {
     padding: scale(8),
     width: scale(40),
@@ -99,7 +103,7 @@ export const styles = StyleSheet.create({
   },
   messagesContainer: {
     flex: 1,
-    backgroundColor: '#0f1419',
+    backgroundColor: 'transparent',
   },
   messagesList: {
     paddingHorizontal: scale(16),
@@ -242,6 +246,28 @@ export const styles = StyleSheet.create({
   },
   keyboardView: {
     flex: 1,
+  },
+  headerActionButton: {
+    padding: scale(8),
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: scale(2),
+  },
+  headerActionIcon: {
+    width: scale(24),
+    height: scale(24),
+  },
+  messageMenuOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    zIndex: 998,
+    elevation: 998,
   },
 });
 

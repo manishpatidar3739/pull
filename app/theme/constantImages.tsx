@@ -118,3 +118,8 @@ export const ANONYMOUS_ICON = require('../assets/createpull/anonymous.png');
 export const DOWNSIDE_ICON = require('../assets/createpull/downside.png');
 export const DELETE_OPTION_ICON = require('../assets/createpull/deletegrouop.png');
 export const UPSIDE_ICON = require('../assets/createpull/upside.png');
+
+// Chat Icons
+export const CHAT_FRAME_ICON = require('../assets/chat/Frame.png');
+export const CHAT_ALERT_ICON = require('../assets/chat/release_alert.png');
+export const CHAT_TAB_GROUP_ICON = require('../assets/chat/tab_group.png');

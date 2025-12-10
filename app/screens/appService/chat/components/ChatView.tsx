@@ -1,4 +1,4 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,23 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from './styles';
-import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, SHARE_ICON } from '../../../../theme/constantImages';
+import { 
+  BACK_GREY_ICON, 
+  THREE_DOT_ICON, 
+  USER_AVATAR_ICON, 
+  SHARE_ICON,
+  REPLY_COMMENT_ICON,
+  PIN_ICON,
+  PAGE_INFO,
+  SETTINGS_DELETE_ICON,
+  PROFILE_COPYLINK_ICON,
+  DELETE_OPTION_ICON,
+  CHAT_ALERT_ICON,
+  CHAT_FRAME_ICON,
+  CHAT_TAB_GROUP_ICON,
+} from '../../../../theme/constantImages';
+import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
+import { Fonts } from '../../../../theme/Fonts';
 
 export interface ChatMessage {
   id: string;
@@ -35,6 +51,14 @@ interface ChatViewProps {
   onSendMessage: () => void;
   onPlusPress: () => void;
   flatListRef?: any;
+  onMessageLongPress?: (message: ChatMessage) => void;
+  onCopyMessage?: (message: ChatMessage) => void;
+  onForwardMessage?: (message: ChatMessage) => void;
+  onDeleteMessage?: (message: ChatMessage) => void;
+  onReplyMessage?: (message: ChatMessage) => void;
+  onStarMessage?: (message: ChatMessage) => void;
+  onPinMessage?: (message: ChatMessage) => void;
+  onInfoMessage?: (message: ChatMessage) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -49,9 +73,39 @@ const ChatView: React.FC<ChatViewProps> = ({
   onSendMessage,
   onPlusPress,
   flatListRef,
+  onMessageLongPress,
+  onCopyMessage,
+  onForwardMessage,
+  onDeleteMessage,
+  onReplyMessage,
+  onStarMessage,
+  onPinMessage,
+  onInfoMessage,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
+  const [selectedMessage, setSelectedMessage] = useState<ChatMessage | null>(null);
+  const isMenuOpenRef = useRef(false);
+  const handleMessageLongPressRef = useRef<(message: ChatMessage) => void>(() => {});
+
+  // Reset menu state when selectedMessage changes
+  useEffect(() => {
+    if (!selectedMessage) {
+      isMenuOpenRef.current = false;
+    }
+  }, [selectedMessage]);
+
+  // Update ref when callback changes
+  useEffect(() => {
+    handleMessageLongPressRef.current = (message: ChatMessage) => {
+      if (isMenuOpenRef.current) {
+        return; // Prevent multiple long presses
+      }
+      isMenuOpenRef.current = true;
+      setSelectedMessage(message);
+      onMessageLongPress?.(message);
+    };
+  }, [onMessageLongPress]);
   
   // Helper function to check if contactAvatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
@@ -71,12 +125,84 @@ const ChatView: React.FC<ChatViewProps> = ({
     return validUriPatterns.some(pattern => pattern.test(trimmedUri));
   };
   
-  // Render message item
+  // Handle message long press - using ref to avoid dependency issues
+  const handleMessageLongPress = useCallback((message: ChatMessage) => {
+    if (handleMessageLongPressRef.current) {
+      handleMessageLongPressRef.current(message);
+    }
+  }, []);
+
+  // Close message menu
+  const closeMessageMenu = useCallback(() => {
+    isMenuOpenRef.current = false;
+    setSelectedMessage(null);
+  }, []);
+
+  // Handle menu actions
+  const handleCopy = useCallback(() => {
+    if (selectedMessage) {
+      onCopyMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onCopyMessage, closeMessageMenu]);
+
+  const handleForward = useCallback(() => {
+    if (selectedMessage) {
+      onForwardMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onForwardMessage, closeMessageMenu]);
+
+  const handleDelete = useCallback(() => {
+    if (selectedMessage) {
+      onDeleteMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onDeleteMessage, closeMessageMenu]);
+
+  const handleReply = useCallback(() => {
+    if (selectedMessage) {
+      onReplyMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onReplyMessage, closeMessageMenu]);
+
+  const handleStar = useCallback(() => {
+    if (selectedMessage) {
+      onStarMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onStarMessage, closeMessageMenu]);
+
+  const handlePin = useCallback(() => {
+    if (selectedMessage) {
+      onPinMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onPinMessage, closeMessageMenu]);
+
+  const handleInfo = useCallback(() => {
+    if (selectedMessage) {
+      onInfoMessage?.(selectedMessage);
+      closeMessageMenu();
+    }
+  }, [selectedMessage, onInfoMessage, closeMessageMenu]);
+
+  // Render message item - stable callback to prevent crashes
   const renderMessage: ListRenderItem<ChatMessage> = useCallback(({ item }) => {
     const isMe = item.sender === 'me';
     
     return (
-      <View style={[styles.messageItem, styles.messageLeft]}>
+      <TouchableOpacity
+        style={[styles.messageItem, styles.messageLeft]}
+        onLongPress={() => {
+          if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
+            handleMessageLongPressRef.current(item);
+          }
+        }}
+        activeOpacity={0.7}
+        delayLongPress={500}
+      >
         <View style={styles.messageHeader}>
           <Text style={[
             styles.senderName,
@@ -92,12 +218,23 @@ const ChatView: React.FC<ChatViewProps> = ({
         ]}>
           <Text style={styles.messageText}>{item.message}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   }, []);
-  
+
   return (
     <View style={styles.container}>
+      {/* Overlay to close menu when tapping outside */}
+      {selectedMessage && (
+        <View style={styles.messageMenuOverlay} pointerEvents="box-none">
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={closeMessageMenu}
+          />
+        </View>
+      )}
+
       {/* Header with Gradient */}
       <LinearGradient
         colors={['#0E2A42', '#0E1928', '#0E1015']}
@@ -109,56 +246,124 @@ const ChatView: React.FC<ChatViewProps> = ({
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
 
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={onBack}
-            activeOpacity={0.7}
-          >
-            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
-          </TouchableOpacity>
+        <View style={[styles.header, selectedMessage && styles.headerActionsMode]}>
+          {selectedMessage ? (
+            // Show action icons when message is selected
+            <>
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={closeMessageMenu}
+                activeOpacity={0.7}
+              >
+                <Image source={BACK_GREY_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <View style={{flex:4,flexDirection:'row',justifyContent:'flex-end'}}>
 
-          <View style={styles.headerProfileContainer}>
-            <View style={styles.headerAvatar}>
-              {isValidImageUri(contactAvatar) ? (
-                <Image
-                  source={{ uri: contactAvatar! }}
-                  style={styles.headerAvatarImage}
-                  resizeMode="cover"
-                  onError={() => {
-                    // Image failed to load, will show initials instead
-                  }}
-                />
-              ) : (
-                <Text style={styles.headerAvatarText}>
-                  {contactName && contactName.trim() !== ''
-                    ? contactName
-                        .split(' ')
-                        .map(word => word[0])
-                        .join('')
-                        .toUpperCase()
-                        .substring(0, 2)
-                    : 'AC'}
-                </Text>
-              )}
-            </View>
-            <View style={styles.headerInfo}>
-              <Text style={styles.headerName} numberOfLines={1}>
-                {contactName || 'Unknown'}
-              </Text>
-              <Text style={styles.headerStatus} numberOfLines={1}>
-                {contactStatus || ''}
-              </Text>
-            </View>
-          </View>
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={handleReply}
+                activeOpacity={0.7}
+              >
+                <Image source={REPLY_COMMENT_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={handleCopy}
+                activeOpacity={0.7}
+              >
+                <Image source={CHAT_TAB_GROUP_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={handleDelete}
+                activeOpacity={0.7}
+              >
+                <Image source={DELETE_OPTION_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={handlePin}
+                activeOpacity={0.7}
+              >
+                <Image source={CHAT_FRAME_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={handleInfo}
+                activeOpacity={0.7}
+              >
+                <Image source={CHAT_ALERT_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={onMenuPress}
+                activeOpacity={0.7}
+              >
+                <Image source={THREE_DOT_ICON} style={styles.headerActionIcon} />
+              </TouchableOpacity>
+              </View>
 
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={onMenuPress}
-            activeOpacity={0.7}
-          >
-            <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
-          </TouchableOpacity>
+            </>
+          ) : (
+            // Show normal header when no message is selected
+            <>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={onBack}
+                activeOpacity={0.7}
+              >
+                <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+              </TouchableOpacity>
+
+              <View style={styles.headerProfileContainer}>
+                <View style={styles.headerAvatar}>
+                  {isValidImageUri(contactAvatar) ? (
+                    <Image
+                      source={{ uri: contactAvatar! }}
+                      style={styles.headerAvatarImage}
+                      resizeMode="cover"
+                      onError={() => {
+                        // Image failed to load, will show initials instead
+                      }}
+                    />
+                  ) : (
+                    <Text style={styles.headerAvatarText}>
+                      {contactName && contactName.trim() !== ''
+                        ? contactName
+                            .split(' ')
+                            .map(word => word[0])
+                            .join('')
+                            .toUpperCase()
+                            .substring(0, 2)
+                        : 'AC'}
+                    </Text>
+                  )}
+                </View>
+                <View style={styles.headerInfo}>
+                  <Text style={styles.headerName} numberOfLines={1}>
+                    {contactName || 'Unknown'}
+                  </Text>
+                  <Text style={styles.headerStatus} numberOfLines={1}>
+                    {contactStatus || ''}
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={styles.menuButton}
+                onPress={onMenuPress}
+                activeOpacity={0.7}
+              >
+                <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </LinearGradient>
 
@@ -183,6 +388,8 @@ const ChatView: React.FC<ChatViewProps> = ({
             ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            removeClippedSubviews={false}
+            extraData={selectedMessage?.id}
             ListEmptyComponent={() => (
               <View style={styles.emptyMessagesContainer}>
                 <Text style={styles.emptyMessagesText}>No messages yet</Text>
@@ -190,8 +397,14 @@ const ChatView: React.FC<ChatViewProps> = ({
               </View>
             )}
             onContentSizeChange={() => {
-              if (messages && messages.length > 0) {
-                listRef.current?.scrollToEnd({ animated: false });
+              if (messages && messages.length > 0 && !selectedMessage && !isMenuOpenRef.current) {
+                setTimeout(() => {
+                  try {
+                    listRef.current?.scrollToEnd({ animated: false });
+                  } catch (error) {
+                    // Ignore scroll errors
+                  }
+                }, 100);
               }
             }}
           />
