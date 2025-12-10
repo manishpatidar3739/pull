@@ -20,7 +20,7 @@ export const colors = {
   // Gradient Colors (Matching Screenshot)
   gradientStart: '#0B8DE9', // Blue gradient start
   gradientMiddle: '#2BA4BA', // Green middle
-  gradientEnd: '#84CC16', // Lime gradient end
+  gradientEnd: '#A2FF00', // Lime gradient end
   greenAccent: '#84CC16', // Green accent color for links
   
   primaryRedColor: '#9B2220',
