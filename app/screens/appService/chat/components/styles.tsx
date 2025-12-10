@@ -258,6 +258,7 @@ export const styles = StyleSheet.create({
   headerActionIcon: {
     width: scale(24),
     height: scale(24),
+    tintColor: "#97A3B6"
   },
   messageMenuOverlay: {
     position: 'absolute',
