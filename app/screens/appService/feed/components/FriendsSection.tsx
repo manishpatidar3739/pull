@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useState, useCallback, useEffect, memo } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { REQUEST_ICON } from '../../../../theme/constantImages';
 import { colors } from '../../../../theme/colors';
 import { styles } from './styles';
-import PollCard, { PollCardItem } from './PollCard';
+import { PollCardItem } from './PollCard';
 import { Comment } from './CommentsModal';
+import ReelsFeed from './ReelsFeed';
 
 interface FriendsSectionProps {
-  pulls: PollCardItem[];
+  friendPulls?: PollCardItem[];
+  initialIndex?: number;
+  onIndexChange?: (index: number) => void;
   onOptionSelect?: (pullId: string, optionId: string) => void;
   onToggleFavorite?: (pullId: string) => void;
   onShare?: (item: PollCardItem) => void;
@@ -32,7 +35,9 @@ interface FriendsSectionProps {
 }
 
 const FriendsSection: React.FC<FriendsSectionProps> = ({
-  pulls,
+  friendPulls: initialFriendPulls = [],
+  initialIndex = 0,
+  onIndexChange,
   onOptionSelect,
   onToggleFavorite,
   onShare,
@@ -54,7 +59,43 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onReply,
   onLike,
 }) => {
-  if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
+  // Manage friendPulls state separately
+  const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
+
+  // Update local state when prop changes
+  useEffect(() => {
+    if (initialFriendPulls && Array.isArray(initialFriendPulls)) {
+      setFriendPulls(initialFriendPulls);
+    }
+  }, [initialFriendPulls]);
+
+  // Handle option selection - update local state
+  const handleOptionSelect = useCallback(
+    (pullId: string, optionId: string) => {
+      setFriendPulls((prev) =>
+        prev.map((pull) =>
+          pull.id === pullId ? { ...pull, selectedOptionId: optionId } : pull
+        )
+      );
+      onOptionSelect?.(pullId, optionId);
+    },
+    [onOptionSelect]
+  );
+
+  // Handle toggle favorite - update local state
+  const handleToggleFavorite = useCallback(
+    (pullId: string) => {
+      setFriendPulls((prev) =>
+        prev.map((pull) =>
+          pull.id === pullId ? { ...pull, isFavorite: !pull.isFavorite } : pull
+        )
+      );
+      onToggleFavorite?.(pullId);
+    },
+    [onToggleFavorite]
+  );
+
+  if (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0) {
     return (
       <View style={styles.friendsEmptyState}>
         {/* Friends Icon */}
@@ -95,14 +136,15 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
     );
   }
 
+  // Use ReelsFeed for same animation as ForYou section
   return (
-    <>
-      {(pulls || []).map((item) => (
-        <View key={item.id} style={styles.friendPullCardWrapper}>
-          <PollCard
-            item={item}
-            onOptionSelect={onOptionSelect}
-            onToggleFavorite={onToggleFavorite}
+    <ReelsFeed
+      pulls={friendPulls}
+      showPullOfTheDay={false}
+      initialIndex={initialIndex}
+      onIndexChange={onIndexChange}
+      onOptionSelect={handleOptionSelect}
+      onToggleFavorite={handleToggleFavorite}
             onShare={onShare}
             onMenu={onMenu}
             onPress={onPress}
@@ -121,11 +163,8 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
               onReply={onReply}
               onLike={onLike}
           />
-        </View>
-      ))}
-    </>
   );
 };
 
-export default FriendsSection;
+export default memo(FriendsSection);
 

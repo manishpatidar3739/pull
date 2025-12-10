@@ -26,6 +26,10 @@ interface FeedViewProps {
   onFindFriendsPress?: () => void;
   friendPulls?: PollCardItem[];
   forYouPulls?: PollCardItem[];
+  forYouIndex?: number;
+  friendsIndex?: number;
+  onForYouIndexChange?: (index: number) => void;
+  onFriendsIndexChange?: (index: number) => void;
   onFriendPullPress?: (item: PollCardItem) => void;
   onFriendPullShare?: (item: PollCardItem) => void;
   onFriendPullMenu?: (item: PollCardItem) => void;
@@ -63,6 +67,10 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFindFriendsPress,
   friendPulls = [],
   forYouPulls = [],
+  forYouIndex = 0,
+  friendsIndex = 0,
+  onForYouIndexChange,
+  onFriendsIndexChange,
   onFriendPullPress,
   onFriendPullShare,
   onFriendPullMenu,
@@ -159,48 +167,12 @@ const FeedView: React.FC<FeedViewProps> = ({
       <View style={styles.headerBorder} />
 
       {/* Content Area */}
-      <ScrollView 
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {activeTab === 'Message' ? (
-          <MessageSection
-            pinnedMessages={pinnedMessages}
-            conversations={conversations}
-            searchQuery={messageSearchQuery}
-            onSearchChange={onMessageSearchChange || (() => {})}
-            onPlusPress={onMessagePlusPress}
-            onConversationPress={onConversationPress}
-            onPinnedPress={onPinnedPress}
-          />
-        ) : activeTab === 'Friends' ? (
-          <FriendsSection
-            pulls={friendPulls || []}
-            onOptionSelect={onFriendPullOptionSelect}
-            onToggleFavorite={onFriendPullToggleFavorite}
-            onShare={onFriendPullShare}
-            onMenu={onFriendPullMenu}
-            onPress={onFriendPullPress}
-            onFindFriendsPress={onFindFriendsPress}
-            onForwardToGroup={onFriendPullForwardToGroup}
-            onNotInterested={onFriendPullNotInterested}
-            onBlockUser={onFriendPullBlockUser}
-            onReport={onFriendPullReport}
-            onAvatarPress={onFriendPullAvatarPress}
-            onCopyLink={onFriendPullCopyLink}
-            onShareTo={onFriendPullShareTo}
-            onWhatsApp={onFriendPullWhatsApp}
-            onInstagram={onFriendPullInstagram}
-            onCopy={onFriendPullCopy}
-            comments={comments}
-            onSendComment={onFriendPullSendComment}
-            onReply={onFriendPullReply}
-            onLike={onFriendPullLike}
-          />
-        ) : activeTab === 'ForYou' ? (
-          <ForYouSection
-            pulls={forYouPulls || []}
+      {activeTab === 'ForYou' ? (
+        // ForYou tab uses ReelsFeed which handles its own scrolling
+        <ForYouSection
+          pulls={forYouPulls || []}
+          initialIndex={forYouIndex}
+          onIndexChange={onForYouIndexChange}
             onOptionSelect={onFriendPullOptionSelect}
             onToggleFavorite={onFriendPullToggleFavorite}
             onShare={onFriendPullShare}
@@ -220,9 +192,53 @@ const FeedView: React.FC<FeedViewProps> = ({
             onSendComment={onFriendPullSendComment}
             onReply={onFriendPullReply}
             onLike={onFriendPullLike}
+          />
+      ) : activeTab === 'Friends' ? (
+        // Friends tab also uses ReelsFeed for same animation
+        <FriendsSection
+          friendPulls={friendPulls || []}
+          initialIndex={friendsIndex}
+          onIndexChange={onFriendsIndexChange}
+            onOptionSelect={onFriendPullOptionSelect}
+            onToggleFavorite={onFriendPullToggleFavorite}
+            onShare={onFriendPullShare}
+            onMenu={onFriendPullMenu}
+            onPress={onFriendPullPress}
+          onFindFriendsPress={onFindFriendsPress}
+            onForwardToGroup={onFriendPullForwardToGroup}
+            onNotInterested={onFriendPullNotInterested}
+            onBlockUser={onFriendPullBlockUser}
+            onReport={onFriendPullReport}
+            onAvatarPress={onFriendPullAvatarPress}
+            onCopyLink={onFriendPullCopyLink}
+            onShareTo={onFriendPullShareTo}
+            onWhatsApp={onFriendPullWhatsApp}
+            onInstagram={onFriendPullInstagram}
+            onCopy={onFriendPullCopy}
+            comments={comments}
+            onSendComment={onFriendPullSendComment}
+            onReply={onFriendPullReply}
+            onLike={onFriendPullLike}
+        />
+      ) : (
+        <ScrollView 
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {activeTab === 'Message' ? (
+            <MessageSection
+              pinnedMessages={pinnedMessages}
+              conversations={conversations}
+              searchQuery={messageSearchQuery}
+              onSearchChange={onMessageSearchChange || (() => {})}
+              onPlusPress={onMessagePlusPress}
+              onConversationPress={onConversationPress}
+              onPinnedPress={onPinnedPress}
           />
         ) : null}
       </ScrollView>
+      )}
     </View>
   );
 };

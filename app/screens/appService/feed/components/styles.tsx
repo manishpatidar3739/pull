@@ -2,6 +2,8 @@ import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { colors } from '../../../../theme/colors';
+import { Dimensions } from 'react-native/types_generated/index';
+import { DimensionsScale } from '../../../../theme/Dimensions';
 
 export const styles = StyleSheet.create({
   container: {
@@ -475,12 +477,10 @@ export const styles = StyleSheet.create({
   friendPullCardWrapper: {
     marginBottom: verticalScale(16),
     paddingHorizontal: scale(16),
-    height:'100%',
-    justifyContent:'center',
-    position: 'relative',
+    paddingTop: verticalScale(20),
   },
   frameImage: {
-   width: '100%',
+   width: DimensionsScale.width,
    height: verticalScale(30),
    bottom:verticalScale(8)
   },

@@ -1,13 +1,12 @@
-import React from 'react';
-import { View, Text, Image } from 'react-native';
-import { verticalScale } from '../../../../utils/scale';
-import { PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
-import { styles } from './styles';
-import PollCard, { PollCardItem } from './PollCard';
+import React, { memo } from 'react';
+import ReelsFeed from './ReelsFeed';
+import { PollCardItem } from './PollCard';
 import { Comment } from './CommentsModal';
 
 interface ForYouSectionProps {
   pulls: PollCardItem[];
+  initialIndex?: number;
+  onIndexChange?: (index: number) => void;
   onOptionSelect?: (pullId: string, optionId: string) => void;
   onToggleFavorite?: (pullId: string) => void;
   onShare?: (item: PollCardItem) => void;
@@ -31,6 +30,8 @@ interface ForYouSectionProps {
 
 const ForYouSection: React.FC<ForYouSectionProps> = ({
   pulls,
+  initialIndex = 0,
+  onIndexChange,
   onOptionSelect,
   onToggleFavorite,
   onShare,
@@ -51,31 +52,11 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onReply,
   onLike,
 }) => {
-  if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
-    return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyStateText}>Feed content will appear here</Text>
-      </View>
-    );
-  }
-
   return (
-    <>
-      <View style={{paddingHorizontal:verticalScale(16),paddingTop:verticalScale(30)}}>
-        {/* Pull of the Day Header */}
-        <View style={styles.pullOfTheDayHeader}>
-          <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
-          <Image source={FRAME_ICON} style={styles.frameImage} />
-          <Text style={styles.timeLeftText}>
-            TIME LEFT: <Text style={[styles.timeLeftText,{fontSize:verticalScale(17),fontWeight:'800'}]}>12:34</Text>
-          </Text>
-        </View>
-        
-        {/* For You Pulls */}
-        {(pulls || []).map((item) => (
-          <View key={item.id} style={{paddingTop:verticalScale(20)}}>
-            <PollCard
-              item={item}
+    <ReelsFeed
+      pulls={pulls}
+      initialIndex={initialIndex}
+      onIndexChange={onIndexChange}
               onOptionSelect={onOptionSelect}
               onToggleFavorite={onToggleFavorite}
               onShare={onShare}
@@ -96,12 +77,8 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
               onReply={onReply}
               onLike={onLike}
             />
-          </View>
-        ))}
-      </View>
-    </>
   );
 };
 
-export default ForYouSection;
+export default memo(ForYouSection);
 

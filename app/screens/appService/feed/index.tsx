@@ -23,6 +23,9 @@ const FeedScreen = () => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
+  // Track scroll position for each tab
+  const [forYouIndex, setForYouIndex] = useState(0);
+  const [friendsIndex, setFriendsIndex] = useState(0);
   
   // Message data - in real app, this would come from API
   const [pinnedMessages] = useState<Message[]>([
@@ -118,25 +121,168 @@ const FeedScreen = () => {
   // Friend pulls data - only show when user has friends and friends have posted pulls
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([
     {
-      id: '1',
-      friendName: 'Jhon Edwert',
-      question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
+      id: 'friend-1',
+      friendName: 'Sarah Williams',
+      question: 'Should social media platforms be held accountable for spreading misinformation?',
       options: [
-        { id: 'opt1', text: "Yes, it's a personal choice", percentage: 32 },
-        { id: 'opt2', text: "No, it's morally questionable", percentage: 68 },
+        { id: 'opt1', text: 'Yes, they need stricter regulations', percentage: 65 },
+        { id: 'opt2', text: 'No, users are responsible', percentage: 35 },
       ],
-      views: 1555,
-      comments: 432,
+      views: 2340,
+      comments: 189,
+      shares: 567,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-2',
+      friendName: 'Mike Johnson',
+      question: 'Is remote work better than working in an office?',
+      options: [
+        { id: 'opt1', text: 'Yes, remote work is superior', percentage: 58 },
+        { id: 'opt2', text: 'No, office work is better', percentage: 42 },
+      ],
+      views: 1890,
+      comments: 234,
+      shares: 321,
+      isFavorite: false,
+    },
+    {
+      id: 'friend-3',
+      friendName: 'Alex Chen',
+      question: 'Should AI development be paused for safety regulations?',
+      options: [
+        { id: 'opt1', text: 'Yes, we need more oversight', percentage: 45 },
+        { id: 'opt2', text: 'No, innovation should continue', percentage: 55 },
+      ],
+      views: 3200,
+      comments: 456,
+      shares: 789,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-4',
+      friendName: 'Emma Davis',
+      question: 'Is a four-day work week the future of employment?',
+      options: [
+        { id: 'opt1', text: 'Yes, it improves productivity', percentage: 72 },
+        { id: 'opt2', text: 'No, five days is standard', percentage: 28 },
+      ],
+      views: 1456,
+      comments: 278,
       shares: 432,
+      isFavorite: false,
+    },
+    {
+      id: 'friend-5',
+      friendName: 'David Brown',
+      question: 'Should college education be free for everyone?',
+      options: [
+        { id: 'opt1', text: 'Yes, education is a right', percentage: 61 },
+        { id: 'opt2', text: 'No, it should remain paid', percentage: 39 },
+      ],
+      views: 2789,
+      comments: 567,
+      shares: 890,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-6',
+      friendName: 'Lisa Anderson',
+      question: 'Is cryptocurrency a good long-term investment?',
+      options: [
+        { id: 'opt1', text: 'Yes, it has potential', percentage: 38 },
+        { id: 'opt2', text: 'No, too volatile', percentage: 62 },
+      ],
+      views: 4123,
+      comments: 890,
+      shares: 1234,
+      isFavorite: false,
+    },
+    {
+      id: 'friend-7',
+      friendName: 'Chris Wilson',
+      question: 'Should streaming services have ads in premium plans?',
+      options: [
+        { id: 'opt1', text: 'No, premium should be ad-free', percentage: 85 },
+        { id: 'opt2', text: 'Yes, if it keeps prices low', percentage: 15 },
+      ],
+      views: 1678,
+      comments: 345,
+      shares: 567,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-8',
+      friendName: 'Maria Garcia',
+      question: 'Is universal basic income necessary in the age of automation?',
+      options: [
+        { id: 'opt1', text: 'Yes, it addresses job displacement', percentage: 54 },
+        { id: 'opt2', text: 'No, it discourages work', percentage: 46 },
+      ],
+      views: 2987,
+      comments: 678,
+      shares: 901,
+      isFavorite: false,
+    },
+    {
+      id: 'friend-9',
+      friendName: 'James Taylor',
+      question: 'Should professional athletes be allowed to use performance-enhancing drugs?',
+      options: [
+        { id: 'opt1', text: 'No, it creates unfair advantage', percentage: 78 },
+        { id: 'opt2', text: 'Yes, if monitored properly', percentage: 22 },
+      ],
+      views: 3456,
+      comments: 789,
+      shares: 1123,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-10',
+      friendName: 'Rachel Green',
+      question: 'Is space exploration worth the cost when we have problems on Earth?',
+      options: [
+        { id: 'opt1', text: 'Yes, it drives innovation', percentage: 48 },
+        { id: 'opt2', text: 'No, focus on Earth first', percentage: 52 },
+      ],
+      views: 2234,
+      comments: 456,
+      shares: 678,
+      isFavorite: false,
+    },
+    {
+      id: 'friend-11',
+      friendName: 'Tom Martinez',
+      question: 'Should voting be mandatory in democratic countries?',
+      options: [
+        { id: 'opt1', text: 'Yes, it strengthens democracy', percentage: 43 },
+        { id: 'opt2', text: 'No, voting is a choice', percentage: 57 },
+      ],
+      views: 1890,
+      comments: 321,
+      shares: 543,
+      isFavorite: true,
+    },
+    {
+      id: 'friend-12',
+      friendName: 'Jennifer Lee',
+      question: 'Should pets be allowed in all workplaces?',
+      options: [
+        { id: 'opt1', text: 'Yes, it boosts morale', percentage: 56 },
+        { id: 'opt2', text: 'No, it can be distracting', percentage: 44 },
+      ],
+      views: 1567,
+      comments: 234,
+      shares: 456,
       isFavorite: false,
     },
   ]);
 
-  // For You pulls data - Pull of the Day
+  // For You pulls data - Pull of the Day (trending/general topics)
   const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([
     {
       id: 'foryou-1',
-      friendName: 'Jhon Edwert',
+      friendName: 'Climate Activist',
       question: 'Is it ethical to have children, knowing they will inherit world with climate change?',
       options: [
         { id: 'opt1', text: "Yes, it's a personal choice", percentage: 32 },
@@ -146,6 +292,149 @@ const FeedScreen = () => {
       comments: 3,
       shares: 432,
       isFavorite: false,
+    },
+    {
+      id: 'foryou-2',
+      friendName: 'Tech Enthusiast',
+      question: 'Should we prioritize renewable energy over fossil fuels immediately?',
+      options: [
+        { id: 'opt1', text: 'Yes, climate action is urgent', percentage: 76 },
+        { id: 'opt2', text: 'No, gradual transition is better', percentage: 24 },
+      ],
+      views: 4567,
+      comments: 234,
+      shares: 890,
+      isFavorite: true,
+    },
+    {
+      id: 'foryou-3',
+      friendName: 'Food Critic',
+      question: 'Is plant-based meat a viable alternative to traditional meat?',
+      options: [
+        { id: 'opt1', text: 'Yes, it tastes great', percentage: 41 },
+        { id: 'opt2', text: 'No, nothing beats real meat', percentage: 59 },
+      ],
+      views: 2345,
+      comments: 567,
+      shares: 678,
+      isFavorite: false,
+    },
+    {
+      id: 'foryou-4',
+      friendName: 'Fitness Guru',
+      question: 'Should gym memberships be tax-deductible?',
+      options: [
+        { id: 'opt1', text: 'Yes, health is an investment', percentage: 68 },
+        { id: 'opt2', text: 'No, it should be personal expense', percentage: 32 },
+      ],
+      views: 1789,
+      comments: 345,
+      shares: 456,
+      isFavorite: true,
+    },
+    {
+      id: 'foryou-5',
+      friendName: 'Travel Blogger',
+      question: 'Is sustainable tourism possible with mass travel?',
+      options: [
+        { id: 'opt1', text: 'Yes, with proper regulations', percentage: 52 },
+        { id: 'opt2', text: 'No, they are incompatible', percentage: 48 },
+      ],
+      views: 3124,
+      comments: 789,
+      shares: 1123,
+      isFavorite: false,
+    },
+    {
+      id: 'foryou-6',
+      friendName: 'Book Lover',
+      question: 'Are physical books better than e-books?',
+      options: [
+        { id: 'opt1', text: 'Yes, nothing beats paper', percentage: 44 },
+        { id: 'opt2', text: 'No, e-books are convenient', percentage: 56 },
+      ],
+      views: 1456,
+      comments: 234,
+      shares: 345,
+      isFavorite: true,
+    },
+    {
+      id: 'foryou-7',
+      friendName: 'Movie Buff',
+      question: 'Should streaming services release movies in theaters first?',
+      options: [
+        { id: 'opt1', text: 'Yes, theaters need support', percentage: 37 },
+        { id: 'opt2', text: 'No, streaming is the future', percentage: 63 },
+      ],
+      views: 2789,
+      comments: 456,
+      shares: 678,
+      isFavorite: false,
+    },
+    {
+      id: 'foryou-8',
+      friendName: 'Music Producer',
+      question: 'Is AI-generated music a threat to human artists?',
+      options: [
+        { id: 'opt1', text: 'Yes, it devalues creativity', percentage: 49 },
+        { id: 'opt2', text: 'No, it is just a tool', percentage: 51 },
+      ],
+      views: 3678,
+      comments: 890,
+      shares: 1234,
+      isFavorite: true,
+    },
+    {
+      id: 'foryou-9',
+      friendName: 'Gaming Enthusiast',
+      question: 'Should video games be considered an art form?',
+      options: [
+        { id: 'opt1', text: 'Yes, they are creative works', percentage: 71 },
+        { id: 'opt2', text: 'No, they are just entertainment', percentage: 29 },
+      ],
+      views: 2234,
+      comments: 567,
+      shares: 789,
+      isFavorite: false,
+    },
+    {
+      id: 'foryou-10',
+      friendName: 'Science Writer',
+      question: 'Should gene editing be allowed for human enhancement?',
+      options: [
+        { id: 'opt1', text: 'Yes, with strict regulations', percentage: 35 },
+        { id: 'opt2', text: 'No, it is too risky', percentage: 65 },
+      ],
+      views: 4123,
+      comments: 901,
+      shares: 1456,
+      isFavorite: true,
+    },
+    {
+      id: 'foryou-11',
+      friendName: 'Fashion Designer',
+      question: 'Is fast fashion destroying the environment?',
+      options: [
+        { id: 'opt1', text: 'Yes, it is unsustainable', percentage: 82 },
+        { id: 'opt2', text: 'No, it makes fashion accessible', percentage: 18 },
+      ],
+      views: 1890,
+      comments: 321,
+      shares: 543,
+      isFavorite: false,
+    },
+    {
+      id: 'foryou-12',
+      friendName: 'Entrepreneur',
+      question: 'Should startups prioritize profit or social impact?',
+      options: [
+        { id: 'opt1', text: 'Social impact first', percentage: 46 },
+        { id: 'opt2', text: 'Profit enables impact', percentage: 54 },
+      ],
+      views: 3456,
+      comments: 678,
+      shares: 901,
+      isFavorite: true,
     },
   ]);
 
@@ -467,6 +756,10 @@ const FeedScreen = () => {
             onFindFriendsPress={handleFindFriendsPress}
             friendPulls={friendPulls}
             forYouPulls={forYouPulls}
+            forYouIndex={forYouIndex}
+            friendsIndex={friendsIndex}
+            onForYouIndexChange={setForYouIndex}
+            onFriendsIndexChange={setFriendsIndex}
             onFriendPullPress={handleFriendPullPress}
             onFriendPullShare={handleFriendPullShare}
             onFriendPullMenu={handleFriendPullMenu}
