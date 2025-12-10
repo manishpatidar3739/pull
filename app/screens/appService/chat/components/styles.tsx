@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   messagesList: {
-    paddingHorizontal: scale(16),
+    // paddingHorizontal: scale(16),
     paddingTop: verticalScale(16),
     paddingBottom: verticalScale(20),
   },
@@ -136,6 +136,12 @@ export const styles = StyleSheet.create({
   },
   messageItem: {
     marginBottom: verticalScale(16),
+    paddingHorizontal: verticalScale(16),
+    paddingVertical: verticalScale(4),
+  },
+  messageItemSelected: {
+    backgroundColor: "#364154", // Light blue highlight
+    width:'100%'
   },
   messageLeft: {
     alignItems: 'flex-start',
@@ -155,6 +161,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     fontWeight: '500',
+    right:verticalScale(5)
   },
   senderNameLeft: {
     color: '#84CC16', // Green for EMILY
@@ -178,6 +185,9 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderLeftWidth: 3,
     borderLeftColor: '#0B8DE9',
+  },
+  messageBubbleSelected: {
+    backgroundColor: "#364154", // Additional highlight for bubble
   },
   messageText: {
     color: '#ffffff',

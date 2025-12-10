@@ -191,10 +191,15 @@ const ChatView: React.FC<ChatViewProps> = ({
   // Render message item - stable callback to prevent crashes
   const renderMessage: ListRenderItem<ChatMessage> = useCallback(({ item }) => {
     const isMe = item.sender === 'me';
+    const isSelected = selectedMessage?.id === item.id;
     
     return (
       <TouchableOpacity
-        style={[styles.messageItem, styles.messageLeft]}
+        style={[
+          styles.messageItem, 
+          styles.messageLeft,
+          isSelected && styles.messageItemSelected
+        ]}
         onLongPress={() => {
           if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
             handleMessageLongPressRef.current(item);
@@ -214,13 +219,14 @@ const ChatView: React.FC<ChatViewProps> = ({
         </View>
         <View style={[
           styles.messageBubble,
-          isMe ? styles.messageBubbleRight : styles.messageBubbleLeft
+          isMe ? styles.messageBubbleRight : styles.messageBubbleLeft,
+          isSelected && styles.messageBubbleSelected
         ]}>
           <Text style={styles.messageText}>{item.message}</Text>
         </View>
       </TouchableOpacity>
     );
-  }, []);
+  }, [selectedMessage]);
 
   return (
     <View style={styles.container}>
