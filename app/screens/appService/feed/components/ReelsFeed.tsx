@@ -335,7 +335,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
             }}
           >
             {/* Pull of the Day Header - Only show on first item if enabled */}
-            {/* {isFirstItem && showPullOfTheDay && (
+            {isFirstItem && showPullOfTheDay && (
               <Animated.View
                 style={[
                   styles.pullOfTheDayHeader,
@@ -380,7 +380,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
                   </Text>
                 </View>
               </Animated.View>
-            )} */}
+            )}
 
             {/* Poll Card */}
             <View

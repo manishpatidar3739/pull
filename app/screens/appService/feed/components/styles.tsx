@@ -2,7 +2,6 @@ import { StyleSheet, Platform, StatusBar } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { colors } from '../../../../theme/colors';
-import { Dimensions } from 'react-native/types_generated/index';
 import { DimensionsScale } from '../../../../theme/Dimensions';
 
 export const styles = StyleSheet.create({
