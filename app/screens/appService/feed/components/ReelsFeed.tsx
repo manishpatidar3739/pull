@@ -335,7 +335,17 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
             }}
           >
             {/* Pull of the Day Header - Only show on first item if enabled */}
-            {isFirstItem && showPullOfTheDay && (
+          
+            {/* Poll Card */}
+            <View
+              style={{
+                paddingHorizontal: scale(16),
+                paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
+                flex: 1,
+                justifyContent: 'center',
+              }}
+            >
+                {isFirstItem && showPullOfTheDay && (
               <Animated.View
                 style={[
                   styles.pullOfTheDayHeader,
@@ -382,15 +392,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
               </Animated.View>
             )}
 
-            {/* Poll Card */}
-            <View
-              style={{
-                paddingHorizontal: scale(16),
-                paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
-                flex: 1,
-                justifyContent: 'center',
-              }}
-            >
               <PollCard
                 item={item}
                 onOptionSelect={handleOptionSelect}

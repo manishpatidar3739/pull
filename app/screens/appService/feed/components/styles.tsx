@@ -637,7 +637,6 @@ export const styles = StyleSheet.create({
   // Pull of the Day Header Styles
   pullOfTheDayHeader: {
     paddingHorizontal: scale(16),
-    paddingTop: verticalScale(20),
     paddingBottom: verticalScale(16),
     alignItems: 'center',
   },
