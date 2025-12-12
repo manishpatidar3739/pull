@@ -19,9 +19,19 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const timerRef = React.useRef<any>(null);
   const inputRefs = React.useRef<Array<any>>([]);
-  
+
   // Get email from route params
   const email = route?.params?.email || 'user@example.com';
+  const successMessage = route?.params?.message;
+
+  React.useEffect(() => {
+    if (successMessage) {
+      // Small delay to ensure transition completes
+      setTimeout(() => {
+        showCustomAlertMessage('Success', successMessage, 'success');
+      }, 500);
+    }
+  }, [successMessage]);
 
   // OTP input handlers
   const handleOtpChange = (value: string, index: number) => {
@@ -48,86 +58,44 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
 
   const handleVerifyOTP = async () => {
     const otpCode = otp.join('');
-    
+    setLoading(true);
     try {
-      setLoading(true);
-
-      // Validate OTP
       if (!otpCode || otpCode.length !== 6) {
         showCustomAlertMessage('Validation Error', 'Please enter a valid 6-digit code', 'warning');
+        setLoading(false);
         return;
       }
 
-      // BYPASS: Skip API call for now and navigate directly to Basic Information
-      showCustomAlertMessage('Success', 'Email verified successfully!', 'success');
-      setTimeout(() => {
-        navigation.navigate('BasicInformation', { email: email.trim().toLowerCase() });
-      }, 1000);
-
-      /* COMMENTED OUT - API CALL CODE
-      // Prepare API payload
       const payload = {
-        email: email.trim().toLowerCase(),
-        otp: otpCode,
-        verification_code: otpCode,
+        email: email,
+        otp: otpCode
       };
 
-      console.log('OTP Verification Payload:', payload);
-
-      // Make API call
-      const response = await apiCall('POST', API_ENDPOINTS.USER_VERIFY, payload, {
+      const header = {
         'Content-Type': 'application/json',
-      });
-
-      console.log('OTP Verification Response:', response);
-
-      // Check if response is successful
-      if (response.status === 200 || response.status === 201) {
-        const { data } = response;
-        
-        // Extract token and user data from response
-        const token = data?.token || data?.data?.token || data?.access_token;
-        const userData = data?.user || data?.data?.user || data?.data;
-
-        if (token) {
-          // Store token in AsyncStorage
-          await AsyncStorage.setItem('userToken', token);
-          
-          // Store user data if available
-          if (userData) {
-            await AsyncStorage.setItem('userData', JSON.stringify(userData));
-          }
-
-          // Update auth context
-          await signIn(token);
-
-          // Show success message
-          showCustomAlertMessage('Success', 'Email verified successfully!', 'success');
-
-          // Navigation will be handled by auth context
-          console.log('Email verified successfully');
-        } else {
-          // If no token, show success and navigate to signin
-          showCustomAlertMessage('Success', 'Email verified! Please sign in.', 'success');
-          navigation.navigate('SignIn');
-        }
-      } else {
-        showCustomAlertMessage('Error', 'Invalid verification code', 'danger');
       }
-      */
+
+      const res = await apiCall('POST', API_ENDPOINTS.USER_VERIFY, payload, header);
+
+      if (res?.status === 200 || res?.status === 201) {
+        setLoading(false);
+        showCustomAlertMessage('Success', 'Email verified successfully!', 'success');
+        // Navigate to BasicInformation
+        navigation.navigate('BasicInformation', {
+          email: email,
+          password: route?.params?.password,
+          otp: otpCode // Passing it just in case, though verified
+        });
+      } else {
+        setLoading(false);
+        const errorMessage = res?.data?.error || res?.data?.message || 'Verification failed';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
+      }
+
     } catch (error: any) {
-      console.error('OTP Verification Error:', error);
-      
-      // Handle specific error messages
-      const errorMessage = 
-        error?.message || 
-        error?.data?.message || 
-        error?.data?.error || 
-        'Invalid verification code. Please try again.';
-      
-      showCustomAlertMessage('Verification Failed', errorMessage, 'danger');
-    } finally {
       setLoading(false);
+      const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Verification failed';
+      showCustomAlertMessage('Error', errorMessage, 'danger');
     }
   };
 
@@ -163,7 +131,7 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
 
       console.log('Resend OTP Payload:', payload);
 
-      // Make API call to resend OTP (using signup endpoint again)
+      // Make API call to resend OTP
       const response = await apiCall('POST', API_ENDPOINTS.USER_SIGNUP, payload, {
         'Content-Type': 'application/json',
       });
@@ -173,16 +141,17 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
       if (response.status === 200 || response.status === 201) {
         showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
       } else {
-        showCustomAlertMessage('Error', 'Failed to resend code', 'danger');
+        const errorMessage = response?.data?.error || response?.data?.message || 'Failed to resend code';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
       }
     } catch (error: any) {
       console.error('Resend OTP Error:', error);
-      
-      const errorMessage = 
-        error?.message || 
-        error?.data?.message || 
+
+      const errorMessage =
+        error?.message ||
+        error?.data?.message ||
         'Failed to resend code. Please try again.';
-      
+
       showCustomAlertMessage('Error', errorMessage, 'danger');
     } finally {
       setResendLoading(false);

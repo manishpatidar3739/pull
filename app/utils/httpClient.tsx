@@ -38,7 +38,32 @@ export async function apiCall(method: string, url: string, data: any = null, hea
         return Promise.reject({
           status: response.status,
           data: response.data,
-          message: response?.data?.data?.detail || response.statusText || 'Something went wrong'
+          message: (() => {
+            const data = response?.data;
+            if (!data) return response.statusText || 'Something went wrong';
+
+            // Check for direct error/message fields
+            if (data.error) return data.error;
+            if (data.message) return data.message;
+            if (data?.data?.detail) return data.data.detail;
+
+            // Check for field-specific validation errors (e.g., { email: ['Error messsage'] })
+            if (typeof data === 'object') {
+              const keys = Object.keys(data);
+              if (keys.length > 0) {
+                const firstKey = keys[0];
+                const firstValue = data[firstKey];
+                if (Array.isArray(firstValue) && firstValue.length > 0) {
+                  return `${firstValue[0]}`; // Return the first error message
+                }
+                if (typeof firstValue === 'string') {
+                  return firstValue;
+                }
+              }
+            }
+
+            return response.statusText || 'Something went wrong';
+          })()
         });
       } else {
         // Network error (no response)

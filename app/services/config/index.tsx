@@ -2,7 +2,7 @@
 // export const BASEURL = 'http://localhost:8000';
 
 // production
-export const BASEURL = 'https://api.pull.com'; // Replace with your actual API URL
+export const BASEURL = 'https://api.pullapp.net/';
 
 // terms of services url
 export const TERMS_OF_SERVICES = '';

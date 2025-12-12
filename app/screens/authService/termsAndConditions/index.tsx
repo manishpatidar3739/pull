@@ -17,14 +17,14 @@ const TermsAndConditionsScreen = ({ navigation, route }: any) => {
 
     try {
       setLoading(true);
-      
+
       // Here you can save user data and proceed to next screen
       console.log('User accepted terms:', userData);
-      
+
       // TODO: Navigate to next screen or complete onboarding
       // For now, just log
       setLoading(false);
-      
+
     } catch (error) {
       console.error('Error:', error);
       setLoading(false);
@@ -45,7 +45,7 @@ const TermsAndConditionsScreen = ({ navigation, route }: any) => {
         style={styles.gradient}
       >
         <SafeAreaView style={styles.safeArea}>
-          <ScrollView 
+          <ScrollView
             style={styles.scrollView}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}

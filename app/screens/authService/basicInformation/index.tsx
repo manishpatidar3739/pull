@@ -5,6 +5,10 @@ import BasicInformationForm from './components/BasicInformationForm';
 import TermsAndConditionsForm from './components/TermsAndConditionsForm';
 import LocationPermissionModal from '../../../components/LocationPermissionModal';
 import { check, request, PERMISSIONS, RESULTS, openSettings } from 'react-native-permissions';
+import { apiCall } from '../../../utils/httpClient';
+import API_ENDPOINTS from '../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import moment from 'moment';
 
 const BasicInformationScreen = ({ navigation, route }: any) => {
   const [step, setStep] = useState(1); // 1 = Basic Info, 2 = Terms & Conditions
@@ -17,6 +21,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
 
   // Get email from route params if passed
   const email = route?.params?.email || '';
+  console.log("--route?.params--", route?.params)
 
   // Initial values for Formik
   const initialValues = {
@@ -60,19 +65,19 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
             'Permission Denied',
             'Location permission was denied. You can enable it later in settings.',
             [
-              { text: 'OK', onPress: () => proceedToNextStep() },
+              { text: 'OK', onPress: () => proceedToFinalScreen() },
             ]
           );
           break;
 
         case RESULTS.LIMITED:
           console.log('Location permission is limited');
-          proceedToNextStep();
+          proceedToFinalScreen();
           break;
 
         case RESULTS.GRANTED:
           console.log('Location permission granted');
-          proceedToNextStep();
+          proceedToFinalScreen();
           break;
 
         case RESULTS.BLOCKED:
@@ -80,12 +85,12 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
             'Location Permission Blocked',
             'Location access is blocked. Please enable it in Settings to continue.',
             [
-              { text: 'Cancel', style: 'cancel', onPress: () => proceedToNextStep() },
-              { 
-                text: 'Open Settings', 
+              { text: 'Cancel', style: 'cancel', onPress: () => proceedToFinalScreen() },
+              {
+                text: 'Open Settings',
                 onPress: () => {
                   openSettings();
-                  proceedToNextStep();
+                  proceedToFinalScreen();
                 }
               },
             ]
@@ -94,7 +99,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
 
         default:
           console.log('Unhandled permission status:', result);
-          proceedToNextStep();
+          proceedToFinalScreen();
           break;
       }
     } catch (error) {
@@ -106,20 +111,30 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
     }
   };
 
-  const proceedToNextStep = () => {
-    if (pendingFormData) {
-      setLoading(true);
-      console.log('Form Values:', pendingFormData);
-      console.log('Location permission handled! Proceeding to Terms & Conditions...');
+  const proceedToFinalScreen = () => {
+    console.log('Location permission handled! Proceeding to AlmostThere...');
+    navigation.navigate('AlmostThere');
+  };
 
-      // Store user data and move to Terms & Conditions step
-      setUserData({
-        ...pendingFormData,
-        email: email,
-      });
-      setStep(2);
-      setLoading(false);
-      setPendingFormData(null);
+  const checkLocationPermission = async () => {
+    try {
+      const permission =
+        Platform.OS === 'ios'
+          ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+          : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+
+      const result = await check(permission);
+
+      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
+        // Permission already granted
+        proceedToFinalScreen();
+      } else {
+        // Permission not granted, show custom modal
+        setShowLocationModal(true);
+      }
+    } catch (error) {
+      console.error('Error checking permission:', error);
+      setShowLocationModal(true);
     }
   };
 
@@ -137,36 +152,15 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
   };
 
   const handleBasicInfoSubmit = async (values: any) => {
-    // Check if permission was already granted
-    try {
-      const permission =
-        Platform.OS === 'ios'
-          ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-          : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-
-      const result = await check(permission);
-
-      if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
-        // Permission already granted, proceed directly
-        console.log('Location permission already granted');
-        setLoading(true);
-        setUserData({
-          ...values,
-          email: email,
-        });
-        setStep(2);
-        setLoading(false);
-      } else {
-        // Permission not granted, show custom modal
-        setPendingFormData(values);
-        setShowLocationModal(true);
-      }
-    } catch (error) {
-      console.error('Error checking permission:', error);
-      // On error, show modal to be safe
-      setPendingFormData(values);
-      setShowLocationModal(true);
-    }
+    // Collect data and move to Step 2 (Terms)
+    console.log('Basic Info submitted, moving to Terms');
+    setUserData({
+      ...values,
+      email: email,
+      password: route?.params?.password,
+      otp: route?.params?.otp,
+    });
+    setStep(2);
   };
 
   const handleTermsAccept = async () => {
@@ -174,14 +168,45 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
       setLoading(true);
       console.log('Terms accepted, final user data:', userData);
 
-      // TODO: Complete registration flow here
-      // Navigate to AlmostThere screen
-      navigation.navigate('AlmostThere');
-      
-      setLoading(false);
+      const { email, password, firstName, lastName, gender, birthday } = userData;
+
+      let data = {
+        "email": email,
+        "first_name": firstName,
+        "last_name": lastName,
+        "password": password,
+        "birthday": moment(birthday).format('YYYY-MM-DD'),
+        "gender": gender
+      };
+
+      const header = {
+        'Content-Type': 'application/json',
+      };
+
+      try {
+        const res = await apiCall('POST', API_ENDPOINTS.USER_REGISTER, data, header);
+        console.log("---res--", res);
+
+        if (res.status == 200 || res.status == 201) {
+          setLoading(false);
+          showCustomAlertMessage('Success', 'Account created successfully!', 'success');
+          // Now check for location permission
+          checkLocationPermission();
+        } else {
+          setLoading(false);
+          const errorMessage = res?.data?.error || res?.data?.message || 'Registration failed';
+          showCustomAlertMessage('Error', errorMessage, 'danger');
+        }
+      } catch (error: any) {
+        setLoading(false);
+        const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Registration failed';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
+      }
+
     } catch (error: any) {
       console.error('Error:', error);
       setLoading(false);
+      showCustomAlertMessage('Error', error.message || 'Something went wrong', 'danger');
     }
   };
 
@@ -208,7 +233,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
             style={styles.keyboardView}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
-            <ScrollView 
+            <ScrollView
               style={styles.scrollView}
               contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}

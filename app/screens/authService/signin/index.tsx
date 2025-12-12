@@ -14,75 +14,60 @@ const SignInScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(false);
 
   const handleSignIn = async (email: string, password: string) => {
-    await signIn("@token");
-   
+    setLoading(true);
     try {
-      setLoading(true);
-
-      // Validate inputs
-      if (!email || !password) {
-        showCustomAlertMessage('Validation Error', 'Please enter both email and password', 'warning');
-        return;
-      }
-
-      // Prepare API payload
-      const payload = {
-        email: email.trim().toLowerCase(),
-        password: password,
-      };
-
-      console.log('Signin Payload:', payload);
-
-      // Make API call
-      const response = await apiCall('POST', API_ENDPOINTS.USER_SIGNIN, payload, {
-        'Content-Type': 'application/json',
-      });
-
-      console.log('Signin Response:', response);
-
-      // Check if response is successful
-      if (response.status === 200 || response.status === 201) {
-        const { data } = response;
-        
-        // Extract token and user data from response
-        const token = data?.token || data?.data?.token || data?.access_token;
-        const userData = data?.user || data?.data?.user || data?.data;
-
-        if (token) {
-          // Store token in AsyncStorage
-          await AsyncStorage.setItem('userToken', token);
-          
-          // Store user data if available
-          if (userData) {
-            await AsyncStorage.setItem('userData', JSON.stringify(userData));
-          }
-
-          // Update auth context
-          await signIn(token);
-
-          // Show success message
-          showCustomAlertMessage('Success', 'Signed in successfully!', 'success');
-
-          // Navigation will be handled by auth context
-          console.log('User signed in successfully');
-        } else {
-          showCustomAlertMessage('Error', 'Invalid response from server', 'danger');
+      try {
+        let data = {
+          "email": email,
+          "password": password,
         }
-      } else {
-        showCustomAlertMessage('Error', 'Invalid credentials', 'danger');
+        const header = {
+          'Content-Type': 'application/json',
+        }
+        try {
+          const res = await apiCall('POST', API_ENDPOINTS.USER_SIGNIN, data, header);
+          console.log("---res--", res)
+          if (res.status == 200) {
+            setLoading(false);
+            console.log("---res.data--", JSON.stringify(res.data, null, 2));
+            const token = res?.data?.access_token || res?.data?.token || res?.data?.access || res?.data?.data?.token || res?.data?.data?.access_token || res?.data?.key;
+
+            const handleDeviceTokenAPI = async (token: any) => {
+              // TODO: Implement device token API
+              console.log('Device token API called with:', token);
+            };
+
+            // Mock helper for snippet compatibility
+            const setUserData = async (data: any) => {
+              console.log('Set user data:', data);
+            }
+
+            if (token) {
+              handleDeviceTokenAPI(token);
+              await AsyncStorage.setItem('userToken', JSON.stringify(token));
+              await AsyncStorage.setItem('userData', JSON.stringify(res));
+              await setUserData(res);
+              await signIn(token)
+              showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
+            } else {
+              // Fallback if token is missing
+              showCustomAlertMessage('Error', 'Login failed: No access token received', 'danger');
+            }
+          } else {
+            setLoading(false);
+            const errorMessage = res?.data?.message || 'Login failed';
+            showCustomAlertMessage('Error', errorMessage, 'danger');
+          };
+        } catch (error: any) {
+          setLoading(false);
+          // showCustomAlertMessage('Error', error?.message, 'danger');
+          const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Login failed';
+          showCustomAlertMessage('Error', errorMessage, 'danger');
+        }
+      } catch (error: any) {
+        setLoading(false);
       }
     } catch (error: any) {
-      console.error('Signin Error:', error);
-      
-      // Handle specific error messages
-      const errorMessage = 
-        error?.message || 
-        error?.data?.message || 
-        error?.data?.error || 
-        'Failed to sign in. Please try again.';
-      
-      showCustomAlertMessage('Sign In Failed', errorMessage, 'danger');
-    } finally {
       setLoading(false);
     }
   };

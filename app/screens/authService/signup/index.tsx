@@ -14,97 +14,54 @@ const SignUpScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(false);
 
   const handleSignUp = async (email: string, password: string, confirmPassword: string) => {
+    setLoading(true);
     try {
-      setLoading(true);
-
-      // Validate inputs
-      if (!email || !password || !confirmPassword) {
-        showCustomAlertMessage('Validation Error', 'Please fill all fields', 'warning');
-        return;
-      }
-
-      // Check if passwords match
-      if (password !== confirmPassword) {
-        showCustomAlertMessage('Validation Error', 'Passwords do not match', 'warning');
-        return;
-      }
-
-      // BYPASS: Skip API call for now and navigate directly to OTP verification
-      showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
-      navigation.navigate('OTPVerification', { email: email.trim().toLowerCase() });
-
-      /* COMMENTED OUT - API CALL CODE
-      // Prepare API payload
-      const payload = {
-        email: email.trim().toLowerCase(),
-        password: password,
-        confirm_password: confirmPassword,
-      };
-
-      console.log('SignUp Payload:', payload);
-
-      // Make API call
-      const response = await apiCall('POST', API_ENDPOINTS.USER_SIGNUP, payload, {
-        'Content-Type': 'application/json',
-      });
-
-      console.log('SignUp Response:', response);
-
-      // Check if response is successful
-      if (response.status === 200 || response.status === 201) {
-        const { data } = response;
-        
-        // Check if OTP verification is required
-        const requiresVerification = data?.requires_verification || data?.data?.requires_verification;
-        
-        if (requiresVerification || !data?.token) {
-          // Navigate to OTP verification screen
-          showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
-          navigation.navigate('OTPVerification', { email: email.trim().toLowerCase() });
-        } else {
-          // Extract token and user data from response
-          const token = data?.token || data?.data?.token || data?.access_token;
-          const userData = data?.user || data?.data?.user || data?.data;
-
-          if (token) {
-            // Store token in AsyncStorage
-            await AsyncStorage.setItem('userToken', token);
-            
-            // Store user data if available
-            if (userData) {
-              await AsyncStorage.setItem('userData', JSON.stringify(userData));
-            }
-
-            // Update auth context
-            await signIn(token);
-
-            // Show success message
-            showCustomAlertMessage('Success', 'Account created successfully!', 'success');
-
-            // Navigation will be handled by auth context
-            console.log('User signed up successfully');
-          } else {
-            // If no token, show success and navigate to OTP verification
-            showCustomAlertMessage('Success', 'Account created! Please verify your email.', 'success');
-            navigation.navigate('OTPVerification', { email: email.trim().toLowerCase() });
-          }
+      try {
+        // Validate inputs
+        if (!email || !password || !confirmPassword) {
+          showCustomAlertMessage('Validation Error', 'Please fill all fields', 'warning');
+          setLoading(false);
+          return;
         }
-      } else {
-        showCustomAlertMessage('Error', 'Failed to create account', 'danger');
+
+        if (password !== confirmPassword) {
+          showCustomAlertMessage('Validation Error', 'Passwords do not match', 'warning');
+          setLoading(false);
+          return;
+        }
+
+        let data = {
+          "email": email,
+        }
+        const header = {
+          'Content-Type': 'application/json',
+        }
+        try {
+          const res = await apiCall('POST', API_ENDPOINTS.USER_SIGNUP, data, header);
+          console.log("---res--", res)
+          if (res.status == 200) {
+            setLoading(false);
+            const successMessage = res?.data?.message || 'Verification code sent to your email!';
+            // showCustomAlertMessage('Success', successMessage, 'success'); // Removed as we want to show it on next screen
+            navigation.navigate('OTPVerification', {
+              email: email.trim().toLowerCase(),
+              password: password,
+              message: successMessage
+            });
+          } else {
+            setLoading(false);
+            const errorMessage = res?.data?.error || res?.data?.message || 'Signup failed';
+            showCustomAlertMessage('Error', errorMessage, 'danger');
+          };
+        } catch (error: any) {
+          setLoading(false);
+          const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Signup failed';
+          showCustomAlertMessage('Error', errorMessage, 'danger');
+        }
+      } catch (error: any) {
+        setLoading(false);
       }
-      */
     } catch (error: any) {
-      console.error('SignUp Error:', error);
-      
-      // Handle specific error messages
-      const errorMessage = 
-        error?.message || 
-        error?.data?.message || 
-        error?.data?.error || 
-        'Failed to create account. Please try again.';
-      
-      showCustomAlertMessage('Sign Up Failed', errorMessage, 'danger');
-    } finally {
       setLoading(false);
     }
   };
