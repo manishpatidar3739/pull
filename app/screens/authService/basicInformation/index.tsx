@@ -144,6 +144,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
     if (choice === 'deny') {
       // User declined permission, just proceed
       console.log('User declined location permission');
+      proceedToFinalScreen();
     } else {
       // Request native permission
       requestNativePermission(choice);
