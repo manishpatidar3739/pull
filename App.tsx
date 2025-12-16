@@ -16,12 +16,12 @@ const App = () => {
         backgroundColor="transparent"
         barStyle="dark-content"
       />
-      <AuthProvider>
-        <UserProvider>
+      <UserProvider>
+        <AuthProvider>
           <Navigation />
           <FlashMessage />
-        </UserProvider>
-      </AuthProvider>
+        </AuthProvider>
+      </UserProvider>
     </>
   );
 };

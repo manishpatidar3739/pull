@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -8,10 +8,12 @@ import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import API_ENDPOINTS from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 const SignInScreen = ({ navigation }: any) => {
   const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
+  const { setUserData }: any = useContext(UserContext);
 
   const handleSignIn = async (email: string, password: string) => {
     setLoading(true);
@@ -31,19 +33,7 @@ const SignInScreen = ({ navigation }: any) => {
             setLoading(false);
             console.log("---res.data--", JSON.stringify(res.data, null, 2));
             const token = res?.data?.access_token || res?.data?.token || res?.data?.access || res?.data?.data?.token || res?.data?.data?.access_token || res?.data?.key;
-
-            const handleDeviceTokenAPI = async (token: any) => {
-              // TODO: Implement device token API
-              console.log('Device token API called with:', token);
-            };
-
-            // Mock helper for snippet compatibility
-            const setUserData = async (data: any) => {
-              console.log('Set user data:', data);
-            }
-
             if (token) {
-              handleDeviceTokenAPI(token);
               await AsyncStorage.setItem('userToken', JSON.stringify(token));
               await AsyncStorage.setItem('userData', JSON.stringify(res));
               await setUserData(res);

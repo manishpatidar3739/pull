@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, ScrollView, Alert, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import BasicInformationForm from './components/BasicInformationForm';
@@ -9,15 +9,18 @@ import { apiCall } from '../../../utils/httpClient';
 import API_ENDPOINTS from '../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import moment from 'moment';
+import { UserContext } from '../../../utils/UserContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const BasicInformationScreen = ({ navigation, route }: any) => {
   const [step, setStep] = useState(1); // 1 = Basic Info, 2 = Terms & Conditions
   const [loading, setLoading] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showGenderPicker, setShowGenderPicker] = useState(false);
-  const [userData, setUserData] = useState<any>(null);
+  const [profileUserData, setProfileUserData] = useState<any>(null);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [pendingFormData, setPendingFormData] = useState<any>(null);
+  const { setUserData }: any = useContext(UserContext);
 
   // Get email from route params if passed
   const email = route?.params?.email || '';
@@ -154,7 +157,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
   const handleBasicInfoSubmit = async (values: any) => {
     // Collect data and move to Step 2 (Terms)
     console.log('Basic Info submitted, moving to Terms');
-    setUserData({
+    setProfileUserData({
       ...values,
       email: email,
       password: route?.params?.password,
@@ -166,9 +169,9 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
   const handleTermsAccept = async () => {
     try {
       setLoading(true);
-      console.log('Terms accepted, final user data:', userData);
+      console.log('Terms accepted, final user data:', profileUserData);
 
-      const { email, password, firstName, lastName, gender, birthday } = userData;
+      const { email, password, firstName, lastName, gender, birthday } = profileUserData;
 
       let data = {
         "email": email,
@@ -189,9 +192,17 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
 
         if (res.status == 200 || res.status == 201) {
           setLoading(false);
-          showCustomAlertMessage('Success', 'Account created successfully!', 'success');
-          // Now check for location permission
-          checkLocationPermission();
+          console.log("---res.data--", JSON.stringify(res.data, null, 2));
+          const token = res?.data?.access_token || res?.data?.token || res?.data?.access || res?.data?.data?.token || res?.data?.data?.access_token || res?.data?.key;
+          if (token) {
+            await AsyncStorage.setItem('userToken', JSON.stringify(token));
+            await AsyncStorage.setItem('userData', JSON.stringify(res));
+            await setUserData(res);
+            checkLocationPermission();
+          } else {
+            // Fallback if token is missing
+            showCustomAlertMessage('Error', 'Login failed: No access token received', 'danger');
+          }
         } else {
           setLoading(false);
           const errorMessage = res?.data?.error || res?.data?.message || 'Registration failed';

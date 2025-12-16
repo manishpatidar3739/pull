@@ -1,14 +1,19 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, StyleSheet, StatusBar, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChangePasswordView from './components/ChangePasswordView';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { UserContext } from '../../../utils/UserContext';
 
 const ChangePasswordScreen = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { userData }: any = useContext(UserContext);
 
   const handleBack = () => {
     navigation.goBack();
@@ -29,30 +34,44 @@ const ChangePasswordScreen = ({ navigation }: any) => {
   const handleChangePassword = async (values: any) => {
     // Dismiss keyboard
     Keyboard.dismiss();
-    
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      const payload = {
+        email: userData?.data?.user?.email,
+        old_password: values.oldPassword,
+        new_password: values.password,
+        confirm_password: values.confirmPassword,
+      };
 
-      showCustomAlertMessage(
-        'Success',
-        'Your password has been changed successfully',
-        'success'
-      );
-      
-      setTimeout(() => {
-        navigation.goBack(null)
-      }, 1500);
-    } catch (error) {
-      showCustomAlertMessage(
-        'Error',
-        'Failed to change password. Please try again.',
-        'danger'
-      );
+      const headers = {
+        'Authorization': `Bearer ${userData?.data?.access}`
+      };
+
+      console.log('App Change Password Payload:', payload);
+      console.log('App Change Password Headers:', headers);
+
+      const response = await apiCall('POST', apiEndPoints.CHANGE_PASSWORD, payload, headers);
+
+      if (response.status === 200 || response.status === 201) {
+        showCustomAlertMessage(
+          'Success',
+          'Your password has been changed successfully',
+          'success'
+        );
+
+        setTimeout(() => {
+          navigation.goBack();
+        }, 1500);
+      } else {
+        const errorMessage = response?.data?.message || 'Failed to change password.';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
+      }
+
+    } catch (error: any) {
+      console.error('Change Password Error:', error);
+      const errorMessage = error?.message || 'Failed to change password. Please try again.';
+      showCustomAlertMessage('Error', errorMessage, 'danger');
     } finally {
       setIsLoading(false);
     }
@@ -61,7 +80,7 @@ const ChangePasswordScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -101,4 +120,3 @@ const styles = StyleSheet.create({
 });
 
 export default ChangePasswordScreen;
-

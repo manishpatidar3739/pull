@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthData, authService } from './authService';
+import { UserContext } from '../utils/UserContext';
 
 type AuthContextData = {
   authData?: AuthData;
@@ -15,6 +16,7 @@ const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 const AuthProvider = ({ children }: any) => {
   const [authData, setAuthData] = useState<AuthData>();
   const [loading, setLoading] = useState(true);
+  const { setUserData }: any = useContext(UserContext);
 
   useEffect(() => {
     // Load authentication data from AsyncStorage on app start
@@ -27,6 +29,12 @@ const AuthProvider = ({ children }: any) => {
       if (authDataSerialized) {
         const _authData: AuthData = JSON.parse(authDataSerialized);
         setAuthData(_authData);
+      }
+
+      // Load global user data
+      const userDataSerialized = await AsyncStorage.getItem('userData');
+      if (userDataSerialized) {
+        setUserData(JSON.parse(userDataSerialized));
       }
     } catch (error) {
       console.log('Error loading auth data:', error);
@@ -44,6 +52,9 @@ const AuthProvider = ({ children }: any) => {
   const signOut = async () => {
     setAuthData(undefined);
     await AsyncStorage.removeItem('@AuthData');
+    setUserData(null);
+    await AsyncStorage.removeItem('userData');
+    await AsyncStorage.removeItem('userToken');
   };
 
   return (

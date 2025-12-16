@@ -83,7 +83,7 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
         style={styles.headerGradient}
       >
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
@@ -92,7 +92,7 @@ const ChangePasswordView: React.FC<ChangePasswordViewProps> = ({
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>
-      
+
       <View style={styles.headerBorder} />
 
       {/* Content with Formik */}
