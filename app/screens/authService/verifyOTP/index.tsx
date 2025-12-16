@@ -4,6 +4,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import VerifyOTPForm from './components/VerifyOTPForm';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { BACK_GREY_ICON } from '../../../theme/constantImages';
+import { apiCall } from '../../../utils/httpClient';
+import API_ENDPOINTS from '../../../utils/apiEndPoints';
 
 const VerifyOTPScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(false);
@@ -78,27 +80,43 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
         return;
       }
 
-      // TODO: Implement API call for OTP verification
-      console.log('Verifying OTP:', otpCode, 'for email:', email, 'type:', type);
+      // API call for OTP verification
+      if (type === 'reset_password') {
+        const payload = {
+          email: email,
+          otp: otpCode,
+        };
 
-      // Simulate API call
-      setTimeout(() => {
-        showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
+        const response = await apiCall('POST', API_ENDPOINTS.VERIFY_RESET_PASSWORD_OTP, payload);
 
-        if (type === 'reset_password') {
+        if (response.status === 200) {
+          showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
           // Navigate to change password screen
           navigation.navigate('ChangePassword', { email, otp: otpCode });
         } else {
-          // Navigate to basic information for signup
-          navigation.navigate('BasicInformation', { email });
+          const errorMessage = response?.data?.error || response?.data?.message || 'Invalid verification code.';
+          showCustomAlertMessage('Verification Failed', errorMessage, 'danger');
         }
+      } else {
+        // TODO: Implement API call for Signup OTP verification (type === 'signup')
+        // Leaving existing mock/placeholder for now to avoid breaking other flows
+        console.log('Verifying OTP for Signup (Mock):', otpCode, 'email:', email);
 
-        setLoading(false);
-      }, 1500);
+        // Simulate API call for signup for now (as user only requested reset password fix)
+        setTimeout(() => {
+          showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
+          navigation.navigate('BasicInformation', { email });
+          setLoading(false);
+        }, 1500);
+        return;
+      }
+
+      setLoading(false);
 
     } catch (error: any) {
       console.error('OTP Verification Error:', error);
-      showCustomAlertMessage('Verification Failed', 'Invalid verification code. Please try again.', 'danger');
+      const errorMessage = error?.message || 'Invalid verification code. Please try again.';
+      showCustomAlertMessage('Verification Failed', errorMessage, 'danger');
       setLoading(false);
     }
   };

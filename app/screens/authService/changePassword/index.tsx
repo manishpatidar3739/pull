@@ -28,14 +28,13 @@ const ChangePasswordScreen = ({ navigation, route }: any) => {
 
       const payload = {
         email: email,
-        otp: otp,
         new_password: values.password,
         confirm_password: values.confirmPassword,
       };
 
       console.log('Change Password Payload:', payload);
 
-      const response = await apiCall('POST', apiEndPoints.CHANGE_PASSWORD_VERIFY, payload);
+      const response = await apiCall('POST', apiEndPoints.VERIFY_FORGOT_PASSWORD, payload);
 
       console.log('Change Password Response:', response.data);
 

@@ -22,7 +22,7 @@ const ResetPasswordScreen = ({ navigation }: any) => {
           'Content-Type': 'application/json',
         }
         try {
-          // Note: Using FORGOT_PASSWORD endpoint which maps to 'users/auth/reset-password/'
+          // Note: Using FORGOT_PASSWORD endpoint which maps to 'users/auth/forgot-password/'
           const res = await apiCall('POST', API_ENDPOINTS.FORGOT_PASSWORD, data, header);
           console.log("---res--", res)
           if (res.status == 200) {
