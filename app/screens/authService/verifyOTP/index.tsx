@@ -12,7 +12,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
   const [canResend, setCanResend] = useState(true);
   const inputRefs = useRef<Array<any>>([]);
   const timerRef = useRef<any>(null);
-  
+
   // Get email and type from route params
   const email = route?.params?.email || 'user@example.com';
   const type = route?.params?.type || 'reset_password'; // 'reset_password' or 'signup'
@@ -68,7 +68,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
 
   const handleVerifyOTP = async () => {
     const otpCode = otp.join('');
-    
+
     try {
       setLoading(true);
 
@@ -84,15 +84,15 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
       // Simulate API call
       setTimeout(() => {
         showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
-        
+
         if (type === 'reset_password') {
           // Navigate to change password screen
-          navigation.navigate('ChangePassword', { email });
+          navigation.navigate('ChangePassword', { email, otp: otpCode });
         } else {
           // Navigate to basic information for signup
           navigation.navigate('BasicInformation', { email });
         }
-        
+
         setLoading(false);
       }, 1500);
 
@@ -108,7 +108,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
 
     try {
       setLoading(true);
-      
+
       // TODO: Implement API call to resend OTP
       console.log('Resending OTP to:', email);
 

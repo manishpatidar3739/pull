@@ -5,6 +5,8 @@ import ChangePasswordForm from './components/ChangePasswordForm';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { BACK_GREY_ICON } from '../../../theme/constantImages';
 import { moderateScale } from '../../../utils/scale';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
 
 const ChangePasswordScreen = ({ navigation, route }: any) => {
   const [loading, setLoading] = useState(false);
@@ -15,24 +17,45 @@ const ChangePasswordScreen = ({ navigation, route }: any) => {
   const handleChangePassword = async (values: any) => {
     try {
       setLoading(true);
-      console.log('Changing password for email:', email);
-      console.log('New password:', values.password);
+      // Get OTP from route params
+      const otp = route?.params?.otp || '';
 
-      // TODO: Implement change password API call
-      // Simulate API call
-      setTimeout(() => {
+      if (!otp) {
+        showCustomAlertMessage('Error', 'Invalid verification code.', 'danger');
+        setLoading(false);
+        return;
+      }
+
+      const payload = {
+        email: email,
+        otp: otp,
+        new_password: values.password,
+        confirm_password: values.confirmPassword,
+      };
+
+      console.log('Change Password Payload:', payload);
+
+      const response = await apiCall('POST', apiEndPoints.CHANGE_PASSWORD_VERIFY, payload);
+
+      console.log('Change Password Response:', response.data);
+
+      if (response.status === 200 || response.status === 201) {
+        console.log('--- ENTERING SUCCESS BLOCK ---');
         showCustomAlertMessage('Success', 'Password changed successfully!', 'success');
-        
+
         // Navigate to Sign In screen
         setTimeout(() => {
           navigation.navigate('SignIn');
         }, 1000);
-        
-        setLoading(false);
-      }, 1500);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to change password. Please try again.', 'danger');
+      }
+
+      setLoading(false);
     } catch (error: any) {
       console.error('Error:', error);
-      showCustomAlertMessage('Error', 'Failed to change password. Please try again.', 'danger');
+      const errorMessage = error?.message || 'Failed to change password. Please try again.';
+      showCustomAlertMessage('Error', errorMessage, 'danger');
       setLoading(false);
     }
   };
@@ -69,7 +92,7 @@ const ChangePasswordScreen = ({ navigation, route }: any) => {
             style={styles.keyboardView}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
           >
-            <ScrollView 
+            <ScrollView
               style={styles.scrollView}
               contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}

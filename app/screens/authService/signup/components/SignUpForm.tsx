@@ -110,11 +110,10 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
                   onBlur={handleBlur('password')}
                   style={styles.input}
                   secureTextEntry={!showPassword}
-                  autoComplete="off"
-                  textContentType="none"
-                  importantForAutofill="no"
+                  autoCapitalize="none"
                   autoCorrect={false}
-                  spellCheck={false}
+                  autoComplete="off"
+                  textContentType="oneTimeCode"
                 />
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
@@ -148,11 +147,10 @@ const SignUpForm: React.FC<SignUpFormProps> = ({
                   onBlur={handleBlur('confirmPassword')}
                   style={styles.input}
                   secureTextEntry={!showConfirmPassword}
-                  autoComplete="off"
-                  textContentType="none"
-                  importantForAutofill="no"
+                  autoCapitalize="none"
                   autoCorrect={false}
-                  spellCheck={false}
+                  autoComplete="off"
+                  textContentType="oneTimeCode"
                 />
                 <TouchableOpacity
                   onPress={() => setShowConfirmPassword(!showConfirmPassword)}

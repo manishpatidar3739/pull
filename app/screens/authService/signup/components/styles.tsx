@@ -85,7 +85,7 @@ export const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontFamily: Fonts.regular,
-    backgroundColor: '#1B2438',
+    backgroundColor: 'transparent',
     paddingVertical: 0,
     height: '100%',
     zIndex: 10,

@@ -53,8 +53,8 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Password</Text>
             <View style={[styles.inputWrapper, touched.password && errors.password && styles.inputError]}>
-              <Image 
-                source={LOCK_ICON} 
+              <Image
+                source={LOCK_ICON}
                 style={styles.inputIcon}
               />
               <TextInput
@@ -88,8 +88,8 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Confirm Password</Text>
             <View style={[styles.inputWrapper, touched.confirmPassword && errors.confirmPassword && styles.inputError]}>
-              <Image 
-                source={LOCK_ICON} 
+              <Image
+                source={LOCK_ICON}
                 style={styles.inputIcon}
               />
               <TextInput
