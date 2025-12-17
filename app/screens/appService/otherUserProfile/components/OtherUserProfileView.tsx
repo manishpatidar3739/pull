@@ -243,10 +243,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
         data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
-        contentContainerStyle={[
-          styles.flatListContent,
-          (!userPulls || userPulls.length === 0) && styles.emptyListContent,
-        ]}
+        contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={renderHeader()}
         ListEmptyComponent={() => (

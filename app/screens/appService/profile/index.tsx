@@ -6,7 +6,7 @@ import Sidebar from '../../../components/Sidebar';
 import FilterModal from '../../../components/FilterModal';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
-import { 
+import {
   SEARCH_ICON,
   PROFILE_COPYLINK_ICON,
   PROFILE_SHARETO_ICON,
@@ -43,7 +43,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
-  
+
   const [userProfile, setUserProfile] = useState<UserProfile>({
     username: '',
     fullName: '',
@@ -56,53 +56,7 @@ const ProfileScreen = ({ navigation }: any) => {
     votesReceived: '0',
   });
 
-  const [userPulls, setUserPulls] = useState<PullItem[]>([
-    {
-      id: '1',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-    {
-      id: '2',
-      timestamp: '23 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-    {
-      id: '3',
-      timestamp: '22 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-    {
-      id: '4',
-      timestamp: '21 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-    {
-      id: '5',
-      timestamp: '20 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-  ]);
+  const [userPulls, setUserPulls] = useState<PullItem[]>([]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -306,7 +260,7 @@ const ProfileScreen = ({ navigation }: any) => {
                   handleToggleFavorite(item.id);
                 }}
               >
-                <Image 
+                <Image
                   source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={profileStyles.starIcon}
                 />
@@ -563,7 +517,7 @@ const ProfileScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

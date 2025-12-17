@@ -79,7 +79,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         style={styles.headerGradient}
       >
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
             <Image source={MENU_ICON} style={styles.menuIcon} />
@@ -88,7 +88,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>
-      
+
       <View style={styles.headerBorder} />
 
       {/* Content */}
@@ -97,10 +97,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
         ListHeaderComponent={renderHeader}
-        contentContainerStyle={[
-          styles.flatListContent,
-          (!userPulls || userPulls.length === 0) && styles.emptyListContent,
-        ]}
+        contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>

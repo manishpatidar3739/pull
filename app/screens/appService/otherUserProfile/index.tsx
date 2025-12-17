@@ -50,53 +50,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     votesReceived: '20K+',
   });
 
-  const [userPulls, setUserPulls] = useState<PullItem[]>([
-    {
-      id: '1',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: false,
-    },
-    {
-      id: '2',
-      timestamp: '23 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: false,
-    },
-    {
-      id: '3',
-      timestamp: '22 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: false,
-    },
-    {
-      id: '4',
-      timestamp: '21 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-    {
-      id: '5',
-      timestamp: '20 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-      isFavorite: true,
-    },
-  ]);
+  const [userPulls, setUserPulls] = useState<PullItem[]>([]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
