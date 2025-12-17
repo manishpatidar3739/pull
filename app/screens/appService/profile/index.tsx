@@ -111,6 +111,67 @@ const ProfileScreen = ({ navigation }: any) => {
     fetchProfile();
   }, [userData]);
 
+  useEffect(() => {
+    const fetchUserPolls = async () => {
+      if (!userData?.data?.tokens?.access || !userData?.data?.user?.id) {
+        return;
+      }
+      try {
+        const headers = {
+          Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+        };
+        const userId = userData.data.user.id;
+        const response = await apiCall('GET', `${apiEndPoints.USER_POLLS}${userId}/polls/`, null, headers);
+
+        if (response?.status === 200) {
+          const polls = response.data?.polls || [];
+
+          // Transform API response to PullItem format
+          const transformedPolls: PullItem[] = polls.map((poll: any) => ({
+            id: String(poll.id),
+            timestamp: formatTimestamp(poll.created_at),
+            question: poll.question,
+            votes: poll.total_votes || 0,
+            comments: poll.comments_count || 0,
+            category: poll.category || 'General',
+            isFavorite: false, // Will be updated based on user's favorites
+          }));
+
+          setUserPulls(transformedPolls);
+        }
+      } catch (error: any) {
+        console.error('Fetch user polls error:', error);
+        // Don't show error alert for polls, just set empty array
+        setUserPulls([]);
+      }
+    };
+
+    fetchUserPolls();
+  }, [userData]);
+
+  // Format timestamp helper function
+  const formatTimestamp = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) {
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `Today | ${hours}:${minutes} ${ampm}`;
+    } else {
+      const day = date.getDate();
+      const month = date.toLocaleDateString('en-US', { month: 'short' });
+      const year = date.getFullYear().toString().slice(-2);
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `${day} ${month}, ${year} | ${hours}:${minutes} ${ampm}`;
+    }
+  };
+
   const handleMenuPress = () => {
     setSidebarVisible(true);
   };
@@ -210,16 +271,74 @@ const ProfileScreen = ({ navigation }: any) => {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      if (!userData?.data?.tokens?.access) {
+        setIsRefreshing(false);
+        return;
+      }
+
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
+
+      // Fetch profile and polls in parallel
+      const [profileResponse, pollsResponse] = await Promise.all([
+        apiCall('GET', apiEndPoints.USER_PROFILE, null, headers),
+        userData?.data?.user?.id
+          ? apiCall('GET', `${apiEndPoints.USER_POLLS}${userData.data.user.id}/polls/`, null, headers)
+          : Promise.resolve(null)
+      ]);
+
+      // Update profile
+      if (profileResponse?.status === 200) {
+        const profile = profileResponse.data;
+        const displayName = profile?.display_name || '';
+        const fullName = profile?.full_name || '';
+        const username = profile?.username || displayName || fullName;
+
+        const initials =
+          (fullName || displayName || username || '')
+            .split(' ')
+            .filter((p: string) => p.length > 0)
+            .slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase())
+            .join('') || 'AC';
+
+        setUserProfile({
+          username: username,
+          fullName: fullName || username,
+          avatar: initials,
+        });
+
+        if (profile?.stats) {
+          setUserStats((prev) => ({
+            pullsCreated: profile?.stats?.pulls_created ?? prev.pullsCreated,
+            followers: profile?.stats?.followers != null ? String(profile.stats.followers) : prev.followers,
+            votesReceived:
+              profile?.stats?.votes_received != null ? String(profile.stats.votes_received) : prev.votesReceived,
+          }));
+        }
+      }
+
+      // Update polls
+      if (pollsResponse?.status === 200) {
+        const polls = pollsResponse.data?.polls || [];
+        const transformedPolls: PullItem[] = polls.map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.comments_count || 0,
+          category: poll.category || 'General',
+          isFavorite: false,
+        }));
+        setUserPulls(transformedPolls);
+      }
     } catch (error) {
       console.error('Refresh error:', error);
     } finally {
       setIsRefreshing(false);
     }
-  }, []);
+  }, [userData]);
 
   const handleToggleFavorite = useCallback((id: string) => {
     setUserPulls((prev) =>

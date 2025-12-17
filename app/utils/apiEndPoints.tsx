@@ -10,6 +10,7 @@ export default {
   VERIFY_RESET_PASSWORD_OTP: 'users/auth/reset-password/verify-otp/',
   CHANGE_PASSWORD: 'users/change-password/',
 
-  USER_PROFILE: 'users/profile/'
+  USER_PROFILE: 'users/profile/',
+  USER_POLLS: 'users/', // Complete with user_id/polls/
 };
 
