@@ -9,6 +9,7 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import Geolocation from '@react-native-community/geolocation';
 
 interface EditProfileScreenProps {
   navigation: any;
@@ -221,12 +222,53 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                 try {
                   await requestLocationPermission(
                     () => {
-                      // Permission granted - get location and set it
-                      setFieldValue('location', 'New York, USA');
+                      // Permission granted - get actual location
+                      Geolocation.getCurrentPosition(
+                        async (position) => {
+                          const { latitude, longitude } = position.coords;
+
+                          try {
+                            // Use reverse geocoding to get location name
+                            const response = await fetch(
+                              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`,
+                              {
+                                headers: {
+                                  'User-Agent': 'PullApp/1.0'
+                                }
+                              }
+                            );
+                            const data = await response.json();
+
+                            // Extract city and country from response
+                            const city = data.address?.city ||
+                              data.address?.town ||
+                              data.address?.village ||
+                              data.address?.state ||
+                              'Unknown';
+                            const country = data.address?.country || 'Unknown';
+
+                            setFieldValue('location', `${city}, ${country}`);
+                          } catch (geocodeError) {
+                            console.error('Geocoding error:', geocodeError);
+                            // Fallback to coordinates if geocoding fails
+                            setFieldValue('location', `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+                          }
+                        },
+                        (error) => {
+                          console.error('Location error:', error);
+                          showCustomAlertMessage('Error', 'Failed to get your location', 'danger');
+                        },
+                        {
+                          enableHighAccuracy: true,
+                          timeout: 15000,
+                          maximumAge: 10000
+                        }
+                      );
                     },
                     () => {
                       // Permission denied
                       console.log('Location permission denied');
+                      showCustomAlertMessage('Permission Denied', 'Location permission is required to set your location', 'warning');
                     }
                   );
                 } catch (error) {
