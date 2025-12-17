@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SignInForm from './components/SignInForm';
@@ -17,6 +17,7 @@ const SignInScreen = ({ navigation }: any) => {
 
   const handleSignIn = async (email: string, password: string) => {
     setLoading(true);
+    Keyboard.dismiss()
     try {
       try {
         let data = {
@@ -32,7 +33,7 @@ const SignInScreen = ({ navigation }: any) => {
           if (res.status == 200) {
             setLoading(false);
             console.log("---res.data--", JSON.stringify(res.data, null, 2));
-            const token = res?.data?.access_token || res?.data?.token || res?.data?.access || res?.data?.data?.token || res?.data?.data?.access_token || res?.data?.key;
+            const token = res?.data?.tokens?.access;
             if (token) {
               await AsyncStorage.setItem('userToken', JSON.stringify(token));
               await AsyncStorage.setItem('userData', JSON.stringify(res));

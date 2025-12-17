@@ -40,12 +40,12 @@ const ChangePasswordScreen = ({ navigation }: any) => {
       const payload = {
         email: userData?.data?.user?.email,
         old_password: values.oldPassword,
-        new_password: values.password,
+        new_password: values.newPassword,
         confirm_password: values.confirmPassword,
       };
 
       const headers = {
-        'Authorization': `Bearer ${userData?.data?.access}`
+        'Authorization': `Bearer ${userData?.data?.tokens?.access}`
       };
 
       console.log('App Change Password Payload:', payload);

@@ -193,7 +193,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
         if (res.status == 200 || res.status == 201) {
           setLoading(false);
           console.log("---res.data--", JSON.stringify(res.data, null, 2));
-          const token = res?.data?.access_token || res?.data?.token || res?.data?.access || res?.data?.data?.token || res?.data?.data?.access_token || res?.data?.key;
+          const token = res?.data?.tokens?.access;
           if (token) {
             await AsyncStorage.setItem('userToken', JSON.stringify(token));
             await AsyncStorage.setItem('userData', JSON.stringify(res));
