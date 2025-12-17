@@ -248,10 +248,10 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
                 {location || 'Location'}
               </Text>
               <TouchableOpacity style={styles.setLocationButton} onPress={onSetLocation}>
-              <Text style={styles.setLocationText}>Set Location</Text>
-            </TouchableOpacity>
+                <Text style={styles.setLocationText}>Set Location</Text>
+              </TouchableOpacity>
             </View>
-         
+
           </View>
         </View>
 
@@ -262,8 +262,8 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
             <View style={styles.privacyInfo}>
               <Text style={styles.privacyTitle}>Ghost Mode</Text>
               <Text style={styles.privacySubtitle}>
-              Appear offline and comment anonymously on Pulls
-              in your feeds
+                Appear offline and comment anonymously on Pulls
+                in your feeds
               </Text>
             </View>
             <CustomToggle value={isPrivateAccount} onToggle={onPrivacyToggle} />
