@@ -9,5 +9,7 @@ export default {
   VERIFY_FORGOT_PASSWORD: 'users/auth/reset-password/',
   VERIFY_RESET_PASSWORD_OTP: 'users/auth/reset-password/verify-otp/',
   CHANGE_PASSWORD: 'users/change-password/',
+
+  USER_PROFILE: 'users/profile/'
 };
 

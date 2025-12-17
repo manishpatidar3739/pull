@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ProfileView, { PullItem, UserStats, UserProfile } from './components/ProfileView';
@@ -21,6 +21,9 @@ import { shareModalStyles } from './components/shareModalStyles';
 import { styles as profileStyles } from './components/styles';
 import { Fonts } from '../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../utils/scale';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 interface Contact {
   id: string;
@@ -30,6 +33,7 @@ interface Contact {
 
 const ProfileScreen = ({ navigation }: any) => {
   const { signOut } = useAuth();
+  const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -40,16 +44,16 @@ const ProfileScreen = ({ navigation }: any) => {
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
   
-  const [userProfile] = useState<UserProfile>({
-    username: 'Alexchen12',
-    fullName: 'Alex Chen',
-    avatar: 'AC',
+  const [userProfile, setUserProfile] = useState<UserProfile>({
+    username: '',
+    fullName: '',
+    avatar: '',
   });
 
-  const [userStats] = useState<UserStats>({
-    pullsCreated: 5,
-    followers: '2K+',
-    votesReceived: '20K+',
+  const [userStats, setUserStats] = useState<UserStats>({
+    pullsCreated: 0,
+    followers: '0',
+    votesReceived: '0',
   });
 
   const [userPulls, setUserPulls] = useState<PullItem[]>([
@@ -99,6 +103,59 @@ const ProfileScreen = ({ navigation }: any) => {
       isFavorite: true,
     },
   ]);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!userData?.data?.tokens?.access) {
+        return;
+      }
+      try {
+        setIsLoading(true);
+        const headers = {
+          Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+        };
+        const response = await apiCall('GET', apiEndPoints.USER_PROFILE, null, headers);
+
+        if (response?.status === 200) {
+          const profile = response.data;
+
+          const displayName = profile?.display_name || '';
+          const fullName = profile?.full_name || '';
+          const username = profile?.username || displayName || fullName;
+
+          const initials =
+            (fullName || displayName || username || '')
+              .split(' ')
+              .filter((p: string) => p.length > 0)
+              .slice(0, 2)
+              .map((p: string) => p[0]?.toUpperCase())
+              .join('') || 'AC';
+
+          setUserProfile({
+            username: username,
+            fullName: fullName || username,
+            avatar: initials,
+          });
+
+          if (profile?.stats) {
+            setUserStats((prev) => ({
+              pullsCreated: profile?.stats?.pulls_created ?? prev.pullsCreated,
+              followers: profile?.stats?.followers != null ? String(profile.stats.followers) : prev.followers,
+              votesReceived:
+                profile?.stats?.votes_received != null ? String(profile.stats.votes_received) : prev.votesReceived,
+            }));
+          }
+        }
+      } catch (error: any) {
+        console.error('Profile fetch error:', error);
+        showCustomAlertMessage('Error', error?.message || 'Failed to load profile', 'danger');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [userData]);
 
   const handleMenuPress = () => {
     setSidebarVisible(true);
