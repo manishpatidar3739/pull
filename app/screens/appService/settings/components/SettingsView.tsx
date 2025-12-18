@@ -30,9 +30,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         activeOpacity={0.7}
       >
         <View style={styles.settingLeft}>
-          <Image 
-            source={item.icon} 
-            style={[styles.settingIcon, item.isDanger && styles.settingIconDanger]} 
+          <Image
+            source={item.icon}
+            style={[styles.settingIcon, item.isDanger && styles.settingIconDanger]}
           />
           <Text style={[styles.settingText, item.isDanger && styles.settingTextDanger]}>
             {item.title}
@@ -57,7 +57,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
@@ -66,7 +66,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>
-      
+
       {/* Header Border */}
       <View style={styles.headerBorder} />
 

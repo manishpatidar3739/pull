@@ -72,11 +72,28 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-        showCustomAlertMessage(
-          'Success',
-          'Email verified successfully',
-          'success'
-        );
+        // Step 2: Update the actual email address in the user's profile
+        try {
+          await apiCall(
+            'PATCH',
+            apiEndPoints.USER_PROFILE,
+            { email: email },
+            headers
+          );
+
+          showCustomAlertMessage(
+            'Success',
+            'Email verified and updated successfully',
+            'success'
+          );
+        } catch (patchError: any) {
+          console.log('Profile update error:', patchError);
+          showCustomAlertMessage(
+            'Warning',
+            'OTP verified, but failed to update profile email. Please contact support.',
+            'warning'
+          );
+        }
 
         // Reset and navigate back to settings
         setOtp(['', '', '', '', '', '']);

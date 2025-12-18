@@ -27,7 +27,7 @@ const SettingsScreen = ({ navigation }: any) => {
   const [deleteAccountIsChecked, setDeleteAccountIsChecked] = useState(false);
 
   const handleBack = () => {
-    navigation.goBack();
+    navigation.navigate("Feed");
   };
 
   const handleChangePassword = () => {
@@ -129,7 +129,7 @@ const SettingsScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

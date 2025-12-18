@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ListRenderItem,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { MENU_ICON, FILTER_ICON } from '../../../../theme/constantImages';
@@ -100,8 +101,12 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No pulls created yet</Text>
+          <View style={isLoading && !isRefreshing ? styles.loadingContainer : styles.emptyContainer}>
+            {isLoading && !isRefreshing ? (
+              <ActivityIndicator size="large" color="#4CAF50" />
+            ) : (
+              <Text style={styles.emptyText}>No pulls created yet</Text>
+            )}
           </View>
         )}
         refreshControl={

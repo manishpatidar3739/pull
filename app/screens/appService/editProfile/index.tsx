@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useContext, useEffect } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -191,7 +191,11 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
-        {!isLoadingProfile && (
+        {isLoadingProfile ? (
+          <View style={styles.loaderContainer}>
+            <ActivityIndicator size="large" color="#4CAF50" />
+          </View>
+        ) : (
           <Formik
             initialValues={initialValues}
             enableReinitialize
@@ -323,6 +327,11 @@ const styles = StyleSheet.create({
   },
   gradient: {
     flex: 1,
+  },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
