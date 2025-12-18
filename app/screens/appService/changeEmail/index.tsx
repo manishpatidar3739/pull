@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, StyleSheet, StatusBar, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ChangeEmailView from './components/ChangeEmailView';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 const ChangeEmailScreen = ({ navigation }: any) => {
+  const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleBack = () => {
@@ -14,29 +18,38 @@ const ChangeEmailScreen = ({ navigation }: any) => {
   const handleVerifyEmail = async (values: any) => {
     // Dismiss keyboard
     Keyboard.dismiss();
-    
+
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
 
-      showCustomAlertMessage(
-        'Success',
-        'Verification code sent to your email',
-        'success'
+      const response = await apiCall(
+        'POST',
+        apiEndPoints.USER_SIGNUP,
+        { email: values.email },
+        headers
       );
 
-      // Navigate to verify email screen
-      setTimeout(() => {
-        navigation.navigate('VerifyEmail', { email: values.email });
-      }, 1000);
-    } catch (error) {
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage(
+          'Success',
+          'Verification code sent to your email',
+          'success'
+        );
+
+        // Navigate to verify email screen
+        setTimeout(() => {
+          navigation.navigate('VerifyEmail', { email: values.email });
+        }, 1000);
+      }
+    } catch (error: any) {
+      console.log('Send OTP error:', error);
       showCustomAlertMessage(
         'Error',
-        'Failed to send verification code. Please try again.',
+        error?.message || 'Failed to send verification code. Please try again.',
         'danger'
       );
     } finally {
@@ -47,7 +60,7 @@ const ChangeEmailScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

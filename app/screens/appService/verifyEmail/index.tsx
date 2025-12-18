@@ -1,14 +1,18 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext } from 'react';
 import { View, StyleSheet, StatusBar, TextInput, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import VerifyEmailView from './components/VerifyEmailView';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 const VerifyEmailScreen = ({ navigation, route }: any) => {
+  const { userData }: any = useContext(UserContext);
   const { email = 'useremail@gmail.com' } = route?.params || {};
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
   const handleBack = () => {
@@ -42,9 +46,9 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
   const handleVerifyCode = async () => {
     // Dismiss keyboard
     Keyboard.dismiss();
-    
+
     const otpCode = otp.join('');
-    
+
     if (otpCode.length !== 6) {
       showCustomAlertMessage('Error', 'Please enter complete OTP code', 'danger');
       return;
@@ -53,27 +57,39 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
 
-      showCustomAlertMessage(
-        'Success',
-        'Email verified successfully',
-        'success'
+      const response = await apiCall(
+        'POST',
+        apiEndPoints.USER_VERIFY,
+        {
+          email: email,
+          otp: otpCode
+        },
+        headers
       );
 
-      // Reset and navigate back to settings
-      setOtp(['', '', '', '', '', '']);
-      
-      setTimeout(() => {
-        navigation.navigate('Settings');
-      }, 1500);
-    } catch (error) {
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage(
+          'Success',
+          'Email verified successfully',
+          'success'
+        );
+
+        // Reset and navigate back to settings
+        setOtp(['', '', '', '', '', '']);
+
+        setTimeout(() => {
+          navigation.navigate('Settings');
+        }, 1500);
+      }
+    } catch (error: any) {
+      console.log('Verify OTP error:', error);
       showCustomAlertMessage(
         'Error',
-        'Invalid OTP code. Please try again.',
+        error?.message || 'Invalid OTP code. Please try again.',
         'danger'
       );
     } finally {
@@ -83,20 +99,29 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
 
   const handleResendCode = async () => {
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1000);
-      });
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
 
-      showCustomAlertMessage(
-        'Success',
-        'New verification code sent to your email',
-        'success'
+      const response = await apiCall(
+        'POST',
+        apiEndPoints.USER_SIGNUP,
+        { email: email },
+        headers
       );
-    } catch (error) {
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage(
+          'Success',
+          'New verification code sent to your email',
+          'success'
+        );
+      }
+    } catch (error: any) {
+      console.log('Resend OTP error:', error);
       showCustomAlertMessage(
         'Error',
-        'Failed to resend code. Please try again.',
+        error?.message || 'Failed to resend code. Please try again.',
         'danger'
       );
     }
@@ -105,7 +130,7 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
