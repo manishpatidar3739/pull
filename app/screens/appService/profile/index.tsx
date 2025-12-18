@@ -668,6 +668,7 @@ const ProfileScreen = ({ navigation }: any) => {
         visible={sidebarVisible}
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
+        currentTab="Profile"
       />
 
       {/* Filter Modal */}

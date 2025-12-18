@@ -26,7 +26,7 @@ const FeedScreen = () => {
   // Track scroll position for each tab
   const [forYouIndex, setForYouIndex] = useState(0);
   const [friendsIndex, setFriendsIndex] = useState(0);
-  
+
   // Message data - in real app, this would come from API
   const [pinnedMessages] = useState<Message[]>([
     {
@@ -117,7 +117,7 @@ const FeedScreen = () => {
       type: 'community',
     },
   ]);
-  
+
   // Friend pulls data - only show when user has friends and friends have posted pulls
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([
     {
@@ -739,7 +739,7 @@ const FeedScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -795,6 +795,7 @@ const FeedScreen = () => {
         visible={sidebarVisible}
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
+        currentTab="Feed"
       />
 
       {/* New Message Modal */}

@@ -35,9 +35,10 @@ interface SidebarProps {
   visible: boolean;
   onClose: () => void;
   onLogout: () => void;
+  currentTab?: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
+const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTab }) => {
   const slideAnim = useRef(new Animated.Value(-320)).current;
   const navigation = useNavigation();
 
@@ -61,11 +62,11 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
 
   const handleMenuPress = (item: string) => {
     console.log(`Menu item pressed: ${item}`);
-    
+
     if (item === 'Settings') {
       onClose();
       // @ts-ignore
-      navigation.navigate('Settings');
+      navigation.navigate('Settings', { from: currentTab });
     } else if (item === 'My Stats') {
       onClose();
       // @ts-ignore
@@ -107,9 +108,9 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
     >
       <View style={styles.overlay}>
         {/* Backdrop - Click to close */}
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.backdrop}
-          activeOpacity={1} 
+          activeOpacity={1}
           onPress={onClose}
         />
 
@@ -135,125 +136,125 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout }) => {
                 <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIconImage} />
               </TouchableOpacity>
 
-            <ScrollView 
-              style={styles.scrollView}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-            >
-              {/* ACCOUNT Section */}
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>ACCOUNT</Text>
-                
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Settings')}
-                >
-                  <Image source={SIDEBAR_SETTINGS_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Settings</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('My Stats')}
-                >
-                  <Image source={SIDEBAR_MYSTATS_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>My Stats</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Favourites')}
-                >
-                  <Image source={SIDEBAR_FAVOURITES_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Favourites</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Pull of the Day')}
-                >
-                  <Image source={SIDEBAR_PULLOFDAY_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Pull of the Day's</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* SUPPORT Section */}
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>SUPPORT</Text>
-                
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Contact Us')}
-                >
-                  <Image source={SIDEBAR_CONTACTUS_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Contact Us</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Help Center')}
-                >
-                  <Image source={SIDEBAR_HELPCENTRE_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Help Center</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Report Issue')}
-                >
-                  <Image source={SIDEBAR_REPORTISSUE_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>Report Issue</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('About PULL')}
-                >
-                  <Image source={SIDEBAR_ABOUTPULL_ICON} style={styles.menuIconImage} />
-                  <Text style={styles.menuText}>About PULL</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* MORE Section */}
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>MORE</Text>
-                
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Invite Friends')}
-                >
-                  <Image source={SIDEBAR_INVITEFRIENDS_ICON} style={styles.menuIconImageGreen} />
-                  <Text style={styles.menuTextGreen}>Invite Friends</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Rate the App')}
-                >
-                  <Image source={SIDEBAR_RATEAPP_ICON} style={styles.menuIconImageGreen} />
-                  <Text style={styles.menuTextGreen}>Rate the App</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={styles.menuItem}
-                  onPress={() => handleMenuPress('Blocked Users')}
-                >
-                  <Image source={USER_BLOCK_ICON} style={styles.menuIconImageGreen} />
-                  <Text style={styles.menuTextGreen}>Blocked Users</Text>
-                </TouchableOpacity>
-              </View>
-
-              {/* Logout Button */}
-              <TouchableOpacity 
-                style={styles.logoutButton}
-                onPress={onLogout}
+              <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
               >
-                <Image source={SIDEBAR_LOGOUT_ICON} style={styles.logoutIconImage} />
-                <Text style={styles.logoutText}>Logout</Text>
-              </TouchableOpacity>
-            </ScrollView>
-          </SafeAreaView>
-        </LinearGradient>
+                {/* ACCOUNT Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>ACCOUNT</Text>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Settings')}
+                  >
+                    <Image source={SIDEBAR_SETTINGS_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Settings</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('My Stats')}
+                  >
+                    <Image source={SIDEBAR_MYSTATS_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>My Stats</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Favourites')}
+                  >
+                    <Image source={SIDEBAR_FAVOURITES_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Favourites</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Pull of the Day')}
+                  >
+                    <Image source={SIDEBAR_PULLOFDAY_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Pull of the Day's</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* SUPPORT Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>SUPPORT</Text>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Contact Us')}
+                  >
+                    <Image source={SIDEBAR_CONTACTUS_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Contact Us</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Help Center')}
+                  >
+                    <Image source={SIDEBAR_HELPCENTRE_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Help Center</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Report Issue')}
+                  >
+                    <Image source={SIDEBAR_REPORTISSUE_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>Report Issue</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('About PULL')}
+                  >
+                    <Image source={SIDEBAR_ABOUTPULL_ICON} style={styles.menuIconImage} />
+                    <Text style={styles.menuText}>About PULL</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* MORE Section */}
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>MORE</Text>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Invite Friends')}
+                  >
+                    <Image source={SIDEBAR_INVITEFRIENDS_ICON} style={styles.menuIconImageGreen} />
+                    <Text style={styles.menuTextGreen}>Invite Friends</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Rate the App')}
+                  >
+                    <Image source={SIDEBAR_RATEAPP_ICON} style={styles.menuIconImageGreen} />
+                    <Text style={styles.menuTextGreen}>Rate the App</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => handleMenuPress('Blocked Users')}
+                  >
+                    <Image source={USER_BLOCK_ICON} style={styles.menuIconImageGreen} />
+                    <Text style={styles.menuTextGreen}>Blocked Users</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Logout Button */}
+                <TouchableOpacity
+                  style={styles.logoutButton}
+                  onPress={onLogout}
+                >
+                  <Image source={SIDEBAR_LOGOUT_ICON} style={styles.logoutIconImage} />
+                  <Text style={styles.logoutText}>Logout</Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </SafeAreaView>
+          </LinearGradient>
         </Animated.View>
       </View>
     </Modal>

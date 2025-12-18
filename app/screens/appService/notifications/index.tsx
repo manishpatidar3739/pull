@@ -195,7 +195,7 @@ const NotificationsScreen = ({ navigation }: any) => {
   // Render Functions
   const renderNotificationItem = ({ item }: { item: Notification }) => {
     const isFriendRequest = item.type === 'friend_request';
-    
+
     return (
       <TouchableOpacity
         style={[styles.notificationCard]}
@@ -217,7 +217,7 @@ const NotificationsScreen = ({ navigation }: any) => {
             <Text style={styles.notificationTitle}>{item.title}</Text>
             <Text style={styles.notificationTime}>{item.time}</Text>
           </View>
-          
+
           <Text style={styles.notificationMessage}>
             <Text style={styles.username}>{item.username}</Text> {item.message}
           </Text>
@@ -272,8 +272,8 @@ const NotificationsScreen = ({ navigation }: any) => {
         <Text style={styles.emptyIcon}>🔔</Text>
         <Text style={styles.emptyTitle}>No Notifications</Text>
         <Text style={styles.emptyMessage}>
-          {activeTab === 'friend_requests' 
-            ? 'No friend requests at the moment' 
+          {activeTab === 'friend_requests'
+            ? 'No friend requests at the moment'
             : 'You\'re all caught up!'}
         </Text>
       </View>
@@ -283,7 +283,7 @@ const NotificationsScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -292,7 +292,7 @@ const NotificationsScreen = ({ navigation }: any) => {
         style={styles.gradient}
       >
         <View style={styles.safeArea}>
-          <NotificationsView 
+          <NotificationsView
             activeTab={activeTab}
             notifications={getFilteredNotifications()}
             isLoading={isLoading}
@@ -314,6 +314,7 @@ const NotificationsScreen = ({ navigation }: any) => {
         visible={sidebarVisible}
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
+        currentTab="Notifications"
       />
 
       {/* Notification Options Modal */}

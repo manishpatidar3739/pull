@@ -22,12 +22,13 @@ export interface SettingItem {
   isDanger?: boolean;
 }
 
-const SettingsScreen = ({ navigation }: any) => {
+const SettingsScreen = ({ navigation, route }: any) => {
+  const { from = 'Feed' } = route?.params || {};
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
   const [deleteAccountIsChecked, setDeleteAccountIsChecked] = useState(false);
 
   const handleBack = () => {
-    navigation.navigate("Feed");
+    navigation.navigate("MainTabs", { screen: from });
   };
 
   const handleChangePassword = () => {

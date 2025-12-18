@@ -31,7 +31,7 @@ const ExploreScreen = ({ navigation }: any) => {
       await new Promise<void>((resolve) => {
         setTimeout(() => resolve(), 1000);
       });
-      
+
       const categoryData: Category[] = [
         {
           id: '1',
@@ -82,7 +82,7 @@ const ExploreScreen = ({ navigation }: any) => {
           image: ENTERTAINMENT_CATEGORY_IMAGE,
         },
       ];
-      
+
       setCategories(categoryData);
     } catch (err: any) {
       setError(err.message || 'Failed to load categories');
@@ -147,12 +147,12 @@ const ExploreScreen = ({ navigation }: any) => {
   // Render Functions
   const renderCategoryCard = ({ item, index }: { item: Category; index: number }) => {
     const isLeft = index % 2 === 0;
-    
+
     return (
       <TouchableOpacity
         key={item.id}
         style={[
-          styles.categoryCard, 
+          styles.categoryCard,
           isLeft ? styles.categoryCardLeft : styles.categoryCardRight
         ]}
         onPress={() => handleCategoryPress(item)}
@@ -160,12 +160,12 @@ const ExploreScreen = ({ navigation }: any) => {
       >
         {/* Category Icon Circle */}
         <View style={styles.categoryIconCircle}>
-          <Image 
-            source={item.image} 
+          <Image
+            source={item.image}
             style={styles.categoryIcon}
           />
         </View>
-        
+
         {/* Category Info */}
         <View style={styles.categoryInfo}>
           <Text style={styles.categoryTitle}>{item.title}</Text>
@@ -209,7 +209,7 @@ const ExploreScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -218,12 +218,12 @@ const ExploreScreen = ({ navigation }: any) => {
         style={styles.gradient}
       >
         <View style={styles.safeArea}>
-          <ExploreView 
+          <ExploreView
             categories={categories}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             error={error}
-            onMenuPress={handleMenuPress} 
+            onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
             onRefresh={handleRefresh}
             renderCategoryCard={renderCategoryCard}
@@ -237,6 +237,7 @@ const ExploreScreen = ({ navigation }: any) => {
         visible={sidebarVisible}
         onClose={handleCloseSidebar}
         onLogout={handleLogout}
+        currentTab="Explore"
       />
     </View>
   );
