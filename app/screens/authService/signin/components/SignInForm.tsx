@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, TextInput, Image, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  Image,
+  TouchableWithoutFeedback,
+  Keyboard,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform
+} from 'react-native';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { colors } from '../../../../theme/colors';
@@ -41,136 +52,148 @@ const SignInForm: React.FC<SignInFormProps> = ({
       }}
     >
       {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setTouched }) => (
-        <TouchableWithoutFeedback 
-          onPress={() => {
-            Keyboard.dismiss();
-            setTouched({});
-          }}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{ flex: 1 }}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         >
-          <View style={styles.container}>
-          {/* Logo */}
-          <View style={styles.logoContainer}>
-            {LOGO_ICON ? (
-              <Image source={LOGO_ICON} style={styles.logo} resizeMode="contain" />
-            ) : (
-              <View style={styles.logoPlaceholder}>
-                <Text style={styles.logoText}>P</Text>
-              </View>
-            )}
-          </View>
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <TouchableWithoutFeedback
+              onPress={() => {
+                Keyboard.dismiss();
+                setTouched({});
+              }}
+            >
+              <View style={styles.container}>
+                {/* Logo */}
+                <View style={styles.logoContainer}>
+                  {LOGO_ICON ? (
+                    <Image source={LOGO_ICON} style={styles.logo} resizeMode="contain" />
+                  ) : (
+                    <View style={styles.logoPlaceholder}>
+                      <Text style={styles.logoText}>P</Text>
+                    </View>
+                  )}
+                </View>
 
-          {/* Title */}
-          <Text style={styles.title}>Welcome To PULL</Text>
-          <Text style={styles.subtitle}>Sign in to continue</Text>
+                {/* Title */}
+                <Text style={styles.title}>Welcome To PULL</Text>
+                <Text style={styles.subtitle}>Sign in to continue</Text>
 
-          {/* Social Buttons */}
-          <View style={styles.socialContainer}>
-            <SocialButton
-              title="Continue with Apple"
-              icon="apple"
-              onPress={onAppleSignIn}
-            />
-            <SocialButton
-              title="Continue with Google"
-              icon="google"
-              onPress={onGoogleSignIn}
-              style={styles.googleButton}
-            />
-          </View>
+                {/* Social Buttons */}
+                <View style={styles.socialContainer}>
+                  <SocialButton
+                    title="Continue with Apple"
+                    icon="apple"
+                    onPress={onAppleSignIn}
+                  />
+                  <SocialButton
+                    title="Continue with Google"
+                    icon="google"
+                    onPress={onGoogleSignIn}
+                    style={styles.googleButton}
+                  />
+                </View>
 
-          {/* OR Divider */}
-          <View style={styles.dividerContainer}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={styles.dividerLine} />
-          </View>
+                {/* OR Divider */}
+                <View style={styles.dividerContainer}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>OR</Text>
+                  <View style={styles.dividerLine} />
+                </View>
 
-          {/* Email Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
-            <View style={[styles.inputWrapper, touched.email && errors.email && styles.inputError]}>
-              {EMAIL_ICON ? (
-                <Image source={EMAIL_ICON} style={styles.inputIconImage} />
-              ) : (
-                <Text style={styles.inputIcon}>✉️</Text>
-              )}
-              <TextInput
-                placeholder="you@example.com"
-                placeholderTextColor={colors.placeholderText}
-                value={values.email}
-                onChangeText={handleChange('email')}
-                onBlur={handleBlur('email')}
-                style={styles.input}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </View>
-            {touched.email && errors.email && (
-              <Text style={styles.errorText}>{errors.email}</Text>
-            )}
-          </View>
+                {/* Email Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.label}>Email</Text>
+                  <View style={[styles.inputWrapper, touched.email && errors.email && styles.inputError]}>
+                    {EMAIL_ICON ? (
+                      <Image source={EMAIL_ICON} style={styles.inputIconImage} />
+                    ) : (
+                      <Text style={styles.inputIcon}>✉️</Text>
+                    )}
+                    <TextInput
+                      placeholder="you@example.com"
+                      placeholderTextColor={colors.placeholderText}
+                      value={values.email}
+                      onChangeText={handleChange('email')}
+                      onBlur={handleBlur('email')}
+                      style={styles.input}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                    />
+                  </View>
+                  {touched.email && errors.email && (
+                    <Text style={styles.errorText}>{errors.email}</Text>
+                  )}
+                </View>
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <View style={[styles.inputWrapper, touched.password && errors.password && styles.inputError]}>
-              {LOCK_ICON ? (
-                <Image source={LOCK_ICON} style={styles.inputIconImage} />
-              ) : (
-                <Text style={styles.inputIcon}>🔒</Text>
-              )}
-              <TextInput
-                placeholder="Enter Password"
-                placeholderTextColor={colors.placeholderText}
-                value={values.password}
-                onChangeText={handleChange('password')}
-                onBlur={handleBlur('password')}
-                style={styles.input}
-                secureTextEntry={!showPassword}
-                autoComplete="off"
-                textContentType="none"
-                importantForAutofill="no"
-                autoCorrect={false}
-                spellCheck={false}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                style={styles.eyeIconButton}
-              >
-                <Image
-                  source={showPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
-                  style={styles.eyeIcon}
+                {/* Password Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.label}>Password</Text>
+                  <View style={[styles.inputWrapper, touched.password && errors.password && styles.inputError]}>
+                    {LOCK_ICON ? (
+                      <Image source={LOCK_ICON} style={styles.inputIconImage} />
+                    ) : (
+                      <Text style={styles.inputIcon}>🔒</Text>
+                    )}
+                    <TextInput
+                      placeholder="Enter Password"
+                      placeholderTextColor={colors.placeholderText}
+                      value={values.password}
+                      onChangeText={handleChange('password')}
+                      onBlur={handleBlur('password')}
+                      style={styles.input}
+                      secureTextEntry={!showPassword}
+                      autoComplete="off"
+                      textContentType="none"
+                      importantForAutofill="no"
+                      autoCorrect={false}
+                      spellCheck={false}
+                    />
+                    <TouchableOpacity
+                      onPress={() => setShowPassword(!showPassword)}
+                      style={styles.eyeIconButton}
+                    >
+                      <Image
+                        source={showPassword ? HIDE_PASSWORD_ICON : SHOW_PASSWORD_ICON}
+                        style={styles.eyeIcon}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  {touched.password && errors.password && (
+                    <Text style={styles.errorText}>{errors.password}</Text>
+                  )}
+                </View>
+
+                {/* Sign In Button */}
+                <GradientButton
+                  title="Sign In"
+                  onPress={handleSubmit}
+                  loading={loading}
+                  style={styles.signInButton}
                 />
-              </TouchableOpacity>
-            </View>
-            {touched.password && errors.password && (
-              <Text style={styles.errorText}>{errors.password}</Text>
-            )}
-          </View>
 
-          {/* Sign In Button */}
-          <GradientButton
-            title="Sign In"
-            onPress={handleSubmit}
-            loading={loading}
-            style={styles.signInButton}
-          />
-
-          {/* Bottom Links */}
-          <View style={styles.bottomLinks}>
-            <TouchableOpacity onPress={onForgotPassword}>
-              <Text style={styles.forgotPassword}>Forgot password?</Text>
-            </TouchableOpacity>
-            <View style={styles.signUpContainer}>
-              <Text style={styles.signUpText}>Need an account? </Text>
-              <TouchableOpacity onPress={onSignUp} activeOpacity={0.7}>
-                <Text style={styles.signUpLink}>Sign up</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-        </TouchableWithoutFeedback>
+                {/* Bottom Links */}
+                <View style={styles.bottomLinks}>
+                  <TouchableOpacity onPress={onForgotPassword}>
+                    <Text style={styles.forgotPassword}>Forgot password?</Text>
+                  </TouchableOpacity>
+                  <View style={styles.signUpContainer}>
+                    <Text style={styles.signUpText}>Need an account? </Text>
+                    <TouchableOpacity onPress={onSignUp} activeOpacity={0.7}>
+                      <Text style={styles.signUpLink}>Sign up</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </ScrollView>
+        </KeyboardAvoidingView>
       )}
     </Formik>
   );
