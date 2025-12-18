@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthData, authService } from './authService';
 import { UserContext } from '../utils/UserContext';
+import { setGlobalSignOutFunction } from '../utils/useAuthSignOut';
 
 type AuthContextData = {
   authData?: AuthData;
@@ -56,6 +57,11 @@ const AuthProvider = ({ children }: any) => {
     await AsyncStorage.removeItem('userData');
     await AsyncStorage.removeItem('userToken');
   };
+
+  // Register signOut function globally for use in token expiry handler
+  useEffect(() => {
+    setGlobalSignOutFunction(signOut);
+  }, []);
 
   return (
     // @ts-ignore

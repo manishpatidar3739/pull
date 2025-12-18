@@ -2,6 +2,10 @@ import axios, { AxiosError } from 'axios';
 import { BASEURL } from '../services/config';
 import { showCustomAlertMessage } from '../components/showAlertMessage';
 import { navigate } from '../../rootNavigation';
+import { handleTokenExpiry } from './authHelpers';
+
+// Flag to prevent multiple logout attempts
+let isLoggingOut = false;
 
 function removeNullUndefinedKeys(obj: any) {
   const filteredEntries = Object.entries(obj).filter(([_, value]) => value !== null && value !== undefined);
@@ -33,6 +37,28 @@ export async function apiCall(method: string, url: string, data: any = null, hea
       console.log('Response Error:', error);
 
       if (response) {
+        // Handle 401 Unauthorized - Token Expiry
+        if (response.status === 401) {
+          console.log('🚫 401 Unauthorized - Token expired, logging out user');
+
+          // Prevent multiple logout attempts
+          if (!isLoggingOut) {
+            isLoggingOut = true;
+
+            // Trigger automatic logout without await to prevent blocking
+            handleTokenExpiry().finally(() => {
+              isLoggingOut = false;
+            });
+          }
+
+          return Promise.reject({
+            status: response.status,
+            data: response.data,
+            message: 'Session expired. Please login again.',
+            isTokenExpired: true // Flag to identify token expiry errors
+          });
+        }
+
         // Structured error message from backend
         console.log('🚫 API Error Response:', response);
         return Promise.reject({
@@ -46,6 +72,7 @@ export async function apiCall(method: string, url: string, data: any = null, hea
             if (data.error) return data.error;
             if (data.message) return data.message;
             if (data?.data?.detail) return data.data.detail;
+            if (data.detail) return data.detail;
 
             // Check for field-specific validation errors (e.g., { email: ['Error messsage'] })
             if (typeof data === 'object') {
