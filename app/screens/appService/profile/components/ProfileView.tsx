@@ -34,6 +34,7 @@ export interface UserProfile {
   username: string;
   fullName: string;
   avatar: string;
+  profilePic?: string;
 }
 
 interface ProfileViewProps {

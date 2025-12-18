@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useContext, useEffect } from 'react';
-import { View, StyleSheet, StatusBar, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, StatusBar, ActivityIndicator, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -101,7 +101,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
 
           setIsPrivateAccount(profile?.private_account ?? true);
           if (profile?.profile_pic) {
-            setProfileImage(profile.profile_pic);
+            setProfileImage(`https://api.pullapp.net${profile.profile_pic}`);
           }
         }
       } catch (error: any) {
@@ -135,34 +135,42 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
       try {
         setIsSaving(true);
 
-        let birthdayIso = '';
+        const formData = new FormData();
+
+        // Add basic info
+        formData.append('display_name_input', `${values.firstName} ${values.lastName}`.trim());
+        formData.append('bio', values.bio || '');
+        formData.append('location', values.location || '');
+        formData.append('private_account', String(isPrivateAccount));
+        formData.append('gender', values.gender);
+
+        // Format birthday to ISO
         if (selectedDate) {
           const year = selectedDate.getFullYear();
           const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
           const day = String(selectedDate.getDate()).padStart(2, '0');
-          birthdayIso = `${year}-${month}-${day}`;
+          formData.append('birthday', `${year}-${month}-${day}`);
         }
 
-        const payload: any = {
-          display_name: `${values.firstName} ${values.lastName}`.trim(),
-          bio: values.bio,
-          location: values.location,
-          private_account: isPrivateAccount,
-          gender: values.gender,
-          birthday: birthdayIso || null,
-        };
-
-        if (profileImage) {
-          payload.profile_pic = profileImage;
+        // Add profile picture if a new one was selected
+        if (profileImageData) {
+          const photo = {
+            uri: Platform.OS === 'ios' ? profileImageData.uri.replace('file://', '') : profileImageData.uri,
+            type: profileImageData.type || 'image/jpeg',
+            name: profileImageData.fileName || `profile_${Date.now()}.jpg`,
+          };
+          // @ts-ignore
+          formData.append('profile_pic', photo);
         }
 
         const headers = {
           Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+          'Content-Type': 'multipart/form-data',
         };
 
-        const response = await apiCall('PATCH', apiEndPoints.USER_PROFILE, payload, headers);
+        const response = await apiCall('PATCH', apiEndPoints.USER_PROFILE, formData, headers);
 
-        if (response?.status === 200) {
+        if (response?.status === 200 || response?.status === 201) {
           showCustomAlertMessage('Success', 'Profile updated successfully', 'success');
           navigation.goBack();
         } else {
@@ -177,7 +185,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         setIsSaving(false);
       }
     },
-    [userData, isPrivateAccount, navigation, profileImage, selectedDate],
+    [userData, isPrivateAccount, navigation, profileImageData, selectedDate],
   );
 
   return (

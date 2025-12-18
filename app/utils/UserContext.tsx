@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 
-let data: any[] = [];
-export const UserContext = React.createContext(data);
+export const UserContext = React.createContext<any>({
+  userData: null,
+  setUserData: () => { },
+  isLoading: false,
+  setIsLoading: () => { },
+});
 
 export const UserProvider = (props: any) => {
   const [userData, setUserData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const configData: any = {
+  const configData = React.useMemo(() => ({
     userData,
     setUserData,
     isLoading,
     setIsLoading,
-  };
+  }), [userData, isLoading]);
 
   return <UserContext.Provider value={configData}>{props.children}</UserContext.Provider>;
 };
