@@ -154,10 +154,26 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
 
         // Add profile picture if a new one was selected
         if (profileImageData) {
+          let fileName = profileImageData.fileName || `profile_${Date.now()}.jpg`;
+
+          // Ensure extension matches mime type (backend compatibility)
+          // Often react-native-image-crop-picker provides a .jpg URI but keeps the original .HEIC filename
+          if (
+            profileImageData.type === 'image/jpeg' &&
+            !fileName.toLowerCase().endsWith('.jpg') &&
+            !fileName.toLowerCase().endsWith('.jpeg')
+          ) {
+            // Replace extension with .jpg
+            fileName = fileName.replace(/\.[^/.]+$/, '') + '.jpg';
+          }
+
           const photo = {
-            uri: Platform.OS === 'ios' ? profileImageData.uri.replace('file://', '') : profileImageData.uri,
+            uri:
+              Platform.OS === 'ios'
+                ? profileImageData.uri.replace('file://', '')
+                : profileImageData.uri,
             type: profileImageData.type || 'image/jpeg',
-            name: profileImageData.fileName || `profile_${Date.now()}.jpg`,
+            name: fileName,
           };
           // @ts-ignore
           formData.append('profile_pic', photo);
