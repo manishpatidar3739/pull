@@ -52,6 +52,7 @@ export interface PollCardItem {
   selectedOptionId?: string;
   isFavorite?: boolean;
   isLiked?: boolean;
+  likes: number;
 }
 
 interface PollCardProps {
@@ -152,14 +153,14 @@ const PollCard: React.FC<PollCardProps> = ({
     try {
       setIsLoadingComments(true);
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('GET', `${apiEndPoints.POLL_COMMENTS.replace('{poll_id}', item.id)}`, null, headers);
+      const response = await apiCall('GET', (apiEndPoints as any).POLL_COMMENTS(item.id), null, headers);
 
       if (response?.status === 200) {
         const mappedComments: Comment[] = (response.data?.results || response.data || []).map((c: any) => ({
           id: c.id.toString(),
           userId: c.user?.id?.toString() || '',
           userName: c.user?.display_name || c.user?.username || 'User',
-          text: c.comment_text,
+          text: c.content,
           date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
           likes: c.likes_count || 0,
           isLiked: c.is_liked || false,
@@ -167,7 +168,7 @@ const PollCard: React.FC<PollCardProps> = ({
             id: r.id.toString(),
             userId: r.user?.id?.toString() || '',
             userName: r.user?.display_name || r.user?.username || 'User',
-            text: r.comment_text,
+            text: r.content,
             date: new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
             likes: r.likes_count || 0,
             isLiked: r.is_liked || false,
@@ -193,8 +194,8 @@ const PollCard: React.FC<PollCardProps> = ({
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const payload = { comment_text: text };
-      const response = await apiCall('POST', `${apiEndPoints.CREATE_COMMENT.replace('{poll_id}', item.id)}`, payload, headers);
+      const payload = { content: text };
+      const response = await apiCall('POST', (apiEndPoints as any).CREATE_COMMENT(item.id), payload, headers);
 
       if (response?.status === 201 || response?.status === 200) {
         fetchComments();
@@ -209,8 +210,8 @@ const PollCard: React.FC<PollCardProps> = ({
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const payload = { comment_text: text, parent_id: commentId };
-      const response = await apiCall('POST', `${apiEndPoints.CREATE_COMMENT.replace('{poll_id}', item.id)}`, payload, headers);
+      const payload = { content: text, parent: commentId };
+      const response = await apiCall('POST', (apiEndPoints as any).CREATE_COMMENT(item.id), payload, headers);
 
       if (response?.status === 201 || response?.status === 200) {
         fetchComments();
@@ -225,10 +226,39 @@ const PollCard: React.FC<PollCardProps> = ({
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('POST', `${apiEndPoints.COMMENT_LIKE}${commentId}/like/`, null, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).COMMENT_LIKE(commentId), null, headers);
 
-      if (response?.status === 200) {
-        fetchComments();
+      if (response?.status === 200 || response?.status === 201) {
+        setPollComments((prev) =>
+          prev.map((c) => {
+            if (c.id === commentId) {
+              const newIsLiked = response.data?.is_liked !== undefined ? response.data.is_liked : !c.isLiked;
+              return {
+                ...c,
+                isLiked: newIsLiked,
+                likes: c.likes + (newIsLiked ? 1 : -1)
+              };
+            }
+            if (c.replies) {
+              return {
+                ...c,
+                replies: c.replies.map((r) => {
+                  if (r.id === commentId) {
+                    const newIsLiked = response.data?.is_liked !== undefined ? response.data.is_liked : !r.isLiked;
+                    return {
+                      ...r,
+                      isLiked: newIsLiked,
+                      likes: r.likes + (newIsLiked ? 1 : -1)
+                    };
+                  }
+                  return r;
+                })
+              };
+            }
+            return c;
+          })
+        );
+        // fetchComments(); // Remove to prevent optimistic state from being overwritten by immediate fetch
       }
     } catch (error) {
       console.error('Like comment error:', error);
@@ -399,7 +429,7 @@ const PollCard: React.FC<PollCardProps> = ({
             source={item.isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
             style={[styles.friendPullIcon, { tintColor: item.isLiked ? '#FF3B30' : '#97A3B6' }]}
           />
-          <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
+          <Text style={styles.friendPullIconText}>{item.likes.toLocaleString()}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.friendPullIconButton}
@@ -474,7 +504,8 @@ const PollCard: React.FC<PollCardProps> = ({
         onClose={() => setCommentsModalVisible(false)}
         comments={pollComments}
         totalComments={item.comments}
-        currentUserName="J"
+        currentUserName={userData?.data?.user?.display_name || userData?.data?.user?.full_name || userData?.data?.user?.username || 'J'}
+        currentUserAvatar={userData?.data?.user?.profile_pic ? `https://api.pullapp.net${userData.data.user.profile_pic}` : undefined}
         onSendComment={handleSendComment}
         onReply={handleReplyComment}
         onLike={handleLikeComment}

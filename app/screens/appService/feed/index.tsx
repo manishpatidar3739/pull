@@ -23,7 +23,7 @@ import { PollCardItem } from './components/PollCard';
 const FeedScreen = () => {
   const navigation = useNavigation();
   const { signOut } = useAuth();
-  const { userData }: any = useContext(UserContext);
+  const { userData, setUserData }: any = useContext(UserContext);
   const [activeTab, setActiveTab] = useState('ForYou');
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
@@ -144,6 +144,7 @@ const FeedScreen = () => {
       shares: apiPoll.total_shares || 0,
       isFavorite: apiPoll.is_favorite || false,
       isLiked: apiPoll.is_liked || false,
+      likes: apiPoll.total_likes || 0,
       selectedOptionId: apiPoll.user_vote ? String(apiPoll.user_vote) : undefined,
     };
   };
@@ -176,10 +177,33 @@ const FeedScreen = () => {
     }
   }, [userData]);
 
+  const fetchUserProfile = useCallback(async () => {
+    if (!userData?.data?.tokens?.access) return;
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('GET', apiEndPoints.USER_PROFILE, null, headers);
+      if (response?.status === 200) {
+        setUserData((prev: any) => ({
+          ...prev,
+          data: {
+            ...prev.data,
+            user: {
+              ...(prev.data?.user || {}),
+              ...response.data
+            }
+          }
+        }));
+      }
+    } catch (error) {
+      console.error('Fetch profile error:', error);
+    }
+  }, [userData?.data?.tokens?.access, setUserData]);
+
   useFocusEffect(
     useCallback(() => {
       fetchFeed();
-    }, [fetchFeed])
+      fetchUserProfile();
+    }, [fetchFeed, fetchUserProfile])
   );
 
   // No mock comments needed
@@ -364,7 +388,7 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
       const payload = { choice_id: optionId };
-      const response = await apiCall('POST', `${apiEndPoints.POLLS_LIST}${pullId}/vote/`, payload, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).POLLS_LIST + `${pullId}/vote/`, payload, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         // Refresh feed to get updated percentages
@@ -383,11 +407,18 @@ const FeedScreen = () => {
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('POST', `${apiEndPoints.POLL_FAVORITE}${pullId}/favorite/`, null, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_FAVORITE(pullId), null, headers);
 
-      if (response?.status === 200) {
-        const isFavorite = response.data?.is_favorite;
-        const updatePulls = (prev: FriendPullItem[]) => prev.map((pull) => pull.id === pullId ? { ...pull, isFavorite } : pull);
+      if (response?.status === 200 || response?.status === 201) {
+        const updatePulls = (prev: FriendPullItem[]) =>
+          prev.map((pull) =>
+            pull.id === pullId
+              ? {
+                ...pull,
+                isFavorite: response.data?.is_favorite !== undefined ? response.data.is_favorite : !pull.isFavorite
+              }
+              : pull
+          );
         setFriendPulls(updatePulls);
         setForYouPulls(updatePulls);
       }
@@ -401,11 +432,19 @@ const FeedScreen = () => {
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('POST', `${apiEndPoints.POLL_LIKE}${pullId}/like/`, null, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(pullId), null, headers);
 
-      if (response?.status === 200) {
-        const isLiked = response.data?.is_liked;
-        const updatePulls = (prev: FriendPullItem[]) => prev.map((pull) => pull.id === pullId ? { ...pull, isLiked } : pull);
+      if (response?.status === 200 || response?.status === 201) {
+        const updatePulls = (prev: FriendPullItem[]) =>
+          prev.map((pull) =>
+            pull.id === pullId
+              ? {
+                ...pull,
+                isLiked: response.data?.is_liked !== undefined ? response.data.is_liked : !pull.isLiked,
+                likes: pull.likes + (response.data?.is_liked ?? !pull.isLiked ? 1 : -1)
+              }
+              : pull
+          );
         setFriendPulls(updatePulls);
         setForYouPulls(updatePulls);
       }

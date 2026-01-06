@@ -147,7 +147,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
         >
           <Image
             source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
-            style={[styles.likeIcon, { tintColor: isLiked ? '#EF4444' : '#9ca3af' }]}
+            style={[styles.likeIcon, { tintColor: isLiked ? '#FF3B30' : '#9ca3af' }]}
             resizeMode="contain"
           />
           <Text style={styles.likeCount}>{comment.likes}</Text>
@@ -224,9 +224,13 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
           {/* Input Field */}
           <View style={styles.inputContainer}>
             <View style={styles.inputAvatar}>
-              <Text style={styles.inputAvatarText}>
-                {currentUserName.charAt(0).toUpperCase()}
-              </Text>
+              {currentUserAvatar ? (
+                <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
+              ) : (
+                <Text style={styles.inputAvatarText}>
+                  {(currentUserName || 'J').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                </Text>
+              )}
             </View>
             <TextInput
               style={styles.input}
@@ -435,6 +439,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: scale(12),
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: scale(16),
   },
   inputAvatarText: {
     color: '#ffffff',

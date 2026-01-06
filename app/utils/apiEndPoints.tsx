@@ -14,24 +14,24 @@ export default {
   USER_POLLS: 'users/', // Complete with user_id/polls/
 
   // Polls
-  POLLS_LIST: 'polls/', // GET for list, POST for create (some docs show /create/)
+  POLLS_LIST: 'polls/', // GET for list, POST for create
   CREATE_POLL: 'polls/create/',
-  POLL_DETAILS: 'polls/', // Complete with {poll_id}/
-  POLL_EDIT: 'polls/', // Complete with {poll_id}/edit/
-  POLL_DELETE: 'polls/', // Complete with {poll_id}/delete/
+  POLL_DETAILS: (poll_id: string | number) => `polls/${poll_id}/`,
+  POLL_EDIT: (poll_id: string | number) => `polls/${poll_id}/edit/`,
+  POLL_DELETE: (poll_id: string | number) => `polls/${poll_id}/delete/`,
   POLL_CATEGORIES: 'polls/categories/',
-  POLL_FAVORITE: 'polls/', // Complete with {poll_id}/favorite/
-  POLL_LIKE: 'polls/', // Complete with {poll_id}/like/
-  POLL_ENGAGEMENT_START: 'polls/', // Complete with {poll_id}/engagement/start/
-  POLL_ENGAGEMENT_END: 'polls/engagement/', // Complete with {engagement_id}/end/
+  POLL_FAVORITE: (poll_id: string | number) => `polls/${poll_id}/favorite/`,
+  POLL_LIKE: (poll_id: string | number) => `polls/${poll_id}/like/`,
+  POLL_ENGAGEMENT_START: (poll_id: string | number) => `polls/${poll_id}/engagement/start/`,
+  POLL_ENGAGEMENT_END: (engagement_id: string | number) => `polls/engagement/${engagement_id}/end/`,
 
   // Comments
-  POLL_COMMENTS: 'polls/', // Complete with {poll_id}/comments/
-  CREATE_COMMENT: 'polls/', // Complete with {poll_id}/comments/create/
-  COMMENT_DETAILS: 'polls/comments/', // Complete with {comment_id}/
-  COMMENT_DELETE: 'polls/comments/', // Complete with {comment_id}/
-  COMMENT_LIKE: 'polls/comments/', // Complete with {comment_id}/like/
-  COMMENT_REPLY: 'polls/comments/', // Complete with {comment_id}/reply/
+  POLL_COMMENTS: (poll_id: string | number) => `polls/${poll_id}/comments/`,
+  CREATE_COMMENT: (poll_id: string | number) => `polls/${poll_id}/comments/create/`,
+  COMMENT_DETAILS: (comment_id: string | number) => `polls/comments/${comment_id}/`,
+  COMMENT_DELETE: (comment_id: string | number) => `polls/comments/${comment_id}/`,
+  COMMENT_LIKE: (comment_id: string | number) => `polls/comments/${comment_id}/like/`,
+  COMMENT_REPLY: (comment_id: string | number) => `polls/comments/${comment_id}/reply/`,
 
   // Other Poll Features
   POLL_OF_THE_DAY: 'polls/get-poll-of-the-day/',

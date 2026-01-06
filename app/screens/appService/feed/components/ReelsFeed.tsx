@@ -474,6 +474,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
       <Animated.FlatList
         ref={flatListRef}
         data={pulls}
+        extraData={pulls}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}
