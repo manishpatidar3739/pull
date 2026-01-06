@@ -10,6 +10,7 @@ import {
 import {
   FORWARD_TO_GROUP_ICON,
   NOT_INTERESTED_ICON,
+  SIDEBAR_FAVOURITES_ICON,
   USER_BLOCK_ICON,
   USER_REPORT_ICON,
 } from '../../../../theme/constantImages';
@@ -23,6 +24,8 @@ interface PollActionsModalProps {
   onNotInterested?: () => void;
   onBlockUser?: () => void;
   onReport?: () => void;
+  onFavorite?: () => void;
+  isFavorite?: boolean;
 }
 
 /**
@@ -50,6 +53,8 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
   onNotInterested,
   onBlockUser,
   onReport,
+  onFavorite,
+  isFavorite,
 }) => {
   return (
     <Modal
@@ -130,6 +135,26 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
               >
                 <Image source={USER_REPORT_ICON} style={styles.reportIcon} />
                 <Text style={styles.reportText}>Report...</Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Favorite */}
+            {onFavorite && (
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => {
+                  onFavorite();
+                  onClose();
+                }}
+                activeOpacity={0.7}
+              >
+                <Image
+                  source={SIDEBAR_FAVOURITES_ICON}
+                  style={[styles.menuIcon, { tintColor: isFavorite ? '#FFD700' : '#9ca3af' }]}
+                />
+                <Text style={styles.menuText}>
+                  {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+                </Text>
               </TouchableOpacity>
             )}
           </View>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from './ReportPollModal';
 import SharePollModal from './SharePollModal';
@@ -265,28 +265,28 @@ const PollCard: React.FC<PollCardProps> = ({
     }
   };
 
-  const handleLikePress = (e: any) => {
+  const handleLikePress = (e?: any) => {
     e?.stopPropagation();
     onToggleLike?.(item.id);
   };
 
-  const handleOptionPress = (optionId: string, e: any) => {
+  const handleOptionPress = (optionId: string, e?: any) => {
     e?.stopPropagation();
     onOptionSelect?.(item.id, optionId);
   };
 
-  const handleFavoritePress = (e: any) => {
+  const handleFavoritePress = (e?: any) => {
     e?.stopPropagation();
     onToggleFavorite?.(item.id);
   };
 
-  const handleSharePress = (e: any) => {
+  const handleSharePress = (e?: any) => {
     e?.stopPropagation();
     setShareModalVisible(true);
     onShare?.(item);
   };
 
-  const handleAvatarPress = (e: any) => {
+  const handleAvatarPress = (e?: any) => {
     e?.stopPropagation();
     onAvatarPress?.(item);
   };
@@ -295,7 +295,7 @@ const PollCard: React.FC<PollCardProps> = ({
     setShareModalVisible(false);
   };
 
-  const handleStatesPress = (e: any) => {
+  const handleStatesPress = (e?: any) => {
     e?.stopPropagation();
     setPullResultModalVisible(true);
   };
@@ -351,12 +351,12 @@ const PollCard: React.FC<PollCardProps> = ({
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.friendPullStarButton}
-          onPress={handleFavoritePress}
+          onPress={handleLikePress}
           activeOpacity={0.7}
         >
           <Image
-            source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
-            style={styles.friendPullStarIcon}
+            source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+            style={[styles.friendPullStarIcon, {}]}
           />
         </TouchableOpacity>
       </View>
@@ -422,14 +422,14 @@ const PollCard: React.FC<PollCardProps> = ({
       <View style={styles.friendPullFooter}>
         <TouchableOpacity
           style={styles.friendPullIconButton}
-          onPress={handleLikePress}
+          onPress={handleStatesPress}
           activeOpacity={0.7}
         >
           <Image
-            source={item.isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
-            style={[styles.friendPullIcon, { tintColor: item.isLiked ? '#FF3B30' : '#97A3B6' }]}
+            source={STATES_ICON}
+            style={styles.friendPullIcon}
           />
-          <Text style={styles.friendPullIconText}>{item.likes.toLocaleString()}</Text>
+          <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.friendPullIconButton}
@@ -471,6 +471,11 @@ const PollCard: React.FC<PollCardProps> = ({
         onNotInterested={onNotInterested ? () => onNotInterested(item) : undefined}
         onBlockUser={onBlockUser ? () => onBlockUser(item) : undefined}
         onReport={handleReportPress}
+        onFavorite={() => {
+          handleFavoritePress();
+          handleCloseModal();
+        }}
+        isFavorite={item.isFavorite}
       />
 
       {/* Report Poll Modal */}
