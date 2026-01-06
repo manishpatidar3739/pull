@@ -40,15 +40,12 @@ interface FeedViewProps {
   onFriendPullBlockUser?: (item: PollCardItem) => void;
   onFriendPullReport?: (item: PollCardItem, category: string) => void;
   onFriendPullAvatarPress?: (item: PollCardItem) => void;
+  onFriendPullToggleLike?: (pullId: string) => void;
   onFriendPullCopyLink?: () => void;
   onFriendPullShareTo?: () => void;
   onFriendPullWhatsApp?: () => void;
   onFriendPullInstagram?: () => void;
   onFriendPullCopy?: () => void;
-  comments?: any[];
-  onFriendPullSendComment?: (text: string) => void;
-  onFriendPullReply?: (commentId: string, text: string) => void;
-  onFriendPullLike?: (commentId: string) => void;
   // Message Section Props
   pinnedMessages?: Message[];
   conversations?: Message[];
@@ -76,6 +73,7 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFriendPullMenu,
   onFriendPullOptionSelect,
   onFriendPullToggleFavorite,
+  onFriendPullToggleLike,
   onFriendPullForwardToGroup,
   onFriendPullNotInterested,
   onFriendPullBlockUser,
@@ -86,10 +84,6 @@ const FeedView: React.FC<FeedViewProps> = ({
   onFriendPullWhatsApp,
   onFriendPullInstagram,
   onFriendPullCopy,
-  comments = [],
-  onFriendPullSendComment,
-  onFriendPullReply,
-  onFriendPullLike,
   pinnedMessages = [],
   conversations = [],
   messageSearchQuery = '',
@@ -110,45 +104,45 @@ const FeedView: React.FC<FeedViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
             <Image source={MENU_ICON} style={styles.menuIcon} />
           </TouchableOpacity>
-          
+
           <View style={styles.tabsContainer}>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.tab}
               onPress={() => onTabChange('Message')}
             >
               <Text style={[
-                styles.tabText, 
+                styles.tabText,
                 activeTab === 'Message' && styles.tabTextActive
               ]}>
                 Message
               </Text>
               {activeTab === 'Message' && <View style={styles.activeIndicator} />}
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={[styles.tab, activeTab === 'ForYou' && styles.tabActive]}
               onPress={() => onTabChange('ForYou')}
             >
               <Text style={[
-                styles.tabText, 
+                styles.tabText,
                 activeTab === 'ForYou' && styles.tabTextActive
               ]}>
                 For You
               </Text>
               {activeTab === 'ForYou' && <View style={styles.activeIndicator} />}
             </TouchableOpacity>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.tab}
               onPress={() => onTabChange('Friends')}
             >
               <Text style={[
-                styles.tabText, 
+                styles.tabText,
                 activeTab === 'Friends' && styles.tabTextActive
               ]}>
                 Friends
@@ -156,13 +150,13 @@ const FeedView: React.FC<FeedViewProps> = ({
               {activeTab === 'Friends' && <View style={styles.activeIndicator} />}
             </TouchableOpacity>
           </View>
-          
+
           <TouchableOpacity style={styles.searchButton} onPress={onSearchPress}>
             <Image source={SEARCH_ICON} style={styles.searchIcon} />
           </TouchableOpacity>
         </View>
       </LinearGradient>
-      
+
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
@@ -173,55 +167,49 @@ const FeedView: React.FC<FeedViewProps> = ({
           pulls={forYouPulls || []}
           initialIndex={forYouIndex}
           onIndexChange={onForYouIndexChange}
-            onOptionSelect={onFriendPullOptionSelect}
-            onToggleFavorite={onFriendPullToggleFavorite}
-            onShare={onFriendPullShare}
-            onMenu={onFriendPullMenu}
-            onPress={onFriendPullPress}
-            onForwardToGroup={onFriendPullForwardToGroup}
-            onNotInterested={onFriendPullNotInterested}
-            onBlockUser={onFriendPullBlockUser}
-            onReport={onFriendPullReport}
-            onAvatarPress={onFriendPullAvatarPress}
-            onCopyLink={onFriendPullCopyLink}
-            onShareTo={onFriendPullShareTo}
-            onWhatsApp={onFriendPullWhatsApp}
-            onInstagram={onFriendPullInstagram}
-            onCopy={onFriendPullCopy}
-            comments={comments}
-            onSendComment={onFriendPullSendComment}
-            onReply={onFriendPullReply}
-            onLike={onFriendPullLike}
-          />
+          onOptionSelect={onFriendPullOptionSelect}
+          onToggleFavorite={onFriendPullToggleFavorite}
+          onToggleLike={onFriendPullToggleLike}
+          onShare={onFriendPullShare}
+          onMenu={onFriendPullMenu}
+          onPress={onFriendPullPress}
+          onForwardToGroup={onFriendPullForwardToGroup}
+          onNotInterested={onFriendPullNotInterested}
+          onBlockUser={onFriendPullBlockUser}
+          onReport={onFriendPullReport}
+          onAvatarPress={onFriendPullAvatarPress}
+          onCopyLink={onFriendPullCopyLink}
+          onShareTo={onFriendPullShareTo}
+          onWhatsApp={onFriendPullWhatsApp}
+          onInstagram={onFriendPullInstagram}
+          onCopy={onFriendPullCopy}
+        />
       ) : activeTab === 'Friends' ? (
         // Friends tab also uses ReelsFeed for same animation
         <FriendsSection
           friendPulls={friendPulls || []}
           initialIndex={friendsIndex}
           onIndexChange={onFriendsIndexChange}
-            onOptionSelect={onFriendPullOptionSelect}
-            onToggleFavorite={onFriendPullToggleFavorite}
-            onShare={onFriendPullShare}
-            onMenu={onFriendPullMenu}
-            onPress={onFriendPullPress}
+          onOptionSelect={onFriendPullOptionSelect}
+          onToggleFavorite={onFriendPullToggleFavorite}
+          onToggleLike={onFriendPullToggleLike}
+          onShare={onFriendPullShare}
+          onMenu={onFriendPullMenu}
+          onPress={onFriendPullPress}
           onFindFriendsPress={onFindFriendsPress}
-            onForwardToGroup={onFriendPullForwardToGroup}
-            onNotInterested={onFriendPullNotInterested}
-            onBlockUser={onFriendPullBlockUser}
-            onReport={onFriendPullReport}
-            onAvatarPress={onFriendPullAvatarPress}
-            onCopyLink={onFriendPullCopyLink}
-            onShareTo={onFriendPullShareTo}
-            onWhatsApp={onFriendPullWhatsApp}
-            onInstagram={onFriendPullInstagram}
-            onCopy={onFriendPullCopy}
-            comments={comments}
-            onSendComment={onFriendPullSendComment}
-            onReply={onFriendPullReply}
-            onLike={onFriendPullLike}
+          onForwardToGroup={onFriendPullForwardToGroup}
+          onNotInterested={onFriendPullNotInterested}
+          onBlockUser={onFriendPullBlockUser}
+          onReport={onFriendPullReport}
+          onAvatarPress={onFriendPullAvatarPress}
+          onCopyLink={onFriendPullCopyLink}
+          onShareTo={onFriendPullShareTo}
+          onWhatsApp={onFriendPullWhatsApp}
+          onInstagram={onFriendPullInstagram}
+          onCopy={onFriendPullCopy}
         />
       ) : (
-        <ScrollView 
+        <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -231,13 +219,13 @@ const FeedView: React.FC<FeedViewProps> = ({
               pinnedMessages={pinnedMessages}
               conversations={conversations}
               searchQuery={messageSearchQuery}
-              onSearchChange={onMessageSearchChange || (() => {})}
+              onSearchChange={onMessageSearchChange || (() => { })}
               onPlusPress={onMessagePlusPress}
               onConversationPress={onConversationPress}
               onPinnedPress={onPinnedPress}
-          />
-        ) : null}
-      </ScrollView>
+            />
+          ) : null}
+        </ScrollView>
       )}
     </View>
   );

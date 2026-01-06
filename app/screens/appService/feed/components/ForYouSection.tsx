@@ -22,10 +22,7 @@ interface ForYouSectionProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
-  comments?: Comment[];
-  onSendComment?: (text: string) => void;
-  onReply?: (commentId: string, text: string) => void;
-  onLike?: (commentId: string) => void;
+  onToggleLike?: (pullId: string) => void;
 }
 
 const ForYouSection: React.FC<ForYouSectionProps> = ({
@@ -34,6 +31,7 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onIndexChange,
   onOptionSelect,
   onToggleFavorite,
+  onToggleLike,
   onShare,
   onMenu,
   onPress,
@@ -47,36 +45,29 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-  comments = [],
-  onSendComment,
-  onReply,
-  onLike,
 }) => {
   return (
     <ReelsFeed
       pulls={pulls}
       initialIndex={initialIndex}
       onIndexChange={onIndexChange}
-              onOptionSelect={onOptionSelect}
-              onToggleFavorite={onToggleFavorite}
-              onShare={onShare}
-              onMenu={onMenu}
-              onPress={onPress}
-              onForwardToGroup={onForwardToGroup}
-              onNotInterested={onNotInterested}
-              onBlockUser={onBlockUser}
-              onReport={onReport}
-              onAvatarPress={onAvatarPress}
-              onCopyLink={onCopyLink}
-              onShareTo={onShareTo}
-              onWhatsApp={onWhatsApp}
-              onInstagram={onInstagram}
-              onCopy={onCopy}
-              comments={comments}
-              onSendComment={onSendComment}
-              onReply={onReply}
-              onLike={onLike}
-            />
+      onOptionSelect={onOptionSelect}
+      onToggleFavorite={onToggleFavorite}
+      onToggleLike={onToggleLike}
+      onShare={onShare}
+      onMenu={onMenu}
+      onPress={onPress}
+      onForwardToGroup={onForwardToGroup}
+      onNotInterested={onNotInterested}
+      onBlockUser={onBlockUser}
+      onReport={onReport}
+      onAvatarPress={onAvatarPress}
+      onCopyLink={onCopyLink}
+      onShareTo={onShareTo}
+      onWhatsApp={onWhatsApp}
+      onInstagram={onInstagram}
+      onCopy={onCopy}
+    />
   );
 };
 

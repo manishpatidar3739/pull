@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from './ReportPollModal';
 import SharePollModal from './SharePollModal';
 import PullResultModal from './PullResultModal';
 import CommentsModal, { Comment } from './CommentsModal';
+import { useContext, useEffect, useCallback } from 'react';
+import { UserContext } from '../../../../utils/UserContext';
+import { apiCall } from '../../../../utils/httpClient';
+import apiEndPoints from '../../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../../components/showAlertMessage';
 import { verticalScale } from '../../../../utils/scale';
 
 /**
@@ -46,6 +51,7 @@ export interface PollCardItem {
   shares?: number;
   selectedOptionId?: string;
   isFavorite?: boolean;
+  isLiked?: boolean;
 }
 
 interface PollCardProps {
@@ -60,6 +66,7 @@ interface PollCardProps {
   onBlockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
   onAvatarPress?: (item: PollCardItem) => void;
+  onToggleLike?: (pullId: string) => void;
   onCopyLink?: () => void;
   onShareTo?: () => void;
   onWhatsApp?: () => void;
@@ -123,21 +130,115 @@ const PollCard: React.FC<PollCardProps> = ({
   onBlockUser,
   onReport,
   onAvatarPress,
+  onToggleLike,
   onCopyLink,
   onShareTo,
   onWhatsApp,
   onInstagram,
   onCopy,
-  comments = [],
-  onSendComment,
-  onReply,
-  onLike,
 }) => {
+  const { userData } = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
   const [pullResultModalVisible, setPullResultModalVisible] = useState(false);
   const [commentsModalVisible, setCommentsModalVisible] = useState(false);
+  const [pollComments, setPollComments] = useState<Comment[]>([]);
+  const [isLoadingComments, setIsLoadingComments] = useState(false);
+
+  const fetchComments = useCallback(async () => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      setIsLoadingComments(true);
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('GET', `${apiEndPoints.POLL_COMMENTS.replace('{poll_id}', item.id)}`, null, headers);
+
+      if (response?.status === 200) {
+        const mappedComments: Comment[] = (response.data?.results || response.data || []).map((c: any) => ({
+          id: c.id.toString(),
+          userId: c.user?.id?.toString() || '',
+          userName: c.user?.display_name || c.user?.username || 'User',
+          text: c.comment_text,
+          date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          likes: c.likes_count || 0,
+          isLiked: c.is_liked || false,
+          replies: (c.replies || []).map((r: any) => ({
+            id: r.id.toString(),
+            userId: r.user?.id?.toString() || '',
+            userName: r.user?.display_name || r.user?.username || 'User',
+            text: r.comment_text,
+            date: new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+            likes: r.likes_count || 0,
+            isLiked: r.is_liked || false,
+          }))
+        }));
+        setPollComments(mappedComments);
+      }
+    } catch (error) {
+      console.error('Fetch comments error:', error);
+    } finally {
+      setIsLoadingComments(false);
+    }
+  }, [userData, item.id]);
+
+  useEffect(() => {
+    if (commentsModalVisible) {
+      fetchComments();
+    }
+  }, [commentsModalVisible, fetchComments]);
+
+  const handleSendComment = async (text: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const payload = { comment_text: text };
+      const response = await apiCall('POST', `${apiEndPoints.CREATE_COMMENT.replace('{poll_id}', item.id)}`, payload, headers);
+
+      if (response?.status === 201 || response?.status === 200) {
+        fetchComments();
+      }
+    } catch (error) {
+      console.error('Send comment error:', error);
+    }
+  };
+
+  const handleReplyComment = async (commentId: string, text: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const payload = { comment_text: text, parent_id: commentId };
+      const response = await apiCall('POST', `${apiEndPoints.CREATE_COMMENT.replace('{poll_id}', item.id)}`, payload, headers);
+
+      if (response?.status === 201 || response?.status === 200) {
+        fetchComments();
+      }
+    } catch (error) {
+      console.error('Reply comment error:', error);
+    }
+  };
+
+  const handleLikeComment = async (commentId: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', `${apiEndPoints.COMMENT_LIKE}${commentId}/like/`, null, headers);
+
+      if (response?.status === 200) {
+        fetchComments();
+      }
+    } catch (error) {
+      console.error('Like comment error:', error);
+    }
+  };
+
+  const handleLikePress = (e: any) => {
+    e?.stopPropagation();
+    onToggleLike?.(item.id);
+  };
 
   const handleOptionPress = (optionId: string, e: any) => {
     e?.stopPropagation();
@@ -223,18 +324,18 @@ const PollCard: React.FC<PollCardProps> = ({
           onPress={handleFavoritePress}
           activeOpacity={0.7}
         >
-          <Image 
-            source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON} 
-            style={styles.friendPullStarIcon} 
+          <Image
+            source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+            style={styles.friendPullStarIcon}
           />
         </TouchableOpacity>
       </View>
-      
+
       {/* Question */}
       <Text style={styles.friendPullQuestion}>
         {item.question}
       </Text>
-      
+
       {/* Poll Options */}
       <View style={styles.friendPullOptionsContainer}>
         {item.options.map((option) => {
@@ -244,7 +345,7 @@ const PollCard: React.FC<PollCardProps> = ({
           const percentage = option.percentage ?? 0;
           // Only show percentage and progress bar after user has made a selection
           const showPercentageAndBar = hasSelection && option.percentage !== undefined && option.percentage !== null;
-          
+
           return (
             <TouchableOpacity
               key={option.id}
@@ -255,10 +356,10 @@ const PollCard: React.FC<PollCardProps> = ({
               onPress={(e) => handleOptionPress(option.id, e)}
               activeOpacity={0.7}
             >
-              <View style={[styles.friendPullOptionRow,{  marginBottom: showPercentageAndBar ? verticalScale(8): 0 }]}>
-                <Image 
-                  source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON} 
-                  style={styles.friendPullRadioIcon} 
+              <View style={[styles.friendPullOptionRow, { marginBottom: showPercentageAndBar ? verticalScale(8) : 0 }]}>
+                <Image
+                  source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON}
+                  style={styles.friendPullRadioIcon}
                   resizeMode="contain"
                 />
                 <View style={styles.friendPullOptionContent}>
@@ -273,12 +374,12 @@ const PollCard: React.FC<PollCardProps> = ({
                   styles.friendPullProgressBarContainer,
                   isSelected && styles.friendPullProgressBarContainerSelected
                 ]}>
-                  <View 
+                  <View
                     style={[
                       styles.friendPullProgressBar,
                       { width: `${percentage}%` },
                       isSelected && styles.friendPullProgressBarSelected
-                    ]} 
+                    ]}
                   />
                 </View>
               )}
@@ -286,15 +387,18 @@ const PollCard: React.FC<PollCardProps> = ({
           );
         })}
       </View>
-      
+
       {/* Footer with Icons */}
       <View style={styles.friendPullFooter}>
         <TouchableOpacity
           style={styles.friendPullIconButton}
-          onPress={handleStatesPress}
+          onPress={handleLikePress}
           activeOpacity={0.7}
         >
-          <Image source={STATES_ICON} style={styles.friendPullIcon} />
+          <Image
+            source={item.isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
+            style={[styles.friendPullIcon, { tintColor: item.isLiked ? '#FF3B30' : '#97A3B6' }]}
+          />
           <Text style={styles.friendPullIconText}>{item.views.toLocaleString()}</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -308,9 +412,9 @@ const PollCard: React.FC<PollCardProps> = ({
           <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.comments}</Text>
         </TouchableOpacity>
-        <View style={{flexDirection:'row'}}>
+        <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity
-            style={[styles.friendPullIconButton,{paddingRight:10}]}
+            style={[styles.friendPullIconButton, { paddingRight: 10 }]}
             onPress={handleSharePress}
             activeOpacity={0.7}
           >
@@ -368,12 +472,12 @@ const PollCard: React.FC<PollCardProps> = ({
       <CommentsModal
         visible={commentsModalVisible}
         onClose={() => setCommentsModalVisible(false)}
-        comments={comments}
+        comments={pollComments}
         totalComments={item.comments}
         currentUserName="J"
-        onSendComment={onSendComment}
-        onReply={onReply}
-        onLike={onLike}
+        onSendComment={handleSendComment}
+        onReply={handleReplyComment}
+        onLike={handleLikeComment}
       />
     </TouchableOpacity>
   );

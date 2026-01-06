@@ -41,10 +41,7 @@ interface ReelsFeedProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
-  comments?: Comment[];
-  onSendComment?: (text: string) => void;
-  onReply?: (commentId: string, text: string) => void;
-  onLike?: (commentId: string) => void;
+  onToggleLike?: (pullId: string) => void;
 }
 
 const ReelsFeed: React.FC<ReelsFeedProps> = ({
@@ -54,6 +51,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   onIndexChange,
   onOptionSelect,
   onToggleFavorite,
+  onToggleLike,
   onShare,
   onMenu,
   onPress,
@@ -67,10 +65,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-  comments = [],
-  onSendComment,
-  onReply,
-  onLike,
 }) => {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -110,7 +104,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
       lastInitialIndex.current = initialIndex;
       hasScrolledToInitial.current = false;
       setCurrentIndex(initialIndex);
-      
+
       // Use requestAnimationFrame for smoother scroll
       requestAnimationFrame(() => {
         setTimeout(() => {
@@ -138,8 +132,8 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   // Check if current poll has been answered (check both props and local state)
   // Use ref for real-time check in scroll handlers
   const currentPull = pulls[currentIndex];
-  const isCurrentPollAnswered = 
-    currentPull?.selectedOptionId !== undefined || 
+  const isCurrentPollAnswered =
+    currentPull?.selectedOptionId !== undefined ||
     answeredPollsRef.current.has(currentPull?.id || '');
 
   // Update scroll enabled state when current poll is answered
@@ -172,19 +166,19 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   // Handle scroll with animation - aggressively block forward scrolling
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    { 
+    {
       useNativeDriver: false,
       listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
         // Use ref to get latest currentIndex
         const latestIndex = currentIndexRef.current;
         const currentPull = pulls[latestIndex];
         const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-        
+
         // Completely block forward scrolling if poll is not answered
         if (!isAnswered && latestIndex < pulls.length - 1) {
           const offset = event.nativeEvent.contentOffset.y;
           const expectedOffset = latestIndex * ITEM_HEIGHT;
-          
+
           // Block ANY forward movement - even 1 pixel forward
           if (offset > expectedOffset) {
             // Immediately stop and snap back - no animation, no delay
@@ -202,17 +196,17 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   // Track scroll direction and prevent forward scroll if not answered
   const lastScrollOffset = useRef(0);
   const scrollStartOffset = useRef(0);
-  
+
   const handleScrollBeginDrag = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const currentOffset = event.nativeEvent.contentOffset.y;
       lastScrollOffset.current = currentOffset;
       scrollStartOffset.current = currentOffset;
-      
+
       // Check if current poll is answered directly from ref
       const currentPull = pulls[currentIndex];
       const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-      
+
       // If poll is not answered, prevent forward drag
       if (!isAnswered && currentIndex < pulls.length - 1) {
         const expectedOffset = currentIndex * ITEM_HEIGHT;
@@ -227,11 +221,11 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const currentPull = pulls[currentIndex];
       const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-      
+
       if (!isAnswered && currentIndex < pulls.length - 1) {
         const currentOffset = event.nativeEvent.contentOffset.y;
         const expectedOffset = currentIndex * ITEM_HEIGHT;
-        
+
         // If user scrolled forward at all, snap back immediately
         if (currentOffset > expectedOffset) {
           flatListRef.current?.scrollToOffset({
@@ -250,11 +244,11 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const currentPull = pulls[currentIndex];
       const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-      
+
       if (!isAnswered && currentIndex < pulls.length - 1) {
         const currentOffset = event.nativeEvent.contentOffset.y;
         const expectedOffset = currentIndex * ITEM_HEIGHT;
-        
+
         // If user scrolled forward, snap back immediately
         if (currentOffset > expectedOffset) {
           flatListRef.current?.scrollToOffset({
@@ -335,7 +329,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
             }}
           >
             {/* Pull of the Day Header - Only show on first item if enabled */}
-          
+
             {/* Poll Card */}
             <View
               style={{
@@ -345,57 +339,58 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
                 justifyContent: 'center',
               }}
             >
-                {isFirstItem && showPullOfTheDay && (
-              <Animated.View
-                style={[
-                  styles.pullOfTheDayHeader,
-                  {
-                    opacity: scrollY.interpolate({
-                      inputRange: [0, ITEM_HEIGHT * 0.3],
-                      outputRange: [1, 0],
-                      extrapolate: 'clamp',
-                    }),
-                    transform: [
-                      {
-                        translateY: scrollY.interpolate({
-                          inputRange: [0, ITEM_HEIGHT * 0.3],
-                          outputRange: [0, -20],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-              >
-                <View style={{ alignItems: 'center' }}>
-                  <Image
-                    source={PULL_OF_THE_DAY_ICON}
-                    style={styles.pullOfTheDayImage}
-                    resizeMode="contain"
-                  />
-                  <Image source={FRAME_ICON} style={styles.frameImage} />
-                  <Text style={styles.timeLeftText}>
-                    TIME LEFT:{' '}
-                    <Text
-                      style={[
-                        styles.timeLeftText,
+              {isFirstItem && showPullOfTheDay && (
+                <Animated.View
+                  style={[
+                    styles.pullOfTheDayHeader,
+                    {
+                      opacity: scrollY.interpolate({
+                        inputRange: [0, ITEM_HEIGHT * 0.3],
+                        outputRange: [1, 0],
+                        extrapolate: 'clamp',
+                      }),
+                      transform: [
                         {
-                          fontSize: verticalScale(17),
-                          fontWeight: '800',
+                          translateY: scrollY.interpolate({
+                            inputRange: [0, ITEM_HEIGHT * 0.3],
+                            outputRange: [0, -20],
+                            extrapolate: 'clamp',
+                          }),
                         },
-                      ]}
-                    >
-                      12:34
+                      ],
+                    },
+                  ]}
+                >
+                  <View style={{ alignItems: 'center' }}>
+                    <Image
+                      source={PULL_OF_THE_DAY_ICON}
+                      style={styles.pullOfTheDayImage}
+                      resizeMode="contain"
+                    />
+                    <Image source={FRAME_ICON} style={styles.frameImage} />
+                    <Text style={styles.timeLeftText}>
+                      TIME LEFT:{' '}
+                      <Text
+                        style={[
+                          styles.timeLeftText,
+                          {
+                            fontSize: verticalScale(17),
+                            fontWeight: '800',
+                          },
+                        ]}
+                      >
+                        12:34
+                      </Text>
                     </Text>
-                  </Text>
-                </View>
-              </Animated.View>
-            )}
+                  </View>
+                </Animated.View>
+              )}
 
               <PollCard
                 item={item}
                 onOptionSelect={handleOptionSelect}
                 onToggleFavorite={onToggleFavorite}
+                onToggleLike={onToggleLike}
                 onShare={onShare}
                 onMenu={onMenu}
                 onPress={onPress}
@@ -409,10 +404,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
                 onWhatsApp={onWhatsApp}
                 onInstagram={onInstagram}
                 onCopy={onCopy}
-                comments={comments}
-                onSendComment={onSendComment}
-                onReply={onReply}
-                onLike={onLike}
               />
             </View>
           </Animated.View>
@@ -437,10 +428,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
       onWhatsApp,
       onInstagram,
       onCopy,
-      comments,
-      onSendComment,
-      onReply,
-      onLike,
+      onToggleLike,
     ]
   );
 

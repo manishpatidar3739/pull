@@ -20,14 +20,14 @@ import { Swipeable } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, SETTINGS_RIGHT_ARROW_ICON, PUBLIC_ICON, FRIENDS_ONLY_ICON, ANONYMOUS_ICON, SETTINGS_DELETE_ICON, UPSIDE_ICON, DOWNSIDE_ICON, DELETE_OPTION_ICON } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
-import { CreatePullFormData } from '../index';
+import { CreatePullFormData, Category } from '../index';
 import { styles } from './styles.tsx';
 
 interface CreatePullViewProps {
   formData: CreatePullFormData;
   isLoading: boolean;
   showCategoryPicker: boolean;
-  categories: string[];
+  categories: Category[];
   onBack: () => void;
   onCategoryPress: () => void;
   onCategoryPickerClose: () => void;
@@ -312,9 +312,10 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
           setFieldTouched('visibility', true, false); // Mark as touched, don't re-validate
         };
 
-        const handleCategoryToggle = (category: string) => {
-          const newCategories = values.categories.includes(category)
-            ? values.categories.filter(c => c !== category)
+        const handleCategoryToggle = (category: Category) => {
+          const isSelected = !!values.categories.find(c => c.id === category.id);
+          const newCategories = isSelected
+            ? values.categories.filter(c => c.id !== category.id)
             : [...values.categories, category];
           setFieldValue('categories', newCategories);
         };
@@ -435,13 +436,13 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     </Text>
                     <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode="contain" style={styles.selectArrowIcon} />
                   </TouchableOpacity>
-                  
+
                   {/* Selected Categories Chips */}
                   {values.categories.length > 0 && (
                     <View style={styles.categoryChipsContainer}>
-                      {values.categories.map((category: string, index: number) => (
+                      {values.categories.map((category: Category, index: number) => (
                         <View key={index} style={styles.categoryChip}>
-                          <Text style={styles.categoryChipText}>{category}</Text>
+                          <Text style={styles.categoryChipText}>{category.name}</Text>
                           <TouchableOpacity
                             style={styles.categoryChipCloseButton}
                             onPress={() => handleCategoryToggle(category)}
@@ -583,9 +584,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                       <Text style={styles.pickerTitle}>Category popup</Text>
                       <FlatList
                         data={categories}
-                        keyExtractor={(item: string, index: number) => index.toString()}
-                        renderItem={({ item, index }: { item: string; index: number }) => {
-                          const isSelected = values.categories.includes(item);
+                        keyExtractor={(item: Category) => item.id.toString()}
+                        renderItem={({ item, index }: { item: Category; index: number }) => {
+                          const isSelected = !!values.categories.find(c => c.id === item.id);
                           return (
                             <TouchableOpacity
                               style={[
@@ -599,7 +600,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                                 {isSelected && <Text style={styles.checkmark}>✓</Text>}
                               </View>
                               <Text style={styles.pickerItemText}>
-                                {item}
+                                {item.name}
                               </Text>
                             </TouchableOpacity>
                           );

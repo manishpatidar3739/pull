@@ -28,10 +28,7 @@ interface FriendsSectionProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
-  comments?: Comment[];
-  onSendComment?: (text: string) => void;
-  onReply?: (commentId: string, text: string) => void;
-  onLike?: (commentId: string) => void;
+  onToggleLike?: (pullId: string) => void;
 }
 
 const FriendsSection: React.FC<FriendsSectionProps> = ({
@@ -40,6 +37,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onIndexChange,
   onOptionSelect,
   onToggleFavorite,
+  onToggleLike,
   onShare,
   onMenu,
   onPress,
@@ -54,10 +52,6 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-  comments = [],
-  onSendComment,
-  onReply,
-  onLike,
 }) => {
   // Manage friendPulls state separately
   const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
@@ -95,26 +89,39 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
     [onToggleFavorite]
   );
 
+  // Handle toggle like - update local state
+  const handleToggleLike = useCallback(
+    (pullId: string) => {
+      setFriendPulls((prev) =>
+        prev.map((pull) =>
+          pull.id === pullId ? { ...pull, isLiked: !pull.isLiked } : pull
+        )
+      );
+      onToggleLike?.(pullId);
+    },
+    [onToggleLike]
+  );
+
   if (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0) {
     return (
       <View style={styles.friendsEmptyState}>
         {/* Friends Icon */}
         <View style={styles.friendsIconContainer}>
-          <Image 
-            source={REQUEST_ICON} 
+          <Image
+            source={REQUEST_ICON}
             style={styles.friendsIcon}
             resizeMode="contain"
           />
         </View>
-        
+
         {/* Main Message */}
         <Text style={styles.friendsEmptyTitle}>No Friend Polls Yet</Text>
-        
+
         {/* Subtext */}
         <Text style={styles.friendsEmptySubtext}>
           Follow friends to see their polls here
         </Text>
-        
+
         {/* Find Friends Button */}
         <TouchableOpacity
           style={styles.findFriendsButton}
@@ -145,24 +152,21 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
       onIndexChange={onIndexChange}
       onOptionSelect={handleOptionSelect}
       onToggleFavorite={handleToggleFavorite}
-            onShare={onShare}
-            onMenu={onMenu}
-            onPress={onPress}
-            onForwardToGroup={onForwardToGroup}
-            onNotInterested={onNotInterested}
-            onBlockUser={onBlockUser}
-            onReport={onReport}
-            onAvatarPress={onAvatarPress}
-            onCopyLink={onCopyLink}
-            onShareTo={onShareTo}
-            onWhatsApp={onWhatsApp}
-            onInstagram={onInstagram}
-              onCopy={onCopy}
-              comments={comments}
-              onSendComment={onSendComment}
-              onReply={onReply}
-              onLike={onLike}
-          />
+      onToggleLike={handleToggleLike}
+      onShare={onShare}
+      onMenu={onMenu}
+      onPress={onPress}
+      onForwardToGroup={onForwardToGroup}
+      onNotInterested={onNotInterested}
+      onBlockUser={onBlockUser}
+      onReport={onReport}
+      onAvatarPress={onAvatarPress}
+      onCopyLink={onCopyLink}
+      onShareTo={onShareTo}
+      onWhatsApp={onWhatsApp}
+      onInstagram={onInstagram}
+      onCopy={onCopy}
+    />
   );
 };
 
