@@ -150,11 +150,12 @@ const FeedScreen = () => {
   };
 
   const fetchFeed = useCallback(async () => {
-    if (!userData?.data?.tokens?.access) return;
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
 
     try {
       setIsLoading(true);
-      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const headers = { Authorization: `Bearer ${accessToken}` };
 
       // Fetch For You Feed (Trends/General)
       const forYouResponse = await apiCall('GET', apiEndPoints.POLLS_LIST, null, headers);
@@ -163,19 +164,20 @@ const FeedScreen = () => {
         setForYouPulls(transformed);
       }
 
-      // Fetch Friends Feed (In real app, might be a different endpoint, or filter results)
-      // For now, using same for demonstration or if backend doesn't have specific friends endpoint yet
-      const friendsResponse = await apiCall('GET', `${apiEndPoints.POLLS_LIST}?filter=friends`, null, headers);
-      if (friendsResponse?.status === 200) {
-        const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
-        setFriendPulls(transformed);
-      }
+      // Fetch Friends Feed
+      // Commented out per user request "dont show data on this section for now"
+      // const friendsResponse = await apiCall('GET', `${apiEndPoints.POLLS_LIST}?filter=friends`, null, headers);
+      // if (friendsResponse?.status === 200) {
+      //   const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
+      //   setFriendPulls(transformed);
+      // }
+      setFriendPulls([]);
     } catch (error) {
       console.error('Fetch feed error:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [userData]);
+  }, [userData?.data?.tokens?.access]);
 
   const fetchUserProfile = useCallback(async () => {
     if (!userData?.data?.tokens?.access) return;

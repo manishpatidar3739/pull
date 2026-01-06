@@ -42,7 +42,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
 }) => {
   const keyExtractor = (item: User) => item.id;
   const pullKeyExtractor = (item: PullItem) => item.id;
-  
+
   const isSearching = searchQuery.trim().length > 0;
   const safeUsers = Array.isArray(users) ? users : [];
   const safePulls = Array.isArray(pulls) ? pulls : [];
@@ -56,8 +56,8 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       message = 'There is not any data';
     } else {
       // When not searching and list is empty
-      message = activeTab === 'Pull' 
-        ? 'There is not pull yet' 
+      message = activeTab === 'Pull'
+        ? 'There is not pull yet'
         : 'There is not user yet';
     }
     return (
@@ -79,7 +79,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
@@ -88,7 +88,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           >
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          
+
           {/* Search Bar */}
           <View style={styles.searchBar}>
             <Image source={SEARCH_ICON} style={styles.searchIcon} />
@@ -132,7 +132,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           </Text>
           {activeTab === 'Pull' && <View style={styles.activeIndicator} />}
         </TouchableOpacity>
-        
+
         <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('User')}
