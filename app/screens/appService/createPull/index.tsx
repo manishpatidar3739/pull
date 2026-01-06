@@ -42,7 +42,7 @@ const CreatePullScreen = ({ navigation }: any) => {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
       const response = await apiCall('GET', apiEndPoints.POLL_CATEGORIES, null, headers);
       if (response?.status === 200) {
-        setApiCategories(response.data || []);
+        setApiCategories(response.data?.categories || []);
       }
     } catch (error) {
       console.error('Fetch categories error:', error);
