@@ -183,16 +183,19 @@ const FeedScreen = () => {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
       const response = await apiCall('GET', apiEndPoints.USER_PROFILE, null, headers);
       if (response?.status === 200) {
-        setUserData((prev: any) => ({
-          ...prev,
-          data: {
-            ...prev.data,
-            user: {
-              ...(prev.data?.user || {}),
-              ...response.data
+        setUserData((prev: any) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            data: {
+              ...prev.data,
+              user: {
+                ...(prev.data?.user || {}),
+                ...response.data
+              }
             }
-          }
-        }));
+          };
+        });
       }
     } catch (error) {
       console.error('Fetch profile error:', error);
