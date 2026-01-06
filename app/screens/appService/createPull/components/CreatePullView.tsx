@@ -49,7 +49,7 @@ const CreatePullSchema = Yup.object().shape({
     })
     .required('Poll options are required'),
   categories: Yup.array()
-    .of(Yup.string())
+    .of(Yup.object())
     .optional(),
   visibility: Yup.string()
     .oneOf(['public', 'friends', 'anonymous'], 'Please select a visibility option')
@@ -225,16 +225,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
   onCategoryPickerClose,
   onSubmit,
 }) => {
-  const initialValues: CreatePullFormData = {
-    question: formData.question,
-    options: formData.options,
-    categories: formData.categories,
-    visibility: formData.visibility,
-  };
-
   return (
     <Formik
-      initialValues={initialValues}
+      initialValues={formData}
       validationSchema={CreatePullSchema}
       enableReinitialize={true}
       onSubmit={(values) => {
@@ -254,6 +247,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
         setFieldTouched,
         isValid,
       }) => {
+        console.log("==errors=", errors)
         // Calculate valid options count (non-empty options)
         // This recalculates on every render when values.options changes
         const validOptionsCount = (() => {
