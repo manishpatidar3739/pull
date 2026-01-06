@@ -158,7 +158,7 @@ const FeedScreen = () => {
       // Fetch For You Feed (Trends/General)
       const forYouResponse = await apiCall('GET', apiEndPoints.POLLS_LIST, null, headers);
       if (forYouResponse?.status === 200) {
-        const transformed = (forYouResponse.data?.results || forYouResponse.data || []).map(mapApiToPollItem);
+        const transformed = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : [])).map(mapApiToPollItem);
         setForYouPulls(transformed);
       }
 
@@ -166,7 +166,7 @@ const FeedScreen = () => {
       // For now, using same for demonstration or if backend doesn't have specific friends endpoint yet
       const friendsResponse = await apiCall('GET', `${apiEndPoints.POLLS_LIST}?filter=friends`, null, headers);
       if (friendsResponse?.status === 200) {
-        const transformed = (friendsResponse.data?.results || friendsResponse.data || []).map(mapApiToPollItem);
+        const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
         setFriendPulls(transformed);
       }
     } catch (error) {
