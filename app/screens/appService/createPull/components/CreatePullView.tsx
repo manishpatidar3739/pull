@@ -581,7 +581,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     onPress={(e) => e.stopPropagation()}
                   >
                     <View style={styles.pickerContainer}>
-                      <Text style={styles.pickerTitle}>Category popup</Text>
+                      <Text style={styles.pickerTitle}>Category</Text>
                       <FlatList
                         data={categories}
                         keyExtractor={(item: Category) => item.id.toString()}
@@ -600,7 +600,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                                 {isSelected && <Text style={styles.checkmark}>✓</Text>}
                               </View>
                               <Text style={styles.pickerItemText}>
-                                {item.name}
+                                {item?.name
+                                  ? item.name.charAt(0).toUpperCase() + item.name.slice(1)
+                                  : ''}
                               </Text>
                             </TouchableOpacity>
                           );
