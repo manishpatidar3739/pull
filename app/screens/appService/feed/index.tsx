@@ -19,6 +19,7 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { PollCardItem } from './components/PollCard';
+import { trackVotedPoll, getVotedPolls } from '../../../utils/voteTracker';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -29,6 +30,7 @@ const FeedScreen = () => {
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [votedPollIds, setVotedPollIds] = useState<Set<string>>(new Set());
 
   // Track scroll position for each tab
   const [forYouIndex, setForYouIndex] = useState(0);
@@ -129,6 +131,37 @@ const FeedScreen = () => {
   const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([]);
 
   const mapApiToPollItem = (apiPoll: any): FriendPullItem => {
+    // Check multiple possible fields for user participation at poll level
+    // Some endpoints return user_vote as an ID, some as an object with ID
+    let selectedOptionId =
+      (apiPoll.user_vote && typeof apiPoll.user_vote === 'object' ? apiPoll.user_vote.id : apiPoll.user_vote) ||
+      apiPoll.user_choice ||
+      apiPoll.voted_choice ||
+      apiPoll.voted_choice_id ||
+      apiPoll.user_selection_id;
+
+    // Safety check: ensure we don't treat "null" or "undefined" strings as valid IDs
+    if (selectedOptionId === null || selectedOptionId === undefined || selectedOptionId === 'null' || selectedOptionId === 'undefined') {
+      selectedOptionId = undefined;
+    } else {
+      selectedOptionId = String(selectedOptionId);
+    }
+
+    // Check if the poll is in our local persistent voted cache
+    const hasVotedLocally = votedPollIds.has(String(apiPoll.id));
+
+    const options = (apiPoll.choices || []).map((choice: any) => {
+      // Check choice-level flags for participation (common in some endpoints)
+      if (choice.user_voted || choice.is_voted || choice.voted || choice.is_selected || choice.has_voted) {
+        selectedOptionId = String(choice.id);
+      }
+      return {
+        id: String(choice.id),
+        text: choice.text,
+        percentage: choice.percentage || 0,
+        voteCount: choice.votes_count || 0,
+      };
+    });
     return {
       id: String(apiPoll.id),
       friendName: apiPoll.created_by?.display_name ||
@@ -136,19 +169,15 @@ const FeedScreen = () => {
         apiPoll.created_by?.username || 'Unknown',
       friendAvatar: apiPoll.created_by?.profile_pic ? `https://api.pullapp.net${apiPoll.created_by.profile_pic}` : undefined,
       question: apiPoll.question,
-      options: (apiPoll.choices || []).map((choice: any) => ({
-        id: String(choice.id),
-        text: choice.text,
-        percentage: choice.percentage || 0,  // API uses 'percentage' not 'vote_percentage'
-        voteCount: choice.votes_count || 0,  // API uses 'votes_count' not 'vote_count'
-      })),
+      options: options,
       views: apiPoll.total_views || 0,
       comments: apiPoll.total_comments || 0,
       shares: apiPoll.total_shares || 0,
       isFavorite: apiPoll.is_favorite || false,
       isLiked: apiPoll.is_liked || false,
       likes: apiPoll.total_likes || 0,
-      selectedOptionId: apiPoll.user_vote ? String(apiPoll.user_vote) : undefined,
+      selectedOptionId: selectedOptionId,
+      hasVoted: hasVotedLocally || selectedOptionId !== undefined,
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
     };
@@ -182,7 +211,7 @@ const FeedScreen = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [userData?.data?.tokens?.access]);
+  }, [userData?.data?.tokens?.access, votedPollIds]);
 
   const fetchUserProfile = useCallback(async () => {
     if (!userData?.data?.tokens?.access) return;
@@ -209,11 +238,17 @@ const FeedScreen = () => {
     }
   }, [userData?.data?.tokens?.access, setUserData]);
 
+  const loadVotedPolls = useCallback(async () => {
+    const ids = await getVotedPolls();
+    setVotedPollIds(new Set(ids));
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
+      loadVotedPolls();
       fetchFeed();
       fetchUserProfile();
-    }, [fetchFeed, fetchUserProfile])
+    }, [loadVotedPolls, fetchFeed, fetchUserProfile])
   );
 
   // No mock comments needed
@@ -408,15 +443,15 @@ const FeedScreen = () => {
             if (pull.id === pullId) {
               // If API returns updated poll data, use it
               if (response.data?.choices) {
-                // API returns choices directly in response.data
                 return {
                   ...pull,
                   selectedOptionId: optionId,
+                  hasVoted: true,
                   options: response.data.choices.map((choice: any) => ({
                     id: String(choice.id),
                     text: choice.text,
-                    percentage: choice.percentage || 0,  // API uses 'percentage'
-                    voteCount: choice.votes_count || 0,  // API uses 'votes_count'
+                    percentage: choice.percentage || 0,
+                    voteCount: choice.votes_count || 0,
                   })),
                   totalVotes: response.data.total_votes || (pull.totalVotes || 0) + 1,
                 };
@@ -425,6 +460,7 @@ const FeedScreen = () => {
               return {
                 ...pull,
                 selectedOptionId: optionId,
+                hasVoted: true,
               };
             }
             return pull;
@@ -433,55 +469,45 @@ const FeedScreen = () => {
         setFriendPulls(updatePulls);
         setForYouPulls(updatePulls);
 
+        // Track locally for persistence
+        trackVotedPoll(pullId);
+        setVotedPollIds(prev => new Set(prev).add(pullId));
+
         showCustomAlertMessage('Success', 'Vote recorded successfully', 'success');
       } else {
-        // Extract error message from API response
-        let errorMsg = 'Failed to vote';
-
-        if (response?.data) {
-          // Check for error field first (e.g., "You have already voted on this poll!")
-          if (response.data.error) {
-            errorMsg = response.data.error;
-          }
-          // Check for detail field (common in DRF)
-          else if (response.data.detail) {
-            errorMsg = response.data.detail;
-          }
-          // Check for message field
-          else if (response.data.message) {
-            errorMsg = response.data.message;
-          }
-          // Fallback: try to extract from object values
-          else if (typeof response.data === 'object') {
-            const values = Object.values(response.data).flat();
-            if (values.length > 0) {
-              errorMsg = values.join(', ');
-            }
-          }
+        const errorMessage = response?.data?.message || 'Error voting on poll';
+        if (errorMessage.toLowerCase().includes('already voted')) {
+          forceShowResults(pullId);
+          showCustomAlertMessage('Info', 'You have already voted on this poll', 'info');
+        } else {
+          showCustomAlertMessage('Error', errorMessage, 'danger');
         }
-
-        showCustomAlertMessage('Error', errorMsg, 'danger');
       }
     } catch (error: any) {
       console.error('Vote error:', error);
+      const errorMessage = error?.response?.data?.message || error?.message || 'Error voting on poll';
 
-      // Extract error message from caught error
-      let errorMsg = 'Failed to submit vote';
-      if (error?.response?.data) {
-        if (error.response.data.error) {
-          errorMsg = error.response.data.error;
-        } else if (error.response.data.detail) {
-          errorMsg = error.response.data.detail;
-        } else if (error.response.data.message) {
-          errorMsg = error.response.data.message;
-        }
-      } else if (error?.message) {
-        errorMsg = error.message;
+      if (errorMessage.toLowerCase().includes('already voted')) {
+        forceShowResults(pullId);
+        showCustomAlertMessage('Info', 'You have already voted on this poll', 'info');
+      } else {
+        showCustomAlertMessage('Error', errorMessage, 'danger');
       }
-
-      showCustomAlertMessage('Error', errorMsg, 'danger');
     }
-  }, [userData]);
+  }, [userData, votedPollIds]);
+
+  const forceShowResults = useCallback((pullId: string) => {
+    // Mark locally
+    trackVotedPoll(pullId);
+    setVotedPollIds(prev => new Set(prev).add(pullId));
+
+    // Update UI immediately
+    const updatePulls = (prev: FriendPullItem[]) =>
+      prev.map((pull) => pull.id === pullId ? { ...pull, hasVoted: true } : pull);
+
+    setFriendPulls(updatePulls);
+    setForYouPulls(updatePulls);
+  }, []);
 
   const handleFriendPullToggleFavorite = useCallback(async (pullId: string) => {
     if (!userData?.data?.tokens?.access) return;

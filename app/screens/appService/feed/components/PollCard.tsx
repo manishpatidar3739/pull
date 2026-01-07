@@ -54,6 +54,7 @@ export interface PollCardItem {
   comments: number;
   shares?: number;
   selectedOptionId?: string;
+  hasVoted?: boolean;
   isFavorite?: boolean;
   isLiked?: boolean;
   likes: number;
@@ -393,8 +394,8 @@ const PollCard: React.FC<PollCardProps> = ({
           const hasSelection = item.selectedOptionId !== undefined;
           // Use percentage from API data - it's fixed and doesn't change
           const percentage = option.percentage ?? 0;
-          // Only show percentage and progress bar after user has made a selection
-          const showPercentageAndBar = hasSelection && option.percentage !== undefined && option.percentage !== null;
+          // Show results if user has selected OR if it's already marked as voted
+          const showPercentageAndBar = (hasSelection || item.hasVoted) && option.percentage !== undefined && option.percentage !== null;
 
           return (
             <TouchableOpacity
