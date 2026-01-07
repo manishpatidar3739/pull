@@ -105,7 +105,6 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
     if (favorites.length === 0) {
       return (
         <View style={styles.emptyContainer}>
-          <Image source={STAR_FILLED_ICON} style={styles.emptyIcon} />
           <Text style={styles.emptyText}>No favorites yet</Text>
           <Text style={styles.emptySubtext}>
             Start adding your favorite polls to see them here
