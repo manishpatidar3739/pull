@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, useEffect } from 'react';
+import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   FlatList,
@@ -11,6 +11,7 @@ import {
   StatusBar,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PollCard, { PollCardItem } from './PollCard';
@@ -42,9 +43,10 @@ interface ReelsFeedProps {
   onInstagram?: () => void;
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
+  isLoading?: boolean;
 }
 
-const ReelsFeed: React.FC<ReelsFeedProps> = ({
+function ReelsFeed({
   pulls,
   showPullOfTheDay = true,
   initialIndex = 0,
@@ -65,36 +67,28 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-}) => {
+  isLoading = false,
+}: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const scrollEnabledRef = useRef(true);
-  const viewabilityConfig = useRef({
+
+  const viewabilityConfig = useMemo(() => ({
     itemVisiblePercentThreshold: 50,
-  }).current;
+  }), []);
+
   const hasScrolledToInitial = useRef(false);
   const lastInitialIndex = useRef(initialIndex);
-  // Track answered polls locally for immediate scroll enable
-  const [answeredPolls, setAnsweredPolls] = useState<Set<string>>(
-    new Set(pulls.filter(p => p.selectedOptionId).map(p => p.id))
-  );
-  // Use ref to track answered polls for scroll listener (always has latest value)
-  const answeredPollsRef = useRef<Set<string>>(
-    new Set(pulls.filter(p => p.selectedOptionId).map(p => p.id))
-  );
 
   // Calculate item height (full screen minus header)
-  // Header includes: status bar + header content (~100px) + border (1px)
   const statusBarHeight = Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || 0;
-  const headerContentHeight = 100; // Approximate header content height
+  const headerContentHeight = 100;
   const headerHeight = statusBarHeight + headerContentHeight;
   const ITEM_HEIGHT = SCREEN_HEIGHT - headerHeight;
 
   // Scroll to initial index when component mounts or initialIndex changes (tab switch)
   useEffect(() => {
-    // Only scroll if initialIndex actually changed (tab switch)
     if (
       initialIndex >= 0 &&
       pulls.length > 0 &&
@@ -105,7 +99,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
       hasScrolledToInitial.current = false;
       setCurrentIndex(initialIndex);
 
-      // Use requestAnimationFrame for smoother scroll
       requestAnimationFrame(() => {
         setTimeout(() => {
           if (flatListRef.current && !hasScrolledToInitial.current) {
@@ -116,7 +109,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
               });
               hasScrolledToInitial.current = true;
             } catch (error) {
-              // Fallback to scrollToOffset if scrollToIndex fails
               flatListRef.current.scrollToOffset({
                 offset: initialIndex * ITEM_HEIGHT,
                 animated: false,
@@ -129,172 +121,55 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
     }
   }, [initialIndex, pulls.length, ITEM_HEIGHT]);
 
-  // Check if current poll has been answered (check both props and local state)
-  // Use ref for real-time check in scroll handlers
-  const currentPull = pulls[currentIndex];
-  const isCurrentPollAnswered =
-    currentPull?.selectedOptionId !== undefined ||
-    answeredPollsRef.current.has(currentPull?.id || '');
-
-  // Update scroll enabled state when current poll is answered
-  useEffect(() => {
-    scrollEnabledRef.current = isCurrentPollAnswered;
-  }, [isCurrentPollAnswered]);
-
   const currentIndexRef = useRef(currentIndex);
   useEffect(() => {
     currentIndexRef.current = currentIndex;
   }, [currentIndex]);
 
-  const onViewableItemsChanged = useRef(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      if (viewableItems.length > 0 && viewableItems[0].index !== null) {
-        const newIndex = viewableItems[0].index;
-        // Only update if index actually changed to prevent unnecessary re-renders
-        if (newIndex !== currentIndexRef.current) {
-          setCurrentIndex(newIndex);
-          // Notify parent of index change
-          onIndexChange?.(newIndex);
-        }
-        // Update scroll enabled based on new current poll
-        const isAnswered = pulls[newIndex]?.selectedOptionId !== undefined;
-        scrollEnabledRef.current = isAnswered;
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    if (viewableItems.length > 0 && viewableItems[0].index !== null) {
+      const newIndex = viewableItems[0].index;
+      if (newIndex !== currentIndexRef.current) {
+        setCurrentIndex(newIndex);
+        onIndexChange?.(newIndex);
       }
     }
-  ).current;
+  }, [onIndexChange]);
 
-  // Handle scroll with animation - aggressively block forward scrolling
+  // Handle scroll with animation
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    {
-      useNativeDriver: false,
-      listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        // Use ref to get latest currentIndex
-        const latestIndex = currentIndexRef.current;
-        const currentPull = pulls[latestIndex];
-        const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-
-        // Completely block forward scrolling if poll is not answered
-        if (!isAnswered && latestIndex < pulls.length - 1) {
-          const offset = event.nativeEvent.contentOffset.y;
-          const expectedOffset = latestIndex * ITEM_HEIGHT;
-
-          // Block ANY forward movement - even 1 pixel forward
-          if (offset > expectedOffset) {
-            // Immediately stop and snap back - no animation, no delay
-            flatListRef.current?.scrollToOffset({
-              offset: expectedOffset,
-              animated: false,
-            });
-            scrollY.setValue(expectedOffset);
-          }
-        }
-      }
-    }
+    { useNativeDriver: false }
   );
-
-  // Track scroll direction and prevent forward scroll if not answered
-  const lastScrollOffset = useRef(0);
-  const scrollStartOffset = useRef(0);
 
   const handleScrollBeginDrag = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const currentOffset = event.nativeEvent.contentOffset.y;
-      lastScrollOffset.current = currentOffset;
-      scrollStartOffset.current = currentOffset;
-
-      // Check if current poll is answered directly from ref
-      const currentPull = pulls[currentIndex];
-      const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-
-      // If poll is not answered, prevent forward drag
-      if (!isAnswered && currentIndex < pulls.length - 1) {
-        const expectedOffset = currentIndex * ITEM_HEIGHT;
-        scrollStartOffset.current = expectedOffset;
-      }
+      // Logic for blocking was here, now empty or default
     },
-    [currentIndex, ITEM_HEIGHT, pulls]
+    []
   );
 
-  // Prevent scrolling forward if current poll is not answered
   const handleScrollEndDrag = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const currentPull = pulls[currentIndex];
-      const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-
-      if (!isAnswered && currentIndex < pulls.length - 1) {
-        const currentOffset = event.nativeEvent.contentOffset.y;
-        const expectedOffset = currentIndex * ITEM_HEIGHT;
-
-        // If user scrolled forward at all, snap back immediately
-        if (currentOffset > expectedOffset) {
-          flatListRef.current?.scrollToOffset({
-            offset: expectedOffset,
-            animated: false,
-          });
-          scrollY.setValue(expectedOffset);
-        }
-      }
+      // Logic for blocking was here, now empty
     },
-    [currentIndex, ITEM_HEIGHT, pulls, scrollY]
+    []
   );
 
-  // Also handle momentum scroll end
   const handleMomentumScrollEnd = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const currentPull = pulls[currentIndex];
-      const isAnswered = currentPull?.selectedOptionId !== undefined || answeredPollsRef.current.has(currentPull?.id || '');
-
-      if (!isAnswered && currentIndex < pulls.length - 1) {
-        const currentOffset = event.nativeEvent.contentOffset.y;
-        const expectedOffset = currentIndex * ITEM_HEIGHT;
-
-        // If user scrolled forward, snap back immediately
-        if (currentOffset > expectedOffset) {
-          flatListRef.current?.scrollToOffset({
-            offset: expectedOffset,
-            animated: false,
-          });
-          scrollY.setValue(expectedOffset);
-        }
-      }
+      // Logic for blocking was here, now empty
     },
-    [currentIndex, ITEM_HEIGHT, pulls, scrollY]
+    []
   );
 
-  // Handle option selection - enable scrolling after selection
+  // Handle option selection
   const handleOptionSelect = useCallback(
     (pullId: string, optionId: string) => {
-      // Immediately mark as answered locally to enable scrolling
-      setAnsweredPolls(prev => {
-        const newSet = new Set(prev);
-        newSet.add(pullId);
-        // Update ref immediately
-        answeredPollsRef.current = newSet;
-        return newSet;
-      });
-      // Force update scroll enabled state
-      if (pulls[currentIndex]?.id === pullId) {
-        scrollEnabledRef.current = true;
-      }
       onOptionSelect?.(pullId, optionId);
     },
-    [onOptionSelect, pulls, currentIndex]
+    [onOptionSelect]
   );
-
-  // Update answered polls when pulls prop changes
-  useEffect(() => {
-    const newAnsweredPolls = new Set(
-      pulls.filter(p => p.selectedOptionId).map(p => p.id)
-    );
-    setAnsweredPolls(newAnsweredPolls);
-    answeredPollsRef.current = newAnsweredPolls;
-  }, [pulls]);
-
-  // Update ref when answeredPolls state changes
-  useEffect(() => {
-    answeredPollsRef.current = answeredPolls;
-  }, [answeredPolls]);
 
   const renderItem = useCallback(
     ({ item, index }: { item: PollCardItem; index: number }) => {
@@ -460,6 +335,13 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
   );
 
   if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
+    if (isLoading) {
+      return (
+        <View style={[styles.emptyState, { justifyContent: 'center' }]}>
+          <ActivityIndicator size="large" color="#FFFFFF" />
+        </View>
+      );
+    }
     return (
       <View style={styles.emptyState}>
         <Text style={styles.emptyStateText}>
@@ -483,7 +365,6 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
         decelerationRate="fast"
         showsVerticalScrollIndicator={false}
         pagingEnabled={false}
-        scrollEnabled={isCurrentPollAnswered}
         onScroll={handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
         onScrollEndDrag={handleScrollEndDrag}
@@ -502,7 +383,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
       />
     </View>
   );
-};
+}
 
 export default ReelsFeed;
 

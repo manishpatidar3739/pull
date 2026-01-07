@@ -29,9 +29,10 @@ interface FriendsSectionProps {
   onInstagram?: () => void;
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
+  isLoading?: boolean;
 }
 
-const FriendsSection: React.FC<FriendsSectionProps> = ({
+function FriendsSection({
   friendPulls: initialFriendPulls = [],
   initialIndex = 0,
   onIndexChange,
@@ -52,7 +53,8 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-}) => {
+  isLoading = false,
+}: FriendsSectionProps) {
   // Manage friendPulls state separately
   const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
 
@@ -102,7 +104,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
     [onToggleLike]
   );
 
-  if (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0) {
+  if (!isLoading && (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0)) {
     return (
       <View style={styles.friendsEmptyState}>
         {/* Friends Icon */}
@@ -147,6 +149,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
   return (
     <ReelsFeed
       pulls={friendPulls}
+      isLoading={isLoading}
       showPullOfTheDay={false}
       initialIndex={initialIndex}
       onIndexChange={onIndexChange}
@@ -168,7 +171,7 @@ const FriendsSection: React.FC<FriendsSectionProps> = ({
       onCopy={onCopy}
     />
   );
-};
+}
 
-export default memo(FriendsSection);
+export default FriendsSection;
 

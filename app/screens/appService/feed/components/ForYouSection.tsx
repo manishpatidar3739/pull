@@ -23,9 +23,10 @@ interface ForYouSectionProps {
   onInstagram?: () => void;
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
+  isLoading?: boolean;
 }
 
-const ForYouSection: React.FC<ForYouSectionProps> = ({
+function ForYouSection({
   pulls,
   initialIndex = 0,
   onIndexChange,
@@ -45,10 +46,12 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
-}) => {
+  isLoading = false,
+}: ForYouSectionProps) {
   return (
     <ReelsFeed
       pulls={pulls}
+      isLoading={isLoading}
       initialIndex={initialIndex}
       onIndexChange={onIndexChange}
       onOptionSelect={onOptionSelect}
@@ -69,7 +72,7 @@ const ForYouSection: React.FC<ForYouSectionProps> = ({
       onCopy={onCopy}
     />
   );
-};
+}
 
-export default memo(ForYouSection);
+export default ForYouSection;
 

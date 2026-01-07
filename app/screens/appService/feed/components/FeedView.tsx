@@ -20,6 +20,7 @@ export type { PollOption } from './PollCard';
 
 interface FeedViewProps {
   activeTab: string;
+  isLoading?: boolean;
   onTabChange: (tab: string) => void;
   onMenuPress: () => void;
   onSearchPress: () => void;
@@ -58,6 +59,7 @@ interface FeedViewProps {
 
 const FeedView: React.FC<FeedViewProps> = ({
   activeTab,
+  isLoading = false,
   onTabChange,
   onMenuPress,
   onSearchPress,
@@ -165,6 +167,7 @@ const FeedView: React.FC<FeedViewProps> = ({
         // ForYou tab uses ReelsFeed which handles its own scrolling
         <ForYouSection
           pulls={forYouPulls || []}
+          isLoading={isLoading}
           initialIndex={forYouIndex}
           onIndexChange={onForYouIndexChange}
           onOptionSelect={onFriendPullOptionSelect}
@@ -188,6 +191,7 @@ const FeedView: React.FC<FeedViewProps> = ({
         // Friends tab also uses ReelsFeed for same animation
         <FriendsSection
           friendPulls={friendPulls || []}
+          isLoading={isLoading}
           initialIndex={friendsIndex}
           onIndexChange={onFriendsIndexChange}
           onOptionSelect={onFriendPullOptionSelect}

@@ -31,6 +31,17 @@ const FeedScreen = () => {
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [votedPollIds, setVotedPollIds] = useState<Set<string>>(new Set());
+  const votedPollIdsRef = React.useRef<Set<string>>(new Set());
+  const userDataRef = React.useRef(userData);
+
+  // Keep refs in sync with state for mapping and API logic
+  useEffect(() => {
+    votedPollIdsRef.current = votedPollIds;
+  }, [votedPollIds]);
+
+  useEffect(() => {
+    userDataRef.current = userData;
+  }, [userData]);
 
   // Track scroll position for each tab
   const [forYouIndex, setForYouIndex] = useState(0);
@@ -148,7 +159,7 @@ const FeedScreen = () => {
     }
 
     // Check if the poll is in our local persistent voted cache
-    const hasVotedLocally = votedPollIds.has(String(apiPoll.id));
+    const hasVotedLocally = votedPollIdsRef.current.has(String(apiPoll.id));
 
     const options = (apiPoll.choices || []).map((choice: any) => {
       // Check choice-level flags for participation (common in some endpoints)
@@ -184,7 +195,7 @@ const FeedScreen = () => {
   };
 
   const fetchFeed = useCallback(async () => {
-    const accessToken = userData?.data?.tokens?.access;
+    const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken) return;
 
     try {
@@ -199,24 +210,19 @@ const FeedScreen = () => {
       }
 
       // Fetch Friends Feed
-      // Commented out per user request "dont show data on this section for now"
-      // const friendsResponse = await apiCall('GET', `${apiEndPoints.POLLS_LIST}?filter=friends`, null, headers);
-      // if (friendsResponse?.status === 200) {
-      //   const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
-      //   setFriendPulls(transformed);
-      // }
       setFriendPulls([]);
     } catch (error) {
       console.error('Fetch feed error:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [userData?.data?.tokens?.access, votedPollIds]);
+  }, []);
 
   const fetchUserProfile = useCallback(async () => {
-    if (!userData?.data?.tokens?.access) return;
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
     try {
-      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const headers = { Authorization: `Bearer ${accessToken}` };
       const response = await apiCall('GET', apiEndPoints.USER_PROFILE, null, headers);
       if (response?.status === 200) {
         setUserData((prev: any) => {
@@ -236,7 +242,7 @@ const FeedScreen = () => {
     } catch (error) {
       console.error('Fetch profile error:', error);
     }
-  }, [userData?.data?.tokens?.access, setUserData]);
+  }, [setUserData]); // setUserData is stable from context
 
   const loadVotedPolls = useCallback(async () => {
     const ids = await getVotedPolls();
@@ -429,7 +435,8 @@ const FeedScreen = () => {
   }, []);
 
   const handleFriendPullOptionSelect = useCallback(async (pullId: string, optionId: string) => {
-    if (!userData?.data?.tokens?.access) return;
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
@@ -494,7 +501,7 @@ const FeedScreen = () => {
         showCustomAlertMessage('Error', errorMessage, 'danger');
       }
     }
-  }, [userData, votedPollIds]);
+  }, []); // Stable handler
 
   const forceShowResults = useCallback((pullId: string) => {
     // Mark locally
@@ -510,10 +517,11 @@ const FeedScreen = () => {
   }, []);
 
   const handleFriendPullToggleFavorite = useCallback(async (pullId: string) => {
-    if (!userData?.data?.tokens?.access) return;
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
 
     try {
-      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const headers = { Authorization: `Bearer ${accessToken}` };
       const response = await apiCall('POST', (apiEndPoints as any).POLL_FAVORITE(pullId), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
@@ -532,13 +540,14 @@ const FeedScreen = () => {
     } catch (error) {
       console.error('Toggle favorite error:', error);
     }
-  }, [userData]);
+  }, []);
 
   const handleFriendPullToggleLike = useCallback(async (pullId: string) => {
-    if (!userData?.data?.tokens?.access) return;
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
 
     try {
-      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const headers = { Authorization: `Bearer ${accessToken}` };
       const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(pullId), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
@@ -558,7 +567,7 @@ const FeedScreen = () => {
     } catch (error) {
       console.error('Toggle like error:', error);
     }
-  }, [userData]);
+  }, []);
 
   // Comment handlers removed (now handled in PollCard)
 
@@ -576,6 +585,7 @@ const FeedScreen = () => {
         <View style={styles.safeArea}>
           <FeedView
             activeTab={activeTab}
+            isLoading={isLoading}
             onTabChange={handleTabChange}
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
