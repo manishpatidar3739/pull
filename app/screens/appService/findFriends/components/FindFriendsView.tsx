@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, Image, TextInput, ListRenderItem, Platform, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, Image, TextInput, ListRenderItem, Platform, StatusBar, RefreshControl, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { styles as exploreDetailStyles } from '../../exploreDetail/components/styles';
@@ -26,6 +26,11 @@ interface FindFriendsViewProps {
   renderUserItem: ListRenderItem<User>;
   pulls: PullItem[];
   renderPullCard: ListRenderItem<PullItem>;
+  isLoading: boolean;
+  isRefreshing: boolean;
+  isLoadingMore: boolean;
+  onRefresh: () => void;
+  onLoadMore: () => void;
 }
 
 const FindFriendsView: React.FC<FindFriendsViewProps> = ({
@@ -39,6 +44,11 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   renderUserItem,
   pulls,
   renderPullCard,
+  isLoading,
+  isRefreshing,
+  isLoadingMore,
+  onRefresh,
+  onLoadMore,
 }) => {
   const keyExtractor = (item: User) => item.id;
   const pullKeyExtractor = (item: PullItem) => item.id;
@@ -50,6 +60,13 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   const hasNoPulls = safePulls.length === 0;
 
   const renderEmptyState = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.emptyStateContainer}>
+          <ActivityIndicator size="small" color="#84CC16" />
+        </View>
+      );
+    }
     let message;
     if (isSearching) {
       // When searching and no results found
@@ -63,6 +80,15 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
     return (
       <View style={styles.emptyStateContainer}>
         <Text style={styles.emptyStateText}>{message}</Text>
+      </View>
+    );
+  };
+
+  const renderFooter = () => {
+    if (!isLoadingMore || safePulls.length === 0) return null;
+    return (
+      <View style={{ paddingVertical: 20 }}>
+        <ActivityIndicator size="small" color="#84CC16" />
       </View>
     );
   };
@@ -204,6 +230,16 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
             </View>
           }
           ListEmptyComponent={renderEmptyState}
+          ListFooterComponent={renderFooter}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={onRefresh}
+              tintColor="#84CC16"
+            />
+          }
+          onEndReached={onLoadMore}
+          onEndReachedThreshold={0.5}
         />
       )}
     </View>
