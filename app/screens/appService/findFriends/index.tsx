@@ -359,19 +359,14 @@ const FindFriendsScreen: React.FC = () => {
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <TouchableOpacity
-                  style={[pullStyles.starButton, { marginRight: 8 }]}
+                  style={pullStyles.starButton}
                   onPress={(e) => handleToggleLike(item.id, e)}
                 >
                   <Image
                     source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
-                    style={[pullStyles.starIcon, { width: 22, height: 22 }]}
-                    resizeMode="contain"
+                    style={pullStyles.starIcon}
                   />
-                  {/* Optional: Show count if needed
-                  <Text style={{ color: 'white', fontSize: 10, marginLeft: 2 }}>{item.likesCount}</Text> */}
-
                 </TouchableOpacity>
-
               </View>
             </View>
 

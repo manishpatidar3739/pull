@@ -22,6 +22,7 @@ export interface PullItem {
   comments: number;
   category: string;
   isFavorite: boolean;
+  isLiked?: boolean; // Added isLiked
 }
 
 export interface UserStats {

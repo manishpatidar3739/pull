@@ -90,7 +90,8 @@ const ProfileScreen = ({ navigation }: any) => {
     }
 
     try {
-      if (!userData?.data?.tokens?.access) {
+      const userId = userData?.data?.user?.id;
+      if (!userData?.data?.tokens?.access || !userId) {
         setIsLoading(false);
         setIsRefreshing(false);
         return;
@@ -100,23 +101,23 @@ const ProfileScreen = ({ navigation }: any) => {
         Authorization: `Bearer ${userData?.data?.tokens?.access}`,
       };
 
-      // Fetch profile and polls in parallel
-      const [profileResponse, pollsResponse] = await Promise.all([
-        apiCall('GET', apiEndPoints.USER_PROFILE, null, headers),
-        userData?.data?.user?.id
-          ? apiCall('GET', `${apiEndPoints.USER_POLLS}${userData.data.user.id}/polls/`, null, headers)
-          : Promise.resolve(null)
-      ]);
+      // Use OTHER_USER_PROFILE endpoint with current user ID for consistency
+      const response = await apiCall('GET', (apiEndPoints as any).OTHER_USER_PROFILE(userId), null, headers);
 
-      // Update profile
-      if (profileResponse?.status === 200) {
-        const profile = profileResponse.data;
+      if (response?.status === 200) {
+        const data = response.data;
+        const profile = data.profile;
+        const polls = data.polls || [];
+
+        // Update profile
         const displayName = profile?.display_name || '';
         const fullName = profile?.full_name || '';
-        const username = profile?.username || displayName || fullName;
+        const firstName = profile?.first_name || '';
+        const lastName = profile?.last_name || '';
+        const username = profile?.username || displayName || fullName || (firstName ? `${firstName} ${lastName}` : '');
 
         const initials =
-          (fullName || displayName || username || '')
+          (fullName || displayName || username || (firstName ? `${firstName} ${lastName}` : '') || '')
             .split(' ')
             .filter((p: string) => p.length > 0)
             .slice(0, 2)
@@ -132,27 +133,23 @@ const ProfileScreen = ({ navigation }: any) => {
           profilePic: profilePic,
         });
 
-        if (profile?.stats) {
-          setUserStats((prev) => ({
-            pullsCreated: profile?.stats?.pulls_created ?? prev.pullsCreated,
-            followers: profile?.stats?.followers != null ? String(profile.stats.followers) : prev.followers,
-            votesReceived:
-              profile?.stats?.votes_received != null ? String(profile.stats.votes_received) : prev.votesReceived,
-          }));
-        }
-      }
+        // Update stats
+        setUserStats({
+          pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
+          followers: String(profile?.stats?.followers_count || profile?.stats?.followers || 0),
+          votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || 0),
+        });
 
-      // Update polls
-      if (pollsResponse?.status === 200) {
-        const polls = pollsResponse.data?.polls || [];
+        // Update polls
         const transformedPolls: PullItem[] = polls.map((poll: any) => ({
           id: String(poll.id),
           timestamp: formatTimestamp(poll.created_at),
           question: poll.question,
           votes: poll.total_votes || 0,
-          comments: poll.comments_count || 0,
-          category: poll.category || 'General',
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
           isFavorite: false,
+          isLiked: poll.is_liked || false,
         }));
         setUserPulls(transformedPolls);
       }
@@ -268,13 +265,29 @@ const ProfileScreen = ({ navigation }: any) => {
     });
   };
 
-  const handleToggleFavorite = useCallback((id: string) => {
-    setUserPulls((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
-      )
-    );
-  }, []);
+  const handleToggleLike = useCallback(async (id: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(id), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setUserPulls((prev) =>
+          prev.map((item) => {
+            if (item.id === id) {
+              // Toggle isLiked based on current state or response if available
+              // Use !item.isLiked for immediate feedback
+              return { ...item, isLiked: !item.isLiked };
+            }
+            return item;
+          })
+        );
+      }
+    } catch (error) {
+      console.error('Toggle like error:', error);
+    }
+  }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
     console.log('Card pressed:', item.id);
@@ -304,11 +317,11 @@ const ProfileScreen = ({ navigation }: any) => {
                 style={profileStyles.starButton}
                 onPress={(e) => {
                   e.stopPropagation();
-                  handleToggleFavorite(item.id);
+                  handleToggleLike(item.id);
                 }}
               >
                 <Image
-                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={profileStyles.starIcon}
                 />
               </TouchableOpacity>
@@ -326,7 +339,7 @@ const ProfileScreen = ({ navigation }: any) => {
         </TouchableOpacity>
       </View>
     );
-  }, [handleCardPress, handleToggleFavorite]);
+  }, [handleCardPress]);
   const renderHeader = useCallback(() => {
     return (
       <>
