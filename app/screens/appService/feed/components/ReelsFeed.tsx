@@ -362,7 +362,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
                   ]}
                 >
                   <View style={{ alignItems: 'center' }}>
-                    <Image
+                    {/* <Image
                       source={PULL_OF_THE_DAY_ICON}
                       style={styles.pullOfTheDayImage}
                       resizeMode="contain"
@@ -381,7 +381,7 @@ const ReelsFeed: React.FC<ReelsFeedProps> = ({
                       >
                         12:34
                       </Text>
-                    </Text>
+                    </Text> */}
                   </View>
                 </Animated.View>
               )}

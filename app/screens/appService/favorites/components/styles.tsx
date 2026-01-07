@@ -181,5 +181,9 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: moderateScale(20),
   },
+  footerLoader: {
+    paddingVertical: verticalScale(16),
+    alignItems: 'center',
+  },
 });
 

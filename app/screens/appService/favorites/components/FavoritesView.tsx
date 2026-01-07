@@ -8,12 +8,13 @@ import {
   RefreshControl,
   ListRenderItem,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, STAR_FILLED_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
-interface FavoriteItem {
+export interface FavoriteItem {
   id: string;
   timestamp: string;
   question: string;
@@ -26,8 +27,10 @@ interface FavoritesViewProps {
   favorites: FavoriteItem[];
   isLoading: boolean;
   isRefreshing: boolean;
+  isLoadingMore: boolean;
   onBack: () => void;
   onRefresh: () => void;
+  onLoadMore: () => void;
   onRemoveFavorite: (id: string) => void;
   onCardPress: (item: FavoriteItem) => void;
   renderListEmpty: () => React.ReactElement | null;
@@ -37,8 +40,10 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
   favorites,
   isLoading,
   isRefreshing,
+  isLoadingMore,
   onBack,
   onRefresh,
+  onLoadMore,
   onRemoveFavorite,
   onCardPress,
   renderListEmpty,
@@ -112,6 +117,15 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
     return null;
   };
 
+  const renderFooter = () => {
+    if (!isLoadingMore) return null;
+    return (
+      <View style={styles.footerLoader}>
+        <ActivityIndicator size="small" color="#ffffff" />
+      </View>
+    );
+  };
+
   return (
     <>
       {/* Header with Gradient */}
@@ -123,7 +137,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
         style={styles.headerGradient}
       >
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
@@ -132,7 +146,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>
-      
+
       <View style={styles.headerBorder} />
 
       {/* Content */}
@@ -154,6 +168,9 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
             colors={['#ffffff']}
           />
         }
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={renderFooter}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}
@@ -164,4 +181,3 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
 };
 
 export default FavoritesView;
-

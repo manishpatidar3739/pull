@@ -1,7 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FavoritesView from './components/FavoritesView';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
 
 interface FavoriteItem {
   id: string;
@@ -13,72 +16,118 @@ interface FavoriteItem {
 }
 
 const FavoritesScreen = ({ navigation }: any) => {
+  const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [favorites, setFavorites] = useState<FavoriteItem[]>([
-    {
-      id: '1',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-    },
-    {
-      id: '2',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-    },
-    {
-      id: '3',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-    },
-    {
-      id: '4',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-    },
-    {
-      id: '5',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: 'Sports',
-    },
-  ]);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+
+  // Format timestamp helper function (same as in other components)
+  const formatTimestamp = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) {
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `Today | ${hours}:${minutes} ${ampm}`;
+    } else {
+      const day = date.getDate();
+      const month = date.toLocaleDateString('en-US', { month: 'short' });
+      const year = date.getFullYear().toString().slice(-2);
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `${day} ${month}, ${year} | ${hours}:${minutes} ${ampm}`;
+    }
+  };
 
   const handleBack = () => {
     navigation.goBack();
   };
 
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
-    } catch (error) {
-      console.error('Refresh error:', error);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, []);
+  const fetchFavorites = useCallback(async (pageNum: number, isRefresh = false) => {
+    if (!userData?.data?.tokens?.access) return;
 
-  const handleRemoveFavorite = useCallback((id: string) => {
-    setFavorites((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+    if (isRefresh) {
+      setIsRefreshing(true);
+    } else if (pageNum === 1) {
+      setIsLoading(true);
+    } else {
+      setIsLoadingMore(true);
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const url = pageNum === 1
+        ? apiEndPoints.FAVORITE_POLLS
+        : `${apiEndPoints.FAVORITE_POLLS}?page=${pageNum}`;
+      const response = await apiCall('GET', url, null, headers);
+
+      if (response?.status === 200) {
+        const polls = response.data?.results || [];
+        const transformedPolls: FavoriteItem[] = polls.map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
+        }));
+
+        if (isRefresh || pageNum === 1) {
+          setFavorites(transformedPolls);
+        } else {
+          setFavorites((prev) => [...prev, ...transformedPolls]);
+        }
+
+        setHasMore(polls.length > 0 && response.data?.next !== null);
+      }
+    } catch (error) {
+      console.error('Fetch favorites error:', error);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+      setIsLoadingMore(false);
+    }
+  }, [userData]);
+
+  useEffect(() => {
+    fetchFavorites(1);
+  }, [fetchFavorites]);
+
+  const handleRefresh = useCallback(() => {
+    setPage(1);
+    fetchFavorites(1, true);
+  }, [fetchFavorites]);
+
+  const handleLoadMore = useCallback(() => {
+    if (!isLoadingMore && hasMore) {
+      const nextPage = page + 1;
+      setPage(nextPage);
+      fetchFavorites(nextPage);
+    }
+  }, [isLoadingMore, hasMore, page, fetchFavorites]);
+
+  const handleRemoveFavorite = useCallback(async (id: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(id), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setFavorites((prev) => prev.filter((item) => item.id !== id));
+      }
+    } catch (error) {
+      console.error('Remove favorite error:', error);
+    }
+  }, [userData]);
 
   const handleCardPress = useCallback((item: FavoriteItem) => {
     console.log('Card pressed:', item.id);
@@ -95,7 +144,7 @@ const FavoritesScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -108,8 +157,10 @@ const FavoritesScreen = ({ navigation }: any) => {
             favorites={favorites}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
+            isLoadingMore={isLoadingMore}
             onBack={handleBack}
             onRefresh={handleRefresh}
+            onLoadMore={handleLoadMore}
             onRemoveFavorite={handleRemoveFavorite}
             onCardPress={handleCardPress}
             renderListEmpty={renderListEmpty}
