@@ -19,7 +19,7 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { PollCardItem } from './components/PollCard';
-import { trackVotedPoll, getVotedPolls } from '../../../utils/voteTracker';
+import { trackVotedPoll, getVotedPollsData } from '../../../utils/voteTracker';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -31,13 +31,19 @@ const FeedScreen = () => {
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [votedPollIds, setVotedPollIds] = useState<Set<string>>(new Set());
+  const [votedChoices, setVotedChoices] = useState<Record<string, string>>({});
   const votedPollIdsRef = React.useRef<Set<string>>(new Set());
+  const votedChoicesRef = React.useRef<Record<string, string>>({});
   const userDataRef = React.useRef(userData);
 
   // Keep refs in sync with state for mapping and API logic
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
   }, [votedPollIds]);
+
+  useEffect(() => {
+    votedChoicesRef.current = votedChoices;
+  }, [votedChoices]);
 
   useEffect(() => {
     userDataRef.current = userData;
@@ -151,15 +157,32 @@ const FeedScreen = () => {
       apiPoll.voted_choice_id ||
       apiPoll.user_selection_id;
 
-    // Safety check: ensure we don't treat "null" or "undefined" strings as valid IDs
-    if (selectedOptionId === null || selectedOptionId === undefined || selectedOptionId === 'null' || selectedOptionId === 'undefined') {
+    // Safety check: ensure we don't treat "null", "0", or "false" as valid IDs
+    const isInvalidId = (val: any) =>
+      val === null ||
+      val === undefined ||
+      val === 'null' ||
+      val === 'undefined' ||
+      val === 0 ||
+      val === '0' ||
+      val === '' ||
+      val === false ||
+      val === 'false';
+
+    if (isInvalidId(selectedOptionId)) {
       selectedOptionId = undefined;
     } else {
       selectedOptionId = String(selectedOptionId);
     }
 
+    // Check if we have a persistent choice for this poll
+    const storedChoice = votedChoicesRef.current[String(apiPoll.id)];
+    if (!selectedOptionId && storedChoice && storedChoice !== 'true') {
+      selectedOptionId = storedChoice;
+    }
+
     // Check if the poll is in our local persistent voted cache
-    const hasVotedLocally = votedPollIdsRef.current.has(String(apiPoll.id));
+    const hasVotedLocally = votedPollIdsRef.current.has(String(apiPoll.id)) || !!storedChoice;
 
     const options = (apiPoll.choices || []).map((choice: any) => {
       // Check choice-level flags for participation (common in some endpoints)
@@ -245,8 +268,10 @@ const FeedScreen = () => {
   }, [setUserData]); // setUserData is stable from context
 
   const loadVotedPolls = useCallback(async () => {
-    const ids = await getVotedPolls();
-    setVotedPollIds(new Set(ids));
+    const data = await getVotedPollsData();
+    const ids = new Set(Object.keys(data));
+    setVotedPollIds(ids);
+    setVotedChoices(data);
   }, []);
 
   useFocusEffect(
@@ -477,8 +502,9 @@ const FeedScreen = () => {
         setForYouPulls(updatePulls);
 
         // Track locally for persistence
-        trackVotedPoll(pullId);
+        trackVotedPoll(pullId, optionId);
         setVotedPollIds(prev => new Set(prev).add(pullId));
+        setVotedChoices(prev => ({ ...prev, [pullId]: optionId }));
 
         showCustomAlertMessage('Success', 'Vote recorded successfully', 'success');
       } else {
@@ -505,8 +531,9 @@ const FeedScreen = () => {
 
   const forceShowResults = useCallback((pullId: string) => {
     // Mark locally
-    trackVotedPoll(pullId);
+    trackVotedPoll(pullId, 'true'); // 'true' means voted but option unknown
     setVotedPollIds(prev => new Set(prev).add(pullId));
+    setVotedChoices(prev => ({ ...prev, [pullId]: 'true' }));
 
     // Update UI immediately
     const updatePulls = (prev: FriendPullItem[]) =>

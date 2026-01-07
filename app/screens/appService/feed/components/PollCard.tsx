@@ -391,11 +391,19 @@ const PollCard: React.FC<PollCardProps> = ({
       <View style={styles.friendPullOptionsContainer}>
         {item.options.map((option) => {
           const isSelected = item.selectedOptionId === option.id;
-          const hasSelection = item.selectedOptionId !== undefined;
-          // Use percentage from API data - it's fixed and doesn't change
+
+          // Verify that the selection is valid for THIS poll
+          const isSelectionValid = item.selectedOptionId !== undefined &&
+            item.selectedOptionId !== null &&
+            item.options.some(opt => opt.id === item.selectedOptionId);
+
+          // Show results ONLY if user has a valid matching selection
+          const showPercentageAndBar = isSelectionValid &&
+            option.percentage !== undefined &&
+            option.percentage !== null;
+
+          // Use percentage from API data
           const percentage = option.percentage ?? 0;
-          // Show results if user has selected OR if it's already marked as voted
-          const showPercentageAndBar = (hasSelection || item.hasVoted) && option.percentage !== undefined && option.percentage !== null;
 
           return (
             <TouchableOpacity
