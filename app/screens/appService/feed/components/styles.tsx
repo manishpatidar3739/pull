@@ -124,8 +124,8 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(25),
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(8),
-    borderWidth:1,
-    borderColor:"#28364B"
+    borderWidth: 1,
+    borderColor: "#28364B"
   },
   messageSearchIcon: {
     width: scale(18),
@@ -146,8 +146,8 @@ export const styles = StyleSheet.create({
     width: scale(25),
     height: scale(25),
     borderRadius: moderateScale(5),
-    borderWidth:1,
-    borderColor:"#97A3B6",
+    borderWidth: 1,
+    borderColor: "#97A3B6",
     // backgroundColor: '#202A3A',
     justifyContent: 'center',
     alignItems: 'center',
@@ -179,7 +179,7 @@ export const styles = StyleSheet.create({
   },
   pinnedList: {
     paddingRight: scale(16),
-    paddingTop:verticalScale(10)
+    paddingTop: verticalScale(10)
   },
   pinnedAvatarContainer: {
     alignItems: 'center',
@@ -454,9 +454,9 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 3,
-    alignItems:'center',
-    justifyContent:'center',
-    flexDirection:'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
     minHeight: verticalScale(48),
   },
   findFriendsPlusIcon: {
@@ -470,7 +470,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(15),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
-     paddingLeft:verticalScale(10)
+    paddingLeft: verticalScale(10)
   },
   // Friend Pull Card Styles
   friendPullCardWrapper: {
@@ -479,9 +479,9 @@ export const styles = StyleSheet.create({
     paddingTop: verticalScale(20),
   },
   frameImage: {
-   width: DimensionsScale.width,
-   height: verticalScale(30),
-   bottom:verticalScale(8)
+    width: DimensionsScale.width,
+    height: verticalScale(30),
+    bottom: verticalScale(8)
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -494,9 +494,9 @@ export const styles = StyleSheet.create({
     backgroundColor: '#111111',
     borderRadius: moderateScale(8),
     padding: scale(12),
-    borderWidth:1,
-    borderColor:'#364154',
-    paddingVertical:verticalScale(20),
+    borderWidth: 1,
+    borderColor: '#364154',
+    paddingVertical: verticalScale(20),
     position: 'relative',
     zIndex: 1,
   },
@@ -521,6 +521,11 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
+  },
+  friendPullAvatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: scale(16),
   },
   friendPullStarButton: {
     padding: scale(4),
@@ -549,7 +554,7 @@ export const styles = StyleSheet.create({
     borderColor: '#9ca3af',
     borderRadius: moderateScale(8),
     padding: scale(12),
-    paddingVertical:verticalScale(10),
+    paddingVertical: verticalScale(10),
     marginBottom: verticalScale(10),
     overflow: 'hidden',
     position: 'relative',
@@ -615,7 +620,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(16),
-    justifyContent:'space-between'
+    justifyContent: 'space-between'
   },
   friendPullIconButton: {
     flexDirection: 'row',
@@ -659,7 +664,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '600',
-    bottom:verticalScale(5)
+    bottom: verticalScale(5)
   },
 });
 

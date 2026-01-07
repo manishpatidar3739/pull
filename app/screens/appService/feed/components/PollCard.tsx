@@ -42,6 +42,7 @@ export interface PollOption {
  * @property selectedOptionId - Optional ID of selected option (set after user selects)
  * @property isFavorite - Optional favorite status
  * @property totalVotes - Total number of votes across all options
+ * @property creatorId - ID of the user who created the poll
  */
 export interface PollCardItem {
   id: string;
@@ -57,6 +58,7 @@ export interface PollCardItem {
   isLiked?: boolean;
   likes: number;
   totalVotes?: number;
+  creatorId?: string;
 }
 
 interface PollCardProps {
@@ -355,9 +357,17 @@ const PollCard: React.FC<PollCardProps> = ({
           onPress={handleAvatarPress}
           activeOpacity={0.7}
         >
-          <Text style={styles.friendPullAvatarText}>
-            {item.friendName.charAt(0).toUpperCase()}
-          </Text>
+          {item.friendAvatar ? (
+            <Image
+              source={{ uri: item.friendAvatar }}
+              style={styles.friendPullAvatarImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={styles.friendPullAvatarText}>
+              {item.friendName.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.friendName.charAt(0).toUpperCase()}
+            </Text>
+          )}
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.friendPullStarButton}

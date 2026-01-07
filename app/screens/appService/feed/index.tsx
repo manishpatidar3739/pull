@@ -131,7 +131,9 @@ const FeedScreen = () => {
   const mapApiToPollItem = (apiPoll: any): FriendPullItem => {
     return {
       id: String(apiPoll.id),
-      friendName: apiPoll.created_by?.display_name || apiPoll.created_by?.username || 'Unknown',
+      friendName: apiPoll.created_by?.display_name ||
+        (apiPoll.created_by?.first_name ? `${apiPoll.created_by.first_name}${apiPoll.created_by.last_name ? ' ' + apiPoll.created_by.last_name : ''}` : '') ||
+        apiPoll.created_by?.username || 'Unknown',
       friendAvatar: apiPoll.created_by?.profile_pic ? `https://api.pullapp.net${apiPoll.created_by.profile_pic}` : undefined,
       question: apiPoll.question,
       options: (apiPoll.choices || []).map((choice: any) => ({
@@ -148,6 +150,7 @@ const FeedScreen = () => {
       likes: apiPoll.total_likes || 0,
       selectedOptionId: apiPoll.user_vote ? String(apiPoll.user_vote) : undefined,
       totalVotes: apiPoll.total_votes || 0,
+      creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
     };
   };
 
@@ -353,10 +356,11 @@ const FeedScreen = () => {
   }, []);
 
   const handleFriendPullAvatarPress = useCallback((item: FriendPullItem) => {
-    console.log('Avatar pressed:', item.friendName);
-    // Navigate to other user profile
-    // @ts-ignore
-    navigation.navigate('OtherUserPofile', { userId: item.id, userName: item.friendName });
+    console.log('Avatar pressed:', item.friendName, 'Creator ID:', item.creatorId);
+    if (item.creatorId) {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+    }
   }, [navigation]);
 
   const handleCopyLink = useCallback(() => {
