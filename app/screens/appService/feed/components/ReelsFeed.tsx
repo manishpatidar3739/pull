@@ -9,13 +9,10 @@ import {
   ViewToken,
   Platform,
   StatusBar,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PollCard, { PollCardItem } from './PollCard';
-import { Comment } from './CommentsModal';
 import { PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
 import { verticalScale, scale } from '../../../../utils/scale';
 import { styles } from './styles';
@@ -45,6 +42,126 @@ interface ReelsFeedProps {
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
 }
+
+// Extracted and Memoized Item Component to prevent re-renders
+const ReelsItem = React.memo(({
+  item,
+  index,
+  scrollY,
+  itemHeight,
+  isFirstItem,
+  showPullOfTheDay,
+  onOptionSelect,
+  onToggleFavorite,
+  onToggleLike,
+  onShare,
+  onMenu,
+  onPress,
+  onForwardToGroup,
+  onNotInterested,
+  onBlockUser,
+  onReport,
+  onAvatarPress,
+  onCopyLink,
+  onShareTo,
+  onWhatsApp,
+  onInstagram,
+  onCopy
+}: any) => {
+  const inputRange = [
+    (index - 1) * itemHeight,
+    index * itemHeight,
+    (index + 1) * itemHeight,
+  ];
+
+  const cardScale = scrollY.interpolate({
+    inputRange,
+    outputRange: [0.9, 1, 0.9],
+    extrapolate: 'clamp',
+  });
+
+  const opacity = scrollY.interpolate({
+    inputRange,
+    outputRange: [0.7, 1, 0.7],
+    extrapolate: 'clamp',
+  });
+
+  return (
+    <View style={{ height: itemHeight, justifyContent: 'center' }}>
+      <Animated.View
+        style={{
+          transform: [{ scale: cardScale }],
+          opacity,
+          flex: 1,
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          style={{
+            paddingHorizontal: scale(16),
+            paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
+            flex: 1,
+            justifyContent: 'center',
+          }}
+        >
+          {isFirstItem && showPullOfTheDay && (
+            <Animated.View
+              style={[
+                styles.pullOfTheDayHeader,
+                {
+                  opacity: scrollY.interpolate({
+                    inputRange: [0, itemHeight * 0.3],
+                    outputRange: [1, 0],
+                    extrapolate: 'clamp',
+                  }),
+                  transform: [
+                    {
+                      translateY: scrollY.interpolate({
+                        inputRange: [0, itemHeight * 0.3],
+                        outputRange: [0, -20],
+                        extrapolate: 'clamp',
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <View style={{ alignItems: 'center' }}>
+                {/* 
+                  <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
+                  <Image source={FRAME_ICON} style={styles.frameImage} />
+                  <Text style={styles.timeLeftText}>
+                    TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>12:34</Text>
+                  </Text> 
+                */}
+              </View>
+            </Animated.View>
+          )}
+
+          <PollCard
+            item={item}
+            onOptionSelect={onOptionSelect}
+            onToggleFavorite={onToggleFavorite}
+            onToggleLike={onToggleLike}
+            onShare={onShare}
+            onMenu={onMenu}
+            onPress={onPress}
+            onForwardToGroup={onForwardToGroup}
+            onNotInterested={onNotInterested}
+            onBlockUser={onBlockUser}
+            onReport={onReport}
+            onAvatarPress={onAvatarPress}
+            onCopyLink={onCopyLink}
+            onShareTo={onShareTo}
+            onWhatsApp={onWhatsApp}
+            onInstagram={onInstagram}
+            onCopy={onCopy}
+          />
+        </View>
+      </Animated.View>
+    </View>
+  );
+});
 
 function ReelsFeed({
   pulls,
@@ -87,7 +204,7 @@ function ReelsFeed({
   const headerHeight = statusBarHeight + headerContentHeight;
   const ITEM_HEIGHT = SCREEN_HEIGHT - headerHeight;
 
-  // Scroll to initial index when component mounts or initialIndex changes (tab switch)
+  // Scroll to initial index Logic
   useEffect(() => {
     if (
       initialIndex >= 0 &&
@@ -136,160 +253,48 @@ function ReelsFeed({
     }
   }, [onIndexChange]);
 
-  // Handle scroll with animation
+  // Handle scroll with NATIVE DRIVER enabled
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    { useNativeDriver: false }
-  );
-
-  const handleScrollBeginDrag = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      // Logic for blocking was here, now empty or default
-    },
-    []
-  );
-
-  const handleScrollEndDrag = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      // Logic for blocking was here, now empty
-    },
-    []
-  );
-
-  const handleMomentumScrollEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      // Logic for blocking was here, now empty
-    },
-    []
-  );
-
-  // Handle option selection
-  const handleOptionSelect = useCallback(
-    (pullId: string, optionId: string) => {
-      onOptionSelect?.(pullId, optionId);
-    },
-    [onOptionSelect]
+    { useNativeDriver: true }
   );
 
   const renderItem = useCallback(
     ({ item, index }: { item: PollCardItem; index: number }) => {
-      const inputRange = [
-        (index - 1) * ITEM_HEIGHT,
-        index * ITEM_HEIGHT,
-        (index + 1) * ITEM_HEIGHT,
-      ];
-
-      const cardScale = scrollY.interpolate({
-        inputRange,
-        outputRange: [0.9, 1, 0.9],
-        extrapolate: 'clamp',
-      });
-
-      const opacity = scrollY.interpolate({
-        inputRange,
-        outputRange: [0.7, 1, 0.7],
-        extrapolate: 'clamp',
-      });
-
-      const isFirstItem = index === 0;
-
       return (
-        <View style={{ height: ITEM_HEIGHT, justifyContent: 'center' }}>
-          <Animated.View
-            style={{
-              transform: [{ scale: cardScale }],
-              opacity,
-              flex: 1,
-              justifyContent: 'center',
-            }}
-          >
-            {/* Pull of the Day Header - Only show on first item if enabled */}
-
-            {/* Poll Card */}
-            <View
-              style={{
-                paddingHorizontal: scale(16),
-                paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
-                flex: 1,
-                justifyContent: 'center',
-              }}
-            >
-              {isFirstItem && showPullOfTheDay && (
-                <Animated.View
-                  style={[
-                    styles.pullOfTheDayHeader,
-                    {
-                      opacity: scrollY.interpolate({
-                        inputRange: [0, ITEM_HEIGHT * 0.3],
-                        outputRange: [1, 0],
-                        extrapolate: 'clamp',
-                      }),
-                      transform: [
-                        {
-                          translateY: scrollY.interpolate({
-                            inputRange: [0, ITEM_HEIGHT * 0.3],
-                            outputRange: [0, -20],
-                            extrapolate: 'clamp',
-                          }),
-                        },
-                      ],
-                    },
-                  ]}
-                >
-                  <View style={{ alignItems: 'center' }}>
-                    {/* <Image
-                      source={PULL_OF_THE_DAY_ICON}
-                      style={styles.pullOfTheDayImage}
-                      resizeMode="contain"
-                    />
-                    <Image source={FRAME_ICON} style={styles.frameImage} />
-                    <Text style={styles.timeLeftText}>
-                      TIME LEFT:{' '}
-                      <Text
-                        style={[
-                          styles.timeLeftText,
-                          {
-                            fontSize: verticalScale(17),
-                            fontWeight: '800',
-                          },
-                        ]}
-                      >
-                        12:34
-                      </Text>
-                    </Text> */}
-                  </View>
-                </Animated.View>
-              )}
-
-              <PollCard
-                item={item}
-                onOptionSelect={handleOptionSelect}
-                onToggleFavorite={onToggleFavorite}
-                onToggleLike={onToggleLike}
-                onShare={onShare}
-                onMenu={onMenu}
-                onPress={onPress}
-                onForwardToGroup={onForwardToGroup}
-                onNotInterested={onNotInterested}
-                onBlockUser={onBlockUser}
-                onReport={onReport}
-                onAvatarPress={onAvatarPress}
-                onCopyLink={onCopyLink}
-                onShareTo={onShareTo}
-                onWhatsApp={onWhatsApp}
-                onInstagram={onInstagram}
-                onCopy={onCopy}
-              />
-            </View>
-          </Animated.View>
-        </View>
+        <ReelsItem
+          item={item}
+          index={index}
+          scrollY={scrollY}
+          itemHeight={ITEM_HEIGHT}
+          isFirstItem={index === 0}
+          showPullOfTheDay={showPullOfTheDay}
+          onOptionSelect={onOptionSelect}
+          onToggleFavorite={onToggleFavorite}
+          onToggleLike={onToggleLike}
+          onShare={onShare}
+          onMenu={onMenu}
+          onPress={onPress}
+          onForwardToGroup={onForwardToGroup}
+          onNotInterested={onNotInterested}
+          onBlockUser={onBlockUser}
+          onReport={onReport}
+          onAvatarPress={onAvatarPress}
+          onCopyLink={onCopyLink}
+          onShareTo={onShareTo}
+          onWhatsApp={onWhatsApp}
+          onInstagram={onInstagram}
+          onCopy={onCopy}
+        />
       );
     },
     [
       ITEM_HEIGHT,
       scrollY,
+      showPullOfTheDay,
       onOptionSelect,
       onToggleFavorite,
+      onToggleLike,
       onShare,
       onMenu,
       onPress,
@@ -303,7 +308,6 @@ function ReelsFeed({
       onWhatsApp,
       onInstagram,
       onCopy,
-      onToggleLike,
     ]
   );
 
@@ -318,10 +322,8 @@ function ReelsFeed({
 
   const keyExtractor = useCallback((item: PollCardItem) => item.id, []);
 
-  // Handle scroll to index failures
   const onScrollToIndexFailed = useCallback(
     (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
-      // Wait a bit and try again
       setTimeout(() => {
         if (flatListRef.current) {
           flatListRef.current.scrollToOffset({
@@ -356,7 +358,8 @@ function ReelsFeed({
       <Animated.FlatList
         ref={flatListRef}
         data={pulls}
-        extraData={pulls}
+        // extraData is crucial for FlatList to re-render when external props change
+        extraData={[pulls, isLoading, currentIndex]}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}
@@ -366,9 +369,6 @@ function ReelsFeed({
         showsVerticalScrollIndicator={false}
         pagingEnabled={false}
         onScroll={handleScroll}
-        onScrollBeginDrag={handleScrollBeginDrag}
-        onScrollEndDrag={handleScrollEndDrag}
-        onMomentumScrollEnd={handleMomentumScrollEnd}
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -386,4 +386,3 @@ function ReelsFeed({
 }
 
 export default ReelsFeed;
-

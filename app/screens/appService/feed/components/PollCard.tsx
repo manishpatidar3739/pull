@@ -548,4 +548,4 @@ const PollCard: React.FC<PollCardProps> = ({
   );
 };
 
-export default PollCard;
+export default React.memo(PollCard);
