@@ -12,6 +12,7 @@ export default {
 
   USER_PROFILE: 'users/profile/',
   USER_POLLS: 'users/', // Complete with user_id/polls/
+  OTHER_USER_PROFILE: (user_id: string | number) => `users/${user_id}/profile-with-polls/`,
 
   // Polls
   POLLS_LIST: 'polls/', // GET for list, POST for create

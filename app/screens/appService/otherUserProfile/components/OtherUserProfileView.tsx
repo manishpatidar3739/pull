@@ -28,6 +28,7 @@ export interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  profilePic?: string;
 }
 
 export interface PullItem {
@@ -37,7 +38,7 @@ export interface PullItem {
   votes: number;
   comments: number;
   category: string;
-  isFavorite: boolean;
+  isLiked: boolean;
 }
 
 export interface UserStats {
@@ -60,7 +61,7 @@ interface OtherUserProfileViewProps {
   onFilterPress: () => void;
   onFollowersPress: () => void;
   onRefresh: () => void;
-  onToggleFavorite: (id: string) => void;
+  onToggleLike: (id: string) => void;
   onCardPress: (item: PullItem) => void;
   pullsSearchQuery: string;
   onPullsSearchChange: (query: string) => void;
@@ -80,7 +81,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   onFilterPress,
   onFollowersPress,
   onRefresh,
-  onToggleFavorite,
+  onToggleLike,
   onCardPress,
   pullsSearchQuery,
   onPullsSearchChange,
@@ -107,11 +108,11 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
                 style={styles.starButton}
                 onPress={(e) => {
                   e.stopPropagation();
-                  onToggleFavorite(item.id);
+                  onToggleLike(item.id);
                 }}
               >
                 <Image
-                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={styles.starIcon}
                 />
               </TouchableOpacity>
@@ -150,7 +151,15 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
             style={styles.avatarGradient}
           >
             <View style={styles.avatarInner}>
-              <Text style={styles.avatarText}>{userProfile?.avatar}</Text>
+              {userProfile?.profilePic ? (
+                <Image
+                  source={{ uri: userProfile.profilePic }}
+                  style={{ width: '100%', height: '100%', borderRadius: 100 }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.avatarText}>{userProfile?.avatar}</Text>
+              )}
             </View>
           </LinearGradient>
 
@@ -182,7 +191,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
               <Text style={styles.actionButtonText}>Follow</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionButtonText}>Meessage</Text>
+              <Text style={styles.actionButtonText}>Message</Text>
             </TouchableOpacity>
           </View>
         </View>

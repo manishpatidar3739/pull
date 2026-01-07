@@ -1,9 +1,13 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useContext } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import OtherUserProfileView from './components/OtherUserProfileView';
 import UserProfileActionsModal from './components/UserProfileActionsModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 interface PullItem {
   id: string;
@@ -12,7 +16,7 @@ interface PullItem {
   votes: number;
   comments: number;
   category: string;
-  isFavorite: boolean;
+  isLiked: boolean;
 }
 
 interface UserStats {
@@ -26,28 +30,58 @@ interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  profilePic?: string;
 }
 
+// Format timestamp helper function
+const formatTimestamp = (dateString: string) => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) {
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+    return `Today | ${hours}:${minutes} ${ampm}`;
+  } else {
+    const day = date.getDate();
+    const month = date.toLocaleDateString('en-US', { month: 'short' });
+    const year = date.getFullYear().toString().slice(-2);
+    const hours = date.getHours().toString().padStart(2, '0');
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+    return `${day} ${month}, ${year} | ${hours}:${minutes} ${ampm}`;
+  }
+};
+
 const OtherUserProfileScreen = ({ navigation, route }: any) => {
+  const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [userActionsModalVisible, setUserActionsModalVisible] = useState(false);
 
-  // Get user data from route params or use default
-  const userId = route?.params?.userId || 'jhon.anderson';
+  // Get user data from route params
+  const userId = route?.params?.userId;
 
   const [userProfile, setUserProfile] = useState<UserProfile>({
-    username: 'jhon.anderson',
-    fullName: 'Jhon Anderson',
-    avatar: 'JA',
+    username: route?.params?.userName || '',
+    fullName: route?.params?.userName || '',
+    avatar: (route?.params?.userName || '')
+      .split(' ')
+      .filter((p: string) => p.length > 0)
+      .slice(0, 2)
+      .map((p: string) => p[0]?.toUpperCase())
+      .join('') || '',
     isFollowing: false,
   });
 
-  const [userStats] = useState<UserStats>({
-    pullsCreated: 5,
-    followers: '2K+',
-    votesReceived: '20K+',
+  const [userStats, setUserStats] = useState<UserStats>({
+    pullsCreated: 0,
+    followers: '0',
+    votesReceived: '0',
   });
 
   const [userPulls, setUserPulls] = useState<PullItem[]>([]);
@@ -108,27 +142,115 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     // Open filter modal
   }, []);
 
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
+  const handleRefresh = useCallback(async (showInitialLoader = false) => {
+    if (showInitialLoader) {
+      setIsLoading(true);
+    } else {
+      setIsRefreshing(true);
+    }
+
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      if (!userData?.data?.tokens?.access || !userId) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+        return;
+      }
+
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
+
+      const response = await apiCall('GET', (apiEndPoints as any).OTHER_USER_PROFILE(userId), null, headers);
+
+      if (response?.status === 200) {
+        const data = response.data;
+        const profile = data.profile;
+        const polls = data.polls || [];
+
+        // Update profile
+        const displayName = profile?.display_name || '';
+        const fullName = profile?.full_name || '';
+        const firstName = profile?.first_name || '';
+        const lastName = profile?.last_name || '';
+        const username = profile?.username || displayName || fullName || (firstName ? `${firstName} ${lastName}` : '');
+
+        const initials =
+          (fullName || displayName || username || (firstName ? `${firstName} ${lastName}` : '') || '')
+            .split(' ')
+            .filter((p: string) => p.length > 0)
+            .slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase())
+            .join('') || 'U';
+
+        const profilePic = profile?.profile_pic ? `https://api.pullapp.net${profile.profile_pic}` : undefined;
+
+        setUserProfile({
+          username: username,
+          fullName: fullName || username,
+          avatar: initials,
+          profilePic: profilePic,
+          isFollowing: profile?.is_following || false,
+        });
+
+        // Update stats
+        setUserStats({
+          pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
+          followers: String(profile?.stats?.followers_count || profile?.stats?.followers || 0),
+          votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || 0),
+        });
+
+        // Update polls
+        const transformedPolls: PullItem[] = polls.map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
+          isLiked: poll.is_liked || false,
+        }));
+        setUserPulls(transformedPolls);
+      }
     } catch (error) {
       console.error('Refresh error:', error);
     } finally {
+      setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [userData, userId]);
 
-  const handleToggleFavorite = useCallback((id: string) => {
-    setUserPulls((prevPulls) =>
-      prevPulls.map((item) =>
-        item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
-      )
-    );
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      handleRefresh(true);
+    }, [handleRefresh])
+  );
+
+  const handleToggleLike = useCallback(async (id: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(id), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setUserPulls((prevPulls) =>
+          prevPulls.map((item) =>
+            item.id === id
+              ? {
+                ...item,
+                isLiked: response.data?.is_liked !== undefined ? response.data.is_liked : !item.isLiked
+              }
+              : item
+          )
+        );
+      } else {
+        showCustomAlertMessage('Error', 'Failed to update like status', 'danger');
+      }
+    } catch (error) {
+      console.error('Like error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while updating like', 'danger');
+    }
+  }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
     console.log('Card pressed:', item.id);
@@ -167,7 +289,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             onFilterPress={handleFilterPress}
             onFollowersPress={handleFollowersPress}
             onRefresh={handleRefresh}
-            onToggleFavorite={handleToggleFavorite}
+            onToggleLike={handleToggleLike}
             onCardPress={handleCardPress}
             pullsSearchQuery={pullsSearchQuery}
             onPullsSearchChange={setPullsSearchQuery}
