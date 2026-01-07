@@ -137,7 +137,8 @@ const FeedScreen = () => {
       options: (apiPoll.choices || []).map((choice: any) => ({
         id: String(choice.id),
         text: choice.text,
-        percentage: choice.vote_percentage || 0,
+        percentage: choice.percentage || 0,  // API uses 'percentage' not 'vote_percentage'
+        voteCount: choice.votes_count || 0,  // API uses 'votes_count' not 'vote_count'
       })),
       views: apiPoll.total_views || 0,
       comments: apiPoll.total_comments || 0,
@@ -146,6 +147,7 @@ const FeedScreen = () => {
       isLiked: apiPoll.is_liked || false,
       likes: apiPoll.total_likes || 0,
       selectedOptionId: apiPoll.user_vote ? String(apiPoll.user_vote) : undefined,
+      totalVotes: apiPoll.total_votes || 0,
     };
   };
 
@@ -393,19 +395,89 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
       const payload = { choice_id: optionId };
-      const response = await apiCall('POST', (apiEndPoints as any).POLLS_LIST + `${pullId}/vote/`, payload, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_VOTE(pullId), payload, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        // Refresh feed to get updated percentages
-        fetchFeed();
+        // Update local state with vote results from API response
+        const updatePulls = (prev: FriendPullItem[]) =>
+          prev.map((pull) => {
+            if (pull.id === pullId) {
+              // If API returns updated poll data, use it
+              if (response.data?.choices) {
+                // API returns choices directly in response.data
+                return {
+                  ...pull,
+                  selectedOptionId: optionId,
+                  options: response.data.choices.map((choice: any) => ({
+                    id: String(choice.id),
+                    text: choice.text,
+                    percentage: choice.percentage || 0,  // API uses 'percentage'
+                    voteCount: choice.votes_count || 0,  // API uses 'votes_count'
+                  })),
+                  totalVotes: response.data.total_votes || (pull.totalVotes || 0) + 1,
+                };
+              }
+              // Fallback: just mark as selected
+              return {
+                ...pull,
+                selectedOptionId: optionId,
+              };
+            }
+            return pull;
+          });
+
+        setFriendPulls(updatePulls);
+        setForYouPulls(updatePulls);
+
+        showCustomAlertMessage('Success', 'Vote recorded successfully', 'success');
       } else {
-        const errorMsg = typeof response?.data === 'object' ? Object.values(response.data).flat().join(', ') : 'Failed to vote';
+        // Extract error message from API response
+        let errorMsg = 'Failed to vote';
+
+        if (response?.data) {
+          // Check for error field first (e.g., "You have already voted on this poll!")
+          if (response.data.error) {
+            errorMsg = response.data.error;
+          }
+          // Check for detail field (common in DRF)
+          else if (response.data.detail) {
+            errorMsg = response.data.detail;
+          }
+          // Check for message field
+          else if (response.data.message) {
+            errorMsg = response.data.message;
+          }
+          // Fallback: try to extract from object values
+          else if (typeof response.data === 'object') {
+            const values = Object.values(response.data).flat();
+            if (values.length > 0) {
+              errorMsg = values.join(', ');
+            }
+          }
+        }
+
         showCustomAlertMessage('Error', errorMsg, 'danger');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Vote error:', error);
+
+      // Extract error message from caught error
+      let errorMsg = 'Failed to submit vote';
+      if (error?.response?.data) {
+        if (error.response.data.error) {
+          errorMsg = error.response.data.error;
+        } else if (error.response.data.detail) {
+          errorMsg = error.response.data.detail;
+        } else if (error.response.data.message) {
+          errorMsg = error.response.data.message;
+        }
+      } else if (error?.message) {
+        errorMsg = error.message;
+      }
+
+      showCustomAlertMessage('Error', errorMsg, 'danger');
     }
-  }, [userData, fetchFeed]);
+  }, [userData]);
 
   const handleFriendPullToggleFavorite = useCallback(async (pullId: string) => {
     if (!userData?.data?.tokens?.access) return;

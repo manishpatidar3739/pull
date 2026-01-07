@@ -19,11 +19,13 @@ import { verticalScale } from '../../../../utils/scale';
  * @property id - Unique identifier for the option
  * @property text - The option text to display
  * @property percentage - Optional percentage value from API (e.g., 32, 68)
+ * @property voteCount - Number of votes this option has received
  */
 export interface PollOption {
   id: string;
   text: string;
   percentage?: number;
+  voteCount?: number;
 }
 
 /**
@@ -39,6 +41,7 @@ export interface PollOption {
  * @property shares - Optional number of shares
  * @property selectedOptionId - Optional ID of selected option (set after user selects)
  * @property isFavorite - Optional favorite status
+ * @property totalVotes - Total number of votes across all options
  */
 export interface PollCardItem {
   id: string;
@@ -53,6 +56,7 @@ export interface PollCardItem {
   isFavorite?: boolean;
   isLiked?: boolean;
   likes: number;
+  totalVotes?: number;
 }
 
 interface PollCardProps {
@@ -272,6 +276,12 @@ const PollCard: React.FC<PollCardProps> = ({
 
   const handleOptionPress = (optionId: string, e?: any) => {
     e?.stopPropagation();
+
+    // Prevent voting if user has already voted
+    if (item.selectedOptionId !== undefined) {
+      return; // User has already voted, do nothing
+    }
+
     onOptionSelect?.(item.id, optionId);
   };
 

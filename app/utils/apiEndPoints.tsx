@@ -19,6 +19,7 @@ export default {
   POLL_DETAILS: (poll_id: string | number) => `polls/${poll_id}/`,
   POLL_EDIT: (poll_id: string | number) => `polls/${poll_id}/edit/`,
   POLL_DELETE: (poll_id: string | number) => `polls/${poll_id}/delete/`,
+  POLL_VOTE: (poll_id: string | number) => `polls/${poll_id}/vote/`,
   POLL_CATEGORIES: 'polls/categories/',
   POLL_FAVORITE: (poll_id: string | number) => `polls/${poll_id}/favorite/`,
   POLL_LIKE: (poll_id: string | number) => `polls/${poll_id}/like/`,
