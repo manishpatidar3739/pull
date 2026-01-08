@@ -397,8 +397,8 @@ const PollCard: React.FC<PollCardProps> = ({
             item.selectedOptionId !== null &&
             item.options.some(opt => opt.id === item.selectedOptionId);
 
-          // Show results ONLY if user has a valid matching selection
-          const showPercentageAndBar = isSelectionValid &&
+          // Show results if user has voted (either specifically or generally) or if it's their own poll (optional logic, keeping to voted for now)
+          const showPercentageAndBar = (item.hasVoted || isSelectionValid) &&
             option.percentage !== undefined &&
             option.percentage !== null;
 

@@ -19,7 +19,7 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { PollCardItem } from './components/PollCard';
-import { trackVotedPoll, getVotedPollsData } from '../../../utils/voteTracker';
+import { trackVotedPoll, getVotedPollsData, clearVotedPollsData } from '../../../utils/voteTracker';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -196,6 +196,12 @@ const FeedScreen = () => {
         voteCount: choice.votes_count || 0,
       };
     });
+
+    // CRITICAL FIX: If API explicitly says user hasn't voted, clear any derived selection
+    // unless we have a local optimistic vote pending
+    if (apiPoll.is_voted === false && !hasVotedLocally) {
+      selectedOptionId = undefined;
+    }
     return {
       id: String(apiPoll.id),
       friendName: apiPoll.created_by?.display_name ||
@@ -211,7 +217,7 @@ const FeedScreen = () => {
       isLiked: apiPoll.is_liked || false,
       likes: apiPoll.total_likes || 0,
       selectedOptionId: selectedOptionId,
-      hasVoted: hasVotedLocally || selectedOptionId !== undefined,
+      hasVoted: hasVotedLocally || selectedOptionId !== undefined || apiPoll.is_voted === true,
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
     };
@@ -300,6 +306,7 @@ const FeedScreen = () => {
   const handleLogout = async () => {
     try {
       setSidebarVisible(false);
+      await clearVotedPollsData();
       await signOut();
       showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {

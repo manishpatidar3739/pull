@@ -52,3 +52,11 @@ export const isPollVoted = async (pollId: string | number): Promise<boolean> => 
     const data = await getVotedPollsData();
     return data[String(pollId)] !== undefined;
 };
+
+export const clearVotedPollsData = async () => {
+    try {
+        await AsyncStorage.removeItem(VOTED_POLLS_KEY);
+    } catch (error) {
+        console.error('Error clearing voted polls data:', error);
+    }
+};
