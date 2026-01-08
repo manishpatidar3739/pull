@@ -40,22 +40,19 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
 
   // Calculate total votes and individual vote counts
   const getTotalVotes = () => {
+    if (pollData.totalVotes !== undefined) return pollData.totalVotes;
     if (!pollData.options || pollData.options.length === 0) return 0;
-    // Calculate total from percentages - if first is 68%, second should be 32%
-    // For demo: if we have percentages, calculate from that
-    const percentages = pollData.options.map(opt => opt.percentage || 0);
-    const maxPercentage = Math.max(...percentages);
-    if (maxPercentage > 0) {
-      // Estimate total votes based on highest percentage
-      // If 68% = 538 votes, then total = 538 / 0.68 ≈ 791
-      return Math.round(538 / 0.68); // Using example from screenshot
-    }
-    return 670; // Default fallback
+    
+    // Fallback: Sum up vote counts if available
+    const statedVotes = pollData.options.reduce((acc, opt) => acc + (opt.voteCount || 0), 0);
+    if (statedVotes > 0) return statedVotes;
+
+    return 0;
   };
 
-  const getVoteCount = (percentage: number) => {
-    const totalVotes = getTotalVotes();
-    return Math.round((percentage / 100) * totalVotes);
+  const getVoteCount = (option: typeof pollData.options[0]) => {
+    if (option.voteCount !== undefined) return option.voteCount;
+    return 0;
   };
 
   // Determine which option is winning (highest percentage)
@@ -145,7 +142,7 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
               <View style={styles.optionsContainer}>
                 {pollData.options.map((option, index) => {
                   const percentage = option.percentage || 0;
-                  const voteCount = getVoteCount(percentage);
+                  const voteCount = getVoteCount(option);
                   const isWinning = winningOption?.id === option.id;
                   const avatars = generateAvatars(4);
                   
