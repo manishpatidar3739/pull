@@ -70,7 +70,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'My Stats') {
       onClose();
       // @ts-ignore
-      navigation.navigate('MyStats');
+      // navigation.navigate('MyStats');
     } else if (item === 'Favourites') {
       onClose();
       // @ts-ignore
@@ -78,7 +78,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'Pull of the Day') {
       onClose();
       // @ts-ignore
-      navigation.navigate('PullOfTheDay');
+      // navigation.navigate('PullOfTheDay');
     } else if (item === 'Contact Us') {
       onClose();
       // @ts-ignore
@@ -94,7 +94,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'Blocked Users') {
       onClose();
       // @ts-ignore
-      navigation.navigate('BlockedUsers');
+      // navigation.navigate('BlockedUsers');
     }
     // Add navigation or actions for other items here
   };

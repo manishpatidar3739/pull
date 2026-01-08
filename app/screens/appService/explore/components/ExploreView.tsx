@@ -17,12 +17,12 @@ interface ExploreViewProps {
   renderListEmpty: () => React.ReactElement;
 }
 
-const ExploreView: React.FC<ExploreViewProps> = ({ 
+const ExploreView: React.FC<ExploreViewProps> = ({
   categories,
   isLoading,
   isRefreshing,
   error,
-  onMenuPress, 
+  onMenuPress,
   onSearchPress,
   onRefresh,
   renderCategoryCard,
@@ -42,7 +42,7 @@ const ExploreView: React.FC<ExploreViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
             <Image source={MENU_ICON} style={styles.menuIcon} />
@@ -53,13 +53,14 @@ const ExploreView: React.FC<ExploreViewProps> = ({
           </TouchableOpacity>
         </View>
       </LinearGradient>
-      
+
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
       {/* Content */}
       <FlatList
-        data={categories && Array.isArray(categories) ? categories : []}
+        data={[]}
+        // data={categories && Array.isArray(categories) ? categories : []}
         renderItem={renderCategoryCard}
         keyExtractor={keyExtractor}
         numColumns={2}

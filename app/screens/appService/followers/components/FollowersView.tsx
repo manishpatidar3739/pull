@@ -42,7 +42,7 @@ const FollowersView: React.FC<FollowersViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
@@ -61,12 +61,14 @@ const FollowersView: React.FC<FollowersViewProps> = ({
 
       {/* Follower Count */}
       <View style={styles.countContainer}>
-        <Text style={styles.countText}>{followerCount} Followers</Text>
+        <Text style={styles.countText}>{ } Followers</Text>
+        {/* <Text style={styles.countText}>{followerCount} Followers</Text> */}
       </View>
 
       {/* Followers List */}
       <FlatList
-        data={followers && Array.isArray(followers) ? followers : []}
+        data={[]}
+        // data={followers && Array.isArray(followers) ? followers : []}
         renderItem={renderFollowerItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[

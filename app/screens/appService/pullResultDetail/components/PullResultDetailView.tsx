@@ -8,8 +8,9 @@ export interface VoteUser {
   id: string;
   name: string;
   bio: string;
-  avatar: string;
+  avatar: string | null;
   age?: number;
+  initials?: string;
 }
 
 interface PullResultDetailViewProps {
@@ -49,7 +50,7 @@ const PullResultDetailView: React.FC<PullResultDetailViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
@@ -84,7 +85,7 @@ const PullResultDetailView: React.FC<PullResultDetailViewProps> = ({
           </Text>
           {activeFilter === 'young' && <View style={styles.filterTabUnderline} />}
         </TouchableOpacity>
-        
+
         <TouchableOpacity
           style={[
             styles.filterTab,

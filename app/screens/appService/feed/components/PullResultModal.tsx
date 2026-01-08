@@ -15,6 +15,9 @@ import { Fonts } from '../../../../theme/Fonts';
 import { colors } from '../../../../theme/colors';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { USER_AVATAR_ICON, RIGHT_ARROW_ICON, SETTINGS_RIGHT_ARROW_ICON } from '../../../../theme/constantImages';
+import { apiCall } from '../../../../utils/httpClient';
+import { UserContext } from '../../../../utils/UserContext';
+import { useContext, useEffect, useState } from 'react';
 
 interface PullResultModalProps {
   visible: boolean;
@@ -36,13 +39,34 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
   onOptionPress,
   onVotePress,
 }) => {
+  const { userData } = useContext(UserContext);
+  const [voters, setVoters] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (visible && pollData?.id && userData?.data?.tokens?.access) {
+      fetchVoters();
+    }
+  }, [visible, pollData?.id, userData]);
+
+  const fetchVoters = async () => {
+    try {
+      const accessToken = userData?.data?.tokens?.access;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', `polls/${pollData?.id}/voters/`, null, headers);
+      if (response && response.data) {
+        setVoters(response.data);
+      }
+    } catch (error) {
+      console.log('Error fetching voters in modal:', error);
+    }
+  };
   if (!pollData) return null;
 
   // Calculate total votes and individual vote counts
   const getTotalVotes = () => {
     if (pollData.totalVotes !== undefined) return pollData.totalVotes;
     if (!pollData.options || pollData.options.length === 0) return 0;
-    
+
     // Fallback: Sum up vote counts if available
     const statedVotes = pollData.options.reduce((acc, opt) => acc + (opt.voteCount || 0), 0);
     if (statedVotes > 0) return statedVotes;
@@ -72,13 +96,30 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
 
   const winningOption = getWinningOption();
   const navigation = useNavigation();
-  
-  // Generate mock avatars for display
-  const generateAvatars = (count: number = 4) => {
-    return Array.from({ length: count }, (_, i) => ({
-      id: `avatar-${i}`,
-      initials: String.fromCharCode(65 + (i % 26)), // A, B, C, D...
-    }));
+
+  // Get voters for a specific option
+  const getVotersForOption = (optionId: string, count: number = 4) => {
+    if (!voters.length) return [];
+
+    // Find the option object that matches the optionId
+    const optionData = voters.find((v: any) => String(v.id) === String(optionId));
+
+    if (!optionData || !optionData.voters) return [];
+
+    return optionData.voters.slice(0, count).map((v: any) => {
+      const name = v.first_name ? `${v.first_name} ${v.last_name || ''}`.trim() : (v.name || v.username || 'User');
+      const profilePic = v.profile_pic || v.profile_image || v.avatar;
+
+      return {
+        id: v.id || Math.random().toString(),
+        user: {
+          ...v,
+          profile_image: profilePic,
+          name: name
+        },
+        initials: (v.first_name || v.name || v.username || 'U').charAt(0).toUpperCase()
+      };
+    });
   };
 
   const handleVotePress = (optionId: string, optionText: string) => {
@@ -144,11 +185,11 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                   const percentage = option.percentage || 0;
                   const voteCount = getVoteCount(option);
                   const isWinning = winningOption?.id === option.id;
-                  const avatars = generateAvatars(4);
-                  
+                  const displayVoters = getVotersForOption(option.id, 4);
+
                   return (
-                    <View 
-                      key={option.id} 
+                    <View
+                      key={option.id}
                       style={[
                         styles.optionContainer,
                         isWinning ? styles.optionContainerWinning : styles.optionContainerLosing
@@ -169,25 +210,39 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                       {/* Avatars and Vote Count */}
                       <View style={styles.optionFooter}>
                         <View style={styles.avatarStack}>
-                          {avatars.map((avatar, avatarIndex) => (
-                            <View
-                              key={avatar.id}
-                              style={[
-                                styles.avatarCircle,
-                                avatarIndex > 0 && styles.avatarOverlap
-                              ]}
-                            >
-                              <Image
-                                source={USER_AVATAR_ICON}
-                                style={styles.avatarImage}
-                                resizeMode="cover"
-                              />
-                            </View>
-                          ))}
+                          {displayVoters.map((voter: any, avatarIndex: any) => {
+                            const hasAvatar = !!voter.user?.profile_image;
+                            const avatarUrl = voter.user?.profile_image?.startsWith('http')
+                              ? voter.user.profile_image
+                              : `https://api.pullapp.net${voter.user.profile_image}`;
+
+                            return (
+                              <View
+                                key={voter.id}
+                                style={[
+                                  styles.avatarCircle,
+                                  avatarIndex > 0 && styles.avatarOverlap,
+                                  !hasAvatar && styles.avatarCircleInitials
+                                ]}
+                              >
+                                {hasAvatar ? (
+                                  <Image
+                                    source={{ uri: avatarUrl }}
+                                    style={styles.avatarImage}
+                                    resizeMode="cover"
+                                  />
+                                ) : (
+                                  <Text style={styles.avatarInitialsText}>
+                                    {voter.initials}
+                                  </Text>
+                                )}
+                              </View>
+                            );
+                          })}
                         </View>
                         <TouchableOpacity
                           style={styles.voteInfoContainer}
-                          onPress={() => handleVotePress(option.id, option.text)}
+                          // onPress={() => handleVotePress(option.id, option.text)}
                           activeOpacity={0.7}
                         >
                           <Text style={[
@@ -278,7 +333,7 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     marginBottom: verticalScale(16),
     lineHeight: moderateScale(20),
-    textAlign:'center'
+    textAlign: 'center'
   },
   divider: {
     height: 1,
@@ -325,7 +380,7 @@ const styles = StyleSheet.create({
   },
   optionBorderLine: {
     width: '100%',
-    marginVertical:verticalScale(10),
+    marginVertical: verticalScale(10),
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     // marginBottom: verticalScale(12),
@@ -339,7 +394,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: verticalScale(2),
-    paddingHorizontal:verticalScale(10)
+    paddingHorizontal: verticalScale(10)
   },
   avatarStack: {
     flexDirection: 'row',
@@ -353,6 +408,16 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     borderColor: '#121826',
     overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarCircleInitials: {
+    backgroundColor: '#3a4a5c',
+  },
+  avatarInitialsText: {
+    color: '#ffffff',
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.bold,
   },
   avatarOverlap: {
     marginLeft: scale(-10),

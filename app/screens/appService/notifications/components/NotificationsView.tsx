@@ -20,14 +20,14 @@ interface NotificationsViewProps {
   renderListEmpty: () => React.ReactElement;
 }
 
-const NotificationsView: React.FC<NotificationsViewProps> = ({ 
+const NotificationsView: React.FC<NotificationsViewProps> = ({
   activeTab,
   notifications,
   isLoading,
   isRefreshing,
   error,
-  onMenuPress, 
-  onSearchPress, 
+  onMenuPress,
+  onSearchPress,
   onMenuDotPress,
   onTabChange,
   onRefresh,
@@ -48,7 +48,7 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
             <Image source={MENU_ICON} style={styles.menuIcon} />
@@ -61,31 +61,31 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
           </View>
         </View>
       </LinearGradient>
-      
+
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
       {/* Tabs */}
       <View style={styles.tabsContainer}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('all')}
         >
           <Text style={[
-            styles.tabText, 
+            styles.tabText,
             activeTab === 'all' && styles.tabTextActive
           ]}>
             All Notifications
           </Text>
           {activeTab === 'all' && <View style={styles.activeIndicator} />}
         </TouchableOpacity>
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('friend_requests')}
         >
           <Text style={[
-            styles.tabText, 
+            styles.tabText,
             activeTab === 'friend_requests' && styles.tabTextActive
           ]}>
             Friend Requests
@@ -99,7 +99,8 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={notifications && Array.isArray(notifications) ? notifications : []}
+        // data={notifications && Array.isArray(notifications) ? notifications : []}
+        data={[]}
         renderItem={renderNotificationItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={[

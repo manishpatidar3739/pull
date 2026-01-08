@@ -269,7 +269,6 @@ const NotificationsScreen = ({ navigation }: any) => {
 
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyIcon}>🔔</Text>
         <Text style={styles.emptyTitle}>No Notifications</Text>
         <Text style={styles.emptyMessage}>
           {activeTab === 'friend_requests'

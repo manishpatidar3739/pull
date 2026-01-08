@@ -476,7 +476,7 @@ const PollCard: React.FC<PollCardProps> = ({
         <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity
             style={[styles.friendPullIconButton, { paddingRight: 10 }]}
-            onPress={handleSharePress}
+            // onPress={handleSharePress}
             activeOpacity={0.7}
           >
             <Image source={SHARE_ICON} style={styles.friendPullIcon} />

@@ -199,7 +199,7 @@ const ExploreScreen = ({ navigation }: any) => {
 
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyIcon}>📂</Text>
+        {/* <Text style={styles.emptyIcon}>📂</Text> */}
         <Text style={styles.emptyTitle}>No Categories Found</Text>
         <Text style={styles.emptyMessage}>Check back later for new categories to explore</Text>
       </View>

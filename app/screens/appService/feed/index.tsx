@@ -432,7 +432,7 @@ const FeedScreen = () => {
     console.log('Avatar pressed:', item.friendName, 'Creator ID:', item.creatorId);
     if (item.creatorId) {
       // @ts-ignore
-      navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+      // navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
     }
   }, [navigation]);
 

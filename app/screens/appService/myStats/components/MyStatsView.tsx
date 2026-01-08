@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, ScrollView, Platform, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { 
+import {
   BACK_WHITE_ICON,
   TOTAL_VOTE_ICON,
   PUBLIC_AGREEMENT_ICON,
@@ -22,11 +22,11 @@ interface MyStatsViewProps {
   onCloseInfoModal: () => void;
 }
 
-const MyStatsView: React.FC<MyStatsViewProps> = ({ 
-  activeTab, 
+const MyStatsView: React.FC<MyStatsViewProps> = ({
+  activeTab,
   showInfoModal,
-  onBack, 
-  onInfo, 
+  onBack,
+  onInfo,
   onTabChange,
   onCloseInfoModal,
 }) => {
@@ -42,7 +42,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_WHITE_ICON} style={styles.backIcon} />
@@ -55,31 +55,31 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
           </TouchableOpacity>
         </View>
       </LinearGradient>
-      
+
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
       {/* Tabs */}
       <View style={styles.tabsContainer}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('voting')}
         >
           <Text style={[
-            styles.tabText, 
+            styles.tabText,
             activeTab === 'voting' && styles.tabTextActive
           ]}>
             My Voting Stats
           </Text>
           {activeTab === 'voting' && <View style={styles.activeIndicator} />}
         </TouchableOpacity>
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('pull')}
         >
           <Text style={[
-            styles.tabText, 
+            styles.tabText,
             activeTab === 'pull' && styles.tabTextActive
           ]}>
             My Pull Stats
@@ -92,14 +92,13 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
       <View style={styles.tabBorder} />
 
       {/* Content */}
-      <ScrollView 
+      <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {activeTab === 'voting' ? (
           <View style={styles.statsContainer}>
-            {/* Total Votes Cast */}
             <View style={styles.statCard}>
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_VOTE_ICON} style={styles.statIcon} />
@@ -108,7 +107,6 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <Text style={styles.statLabel}>Total Votes Cast</Text>
             </View>
 
-            {/* Public Agreement */}
             <View style={styles.statCard}>
               <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_AGREEMENT_ICON} style={styles.statIcon} />
@@ -117,7 +115,6 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <Text style={styles.statLabel}>Public Agreement</Text>
             </View>
 
-            {/* Public Disagreement */}
             <View style={styles.statCard}>
               <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_DISAGREEMENT_ICON} style={styles.statIcon} />
@@ -128,7 +125,6 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
           </View>
         ) : (
           <View style={styles.statsContainer}>
-            {/* Total Sends */}
             <View style={styles.statCard}>
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_SENDS_ICON} style={styles.statIcon} />
@@ -137,7 +133,6 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <Text style={styles.statLabel}>Total Sends</Text>
             </View>
 
-            {/* Total Favorite */}
             <View style={styles.statCard}>
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_FAVORITES_ICON} style={styles.statIcon} />
@@ -159,7 +154,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
       </ScrollView>
 
       {/* Stats Info Modal */}
-      <StatsInfoModal 
+      <StatsInfoModal
         visible={showInfoModal}
         onClose={onCloseInfoModal}
       />
