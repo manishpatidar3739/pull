@@ -82,11 +82,11 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'Contact Us') {
       onClose();
       // @ts-ignore
-      navigation.navigate('ContactUs');
+      // navigation.navigate('ContactUs');
     } else if (item === 'Help Center') {
       onClose();
       // @ts-ignore
-      navigation.navigate('HelpSupport');
+      // navigation.navigate('HelpSupport');
     } else if (item === 'Report Issue') {
       onClose();
       // @ts-ignore

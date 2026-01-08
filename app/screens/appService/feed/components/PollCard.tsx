@@ -503,10 +503,10 @@ const PollCard: React.FC<PollCardProps> = ({
         onBlockUser={onBlockUser ? () => onBlockUser(item) : undefined}
         onReport={handleReportPress}
         onFavorite={() => {
-          handleFavoritePress();
+          handleLikePress();
           handleCloseModal();
         }}
-        isFavorite={item.isFavorite}
+        isFavorite={item.isLiked}
       />
 
       {/* Report Poll Modal */}
