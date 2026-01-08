@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { View, StatusBar } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../contexts/Auth';
 import { navigationRef } from '../../rootNavigation.ts';
@@ -78,9 +78,9 @@ const TabStack = () => {
 // Auth Stack
 const AuthStackScreen = () => {
   return (
-    <AuthStack.Navigator 
+    <AuthStack.Navigator
       screenOptions={{ headerShown: false }}
-      // initialRouteName="SignIn"
+    // initialRouteName="SignIn"
     >
       <AuthStack.Screen component={SignInScreen} name="SignIn" />
       <AuthStack.Screen component={SignUpScreen} name="SignUp" />
@@ -140,8 +140,16 @@ const Route = () => {
     return () => clearTimeout(timer);
   }, [authData]);
 
+  const MyTheme = {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      background: '#000000', // Set background to black (or darkBlueBg)
+    },
+  };
+
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} theme={MyTheme}>
       <StatusBar
         translucent
         backgroundColor="transparent"
@@ -151,7 +159,7 @@ const Route = () => {
         <View
           style={{
             flex: 1,
-            backgroundColor: colors.commonThemeColor,
+            backgroundColor: '#000000', // Force black background during loading
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -166,8 +174,9 @@ const Route = () => {
             <Stack.Screen name="Auth" component={AuthStackScreen} />
           )}
         </Stack.Navigator>
-      )}
-    </NavigationContainer>
+      )
+      }
+    </NavigationContainer >
   );
 };
 
