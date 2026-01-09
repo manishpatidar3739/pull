@@ -7,6 +7,10 @@ import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { ENTERTAINMENT_CATEGORY_IMAGE } from '../../../theme/constantImages';
 import { styles as exploreStyles } from './components/styles';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
+import { useContext } from 'react';
 
 export interface Category {
   id: string;
@@ -17,6 +21,7 @@ export interface Category {
 
 const ExploreScreen = ({ navigation }: any) => {
   const { signOut } = useAuth();
+  const { userData } = useContext(UserContext);
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -24,69 +29,37 @@ const ExploreScreen = ({ navigation }: any) => {
   const [error, setError] = useState<string | null>(null);
 
   // Fetch categories data - Replace with actual API call
+  // Fetch categories data
   const fetchCategories = async () => {
     try {
-      setError(null);
-      // Simulate API call - Replace with actual API
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1000);
-      });
+      const accessToken = userData?.data?.tokens?.access;
+      // We'll proceed even without token if public, or use token if available
+      // But typically authenticated calls need it
 
-      const categoryData: Category[] = [
-        {
-          id: '1',
-          title: 'Politics',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '2',
-          title: 'Sports',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '3',
-          title: 'Education',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '4',
-          title: 'Nature & Environment',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '5',
-          title: 'Entertainment',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '6',
-          title: 'Technology',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '7',
-          title: 'Health & Fitness',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-        {
-          id: '8',
-          title: 'Travel & Places',
-          pullCount: '20K Pulls',
-          image: ENTERTAINMENT_CATEGORY_IMAGE,
-        },
-      ];
+      const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
 
-      setCategories(categoryData);
+      const response = await apiCall('GET',
+        (apiEndPoints as any).POLL_CATEGORIES,
+        null,
+        accessToken ? headers : null // If apiCall handles null headers gracefully
+      );
+
+      if (response && response.data) {
+        // Map API response to Category interface
+        // update mapping based on actual API response structure
+        const mappedCategories: Category[] = (Array.isArray(response.data) ? response.data : response.data.categories || []).map((cat: any) => ({
+          id: String(cat.id),
+          title: cat.name || cat.title || 'Category',
+          pullCount: `${cat.polls_count || cat.count || 0} Pulls`,
+          image: cat.image ? { uri: cat.image } : ENTERTAINMENT_CATEGORY_IMAGE, // Fallback image if null
+        }));
+
+        setCategories(mappedCategories);
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load categories');
-      showCustomAlertMessage('Error', 'Failed to load categories', 'danger');
+      console.error("Fetch Categories Error:", err);
+      // Optional: showCustomAlertMessage('Error', 'Failed to load categories', 'danger');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);

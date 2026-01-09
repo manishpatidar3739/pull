@@ -230,6 +230,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: verticalScale(6),
+    textTransform: 'capitalize',
     lineHeight: Platform.OS === 'android' ? moderateScale(20) : moderateScale(19),
   },
   categoryPullCount: {

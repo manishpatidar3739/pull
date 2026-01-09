@@ -62,8 +62,8 @@ export const styles = StyleSheet.create({
   profileSection: {
     alignItems: 'center',
     paddingHorizontal: scale(16),
-    paddingTop:verticalScale(25),
-    paddingBottom:15
+    paddingTop: verticalScale(25),
+    paddingBottom: 15
   },
   avatarGradient: {
     width: scale(77),
@@ -153,8 +153,8 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#364154',
     borderRadius: moderateScale(4),
-   width:moderateScale(155),
-   height:moderateScale(38),
+    width: moderateScale(155),
+    height: moderateScale(38),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -174,7 +174,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: scale(16),
     paddingBottom: scale(10),
-    paddingTop:verticalScale(20)
+    paddingTop: verticalScale(20)
   },
   pullsHeaderText: {
     color: '#ffffff',
@@ -319,6 +319,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     fontWeight: '500',
+    textTransform: 'capitalize'
   },
   emptyListContent: {
     flexGrow: 1,

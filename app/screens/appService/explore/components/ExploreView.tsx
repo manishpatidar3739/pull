@@ -59,8 +59,7 @@ const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* Content */}
       <FlatList
-        data={[]}
-        // data={categories && Array.isArray(categories) ? categories : []}
+        data={categories && Array.isArray(categories) ? categories : []}
         renderItem={renderCategoryCard}
         keyExtractor={keyExtractor}
         numColumns={2}

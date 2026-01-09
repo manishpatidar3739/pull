@@ -24,6 +24,7 @@ export default {
   POLL_DELETE: (poll_id: string | number) => `polls/${poll_id}/delete/`,
   POLL_VOTE: (poll_id: string | number) => `polls/${poll_id}/vote/`,
   POLL_CATEGORIES: 'polls/categories/',
+  POLL_BY_CATEGORY: (category_id: string | number) => `polls/categories/${category_id}/polls/`,
   POLL_FAVORITE: (poll_id: string | number) => `polls/${poll_id}/favorite/`,
   POLL_LIKE: (poll_id: string | number) => `polls/${poll_id}/like/`,
   POLL_ENGAGEMENT_START: (poll_id: string | number) => `polls/${poll_id}/engagement/start/`,

@@ -5,6 +5,11 @@ import ExploreDetailView from './components/ExploreDetailView';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantImages';
 import { styles as pullStyles } from './components/styles';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { useAuth } from '../../../contexts/Auth';
+import { UserContext } from '../../../utils/UserContext';
+import { useContext } from 'react';
 
 export interface PullItem {
   id: string;
@@ -13,7 +18,7 @@ export interface PullItem {
   votes: number;
   comments: number;
   category: string;
-  isFavorite: boolean;
+  isLiked: boolean;
 }
 
 const ExploreDetailScreen: React.FC = () => {
@@ -22,80 +27,107 @@ const ExploreDetailScreen: React.FC = () => {
   const { categoryName = 'Politics Pull', categoryId = '1' } = (route.params as any) || {};
 
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const [pulls, setPulls] = useState<PullItem[]>([
-    {
-      id: '1',
-      timestamp: 'Today | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: categoryName.replace(' Pull', ''),
-      isFavorite: false,
-    },
-    {
-      id: '2',
-      timestamp: '23 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: categoryName.replace(' Pull', ''),
-      isFavorite: false,
-    },
-    {
-      id: '3',
-      timestamp: '22 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: categoryName.replace(' Pull', ''),
-      isFavorite: true,
-    },
-    {
-      id: '4',
-      timestamp: '21 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: categoryName.replace(' Pull', ''),
-      isFavorite: true,
-    },
-    {
-      id: '5',
-      timestamp: '20 Sep, 25 | 10:00 am',
-      question: 'Is it ethical to have children, knowing they will inherit a world...',
-      votes: 1088,
-      comments: 345,
-      category: categoryName.replace(' Pull', ''),
-      isFavorite: false,
-    },
-  ]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [pulls, setPulls] = useState<PullItem[]>([]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
+  const { userData } = useContext(UserContext);
+
+  const fetchCategoryPolls = useCallback(async () => {
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      if (!categoryId) return;
+
+      const accessToken = userData?.data?.tokens?.access;
+      const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
+
+      const response = await apiCall('GET',
+        (apiEndPoints as any).POLL_BY_CATEGORY(categoryId),
+        null,
+        accessToken ? headers : null
+      );
+
+      if (response && response.data) {
+        // Map API response to PullItem
+        // Check for 'polls' key in response data based on common patterns
+        const rawPulls = response.data.polls || (Array.isArray(response.data.results) ? response.data.results : response.data);
+        const mappedPulls: PullItem[] = (Array.isArray(rawPulls) ? rawPulls : []).map((p: any) => ({
+          id: String(p.id),
+          timestamp: p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric'
+          }) : 'Just now',
+          question: p.question,
+          votes: p.total_votes || 0,
+          comments: p.total_comments || 0,
+          category: p.category?.name || categoryName.replace(' Pull', ''),
+          isLiked: p.is_liked || false,
+        }));
+        setPulls(mappedPulls);
+      }
     } catch (error) {
-      console.error('Refresh error:', error);
+      console.error('Fetch Category Polls Error:', error);
     } finally {
       setIsRefreshing(false);
+      setIsLoading(false);
     }
-  }, []);
+  }, [categoryId, categoryName, userData]);
 
-  const handleToggleFavorite = useCallback((id: string) => {
-    setPulls((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
-      )
-    );
-  }, []);
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true);
+    fetchCategoryPolls();
+  }, [fetchCategoryPolls]);
+
+  // Initial load
+  React.useEffect(() => {
+    fetchCategoryPolls();
+  }, [fetchCategoryPolls]);
+
+  const handleToggleLike = useCallback(async (pullId: string) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      // Optimistic update
+      setPulls((prev) =>
+        prev.map((item) =>
+          item.id === pullId ? { ...item, isLiked: !item.isLiked } : item
+        )
+      );
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_LIKE(pullId), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        if (response.data?.is_liked !== undefined) {
+          setPulls((prev) =>
+            prev.map((item) =>
+              item.id === pullId ? { ...item, isLiked: response.data.is_liked } : item
+            )
+          );
+        }
+      } else {
+        // Revert if failed
+        setPulls((prev) =>
+          prev.map((item) =>
+            item.id === pullId ? { ...item, isLiked: !item.isLiked } : item
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Toggle like error:', error);
+      // Revert if failed
+      setPulls((prev) =>
+        prev.map((item) =>
+          item.id === pullId ? { ...item, isLiked: !item.isLiked } : item
+        )
+      );
+    }
+  }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
     console.log('Card pressed:', item.id);
@@ -125,11 +157,11 @@ const ExploreDetailScreen: React.FC = () => {
                 style={pullStyles.starButton}
                 onPress={(e) => {
                   e.stopPropagation();
-                  handleToggleFavorite(item.id);
+                  handleToggleLike(item.id);
                 }}
               >
-                <Image 
-                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                <Image
+                  source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={pullStyles.starIcon}
                 />
               </TouchableOpacity>
@@ -140,7 +172,7 @@ const ExploreDetailScreen: React.FC = () => {
               <Text style={pullStyles.votesText}>{item.votes} <Text style={pullStyles.lightText}>Votes</Text></Text>
               <Text style={pullStyles.commentsText}>{item.comments} <Text style={pullStyles.lightText}>Comments</Text></Text>
               <View style={pullStyles.categoryBadge}>
-                <Text 
+                <Text
                   style={pullStyles.categoryText}
                   numberOfLines={1}
                   ellipsizeMode="tail"
@@ -153,12 +185,12 @@ const ExploreDetailScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
     );
-  }, [handleCardPress, handleToggleFavorite]);
+  }, [handleCardPress, handleToggleLike]);
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -170,6 +202,7 @@ const ExploreDetailScreen: React.FC = () => {
           <ExploreDetailView
             categoryName={categoryName}
             pulls={pulls}
+            isLoading={isLoading}
             isRefreshing={isRefreshing}
             onBack={handleBack}
             onRefresh={handleRefresh}

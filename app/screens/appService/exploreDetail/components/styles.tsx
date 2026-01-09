@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
   headerBorder: {
     height: 1,
     backgroundColor: '#3a4a5c',
-    
+
   },
   flatListContent: {
     paddingVertical: verticalScale(20)
@@ -148,6 +148,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontWeight: '500',
     flexShrink: 1,
+    textTransform: 'capitalize'
   },
   emptyListContent: {
     flexGrow: 1,

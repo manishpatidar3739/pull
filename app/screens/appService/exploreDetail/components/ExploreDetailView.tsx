@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Platform, StatusBar, FlatList, RefreshControl, ListRenderItem } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Platform, StatusBar, FlatList, RefreshControl, ListRenderItem, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { BACK_GREY_ICON } from '../../../../theme/constantImages';
@@ -8,6 +8,7 @@ import { PullItem } from '../index';
 interface ExploreDetailViewProps {
   categoryName: string;
   pulls: PullItem[];
+  isLoading: boolean;
   isRefreshing: boolean;
   onBack: () => void;
   onRefresh: () => void;
@@ -17,6 +18,7 @@ interface ExploreDetailViewProps {
 const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
   categoryName,
   pulls,
+  isLoading,
   isRefreshing,
   onBack,
   onRefresh,
@@ -36,7 +38,7 @@ const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
@@ -65,7 +67,11 @@ const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No pulls found in this category</Text>
+            {isLoading ? (
+              <ActivityIndicator size="large" color="#84CC16" />
+            ) : (
+              <Text style={styles.emptyText}>No pulls found in this category</Text>
+            )}
           </View>
         )}
         refreshControl={

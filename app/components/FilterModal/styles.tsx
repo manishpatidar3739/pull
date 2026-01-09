@@ -110,6 +110,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     flex: 1,
+    textTransform: 'capitalize'
   },
   placeholderContent: {
     flex: 1,

@@ -309,6 +309,8 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     fontWeight: '500',
+    textTransform: 'capitalize'
+
   },
   emptyListContent: {
     flexGrow: 1,

@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     marginBottom: verticalScale(5),
-    textAlign:'center'
+    textAlign: 'center'
   },
   infoText: {
     color: '#9ca3af',
@@ -219,9 +219,9 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     lineHeight: moderateScale(20),
-    textAlign:'center',
-    width:'90%',
-    alignSelf:'center'
+    textAlign: 'center',
+    width: '90%',
+    alignSelf: 'center'
   },
   categoriesContainer: {
     marginTop: verticalScale(8),
@@ -258,6 +258,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     flex: 1,
+    textTransform: 'capitalize'
   },
   categoryTextSelected: {
     color: '#10B981',
