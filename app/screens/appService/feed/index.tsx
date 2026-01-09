@@ -434,7 +434,7 @@ const FeedScreen = () => {
 
     if (item.creatorId) {
       // @ts-ignore
-      // navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+      navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
     }
   }, [navigation]);
 
