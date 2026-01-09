@@ -430,6 +430,8 @@ const FeedScreen = () => {
 
   const handleFriendPullAvatarPress = useCallback((item: FriendPullItem) => {
     console.log('Avatar pressed:', item.friendName, 'Creator ID:', item.creatorId);
+    console.log("'''itemm", item)
+
     if (item.creatorId) {
       // @ts-ignore
       // navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
