@@ -180,8 +180,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       {/* Content */}
       {activeTab === 'User' ? (
         <FlatList
-          // data={safeUsers}
-          data={[]}
+          data={safeUsers}
           renderItem={renderUserItem}
           keyExtractor={keyExtractor}
           contentContainerStyle={[

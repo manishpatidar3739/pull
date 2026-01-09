@@ -189,34 +189,29 @@ const FeedView: React.FC<FeedViewProps> = ({
         />
       ) : activeTab === 'Friends' ? (
         // Friends tab also uses ReelsFeed for same animation
-        // <FriendsSection
-        //   friendPulls={friendPulls || []}
-        //   isLoading={isLoading}
-        //   initialIndex={friendsIndex}
-        //   onIndexChange={onFriendsIndexChange}
-        //   onOptionSelect={onFriendPullOptionSelect}
-        //   onToggleFavorite={onFriendPullToggleFavorite}
-        //   onToggleLike={onFriendPullToggleLike}
-        //   onShare={onFriendPullShare}
-        //   onMenu={onFriendPullMenu}
-        //   onPress={onFriendPullPress}
-        //   onFindFriendsPress={onFindFriendsPress}
-        //   onForwardToGroup={onFriendPullForwardToGroup}
-        //   onNotInterested={onFriendPullNotInterested}
-        //   onBlockUser={onFriendPullBlockUser}
-        //   onReport={onFriendPullReport}
-        //   onAvatarPress={onFriendPullAvatarPress}
-        //   onCopyLink={onFriendPullCopyLink}
-        //   onShareTo={onFriendPullShareTo}
-        //   onWhatsApp={onFriendPullWhatsApp}
-        //   onInstagram={onFriendPullInstagram}
-        //   onCopy={onFriendPullCopy}
-        // />
-
-        <View style={{ height: '60%', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 15, color: "white", textAlign: 'center' }}>Comming soon!</Text>
-        </View>
-
+        <FriendsSection
+          friendPulls={friendPulls || []}
+          isLoading={isLoading}
+          initialIndex={friendsIndex}
+          onIndexChange={onFriendsIndexChange}
+          onOptionSelect={onFriendPullOptionSelect}
+          onToggleFavorite={onFriendPullToggleFavorite}
+          onToggleLike={onFriendPullToggleLike}
+          onShare={onFriendPullShare}
+          onMenu={onFriendPullMenu}
+          onPress={onFriendPullPress}
+          onFindFriendsPress={onFindFriendsPress}
+          onForwardToGroup={onFriendPullForwardToGroup}
+          onNotInterested={onFriendPullNotInterested}
+          onBlockUser={onFriendPullBlockUser}
+          onReport={onFriendPullReport}
+          onAvatarPress={onFriendPullAvatarPress}
+          onCopyLink={onFriendPullCopyLink}
+          onShareTo={onFriendPullShareTo}
+          onWhatsApp={onFriendPullWhatsApp}
+          onInstagram={onFriendPullInstagram}
+          onCopy={onFriendPullCopy}
+        />
       ) : (
         <ScrollView
           style={styles.scrollView}
