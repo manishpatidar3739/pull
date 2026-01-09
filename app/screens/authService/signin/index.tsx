@@ -1,4 +1,6 @@
 import React, { useContext, useState } from 'react';
+import { appleAuth } from '@invertase/react-native-apple-authentication';
+import { jwtDecode } from "jwt-decode";
 import { SafeAreaView, StyleSheet, KeyboardAvoidingView, Platform, View, Keyboard } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -64,11 +66,90 @@ const SignInScreen = ({ navigation }: any) => {
   };
 
   const handleAppleSignIn = async () => {
+    let authapple = appleAuth.isSupported;
+    if (authapple) {
+      try {
+        const appleAuthRequestResponse: any = await appleAuth.performRequest({
+          requestedOperation: appleAuth.Operation.LOGIN,
+          // Note: it appears putting FULL_NAME first is important, see issue #293
+          requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+        });
+        console.log("onPressAppleLogin+++>>>", appleAuthRequestResponse);
+        handleGoogleAppleLoginApi(appleAuthRequestResponse, "apple");
+      } catch (error: any) {
+        console.log("error+++", error);
+        if (error.code !== appleAuth.Error.CANCELED) {
+          showCustomAlertMessage('Error', error.message || 'Apple Sign In failed', 'danger');
+        }
+      }
+    } else {
+      showCustomAlertMessage('Error', 'Device not supported apple authentication.', 'danger');
+    }
+  };
+
+  const handleGoogleAppleLoginApi = async (result: any, type: string) => {
+    setLoading(true);
     try {
-      // Implement Apple Sign In
-      showCustomAlertMessage('Info', 'Apple Sign In - Coming Soon', 'info');
+      let data: any = {};
+      let endpoint = '';
+
+      if (type === 'apple') {
+        // Decode identityToken to get email if not directly provided (Apple only provides it on first login)
+        let decodedEmail = '';
+        if (result.identityToken) {
+          try {
+            const decodedToken: any = jwtDecode(result.identityToken);
+            decodedEmail = decodedToken?.email || '';
+          } catch (e) {
+            console.log('Error decoding token', e);
+          }
+        }
+
+        endpoint = API_ENDPOINTS.USER_APPLE_LOGIN;
+        data = {
+          code: result.authorizationCode,
+          id_token: result.identityToken,
+          first_name: result.fullName?.givenName || '',
+          last_name: result.fullName?.familyName || '',
+          email: result.email || decodedEmail, // Use decoded email as fallback
+        };
+      } else {
+        endpoint = API_ENDPOINTS.USER_SOCIAL_LOGIN;
+        data = {
+          provider: type,
+          access_token: result.identityToken,
+          email: result.email,
+          first_name: result.fullName?.givenName,
+          last_name: result.fullName?.familyName,
+        };
+      }
+
+      const header = { 'Content-Type': 'application/json' };
+      const res = await apiCall('POST', endpoint, data, header);
+
+      console.log("---social login res--", res);
+
+      if (res.status === 200 || res.status === 201) {
+        setLoading(false);
+        const token = res?.data?.tokens?.access;
+        if (token) {
+          await AsyncStorage.setItem('userToken', JSON.stringify(token));
+          await AsyncStorage.setItem('userData', JSON.stringify(res));
+          await setUserData(res);
+          await signIn(token);
+          showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
+        } else {
+          showCustomAlertMessage('Error', 'Login failed: No access token received', 'danger');
+        }
+      } else {
+        setLoading(false);
+        const errorMessage = res?.data?.message || 'Social Login failed';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
+      }
     } catch (error: any) {
-      showCustomAlertMessage('Error', error.message || 'Apple Sign In failed', 'danger');
+      setLoading(false);
+      const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Social Login failed';
+      showCustomAlertMessage('Error', errorMessage, 'danger');
     }
   };
 

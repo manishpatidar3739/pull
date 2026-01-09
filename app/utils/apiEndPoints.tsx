@@ -13,6 +13,8 @@ export default {
   USER_PROFILE: 'users/profile/',
   USER_POLLS: 'users/', // Complete with user_id/polls/
   OTHER_USER_PROFILE: (user_id: string | number) => `users/${user_id}/profile-with-polls/`,
+  USER_SOCIAL_LOGIN: 'users/auth/social-login/',
+  USER_APPLE_LOGIN: 'users/auth/apple/callback/',
 
   // Polls
   POLLS_LIST: 'polls/', // GET for list, POST for create
