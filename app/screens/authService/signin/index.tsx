@@ -105,13 +105,19 @@ const SignInScreen = ({ navigation }: any) => {
           }
         }
 
+        // Derive name from email if not provided
+        const finalEmail = result.email || decodedEmail || '';
+        const nameFromEmail = finalEmail.split('@')[0] || 'null';
+
         endpoint = API_ENDPOINTS.USER_APPLE_LOGIN;
         data = {
           code: result.authorizationCode,
           id_token: result.identityToken,
-          first_name: result.fullName?.givenName || '',
-          last_name: result.fullName?.familyName || '',
-          email: result.email || decodedEmail, // Use decoded email as fallback
+          first_name: result.fullName?.givenName || nameFromEmail,
+          last_name: result.fullName?.familyName || nameFromEmail,
+          email: finalEmail, // Use decoded email as fallback
+          gender: null,
+          birthday: null,
         };
       } else {
         endpoint = API_ENDPOINTS.USER_SOCIAL_LOGIN;
@@ -119,8 +125,8 @@ const SignInScreen = ({ navigation }: any) => {
           provider: type,
           access_token: result.identityToken,
           email: result.email,
-          first_name: result.fullName?.givenName,
-          last_name: result.fullName?.familyName,
+          first_name: result.fullName?.givenName || 'null',
+          last_name: result.fullName?.familyName || 'null',
         };
       }
 
