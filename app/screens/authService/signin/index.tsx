@@ -116,8 +116,6 @@ const SignInScreen = ({ navigation }: any) => {
           first_name: result.fullName?.givenName || nameFromEmail,
           last_name: result.fullName?.familyName || nameFromEmail,
           email: finalEmail, // Use decoded email as fallback
-          gender: null,
-          birthday: null,
         };
       } else {
         endpoint = API_ENDPOINTS.USER_SOCIAL_LOGIN;
