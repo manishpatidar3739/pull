@@ -21,6 +21,7 @@ interface UserProfileActionsModalProps {
   onShare: () => void;
   onBlock: () => void;
   onReport: () => void;
+  isBlocked: boolean;
 }
 
 const UserProfileActionsModal: React.FC<UserProfileActionsModalProps> = ({
@@ -29,6 +30,7 @@ const UserProfileActionsModal: React.FC<UserProfileActionsModalProps> = ({
   onShare,
   onBlock,
   onReport,
+  isBlocked,
 }) => {
   return (
     <Modal
@@ -65,7 +67,7 @@ const UserProfileActionsModal: React.FC<UserProfileActionsModalProps> = ({
               <Text style={styles.menuText}>Share this profile</Text>
             </TouchableOpacity>
 
-            {/* Block User */}
+            {/* Block/Unblock User */}
             <TouchableOpacity
               style={styles.menuItem}
               onPress={() => {
@@ -75,7 +77,7 @@ const UserProfileActionsModal: React.FC<UserProfileActionsModalProps> = ({
               activeOpacity={0.7}
             >
               <Image source={USER_BLOCK_ICON} style={styles.menuIcon} />
-              <Text style={styles.menuText}>Block User</Text>
+              <Text style={styles.menuText}>{isBlocked ? 'Unblock User' : 'Block User'}</Text>
             </TouchableOpacity>
 
             {/* Report */}

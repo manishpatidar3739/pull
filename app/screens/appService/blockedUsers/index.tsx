@@ -1,103 +1,113 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import BlockedUsersView, { BlockedUser } from './components/BlockedUsersView';
 import { useNavigation } from '@react-navigation/native';
-import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as blockedUserStyles } from './components/styles';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
-const BlockedUsersScreen: React.FC = () => {
+const BlockedUsersListingScreen = () => {
+  console.log('--- BlockedUsersListingScreen Rendering ---');
   const navigation = useNavigation();
+  const { userData }: any = useContext(UserContext);
 
-  const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([
-    {
-      id: '1',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '2',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '3',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '4',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '5',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '6',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '7',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-    {
-      id: '8',
-      name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
-      avatar: 'entertainment',
-    },
-  ]);
-
+  const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+
+  const fetchBlockedUsers = useCallback(async () => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('GET', (apiEndPoints as any).BLOCKED_USERS_LIST, null, headers);
+
+      if (response?.status === 200) {
+        const data = Array.isArray(response.data) ? response.data : (response.data?.blocked_users || []);
+        const mappedUsers: BlockedUser[] = data.map((user: any) => {
+          const fullName = user.full_name || `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || 'User';
+          const initials = fullName
+            .split(' ')
+            .filter((p: string) => p.length > 0)
+            .slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase())
+            .join('') || 'U';
+
+          return {
+            id: String(user.id),
+            name: fullName,
+            bio: user.bio || `@${user.email}`,
+            profilePic: user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined,
+            initials: initials,
+          };
+        });
+        setBlockedUsers(mappedUsers);
+      }
+    } catch (error) {
+      console.error('Fetch blocked users error:', error);
+    }
+  }, [userData]);
+
+  useEffect(() => {
+    fetchBlockedUsers();
+  }, [fetchBlockedUsers]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleUnblock = useCallback((userId: string) => {
-    setBlockedUsers((prev) => prev.filter((user) => user.id !== userId));
-  }, []);
+  const handleUnblock = useCallback(async (userId: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('DELETE', (apiEndPoints as any).USER_UNBLOCK(userId), null, headers);
+
+      if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
+        setBlockedUsers((prev) => prev.filter((user) => user.id !== userId));
+        showCustomAlertMessage('Success', 'User unblocked successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to unblock user', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Unblock error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData]);
 
   const handleUserPress = useCallback((userId: string) => {
-    // Navigate to other user profile
     // @ts-ignore
-    navigation.navigate('OtherUserPofile', { userId });
+    navigation.navigate('OtherUserProfile', { userId });
   }, [navigation]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(() => resolve(undefined), 1000));
+    await fetchBlockedUsers();
     setRefreshing(false);
-  }, []);
+  }, [fetchBlockedUsers]);
 
-  // Render Functions
   const renderBlockedUserItem = useCallback(({ item }: { item: BlockedUser }) => {
     return (
       <View style={blockedUserStyles.blockedUserItem}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={blockedUserStyles.blockedUserInfo}
           onPress={() => handleUserPress(item.id)}
           activeOpacity={0.7}
         >
           <View style={blockedUserStyles.avatarContainer}>
-            <Image
-              source={USER_AVATAR_ICON}
-              style={blockedUserStyles.avatar}
-              resizeMode="cover"
-            />
+            {item.profilePic ? (
+              <Image
+                source={{ uri: item.profilePic }}
+                style={blockedUserStyles.avatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={[blockedUserStyles.avatar, { backgroundColor: '#3a4a5c', justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#ffffff', fontSize: 16, fontWeight: 'bold' }}>{item.initials}</Text>
+              </View>
+            )}
           </View>
           <View style={blockedUserStyles.textContainer}>
             <Text style={blockedUserStyles.name}>{item.name}</Text>
@@ -121,7 +131,7 @@ const BlockedUsersScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -156,5 +166,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default BlockedUsersScreen;
-
+export default BlockedUsersListingScreen;

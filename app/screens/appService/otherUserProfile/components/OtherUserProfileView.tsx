@@ -28,6 +28,7 @@ export interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  isBlocked: boolean;
   profilePic?: string;
 }
 

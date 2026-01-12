@@ -41,7 +41,7 @@ import FollowersScreen from '../screens/appService/followers';
 import ExploreDetailScreen from '../screens/appService/exploreDetail';
 import FindFriendsScreen from '../screens/appService/findFriends';
 import CreatePullScreen from '../screens/appService/createPull';
-import BlockedUsersScreen from '../screens/appService/blockedUsers';
+import BlockedUsersListingScreen from '../screens/appService/blockedUsers';
 import PullResultDetailScreen from '../screens/appService/pullResultDetail';
 import NewGroupScreen from '../screens/appService/newGroup';
 import CreateGroupDetailsScreen from '../screens/appService/createGroupDetails';
@@ -117,7 +117,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={ExploreDetailScreen} name="ExploreDetail" />
       <AppStack.Screen component={FindFriendsScreen} name="FindFriends" />
       <AppStack.Screen component={CreatePullScreen} name="CreatePull" />
-      <AppStack.Screen component={BlockedUsersScreen} name="BlockedUsers" />
+      <AppStack.Screen component={BlockedUsersListingScreen} name="BlockedUsers" />
       <AppStack.Screen component={PullResultDetailScreen} name="PullResultDetail" />
       <AppStack.Screen component={NewGroupScreen} name="NewGroup" />
       <AppStack.Screen component={CreateGroupDetailsScreen} name="CreateGroupDetails" />

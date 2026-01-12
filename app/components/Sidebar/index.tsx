@@ -94,7 +94,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'Blocked Users') {
       onClose();
       // @ts-ignore
-      // navigation.navigate('BlockedUsers');
+      navigation.navigate('BlockedUsers');
     }
     // Add navigation or actions for other items here
   };

@@ -8,7 +8,9 @@ export interface BlockedUser {
   id: string;
   name: string;
   bio: string;
-  avatar: string;
+  avatar?: string;
+  profilePic?: string;
+  initials?: string;
 }
 
 interface BlockedUsersViewProps {
@@ -40,7 +42,7 @@ const BlockedUsersView: React.FC<BlockedUsersViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}

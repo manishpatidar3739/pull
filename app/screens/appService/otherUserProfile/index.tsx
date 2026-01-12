@@ -30,6 +30,7 @@ interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  isBlocked: boolean;
   profilePic?: string;
 }
 
@@ -76,6 +77,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       .map((p: string) => p[0]?.toUpperCase())
       .join('') || '',
     isFollowing: false,
+    isBlocked: false,
   });
 
   const [userStats, setUserStats] = useState<UserStats>({
@@ -103,10 +105,39 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     showCustomAlertMessage('Info', 'Share profile feature coming soon', 'info');
   }, []);
 
-  const handleBlockUser = useCallback(() => {
-    console.log('Block user');
-    showCustomAlertMessage('Success', 'User blocked successfully', 'success');
-  }, []);
+  const handleBlockUser = useCallback(async () => {
+    if (!userData?.data?.tokens?.access || !userId) return;
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
+
+      const method = userProfile.isBlocked ? 'DELETE' : 'POST';
+      const endpoint = userProfile.isBlocked
+        ? (apiEndPoints as any).USER_UNBLOCK(userId)
+        : (apiEndPoints as any).USER_BLOCK(userId);
+
+      const response = await apiCall(method, endpoint, null, headers);
+
+      if (response?.status === 200 || response?.status === 201 || response?.status === 204) {
+        setUserProfile((prev) => ({
+          ...prev,
+          isBlocked: !prev.isBlocked,
+        }));
+        showCustomAlertMessage(
+          'Success',
+          userProfile.isBlocked ? 'User unblocked successfully' : 'User blocked successfully',
+          'success'
+        );
+      } else {
+        showCustomAlertMessage('Error', 'Failed to update block status', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Block/Unblock error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData, userId, userProfile.isBlocked]);
 
   const handleReportUser = useCallback(() => {
     console.log('Report user');
@@ -190,6 +221,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           avatar: initials,
           profilePic: profilePic,
           isFollowing: profile?.is_following || false,
+          isBlocked: profile?.is_blocked || false,
         });
 
         // Update stats
@@ -304,6 +336,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         onShare={handleShareProfile}
         onBlock={handleBlockUser}
         onReport={handleReportUser}
+        isBlocked={userProfile.isBlocked}
       />
     </View>
   );
