@@ -435,14 +435,27 @@ const FeedScreen = () => {
     }
   }, [userData]);
 
-  const handleFriendPullReport = useCallback((item: FriendPullItem, categories: string) => {
-    console.log('Report:', item.id, 'Categories:', categories);
-    // Handle report action with selected categories (comma-separated)
-    showCustomAlertMessage('Success', `Poll reported for: ${categories}`, 'success');
-    // You can also navigate to ReportIssue screen if needed
-    // @ts-ignore
-    // navigation.navigate('ReportIssue');
-  }, []);
+  const handleFriendPullReport = useCallback(async (item: FriendPullItem, categories: string) => {
+    if (!userData?.data?.tokens?.access || !item.id) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const payload = {
+        reason: categories,
+        details: ""
+      };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', response?.data?.message || 'Failed to report poll', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Report poll error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData]);
 
   const handleFriendPullAvatarPress = useCallback((item: FriendPullItem) => {
     console.log('Avatar pressed:', item.friendName, 'Creator ID:', item.creatorId);

@@ -239,31 +239,27 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
 
             {/* Comments List */}
             <View style={{ flex: 1 }}>
-              <ScrollView style={{ height: '100%' }}>
-
-                <View style={{ flex: 1, paddingBottom: verticalScale(40) }} onStartShouldSetResponder={() => true}>
-
-                  <FlatList
-                    data={comments}
-                    renderItem={renderItem}
-                    keyExtractor={keyExtractor}
-                    style={styles.commentsList}
-                    contentContainerStyle={styles.commentsListContent}
-                    showsVerticalScrollIndicator={true}
-                    keyboardShouldPersistTaps="handled"
-                    initialNumToRender={10}
-                    maxToRenderPerBatch={10}
-                    windowSize={5}
-                    removeClippedSubviews={Platform.OS === 'android'}
-                    ListEmptyComponent={
-                      <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>No comments yet</Text>
-                      </View>
-                    }
-                  />
-                </View>
-              </ScrollView>
-
+              <FlatList
+                data={comments}
+                renderItem={renderItem}
+                keyExtractor={keyExtractor}
+                style={styles.commentsList}
+                contentContainerStyle={[
+                  styles.commentsListContent,
+                  { paddingBottom: verticalScale(20) }
+                ]}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+                initialNumToRender={10}
+                maxToRenderPerBatch={10}
+                windowSize={5}
+                removeClippedSubviews={Platform.OS === 'android'}
+                ListEmptyComponent={
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>No comments yet</Text>
+                  </View>
+                }
+              />
             </View>
 
             {/* Input Field */}

@@ -32,6 +32,7 @@ export default {
   POLL_LIKE: (poll_id: string | number) => `polls/${poll_id}/like/`,
   POLL_ENGAGEMENT_START: (poll_id: string | number) => `polls/${poll_id}/engagement/start/`,
   POLL_ENGAGEMENT_END: (engagement_id: string | number) => `polls/engagement/${engagement_id}/end/`,
+  POLL_REPORT: (poll_id: string | number) => `polls/${poll_id}/report/`,
 
   // Comments
   POLL_COMMENTS: (poll_id: string | number) => `polls/${poll_id}/comments/`,
