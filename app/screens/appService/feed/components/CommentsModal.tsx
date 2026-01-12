@@ -10,6 +10,7 @@ import {
   TextInput,
   ScrollView,
   Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -161,95 +162,88 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
       visible={visible}
       transparent={true}
       animationType="slide"
-    //   onRequestClose={onClose}
+      statusBarTranslucent
     >
-      <TouchableOpacity
-        style={styles.modalOverlay}
-        activeOpacity={1}
-      // onPress={onClose}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
       >
         <TouchableOpacity
-          style={styles.modalContainer}
+          style={styles.modalOverlay}
           activeOpacity={1}
-          onPress={(e) => e.stopPropagation()}
+          onPress={onClose}
         >
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerLeft}>
-              <Image source={COMMENT_ICON} style={styles.headerIcon} />
-              <View>
-                <Text style={styles.headerTitle}>Comments</Text>
-                <Text style={styles.headerSubtitle}>{totalComments} comments</Text>
+          <TouchableOpacity
+            style={styles.modalContainer}
+            activeOpacity={1}
+            onPress={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.headerLeft}>
+                <Image source={COMMENT_ICON} style={styles.headerIcon} />
+                <View>
+                  <Text style={styles.headerTitle}>Comments</Text>
+                  <Text style={styles.headerSubtitle}>{totalComments} comments</Text>
+                </View>
               </View>
+              <TouchableOpacity
+                style={styles.closeButton}
+                onPress={onClose}
+                activeOpacity={0.7}
+              >
+                <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIcon} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={onClose}
-              activeOpacity={0.7}
-            >
-              <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIcon} />
-            </TouchableOpacity>
-          </View>
 
-          {/* Comments List */}
+            {/* Comments List */}
+            <View style={{ flex: 1 }}>
+              <FlatList
+                data={comments}
+                renderItem={({ item }) => renderComment(item)}
+                keyExtractor={(item) => item.id}
+                style={styles.commentsList}
+                contentContainerStyle={styles.commentsListContent}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>No comments yet</Text>
+                  </View>
+                }
+              />
+            </View>
 
-          <View style={{ height: '75%' }}>
-            <ScrollView style={{}}>
-              <View style={{ flex: 1 }} onStartShouldSetResponder={() => true}>
-                <FlatList
-                  data={comments}
-                  renderItem={({ item }) => renderComment(item)}
-                  keyExtractor={(item) => item.id}
-                  style={styles.commentsList}
-                  contentContainerStyle={styles.commentsListContent}
-                  showsVerticalScrollIndicator={true}
-                  scrollEnabled={true}
-                  nestedScrollEnabled={false}
-                  keyboardShouldPersistTaps="handled"
-                  bounces={true}
-                  alwaysBounceVertical={false}
-                  scrollEventThrottle={16}
-                  removeClippedSubviews={false}
-                  keyboardDismissMode="on-drag"
-                  ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                      <Text style={styles.emptyText}>No comments yet</Text>
-                    </View>
-                  }
-                />
+            {/* Input Field */}
+            <View style={styles.inputContainer}>
+              <View style={styles.inputAvatar}>
+                {currentUserAvatar ? (
+                  <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
+                ) : (
+                  <Text style={styles.inputAvatarText}>
+                    {(currentUserName || 'J').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                  </Text>
+                )}
               </View>
-            </ScrollView>
-          </View>
-
-          {/* Input Field */}
-          <View style={styles.inputContainer}>
-            <View style={styles.inputAvatar}>
-              {currentUserAvatar ? (
-                <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
-              ) : (
-                <Text style={styles.inputAvatarText}>
-                  {(currentUserName || 'J').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-                </Text>
-              )}
+              <TextInput
+                style={styles.input}
+                placeholder="Start the conversation..."
+                placeholderTextColor="#677489"
+                value={commentText}
+                onChangeText={setCommentText}
+                multiline
+              />
+              <TouchableOpacity
+                style={styles.sendButton}
+                onPress={handleSendComment}
+                activeOpacity={0.7}
+              >
+                <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
+              </TouchableOpacity>
             </View>
-            <TextInput
-              style={styles.input}
-              placeholder="Start the conversation..."
-              placeholderTextColor="#677489"
-              value={commentText}
-              onChangeText={setCommentText}
-              multiline
-            />
-            <TouchableOpacity
-              style={styles.sendButton}
-              onPress={handleSendComment}
-              activeOpacity={0.7}
-            >
-              <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
-            </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
         </TouchableOpacity>
-      </TouchableOpacity>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
@@ -257,7 +251,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContainer: {
@@ -265,8 +259,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: '85%',
-    minHeight: verticalScale(500),
+    height: '85%',
     flexDirection: 'column',
   },
   header: {
