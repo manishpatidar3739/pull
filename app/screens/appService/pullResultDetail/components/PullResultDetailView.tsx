@@ -8,6 +8,7 @@ export interface VoteUser {
   id: string;
   name: string;
   bio: string;
+  email: string;
   avatar: string | null;
   age?: number;
   initials?: string;

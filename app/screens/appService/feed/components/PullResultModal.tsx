@@ -242,7 +242,7 @@ const PullResultModal: React.FC<PullResultModalProps> = ({
                         </View>
                         <TouchableOpacity
                           style={styles.voteInfoContainer}
-                          // onPress={() => handleVotePress(option.id, option.text)}
+                          onPress={() => handleVotePress(option.id, option.text)}
                           activeOpacity={0.7}
                         >
                           <Text style={[

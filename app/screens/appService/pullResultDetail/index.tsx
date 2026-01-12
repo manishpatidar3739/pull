@@ -62,6 +62,7 @@ const PullResultDetailScreen: React.FC = () => {
             id: voter.id?.toString() || Math.random().toString(),
             name: name,
             bio: voter.bio || '',
+            email: voter.email || '',
             avatar: avatarUrl,
             initials: (firstName || name).charAt(0).toUpperCase(),
             age: voter.age || 0,
@@ -137,7 +138,7 @@ const PullResultDetailScreen: React.FC = () => {
           </View>
           <View style={detailStyles.textContainer}>
             <Text style={detailStyles.name}>{item.name}</Text>
-            <Text style={detailStyles.bio} numberOfLines={2}>{item.bio}</Text>
+            <Text style={detailStyles.bio} numberOfLines={2}>{item.email}</Text>
           </View>
         </TouchableOpacity>
       </View>
