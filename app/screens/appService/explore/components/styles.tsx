@@ -217,6 +217,12 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(36),
     resizeMode: 'cover',
   },
+  fallbackLetter: {
+    color: '#0B8DE9', // Using a blue from the gradient for the letter
+    fontSize: moderateScale(32),
+    fontFamily: Fonts.bold,
+    fontWeight: '700',
+  },
 
   // Category Info
   categoryInfo: {

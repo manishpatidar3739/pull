@@ -5,7 +5,6 @@ import Sidebar from '../../../components/Sidebar';
 import ExploreView from './components/ExploreView';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
-import { ENTERTAINMENT_CATEGORY_IMAGE } from '../../../theme/constantImages';
 import { styles as exploreStyles } from './components/styles';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
@@ -51,7 +50,7 @@ const ExploreScreen = ({ navigation }: any) => {
           id: String(cat.id),
           title: cat.name || cat.title || 'Category',
           pullCount: `${cat.polls_count || cat.count || 0} Pulls`,
-          image: cat.image ? { uri: cat.image } : ENTERTAINMENT_CATEGORY_IMAGE, // Fallback image if null
+          image: cat.image ? { uri: cat.image } : null, // Removed default fallback image
         }));
 
         setCategories(mappedCategories);
@@ -133,10 +132,16 @@ const ExploreScreen = ({ navigation }: any) => {
       >
         {/* Category Icon Circle */}
         <View style={styles.categoryIconCircle}>
-          <Image
-            source={item.image}
-            style={styles.categoryIcon}
-          />
+          {item.image ? (
+            <Image
+              source={item.image}
+              style={styles.categoryIcon}
+            />
+          ) : (
+            <Text style={styles.fallbackLetter}>
+              {item.title ? item.title.charAt(0).toUpperCase() : '?'}
+            </Text>
+          )}
         </View>
 
         {/* Category Info */}
