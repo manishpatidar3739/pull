@@ -413,11 +413,27 @@ const FeedScreen = () => {
     showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
   }, []);
 
-  const handleFriendPullBlockUser = useCallback((item: FriendPullItem) => {
-    console.log('Block user:', item.id);
-    // Handle block user action
-    showCustomAlertMessage('Success', 'User blocked successfully', 'success');
-  }, []);
+  const handleFriendPullBlockUser = useCallback(async (item: FriendPullItem) => {
+    if (!userData?.data?.tokens?.access || !item.creatorId) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).USER_BLOCK(item.creatorId), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        // Remove all polls from this user from both feeds
+        setFriendPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
+        setForYouPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
+
+        showCustomAlertMessage('Success', 'User blocked successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to block user', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Block user error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData]);
 
   const handleFriendPullReport = useCallback((item: FriendPullItem, categories: string) => {
     console.log('Report:', item.id, 'Categories:', categories);
