@@ -134,10 +134,11 @@ const ProfileScreen = ({ navigation }: any) => {
         });
 
         // Update stats
+        const totalVotes = polls.reduce((acc: number, poll: any) => acc + (poll.total_votes || 0), 0);
         setUserStats({
           pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
           followers: String(profile?.stats?.followers_count || profile?.stats?.followers || 0),
-          votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || 0),
+          votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || totalVotes),
         });
 
         // Update polls

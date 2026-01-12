@@ -40,6 +40,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     marginHorizontal: scale(16),
+    textTransform: 'capitalize'
   },
   placeholder: {
     width: scale(40),
