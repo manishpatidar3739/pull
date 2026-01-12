@@ -348,7 +348,7 @@ const FindFriendsScreen: React.FC = () => {
         {/* Card */}
         <TouchableOpacity
           style={pullStyles.card}
-          onPress={() => handleCardPress(item)}
+          // onPress={() => handleCardPress(item)}
           activeOpacity={0.8}
         >
           <View style={pullStyles.cardContent}>
