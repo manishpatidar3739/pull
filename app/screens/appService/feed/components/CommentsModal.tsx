@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -40,6 +40,105 @@ interface CommentsModalProps {
   onLike?: (commentId: string) => void;
 }
 
+interface CommentItemProps {
+  comment: Comment;
+  level?: number;
+  isExpanded: boolean;
+  onToggleReplies: (id: string) => void;
+  onReply: (id: string) => void;
+  onLike: (id: string) => void;
+}
+
+const CommentItem = memo<CommentItemProps>(({
+  comment,
+  level = 0,
+  isExpanded,
+  onToggleReplies,
+  onReply,
+  onLike,
+}) => {
+  const hasReplies = comment.replies && comment.replies.length > 0;
+  const showReplies = hasReplies && isExpanded;
+  const isLiked = comment.isLiked || false;
+
+  return (
+    <View style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
+      {/* Avatar */}
+      <View style={styles.commentAvatar}>
+        <Text style={styles.commentAvatarText}>
+          {comment.userName.charAt(0).toUpperCase()}
+        </Text>
+      </View>
+
+      {/* Comment Content */}
+      <View style={styles.commentContent}>
+        {/* Name and Date */}
+        <View style={styles.commentHeader}>
+          <Text style={styles.commentName}>{comment.userName}</Text>
+          <Text style={styles.commentDate}>{comment.date}</Text>
+        </View>
+
+        {/* Comment Text */}
+        <Text style={styles.commentText}>{comment.text}</Text>
+
+        {/* Reply Button */}
+        <TouchableOpacity
+          style={styles.replyButton}
+          onPress={() => onReply(comment.id)}
+          activeOpacity={0.7}
+        >
+          <Image source={REPLY_COMMENT_ICON} style={styles.replyIcon} />
+          <Text style={styles.replyButtonText}>Reply</Text>
+        </TouchableOpacity>
+
+        {/* View/Hide Replies Link */}
+        {hasReplies && (
+          <TouchableOpacity
+            style={styles.viewRepliesButton}
+            onPress={() => onToggleReplies(comment.id)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.viewRepliesText}>
+              {isExpanded ? '— Hide replies' : `— View ${comment.replies?.length} more replies`}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Nested Replies */}
+        {showReplies && comment.replies && Array.isArray(comment.replies) && comment.replies.length > 0 && (
+          <View style={styles.repliesContainer}>
+            {comment.replies.map((reply) => (
+              <CommentItem
+                key={reply.id}
+                comment={reply}
+                level={level + 1}
+                isExpanded={false} // Nested replies usually don't have their own expansion logic here if it's flat but recursive
+                onToggleReplies={onToggleReplies}
+                onReply={onReply}
+                onLike={onLike}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+
+      {/* Heart Icon */}
+      <TouchableOpacity
+        style={styles.likeContainer}
+        onPress={() => onLike(comment.id)}
+        activeOpacity={0.7}
+      >
+        <Image
+          source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
+          style={[styles.likeIcon, { tintColor: isLiked ? '#FF3B30' : '#9ca3af' }]}
+          resizeMode="contain"
+        />
+        <Text style={styles.likeCount}>{comment.likes}</Text>
+      </TouchableOpacity>
+    </View>
+  );
+});
+
 const CommentsModal: React.FC<CommentsModalProps> = ({
   visible,
   onClose,
@@ -55,7 +154,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
-  const handleToggleReplies = (commentId: string) => {
+  const handleToggleReplies = useCallback((commentId: string) => {
     setExpandedReplies((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(commentId)) {
@@ -65,9 +164,9 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
       }
       return newSet;
     });
-  };
+  }, []);
 
-  const handleSendComment = () => {
+  const handleSendComment = useCallback(() => {
     if (commentText.trim()) {
       if (replyingTo) {
         onReply?.(replyingTo, commentText.trim());
@@ -77,85 +176,27 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
       }
       setCommentText('');
     }
-  };
+  }, [commentText, onReply, onSendComment, replyingTo]);
 
-  const handleReply = (commentId: string) => {
+  const handleReply = useCallback((commentId: string) => {
     setReplyingTo(commentId);
-  };
+  }, []);
 
-  const renderComment = (comment: Comment, level: number = 0) => {
-    const hasReplies = comment.replies && comment.replies.length > 0;
-    const isExpanded = expandedReplies.has(comment.id);
-    const showReplies = hasReplies && isExpanded;
-    const isLiked = comment.isLiked || false;
+  const handleLike = useCallback((commentId: string) => {
+    onLike?.(commentId);
+  }, [onLike]);
 
-    return (
-      <View key={comment.id} style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
-        {/* Avatar */}
-        <View style={styles.commentAvatar}>
-          <Text style={styles.commentAvatarText}>
-            {comment.userName.charAt(0).toUpperCase()}
-          </Text>
-        </View>
+  const renderItem = useCallback(({ item }: { item: Comment }) => (
+    <CommentItem
+      comment={item}
+      isExpanded={expandedReplies.has(item.id)}
+      onToggleReplies={handleToggleReplies}
+      onReply={handleReply}
+      onLike={handleLike}
+    />
+  ), [expandedReplies, handleToggleReplies, handleReply, handleLike]);
 
-        {/* Comment Content */}
-        <View style={styles.commentContent}>
-          {/* Name and Date */}
-          <View style={styles.commentHeader}>
-            <Text style={styles.commentName}>{comment.userName}</Text>
-            <Text style={styles.commentDate}>{comment.date}</Text>
-          </View>
-
-          {/* Comment Text */}
-          <Text style={styles.commentText}>{comment.text}</Text>
-
-          {/* Reply Button */}
-          <TouchableOpacity
-            style={styles.replyButton}
-            onPress={() => handleReply(comment.id)}
-            activeOpacity={0.7}
-          >
-            <Image source={REPLY_COMMENT_ICON} style={styles.replyIcon} />
-            <Text style={styles.replyButtonText}>Reply</Text>
-          </TouchableOpacity>
-
-          {/* View/Hide Replies Link */}
-          {hasReplies && (
-            <TouchableOpacity
-              style={styles.viewRepliesButton}
-              onPress={() => handleToggleReplies(comment.id)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.viewRepliesText}>
-                {isExpanded ? '— Hide replies' : `— View ${comment.replies?.length} more replies`}
-              </Text>
-            </TouchableOpacity>
-          )}
-
-          {/* Nested Replies */}
-          {showReplies && comment.replies && Array.isArray(comment.replies) && comment.replies.length > 0 && (
-            <View style={styles.repliesContainer}>
-              {comment.replies.map((reply) => renderComment(reply, level + 1))}
-            </View>
-          )}
-        </View>
-
-        {/* Heart Icon - Show for all comments (parent and children) */}
-        <TouchableOpacity
-          style={styles.likeContainer}
-          onPress={() => onLike?.(comment.id)}
-          activeOpacity={0.7}
-        >
-          <Image
-            source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
-            style={[styles.likeIcon, { tintColor: isLiked ? '#FF3B30' : '#9ca3af' }]}
-            resizeMode="contain"
-          />
-          <Text style={styles.likeCount}>{comment.likes}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
+  const keyExtractor = useCallback((item: Comment) => item.id, []);
 
   return (
     <Modal
@@ -198,20 +239,31 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
 
             {/* Comments List */}
             <View style={{ flex: 1 }}>
-              <FlatList
-                data={comments}
-                renderItem={({ item }) => renderComment(item)}
-                keyExtractor={(item) => item.id}
-                style={styles.commentsList}
-                contentContainerStyle={styles.commentsListContent}
-                showsVerticalScrollIndicator={true}
-                keyboardShouldPersistTaps="handled"
-                ListEmptyComponent={
-                  <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>No comments yet</Text>
-                  </View>
-                }
-              />
+              <ScrollView style={{ height: '100%' }}>
+
+                <View style={{ flex: 1, paddingBottom: verticalScale(40) }} onStartShouldSetResponder={() => true}>
+
+                  <FlatList
+                    data={comments}
+                    renderItem={renderItem}
+                    keyExtractor={keyExtractor}
+                    style={styles.commentsList}
+                    contentContainerStyle={styles.commentsListContent}
+                    showsVerticalScrollIndicator={true}
+                    keyboardShouldPersistTaps="handled"
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={10}
+                    windowSize={5}
+                    removeClippedSubviews={Platform.OS === 'android'}
+                    ListEmptyComponent={
+                      <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>No comments yet</Text>
+                      </View>
+                    }
+                  />
+                </View>
+              </ScrollView>
+
             </View>
 
             {/* Input Field */}
