@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   statusBarSpacer: {
-    height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
+    // Height set dynamically via useSafeAreaInsets
   },
   header: {
     flexDirection: 'row',
@@ -59,8 +59,8 @@ export const styles = StyleSheet.create({
   profileSection: {
     alignItems: 'center',
     paddingHorizontal: scale(16),
-    paddingTop: verticalScale(25),
-    paddingBottom: 15
+    paddingTop: verticalScale(30),
+    paddingBottom: 15,
   },
   avatarGradient: {
     width: scale(77),
@@ -332,7 +332,6 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   loadingContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: verticalScale(100),

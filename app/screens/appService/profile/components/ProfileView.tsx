@@ -10,6 +10,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { MENU_ICON, FILTER_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
@@ -69,6 +70,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
   renderPullCard,
   renderHeader,
 }) => {
+  const insets = useSafeAreaInsets();
   const keyExtractor = (item: PullItem) => item.id;
 
   return (
@@ -81,7 +83,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         locations={[0, 0.5, 1]}
         style={styles.headerGradient}
       >
-        <View style={styles.statusBarSpacer} />
+        <View style={[styles.statusBarSpacer, { height: insets.top }]} />
 
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
@@ -111,14 +113,14 @@ const ProfileView: React.FC<ProfileViewProps> = ({
             )}
           </View>
         )}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor="#ffffff"
-            colors={['#ffffff']}
-          />
-        }
+        // refreshControl={
+        //   <RefreshControl
+        //     refreshing={isRefreshing}
+        //     onRefresh={onRefresh}
+        //     tintColor="#ffffff"
+        //     colors={['#ffffff']}
+        //   />
+        // }
         initialNumToRender={5}
         maxToRenderPerBatch={5}
         windowSize={5}

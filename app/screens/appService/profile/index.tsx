@@ -343,7 +343,7 @@ const ProfileScreen = ({ navigation }: any) => {
   }, [handleCardPress]);
   const renderHeader = useCallback(() => {
     return (
-      <>
+      <View>
         {/* Profile Info Section */}
         <View style={profileStyles.profileSection}>
           {/* Avatar */}
@@ -420,7 +420,7 @@ const ProfileScreen = ({ navigation }: any) => {
             <Image source={PAGE_INFO} style={profileStyles.filterIconImage} />
           </TouchableOpacity>
         </View>
-      </>
+      </View>
     );
   }, [userProfile, userStats, userPulls, pullsSearchQuery, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
 
