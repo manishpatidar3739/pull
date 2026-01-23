@@ -149,7 +149,7 @@ const SignInScreen = ({ navigation }: any) => {
 
       if (res.status === 200 || res.status === 201) {
         setLoading(false);
-        const token = res?.data?.access;
+        const token = res?.data?.tokens?.access;
         if (token) {
           await AsyncStorage.setItem('userToken', JSON.stringify(token));
           await AsyncStorage.setItem('userData', JSON.stringify(res));
