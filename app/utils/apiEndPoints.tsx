@@ -53,5 +53,7 @@ export default {
   FOLLOW_USER: (user_id: string | number) => `users/${user_id}/follow/`,
   UNFOLLOW_USER: (user_id: string | number) => `users/${user_id}/unfollow/`,
   FOLLOW_TOGGLE: 'users/profile/follow-toggle/',
+  USER_FOLLOWERS: (user_id: string | number) => `users/users/${user_id}/followers/`,
+  USER_FOLLOWING: (user_id: string | number) => `users/users/${user_id}/following/`,
 };
 

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FollowersView, { Follower } from './components/FollowersView';
@@ -6,112 +6,122 @@ import RemoveFollowerModal from './components/RemoveFollowerModal';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as followerStyles } from './components/styles';
+import { UserContext } from '../../../utils/UserContext';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { apiCall } from '../../../utils/httpClient';
 
 const FollowersScreen: React.FC = () => {
   const navigation = useNavigation();
-  const route = useRoute();
+  const route = useRoute<any>();
+  const { userData }: any = useContext(UserContext);
 
-  const [followers, setFollowers] = useState<Follower[]>([
-    {
-      id: '1',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '2',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '3',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      followsYou: true,
-    },
-    {
-      id: '4',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '5',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      followsYou: true,
-    },
-    {
-      id: '6',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      followsYou: true,
-    },
-    {
-      id: '7',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '8',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '9',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-    {
-      id: '10',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      followsYou: true,
-    },
-  ]);
+  const userId = route?.params?.userId || userData?.data?.user?.id;
+  const type = route?.params?.type || 'followers'; // 'followers' or 'following'
 
+  const [followers, setFollowers] = useState<Follower[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [removeModalVisible, setRemoveModalVisible] = useState(false);
   const [selectedFollower, setSelectedFollower] = useState<Follower | null>(null);
+
+  const fetchFollowers = useCallback(async (showInitialLoader = false) => {
+    if (!userData?.data?.tokens?.access || !userId) return;
+
+    if (showInitialLoader) {
+      setIsLoading(true);
+    } else {
+      setRefreshing(true);
+    }
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${userData.data.tokens.access}`,
+      };
+
+      const endpoint = type === 'following'
+        ? (apiEndPoints as any).USER_FOLLOWING(userId)
+        : (apiEndPoints as any).USER_FOLLOWERS(userId);
+
+      const response = await apiCall('GET', endpoint, null, headers);
+
+      if (response?.status === 200) {
+        const responseBody = response.data;
+        // Check if data is nested inside responseBody.data (Backend often wraps in 'data')
+        const data = responseBody.data && typeof responseBody.data === 'object' && !Array.isArray(responseBody) ? responseBody.data : responseBody;
+        const usersList = Array.isArray(data) ? data : (data.users || []);
+
+        console.log("---usersList----", usersList)
+        const mappedFollowers: Follower[] = usersList.map((item: any) => {
+          const user = item;
+          const profile = user.profile || {};
+
+          // Use first_name and last_name if available, otherwise display_name or username
+          const firstName = user.first_name || '';
+          const lastName = user.last_name || '';
+          const fullName = profile.full_name || (firstName ? `${firstName} ${lastName}`.trim() : '') || profile.display_name || user.username || 'User';
+
+          const initials = fullName
+            .split(' ')
+            .filter((p: string) => p.length > 0)
+            .slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase())
+            .join('') || 'U';
+
+          return {
+            id: String(user.id),
+            name: fullName,
+            bio: profile.bio || 'No bio available',
+            avatar: initials,
+            profilePic: profile.profile_pic ? `https://api.pullapp.net${profile.profile_pic}` : undefined,
+            isFollowing: user.is_followed || false,
+            followsYou: true, // In followers list, everyone follows you
+          };
+        });
+        setFollowers(mappedFollowers);
+        setTotalCount(data.count || mappedFollowers.length);
+      }
+    } catch (error) {
+      console.error('Fetch followers error:', error);
+      // showCustomAlertMessage('Error', 'Failed to fetch followers', 'danger');
+    } finally {
+      setIsLoading(false);
+      setRefreshing(false);
+    }
+  }, [userData, userId, type]);
+
+  useEffect(() => {
+    fetchFollowers(true);
+  }, [fetchFollowers]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleFollowBack = useCallback((followerId: string) => {
-    setFollowers((prev) => {
-      if (!prev || !Array.isArray(prev)) return [];
-      return prev.map((follower) =>
-        follower.id === followerId
-          ? { ...follower, isFollowing: !follower.isFollowing }
-          : follower
-      );
-    });
-  }, []);
+  const handleFollowBack = useCallback(async (followerId: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const follower = followers.find(f => f.id === followerId);
+      const action = follower?.isFollowing ? 'unfollow' : 'follow';
+
+      const response = await apiCall('POST', (apiEndPoints as any).FOLLOW_TOGGLE, {
+        target_user_id: followerId,
+        action: action
+      }, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setFollowers((prev) =>
+          prev.map((f) =>
+            f.id === followerId ? { ...f, isFollowing: !f.isFollowing } : f
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Follow toggle error:', error);
+    }
+  }, [userData, followers]);
 
   const handleMessage = useCallback((followerId: string) => {
     // Navigate to message screen or open chat
@@ -127,15 +137,26 @@ const FollowersScreen: React.FC = () => {
     }
   }, [followers]);
 
-  const handleConfirmRemove = useCallback(() => {
-    if (selectedFollower) {
-      setFollowers((prev) => {
-        if (!prev || !Array.isArray(prev)) return [];
-        return prev.filter((follower) => follower.id !== selectedFollower.id);
-      });
-      setSelectedFollower(null);
+  const handleConfirmRemove = useCallback(async () => {
+    if (selectedFollower && userData?.data?.tokens?.access) {
+      try {
+        const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+        // Assuming there's a remove follower endpoint or using unfollow
+        const response = await apiCall('POST', (apiEndPoints as any).FOLLOW_TOGGLE, {
+          target_user_id: selectedFollower.id,
+          action: 'unfollow'
+        }, headers);
+
+        if (response?.status === 200 || response?.status === 201) {
+          setFollowers((prev) => prev.filter((f) => f.id !== selectedFollower.id));
+          setSelectedFollower(null);
+          setRemoveModalVisible(false);
+        }
+      } catch (error) {
+        console.error('Remove follower error:', error);
+      }
     }
-  }, [selectedFollower]);
+  }, [selectedFollower, userData]);
 
   const handleCloseRemoveModal = useCallback(() => {
     setRemoveModalVisible(false);
@@ -143,36 +164,43 @@ const FollowersScreen: React.FC = () => {
   }, []);
 
   const handleUserPress = useCallback((followerId: string) => {
-    // Navigate to other user profile
-    // @ts-ignore
-    navigation.navigate('OtherUserPofile', { userId: followerId });
-  }, [navigation]);
+    const isCurrentUser = followerId === String(userData?.data?.user?.id);
+    if (isCurrentUser) {
+      // @ts-ignore
+      navigation.navigate('MainTabs', { screen: 'Profile' });
+    } else {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', { userId: followerId });
+    }
+  }, [navigation, userData]);
 
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(() => resolve(undefined), 1000));
-    setRefreshing(false);
-  }, []);
+  const handleRefresh = useCallback(() => {
+    fetchFollowers(false);
+  }, [fetchFollowers]);
 
   // Render Functions
   const renderFollowerItem = useCallback(({ item }: { item: Follower }) => {
-    const showFollowBack = item.followsYou && !item.isFollowing;
-    const showMessage = item.isFollowing;
+    const isCurrentUser = item.id === String(userData?.data?.user?.id);
 
     return (
       <View style={followerStyles.followerItem}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={followerStyles.followerInfo}
           onPress={() => handleUserPress(item.id)}
           activeOpacity={0.7}
         >
           <View style={followerStyles.avatarContainer}>
-            <Image
-              source={USER_AVATAR_ICON}
-              style={followerStyles.avatar}
-              resizeMode="cover"
-            />
+            {item.profilePic ? (
+              <Image
+                source={{ uri: item.profilePic }}
+                style={followerStyles.avatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={[followerStyles.avatar, { justifyContent: 'center', alignItems: 'center' }]}>
+                <Text style={{ color: '#ffffff', fontSize: 16 }}>{item.avatar}</Text>
+              </View>
+            )}
           </View>
           <View style={followerStyles.textContainer}>
             <Text style={followerStyles.name}>{item.name}</Text>
@@ -180,43 +208,53 @@ const FollowersScreen: React.FC = () => {
           </View>
         </TouchableOpacity>
 
-        <View style={followerStyles.buttonsContainer}>
-          {showFollowBack && (
-            <TouchableOpacity
-              style={followerStyles.followBackButton}
-              onPress={() => handleFollowBack(item.id)}
-              activeOpacity={0.7}
-            >
-              <Text style={followerStyles.followBackButtonText}>Follow Back</Text>
-            </TouchableOpacity>
-          )}
-
-          {showMessage && (
-            <TouchableOpacity
-              style={followerStyles.messageButton}
-              onPress={() => handleMessage(item.id)}
-              activeOpacity={0.7}
-            >
-              <Text style={followerStyles.messageButtonText}>Message</Text>
-            </TouchableOpacity>
-          )}
-
-          <TouchableOpacity
-            style={followerStyles.removeButton}
-            onPress={() => handleRemove(item.id)}
-            activeOpacity={0.7}
-          >
-            <Text style={followerStyles.removeButtonText}>Remove</Text>
-          </TouchableOpacity>
-        </View>
+        {!isCurrentUser && (
+          <View style={followerStyles.buttonsContainer}>
+            {item.isFollowing ? (
+              <>
+                <TouchableOpacity
+                  style={followerStyles.messageButton}
+                  onPress={() => handleMessage(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={followerStyles.messageButtonText}>Message</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={followerStyles.removeButton}
+                  onPress={() => handleRemove(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={followerStyles.removeButtonText}>Remove</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={followerStyles.followBackButton}
+                  onPress={() => handleFollowBack(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={followerStyles.followBackButtonText}>Follow Back</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={followerStyles.messageButton}
+                  onPress={() => handleMessage(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={followerStyles.messageButtonText}>Message</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        )}
       </View>
     );
-  }, [handleFollowBack, handleMessage, handleRemove, handleUserPress]);
+  }, [handleFollowBack, handleMessage, handleRemove, handleUserPress, userData]);
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -225,7 +263,9 @@ const FollowersScreen: React.FC = () => {
       >
         <View style={styles.safeArea}>
           <FollowersView
-            followerCount={12}
+            title={type === 'following' ? 'Following' : 'Followers'}
+            countLabel={type === 'following' ? 'Following' : 'Followers'}
+            followerCount={totalCount}
             followers={followers}
             refreshing={refreshing}
             onBack={handleBack}

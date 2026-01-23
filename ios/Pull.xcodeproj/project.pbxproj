@@ -272,7 +272,7 @@
 				CODE_SIGN_ENTITLEMENTS = Pull/Pull.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AB9Q54PGK8;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Pull/Info.plist;
@@ -306,7 +306,7 @@
 				CODE_SIGN_ENTITLEMENTS = Pull/Pull.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = AB9Q54PGK8;
 				INFOPLIST_FILE = Pull/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Pull;

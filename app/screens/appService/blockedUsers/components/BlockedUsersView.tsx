@@ -61,7 +61,7 @@ const BlockedUsersView: React.FC<BlockedUsersViewProps> = ({
 
       {/* Blocked User Count */}
       <View style={styles.countContainer}>
-        <Text style={styles.countText}>{blockedUserCount} list</Text>
+        <Text style={styles.countText}>Blocked User ({blockedUserCount})</Text>
       </View>
 
       {/* Blocked Users List */}
@@ -73,6 +73,11 @@ const BlockedUsersView: React.FC<BlockedUsersViewProps> = ({
         showsVerticalScrollIndicator={false}
         refreshing={refreshing}
         onRefresh={onRefresh}
+        ListEmptyComponent={() => (
+          <View style={styles.emptyFollowersContainer}>
+            <Text style={styles.emptyFollowersText}>No blocked user available</Text>
+          </View>
+        )}
       />
     </View>
   );

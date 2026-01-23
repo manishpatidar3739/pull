@@ -116,10 +116,11 @@ const FindFriendsScreen: React.FC = () => {
 
       if (response?.status === 200) {
         const results = response.data?.users || (Array.isArray(response.data) ? response.data : []);
+        console.log("results", results)
         const transformed: User[] = results.map((user: any) => ({
           id: String(user.id),
           name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.display_name || user.username || 'User',
-          bio: user.username || (user.is_following ? 'Following' : 'Not following'),
+          bio: user.profile?.bio || "No bio available",
           avatar: user.profile?.profile_pic ? `https://api.pullapp.net${user.profile.profile_pic}` : (user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined),
           isFollowing: user.is_followed || user.is_following || false,
           hasGreenBorder: false,

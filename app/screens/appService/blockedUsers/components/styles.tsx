@@ -124,5 +124,17 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontWeight: '500',
   },
+  emptyFollowersContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: verticalScale(40),
+  },
+  emptyFollowersText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    textAlign: 'center',
+  },
 });
 

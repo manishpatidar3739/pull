@@ -116,19 +116,23 @@ const ProfileScreen = ({ navigation }: any) => {
         const lastName = profile?.last_name || '';
         const username = profile?.username;
 
+        const calculatedFullName = fullName || (firstName ? `${firstName} ${lastName}`.trim() : '') || displayName || username;
+
         const initials =
-          (fullName || displayName || username || (firstName ? `${firstName} ${lastName}` : '') || '')
+          calculatedFullName
             .split(' ')
             .filter((p: string) => p.length > 0)
             .slice(0, 2)
             .map((p: string) => p[0]?.toUpperCase())
             .join('') || 'AC';
 
-        const profilePic = profile?.profile_pic ? `https://api.pullapp.net${profile.profile_pic}` : undefined;
+        // Check both profile and nested profile object for profile_pic
+        const profilePicPath = profile?.profile?.profile_pic || profile?.profile_pic;
+        const profilePic = profilePicPath ? `https://api.pullapp.net${profilePicPath}` : undefined;
 
         setUserProfile({
-          username: username,
-          fullName: fullName || username,
+          username: calculatedFullName, // Primary (Big text)
+          fullName: username, // Secondary (Grey text)
           avatar: initials,
           profilePic: profilePic,
         });
@@ -137,7 +141,7 @@ const ProfileScreen = ({ navigation }: any) => {
         const totalVotes = polls.reduce((acc: number, poll: any) => acc + (poll.total_votes || 0), 0);
         setUserStats({
           pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
-          followers: String(profile?.stats?.followers_count || profile?.stats?.followers || 0),
+          followers: String(profile?.connections_count || profile?.stats?.connections_count || profile?.stats?.followers_count || 0),
           votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || totalVotes),
         });
 
@@ -199,7 +203,10 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const handleFollowersPress = () => {
     // @ts-ignore
-    // navigation.navigate('Followers');
+    navigation.navigate('Followers', {
+      userId: userData?.data?.user?.id,
+      type: 'followers'
+    });
   };
 
   const handleCloseShareModal = () => {

@@ -9,11 +9,14 @@ export interface Follower {
   name: string;
   bio: string;
   avatar: string;
+  profilePic?: string;
   isFollowing: boolean;
   followsYou: boolean;
 }
 
 interface FollowersViewProps {
+  title: string;
+  countLabel: string;
   followerCount: number;
   followers: Follower[];
   refreshing: boolean;
@@ -23,6 +26,8 @@ interface FollowersViewProps {
 }
 
 const FollowersView: React.FC<FollowersViewProps> = ({
+  title,
+  countLabel,
   followerCount,
   followers,
   refreshing,
@@ -51,7 +56,7 @@ const FollowersView: React.FC<FollowersViewProps> = ({
           >
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Followers</Text>
+          <Text style={styles.headerTitle}>{title}</Text>
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>
@@ -61,14 +66,12 @@ const FollowersView: React.FC<FollowersViewProps> = ({
 
       {/* Follower Count */}
       <View style={styles.countContainer}>
-        <Text style={styles.countText}>{ } Followers</Text>
-        {/* <Text style={styles.countText}>{followerCount} Followers</Text> */}
+        <Text style={styles.countText}>{followerCount} {countLabel}</Text>
       </View>
 
       {/* Followers List */}
       <FlatList
-        data={[]}
-        // data={followers && Array.isArray(followers) ? followers : []}
+        data={followers && Array.isArray(followers) ? followers : []}
         renderItem={renderFollowerItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
@@ -80,7 +83,7 @@ const FollowersView: React.FC<FollowersViewProps> = ({
         onRefresh={onRefresh}
         ListEmptyComponent={() => (
           <View style={styles.emptyFollowersContainer}>
-            <Text style={styles.emptyFollowersText}>No followers found</Text>
+            <Text style={styles.emptyFollowersText}>No {title.toLowerCase()} found</Text>
           </View>
         )}
       />

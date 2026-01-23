@@ -125,11 +125,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           ...prev,
           isBlocked: !prev.isBlocked,
         }));
-        /* showCustomAlertMessage(
+        showCustomAlertMessage(
           'Success',
           userProfile.isBlocked ? 'User unblocked successfully' : 'User blocked successfully',
           'success'
-        ); */
+        );
       } else {
         showCustomAlertMessage('Error', 'Failed to update block status', 'danger');
       }
@@ -181,8 +181,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
   const handleFollowersPress = useCallback(() => {
     // @ts-ignore
-    // navigation.navigate('Followers');
-  }, [navigation]);
+    navigation.navigate('Followers', {
+      userId: userId,
+      type: 'followers'
+    });
+  }, [navigation, userId]);
 
   const handleFilterPress = useCallback(() => {
     console.log('Filter pressed');
@@ -224,7 +227,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         const displaySecondary = username;
 
         const initials =
-          (displayPrimary || '')
+          (fullName || '')
             .split(' ')
             .filter((p: string) => p.length > 0)
             .slice(0, 2)
@@ -248,7 +251,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         const totalVotes = polls.reduce((acc: number, poll: any) => acc + (poll.total_votes || 0), 0);
         setUserStats({
           pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
-          followers: String(profile?.stats?.followers_count || profile?.stats?.followers || 0),
+          followers: String(profile?.connections_count || profile?.stats?.connections_count || profile?.stats?.followers_count || 0),
           votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || totalVotes),
         });
 

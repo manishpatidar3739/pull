@@ -51,12 +51,18 @@ const RemoveFollowerModal: React.FC<RemoveFollowerModalProps> = ({
 
           {/* Profile Picture with X Icon Overlay */}
           <View style={styles.profileContainer}>
-            <View style={styles.avatarContainer}>
-              <Image
-                source={USER_AVATAR_ICON}
-                style={styles.avatar}
-                resizeMode="cover"
-              />
+            <View style={[styles.avatarContainer, !follower.profilePic && { backgroundColor: '#3a4a5c', justifyContent: 'center', alignItems: 'center' }]}>
+              {follower.profilePic ? (
+                <Image
+                  source={{ uri: follower.profilePic }}
+                  style={styles.avatar}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={{ color: '#ffffff', fontSize: moderateScale(24), fontFamily: Fonts.bold }}>
+                  {follower.avatar}
+                </Text>
+              )}
             </View>
             <View style={styles.xIconOverlay}>
               <Text style={styles.xIconText}>✕</Text>
