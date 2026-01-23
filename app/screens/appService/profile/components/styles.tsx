@@ -28,9 +28,10 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   menuIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#B7C1CC',
+    width: scale(24),
+    height: scale(24),
+    tintColor: '#ffffff',
+    resizeMode: 'contain',
   },
   headerTitle: {
     color: '#ffffff',
