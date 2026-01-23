@@ -188,7 +188,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
 
         if (response?.status === 200 || response?.status === 201) {
           showCustomAlertMessage('Success', 'Profile updated successfully', 'success');
-          navigation.goBack();
+          // navigation.goBack();
         } else {
           const errorMessage = response?.data?.message || 'Failed to update profile.';
           showCustomAlertMessage('Error', errorMessage, 'danger');
