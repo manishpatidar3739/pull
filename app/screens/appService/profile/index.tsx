@@ -199,7 +199,7 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const handleFollowersPress = () => {
     // @ts-ignore
-    navigation.navigate('Followers');
+    // navigation.navigate('Followers');
   };
 
   const handleCloseShareModal = () => {

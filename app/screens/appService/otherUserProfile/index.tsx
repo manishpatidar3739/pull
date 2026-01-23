@@ -170,18 +170,18 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const handleMessage = useCallback(() => {
     if (!userProfile) return;
 
-    // @ts-ignore
-    navigation.navigate('Chat', {
-      contactName: userProfile.username, // This is the full name in our display logic
-      contactId: userId,
-      contactAvatar: userProfile.profilePic,
-      isGroupChat: false,
-    });
+    // // @ts-ignore
+    // navigation.navigate('Chat', {
+    //   contactName: userProfile.username, // This is the full name in our display logic
+    //   contactId: userId,
+    //   contactAvatar: userProfile.profilePic,
+    //   isGroupChat: false,
+    // });
   }, [navigation, userProfile, userId]);
 
   const handleFollowersPress = useCallback(() => {
     // @ts-ignore
-    navigation.navigate('Followers');
+    // navigation.navigate('Followers');
   }, [navigation]);
 
   const handleFilterPress = useCallback(() => {
