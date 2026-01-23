@@ -323,7 +323,7 @@ const FeedScreen = () => {
 
   const handleFindFriendsPress = () => {
     // @ts-ignore
-    navigation.navigate('FindFriends');
+    navigation.navigate('FindFriends', { initialTab: 'User' });
   };
 
   const handleMessageSearchChange = (query: string) => {
