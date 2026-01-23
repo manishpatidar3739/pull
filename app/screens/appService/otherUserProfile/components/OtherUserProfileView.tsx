@@ -188,10 +188,12 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 
           {/* Action Buttons */}
           <View style={styles.actionsContainer}>
-            <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionButtonText}>Follow</Text>
+            <TouchableOpacity style={styles.actionButton} onPress={onFollow}>
+              <Text style={styles.actionButtonText}>
+                {userProfile.isFollowing ? 'Unfollow' : 'Follow'}
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.actionButton}>
+            <TouchableOpacity style={styles.actionButton} onPress={onMessage}>
               <Text style={styles.actionButtonText}>Message</Text>
             </TouchableOpacity>
           </View>

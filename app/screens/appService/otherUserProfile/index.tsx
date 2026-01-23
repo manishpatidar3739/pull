@@ -145,23 +145,39 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     navigation.navigate('ReportIssue');
   }, [navigation]);
 
-  const handleFollow = useCallback(() => {
-    setUserProfile((prev) => ({
-      ...prev,
-      isFollowing: !prev.isFollowing,
-    }));
-    /* showCustomAlertMessage(
-      'Success',
-      userProfile.isFollowing ? 'Unfollowed successfully' : 'Following now',
-      'success'
-    ); */
-  }, [userProfile.isFollowing]);
+  const handleFollow = useCallback(async () => {
+    if (!userData?.data?.tokens?.access || !userId) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const action = userProfile.isFollowing ? 'unfollow' : 'follow';
+      const response = await apiCall('POST', (apiEndPoints as any).FOLLOW_TOGGLE, {
+        target_user_id: userId,
+        action: action
+      }, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setUserProfile((prev) => ({
+          ...prev,
+          isFollowing: !prev.isFollowing,
+        }));
+      }
+    } catch (error) {
+      console.error('Follow toggle error:', error);
+    }
+  }, [userData, userId, userProfile.isFollowing]);
 
   const handleMessage = useCallback(() => {
-    console.log('Message button pressed');
-    // Navigate to message screen
-    showCustomAlertMessage('Info', 'Message feature coming soon', 'info');
-  }, []);
+    if (!userProfile) return;
+
+    // @ts-ignore
+    navigation.navigate('Chat', {
+      contactName: userProfile.username, // This is the full name in our display logic
+      contactId: userId,
+      contactAvatar: userProfile.profilePic,
+      isGroupChat: false,
+    });
+  }, [navigation, userProfile, userId]);
 
   const handleFollowersPress = useCallback(() => {
     // @ts-ignore
@@ -224,7 +240,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           fullName: displaySecondary, // Grey text
           avatar: initials,
           profilePic: profilePic,
-          isFollowing: profile?.is_following || false,
+          isFollowing: profile?.is_followed || profile?.is_following || false,
           isBlocked: profile?.is_blocked || false,
         });
 

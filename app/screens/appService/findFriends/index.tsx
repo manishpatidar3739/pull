@@ -1,15 +1,14 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useContext } from 'react';
 import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FindFriendsView, { User } from './components/FindFriendsView';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { USER_AVATAR_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantImages';
 import { styles as findFriendsStyles } from './components/styles';
 import { styles as pullStyles } from '../exploreDetail/components/styles';
 import { UserContext } from '../../../utils/UserContext';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
-import { useContext, useEffect } from 'react';
 
 export interface PullItem {
   id: string;
@@ -160,6 +159,14 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [userData]);
 
+  useFocusEffect(
+    useCallback(() => {
+      if (activeTab === 'User') {
+        fetchUsers();
+      }
+    }, [activeTab, fetchUsers])
+  );
+
   useEffect(() => {
     if (activeTab === 'User') {
       fetchUsers();
@@ -177,11 +184,12 @@ const FindFriendsScreen: React.FC = () => {
     const user = users.find(u => u.id === userId);
     if (!user) return;
 
-    const endpoint = user.isFollowing ? (apiEndPoints as any).UNFOLLOW_USER(userId) : (apiEndPoints as any).FOLLOW_USER(userId);
-
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('POST', endpoint, null, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).FOLLOW_TOGGLE, {
+        target_user_id: userId,
+        action: 'follow'
+      }, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         setUsers((prev) =>
