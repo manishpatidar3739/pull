@@ -37,26 +37,49 @@ export async function apiCall(method: string, url: string, data: any = null, hea
       console.log('Response Error:', error);
 
       if (response) {
-        // Handle 401 Unauthorized - Token Expiry
+        // Handle 401 Unauthorized
         if (response.status === 401) {
-          console.log('🚫 401 Unauthorized - Token expired, logging out user');
+          // Check if this is an authentication endpoint (login, register, etc.)
+          // These endpoints return 401 for invalid credentials, not token expiry
+          const fullUrl = url.startsWith('http') ? url : BASEURL + url;
+          const isAuthEndpoint = fullUrl.includes('/users/auth/login/') ||
+                                 fullUrl.includes('/users/auth/register/') ||
+                                 fullUrl.includes('/users/auth/social-login/') ||
+                                 fullUrl.includes('/users/auth/apple/login/') ||
+                                 fullUrl.includes('/users/auth/apple/callback/') ||
+                                 fullUrl.includes('/users/auth/reset-password/') ||
+                                 fullUrl.includes('/users/auth/forgot-password/');
 
-          // Prevent multiple logout attempts
-          if (!isLoggingOut) {
-            isLoggingOut = true;
+          // Only treat as token expiry if:
+          // 1. It's NOT an auth endpoint (login/register)
+          // 2. AND there's an Authorization header (meaning user was authenticated)
+          const hasAuthHeader = headers && (headers.Authorization || headers.authorization);
+          
+          if (!isAuthEndpoint && hasAuthHeader) {
+            // This is a token expiry scenario - user was logged in but token expired
+            console.log('🚫 401 Unauthorized - Token expired, logging out user');
 
-            // Trigger automatic logout without await to prevent blocking
-            handleTokenExpiry().finally(() => {
-              isLoggingOut = false;
+            // Prevent multiple logout attempts
+            if (!isLoggingOut) {
+              isLoggingOut = true;
+
+              // Trigger automatic logout without await to prevent blocking
+              handleTokenExpiry().finally(() => {
+                isLoggingOut = false;
+              });
+            }
+
+            return Promise.reject({
+              status: response.status,
+              data: response.data,
+              message: 'Session expired. Please login again.',
+              isTokenExpired: true // Flag to identify token expiry errors
             });
           }
-
-          return Promise.reject({
-            status: response.status,
-            data: response.data,
-            message: 'Session expired. Please login again.',
-            isTokenExpired: true // Flag to identify token expiry errors
-          });
+          
+          // For auth endpoints or requests without auth headers, treat as regular error
+          // (e.g., invalid credentials during login)
+          // Fall through to normal error handling below
         }
 
         // Structured error message from backend
@@ -68,8 +91,26 @@ export async function apiCall(method: string, url: string, data: any = null, hea
             const data = response?.data;
             if (!data) return response.statusText || 'Something went wrong';
 
+            // Common OAuth-ish fields
+            if (typeof data.error_description === 'string') return data.error_description;
+
             // Check for direct error/message fields
-            if (data.error) return data.error;
+            if (data.error) {
+              // Sometimes backend nests: { error: { error: 'invalid_grant', error_description: '...' } }
+              if (typeof data.error === 'object' && data.error !== null) {
+                const nested: any = data.error;
+                if (typeof nested.error_description === 'string') return nested.error_description;
+                if (typeof nested.message === 'string') return nested.message;
+                if (typeof nested.detail === 'string') return nested.detail;
+                if (typeof nested.error === 'string') return nested.error;
+                try {
+                  return JSON.stringify(nested);
+                } catch {
+                  return 'Something went wrong';
+                }
+              }
+              if (typeof data.error === 'string') return data.error;
+            }
             if (data.message) return data.message;
             if (data?.data?.detail) return data.data.detail;
             if (data.detail) return data.detail;

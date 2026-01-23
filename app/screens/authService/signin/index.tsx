@@ -54,7 +54,21 @@ const SignInScreen = ({ navigation }: any) => {
         } catch (error: any) {
           setLoading(false);
           // showCustomAlertMessage('Error', error?.message, 'danger');
-          const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Login failed';
+          // Prefer normalized error.message from apiCall; otherwise safely derive a string
+          let errorMessage = 'Login failed';
+          if (typeof error?.message === 'string' && error.message.trim().length > 0) {
+            errorMessage = error.message;
+          } else if (error?.data) {
+            if (typeof error.data?.error_description === 'string') {
+              errorMessage = error.data.error_description;
+            } else if (typeof error.data?.error === 'string') {
+              errorMessage = error.data.error;
+            } else if (typeof error.data?.message === 'string') {
+              errorMessage = error.data.message;
+            } else if (typeof error.data?.error === 'object' && error.data.error?.error_description) {
+              errorMessage = String(error.data.error.error_description);
+            }
+          }
           showCustomAlertMessage('Error', errorMessage, 'danger');
         }
       } catch (error: any) {
@@ -135,7 +149,7 @@ const SignInScreen = ({ navigation }: any) => {
 
       if (res.status === 200 || res.status === 201) {
         setLoading(false);
-        const token = res?.data?.tokens?.access;
+        const token = res?.data?.access;
         if (token) {
           await AsyncStorage.setItem('userToken', JSON.stringify(token));
           await AsyncStorage.setItem('userData', JSON.stringify(res));
@@ -152,7 +166,21 @@ const SignInScreen = ({ navigation }: any) => {
       }
     } catch (error: any) {
       setLoading(false);
-      const errorMessage = error?.data?.error || error?.message || error?.data?.message || 'Social Login failed';
+      // Prefer normalized error.message from apiCall; otherwise safely extract a string
+      let errorMessage = 'Social Login failed';
+      if (typeof error?.message === 'string' && error.message.trim().length > 0) {
+        errorMessage = error.message;
+      } else if (error?.data) {
+        if (typeof error.data?.error_description === 'string') {
+          errorMessage = error.data.error_description;
+        } else if (typeof error.data?.message === 'string') {
+          errorMessage = error.data.message;
+        } else if (typeof error.data?.error === 'string') {
+          errorMessage = error.data.error;
+        } else if (typeof error.data?.error === 'object' && error.data.error?.error_description) {
+          errorMessage = String(error.data.error.error_description);
+        }
+      }
       showCustomAlertMessage('Error', errorMessage, 'danger');
     }
   };
