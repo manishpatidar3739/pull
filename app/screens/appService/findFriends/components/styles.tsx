@@ -161,6 +161,8 @@ export const styles = StyleSheet.create({
     backgroundColor: '#364154',
     borderWidth: 2,
     borderColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   avatarContainerGreen: {
     borderColor: '#22c55e',
@@ -168,6 +170,13 @@ export const styles = StyleSheet.create({
   avatar: {
     width: '100%',
     height: '100%',
+  },
+  avatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   textContainer: {
     marginLeft: scale(12),

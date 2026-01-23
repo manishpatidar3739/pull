@@ -199,25 +199,29 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         const polls = data.polls || [];
 
         // Update profile
-        const displayName = profile?.display_name || '';
-        const fullName = profile?.full_name || '';
+        const username = profile?.username || '';
         const firstName = profile?.first_name || '';
         const lastName = profile?.last_name || '';
-        const username = profile?.username || displayName || fullName || (firstName ? `${firstName} ${lastName}` : '');
+        const fullName = profile?.full_name || (firstName ? `${firstName} ${lastName}` : '') || profile?.display_name || username;
+
+        const displayPrimary = fullName;
+        const displaySecondary = username;
 
         const initials =
-          (fullName || displayName || username || (firstName ? `${firstName} ${lastName}` : '') || '')
+          (displayPrimary || '')
             .split(' ')
             .filter((p: string) => p.length > 0)
             .slice(0, 2)
             .map((p: string) => p[0]?.toUpperCase())
             .join('') || 'U';
 
-        const profilePic = profile?.profile_pic ? `https://api.pullapp.net${profile.profile_pic}` : undefined;
+        // Check both profile and nested profile object for profile_pic
+        const profilePicPath = profile?.profile?.profile_pic || profile?.profile_pic;
+        const profilePic = profilePicPath ? `https://api.pullapp.net${profilePicPath}` : undefined;
 
         setUserProfile({
-          username: username,
-          fullName: fullName || username,
+          username: displayPrimary, // Big text
+          fullName: displaySecondary, // Grey text
           avatar: initials,
           profilePic: profilePic,
           isFollowing: profile?.is_following || false,

@@ -33,6 +33,7 @@ export default {
   POLL_ENGAGEMENT_START: (poll_id: string | number) => `polls/${poll_id}/engagement/start/`,
   POLL_ENGAGEMENT_END: (engagement_id: string | number) => `polls/engagement/${engagement_id}/end/`,
   POLL_REPORT: (poll_id: string | number) => `polls/${poll_id}/report/`,
+  POLL_NOT_INTERESTED: (poll_id: string | number) => `polls/${poll_id}/not-interested/`,
 
   // Comments
   POLL_COMMENTS: (poll_id: string | number) => `polls/${poll_id}/comments/`,
@@ -48,5 +49,8 @@ export default {
   FAVORITE_POLLS: 'polls/likes/',
   POLL_ANALYTICS: 'polls/analytics/overview/',
   POLL_ANALYTICS_DETAILS: 'polls/analytics/poll/', // Complete with {poll_id}/
+  USERS_LIST: 'users/users/',
+  FOLLOW_USER: (user_id: string | number) => `users/${user_id}/follow/`,
+  UNFOLLOW_USER: (user_id: string | number) => `users/${user_id}/unfollow/`,
 };
 

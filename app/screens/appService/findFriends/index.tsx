@@ -129,113 +129,84 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [activeTab, fetchTrendingPulls]);
 
-  const [users, setUsers] = useState<User[]>([
-    {
-      id: '1',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: false,
-    },
-    {
-      id: '2',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: false,
-    },
-    {
-      id: '3',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: true,
-    },
-    {
-      id: '4',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      hasGreenBorder: false,
-    },
-    {
-      id: '5',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: true,
-    },
-    {
-      id: '6',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      hasGreenBorder: false,
-    },
-    {
-      id: '7',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: false,
-    },
-    {
-      id: '8',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: true,
-    },
-    {
-      id: '9',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: true,
-      hasGreenBorder: false,
-    },
-    {
-      id: '10',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: false,
-    },
-    {
-      id: '11',
-      name: 'Jhon Edwert',
-      bio: '😊😊😊 Fall in Love',
-      avatar: 'entertainment',
-      isFollowing: false,
-      hasGreenBorder: false,
-    },
-  ]);
+  const [users, setUsers] = useState<User[]>([]);
+
+  const fetchUsers = useCallback(async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    setIsLoading(true);
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.USERS_LIST, null, headers);
+
+      if (response?.status === 200) {
+        const results = response.data?.users || (Array.isArray(response.data) ? response.data : []);
+        console.log(results);
+        const transformed: User[] = results.map((user: any) => ({
+          id: String(user.id),
+          name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.display_name || user.username || 'User',
+          bio: user.username || (user.is_following ? 'Following' : 'Not following'),
+          avatar: user.profile?.profile_pic ? `https://api.pullapp.net${user.profile.profile_pic}` : (user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined),
+          isFollowing: user.is_followed || user.is_following || false,
+          hasGreenBorder: false, // Default to false
+        }));
+        setUsers(transformed);
+      }
+    } catch (error) {
+      console.error('Fetch users error:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userData]);
+
+  useEffect(() => {
+    if (activeTab === 'User') {
+      fetchUsers();
+    }
+  }, [activeTab, fetchUsers]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
-  const handleFollow = useCallback((userId: string) => {
-    setUsers((prev) =>
-      prev.map((user) =>
-        user.id === userId ? { ...user, isFollowing: !user.isFollowing } : user
-      )
-    );
-  }, []);
+  const handleFollow = useCallback(async (userId: string) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+
+    const endpoint = user.isFollowing ? (apiEndPoints as any).UNFOLLOW_USER(userId) : (apiEndPoints as any).FOLLOW_USER(userId);
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('POST', endpoint, null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.id === userId ? { ...u, isFollowing: !u.isFollowing } : u
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Follow/Unfollow error:', error);
+    }
+  }, [userData, users]);
 
   const handleMessage = useCallback((userId: string) => {
-    console.log('Message user:', userId);
-    // Navigate to message screen
-  }, []);
+    const user = users.find(u => u.id === userId);
+    if (!user) return;
+
+    // @ts-ignore
+    navigation.navigate('Chat', {
+      contactName: user.name,
+      contactId: user.id,
+      contactAvatar: user.avatar,
+      isGroupChat: false,
+    });
+  }, [navigation, users]);
 
   const handleUserPress = useCallback((userId: string) => {
     // @ts-ignore
@@ -402,11 +373,17 @@ const FindFriendsScreen: React.FC = () => {
             findFriendsStyles.avatarContainer,
             item.hasGreenBorder && findFriendsStyles.avatarContainerGreen
           ]}>
-            <Image
-              source={USER_AVATAR_ICON}
-              style={findFriendsStyles.avatar}
-              resizeMode="cover"
-            />
+            {item.avatar ? (
+              <Image
+                source={{ uri: item.avatar }}
+                style={findFriendsStyles.avatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={findFriendsStyles.avatarText}>
+                {item.name.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.name.charAt(0).toUpperCase()}
+              </Text>
+            )}
           </View>
           <View style={findFriendsStyles.textContainer}>
             <Text style={findFriendsStyles.name}>{item.name}</Text>

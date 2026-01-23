@@ -407,11 +407,26 @@ const FeedScreen = () => {
     showCustomAlertMessage('Info', 'Forward to group feature coming soon', 'info');
   }, []);
 
-  const handleFriendPullNotInterested = useCallback((item: FriendPullItem) => {
-    console.log('Not interested:', item.id);
-    // Handle not interested action
-    // showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
-  }, []);
+  const handleFriendPullNotInterested = useCallback(async (item: FriendPullItem) => {
+    if (!userData?.data?.tokens?.access || !item.id) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_NOT_INTERESTED(item.id), {}, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        // Remove the poll from both feeds
+        setFriendPulls((prev) => prev.filter((pull) => pull.id !== item.id));
+        setForYouPulls((prev) => prev.filter((pull) => pull.id !== item.id));
+        // showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to mark as not interested', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Not interested error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData]);
 
   const handleFriendPullBlockUser = useCallback(async (item: FriendPullItem) => {
     if (!userData?.data?.tokens?.access || !item.creatorId) return;
@@ -440,14 +455,29 @@ const FeedScreen = () => {
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      // Map categories to API reasons
+      const reasonMap: Record<string, string> = {
+        'Spam': 'spam',
+        'Inappropriate': 'inappropriate',
+        'Other': 'other',
+        'Harassment': 'harassment',
+      };
+
+      // Take the first selected category that matches our map, or default to other
+      const selectedReason = categories.split(', ')[0];
+      const apiReason = reasonMap[selectedReason] || 'other';
+
       const payload = {
-        reason: categories,
-        details: ""
+        reason: apiReason,
+        details: categories // Include all selected categories in details
       };
       const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         // showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
+        // Optionally hide reported poll
+        setFriendPulls((prev) => prev.filter((pull) => pull.id !== item.id));
+        setForYouPulls((prev) => prev.filter((pull) => pull.id !== item.id));
       } else {
         showCustomAlertMessage('Error', response?.data?.message || 'Failed to report poll', 'danger');
       }

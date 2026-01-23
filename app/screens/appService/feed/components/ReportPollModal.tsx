@@ -20,11 +20,10 @@ interface ReportPollModalProps {
 }
 
 const reportCategories = [
-  'Profanity',
-  'Sexual content',
-  'Harrassment',
   'Spam',
+  'Inappropriate',
   'Other',
+  'Harassment',
 ];
 
 /**

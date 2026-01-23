@@ -114,7 +114,7 @@ const ProfileScreen = ({ navigation }: any) => {
         const fullName = profile?.full_name || '';
         const firstName = profile?.first_name || '';
         const lastName = profile?.last_name || '';
-        const username = profile?.username || displayName || fullName || (firstName ? `${firstName} ${lastName}` : '');
+        const username = profile?.username;
 
         const initials =
           (fullName || displayName || username || (firstName ? `${firstName} ${lastName}` : '') || '')
