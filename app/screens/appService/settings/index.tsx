@@ -76,7 +76,7 @@ const SettingsScreen = ({ navigation, route }: any) => {
 
   const handleConfirmDeleteAccount = () => {
     console.log('Delete account confirmed');
-    showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
+    // showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
     setDeleteAccountIsChecked(false);
     // Add actual delete account logic here
   };

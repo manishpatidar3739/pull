@@ -41,7 +41,7 @@ const SignInScreen = ({ navigation }: any) => {
               await AsyncStorage.setItem('userData', JSON.stringify(res));
               await setUserData(res);
               await signIn(token)
-              showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
+              // showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
             } else {
               // Fallback if token is missing
               showCustomAlertMessage('Error', 'Login failed: No access token received', 'danger');
@@ -155,7 +155,7 @@ const SignInScreen = ({ navigation }: any) => {
           await AsyncStorage.setItem('userData', JSON.stringify(res));
           await setUserData(res);
           await signIn(token);
-          showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
+          // showCustomAlertMessage('Success', 'User LoggedIn Successfully', 'success');
         } else {
           showCustomAlertMessage('Error', 'Login failed: No access token received', 'danger');
         }

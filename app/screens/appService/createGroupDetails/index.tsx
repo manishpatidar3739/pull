@@ -12,7 +12,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
-  
+
   // Get selected members from route params
   const routeParams = (route.params as any) || {};
   const selectedMembers: SelectedMember[] = routeParams.selectedMembers || [];
@@ -21,29 +21,29 @@ const CreateGroupDetailsScreen: React.FC = () => {
   const [groupImage, setGroupImage] = useState<string | null>(null);
   const [groupImageData, setGroupImageData] = useState<any>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  
+
   // Keyboard listeners
   useEffect(() => {
     // Listen to keyboard events for both iOS and Android
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    
+
     const keyboardWillShow = Keyboard.addListener(showEvent, (e) => {
       console.log('Keyboard showing, height:', e.endCoordinates.height);
       setKeyboardHeight(e.endCoordinates.height);
     });
-    
+
     const keyboardWillHide = Keyboard.addListener(hideEvent, () => {
       console.log('Keyboard hiding');
       setKeyboardHeight(0);
     });
-    
+
     return () => {
       keyboardWillShow.remove();
       keyboardWillHide.remove();
     };
   }, []);
-  
+
   // Render function for file URI
   const renderFileUri = useCallback(() => {
     if (groupImage) {
@@ -93,8 +93,8 @@ const CreateGroupDetailsScreen: React.FC = () => {
     });
 
     // TODO: Implement API call to create group
-    showCustomAlertMessage('Success', 'Group created successfully!', 'success');
-    
+    // showCustomAlertMessage('Success', 'Group created successfully!', 'success');
+
     // Navigate back to previous screen after successful creation
     // @ts-ignore
     navigation.navigate('MainTabs');
@@ -105,7 +105,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

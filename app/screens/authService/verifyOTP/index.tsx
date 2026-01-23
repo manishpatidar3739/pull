@@ -90,7 +90,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
         const response = await apiCall('POST', API_ENDPOINTS.VERIFY_RESET_PASSWORD_OTP, payload);
 
         if (response.status === 200) {
-          showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
+          // showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
           // Navigate to change password screen
           navigation.navigate('ChangePassword', { email, otp: otpCode });
         } else {
@@ -104,7 +104,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
 
         // Simulate API call for signup for now (as user only requested reset password fix)
         setTimeout(() => {
-          showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
+          // showCustomAlertMessage('Success', 'OTP verified successfully!', 'success');
           navigation.navigate('BasicInformation', { email });
           setLoading(false);
         }, 1500);
@@ -132,7 +132,7 @@ const VerifyOTPScreen = ({ navigation, route }: any) => {
 
       // Simulate API call
       setTimeout(() => {
-        showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
+        // showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
         startTimer();
         setLoading(false);
       }, 1000);

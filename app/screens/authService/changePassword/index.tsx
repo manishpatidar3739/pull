@@ -40,7 +40,7 @@ const ChangePasswordScreen = ({ navigation, route }: any) => {
 
       if (response.status === 200 || response.status === 201) {
         console.log('--- ENTERING SUCCESS BLOCK ---');
-        showCustomAlertMessage('Success', 'Password changed successfully!', 'success');
+        // showCustomAlertMessage('Success', 'Password changed successfully!', 'success');
 
         // Navigate to Sign In screen
         setTimeout(() => {

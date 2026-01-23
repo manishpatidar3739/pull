@@ -67,7 +67,7 @@ const BlockedUsersListingScreen = () => {
 
       if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
         setBlockedUsers((prev) => prev.filter((user) => user.id !== userId));
-        showCustomAlertMessage('Success', 'User unblocked successfully', 'success');
+        // showCustomAlertMessage('Success', 'User unblocked successfully', 'success');
       } else {
         showCustomAlertMessage('Error', 'Failed to unblock user', 'danger');
       }

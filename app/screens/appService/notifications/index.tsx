@@ -104,7 +104,7 @@ const NotificationsScreen = ({ navigation }: any) => {
     try {
       setSidebarVisible(false);
       await signOut();
-      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+      // showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {
       showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
     }
@@ -129,7 +129,7 @@ const NotificationsScreen = ({ navigation }: any) => {
     // API call to mark all notifications as read
     const updatedNotifications = notifications.map(n => ({ ...n, isRead: true }));
     setNotifications(updatedNotifications);
-    showCustomAlertMessage('Success', 'All notifications marked as read', 'success');
+    // showCustomAlertMessage('Success', 'All notifications marked as read', 'success');
   };
 
   const handleShowUnread = () => {
@@ -145,7 +145,7 @@ const NotificationsScreen = ({ navigation }: any) => {
     console.log('Clear all notifications');
     // API call to clear all notifications
     setNotifications([]);
-    showCustomAlertMessage('Success', 'All notifications cleared', 'success');
+    // showCustomAlertMessage('Success', 'All notifications cleared', 'success');
   };
 
   const handleNotificationSettings = () => {

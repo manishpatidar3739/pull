@@ -58,15 +58,15 @@ const ReportIssueScreen = ({ navigation }: any) => {
         setTimeout(() => resolve(), 1500);
       });
 
-      showCustomAlertMessage(
+      /* showCustomAlertMessage(
         'Success',
         'Your issue has been reported successfully. We will look into it soon.',
         'success'
-      );
+      ); */
 
       // Reset form
       setFormData({ category: '', description: '' });
-      
+
       // Navigate back after a short delay
       setTimeout(() => {
         navigation.goBack();
@@ -85,7 +85,7 @@ const ReportIssueScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

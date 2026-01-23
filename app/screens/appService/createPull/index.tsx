@@ -98,7 +98,7 @@ const CreatePullScreen = ({ navigation }: any) => {
       const response = await apiCall('POST', apiEndPoints.CREATE_POLL, payload, headers);
 
       if (response?.status === 201 || response?.status === 200) {
-        showCustomAlertMessage('Success', 'Your pull has been created successfully!', 'success');
+        showCustomAlertMessage('Success', 'Your Pull has been posted!', 'success');
 
         setFormData({
           question: '',

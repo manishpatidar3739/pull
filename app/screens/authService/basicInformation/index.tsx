@@ -198,6 +198,7 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
             await AsyncStorage.setItem('userToken', JSON.stringify(token));
             await AsyncStorage.setItem('userData', JSON.stringify(res));
             await setUserData(res);
+            showCustomAlertMessage('Success', 'Sign up successful!', 'success');
             checkLocationPermission();
           } else {
             // Fallback if token is missing

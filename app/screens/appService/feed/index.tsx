@@ -308,7 +308,7 @@ const FeedScreen = () => {
       setSidebarVisible(false);
       await clearVotedPollsData();
       await signOut();
-      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+      // showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {
       showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
     }
@@ -410,7 +410,7 @@ const FeedScreen = () => {
   const handleFriendPullNotInterested = useCallback((item: FriendPullItem) => {
     console.log('Not interested:', item.id);
     // Handle not interested action
-    showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
+    // showCustomAlertMessage('Success', 'Poll hidden from feed', 'success');
   }, []);
 
   const handleFriendPullBlockUser = useCallback(async (item: FriendPullItem) => {
@@ -425,7 +425,7 @@ const FeedScreen = () => {
         setFriendPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
         setForYouPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
 
-        showCustomAlertMessage('Success', 'User blocked successfully', 'success');
+        // showCustomAlertMessage('Success', 'User blocked successfully', 'success');
       } else {
         showCustomAlertMessage('Error', 'Failed to block user', 'danger');
       }
@@ -447,7 +447,7 @@ const FeedScreen = () => {
       const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
+        // showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
       } else {
         showCustomAlertMessage('Error', response?.data?.message || 'Failed to report poll', 'danger');
       }
@@ -470,7 +470,7 @@ const FeedScreen = () => {
   const handleCopyLink = useCallback(() => {
     // TODO: Implement clipboard copy
     // Clipboard.setString('https://pull.app/poll/123');
-    showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
+    // showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
   }, []);
 
   const handleShareTo = useCallback(() => {
@@ -494,7 +494,7 @@ const FeedScreen = () => {
   const handleCopy = useCallback(() => {
     // TODO: Implement clipboard copy
     // Clipboard.setString('https://pull.app/poll/123');
-    showCustomAlertMessage('Success', 'Poll link copied', 'success');
+    // showCustomAlertMessage('Success', 'Poll link copied', 'success');
   }, []);
 
   const handleFriendPullOptionSelect = useCallback(async (pullId: string, optionId: string) => {
@@ -544,7 +544,7 @@ const FeedScreen = () => {
         setVotedPollIds(prev => new Set(prev).add(pullId));
         setVotedChoices(prev => ({ ...prev, [pullId]: optionId }));
 
-        showCustomAlertMessage('Success', 'Vote recorded successfully', 'success');
+        // showCustomAlertMessage('Success', 'Vote recorded successfully', 'success');
       } else {
         const errorMessage = response?.data?.message || 'Error voting on poll';
         if (errorMessage.toLowerCase().includes('already voted')) {

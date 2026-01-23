@@ -27,7 +27,7 @@ const ResetPasswordScreen = ({ navigation }: any) => {
           console.log("---res--", res)
           if (res.status == 200) {
             setLoading(false);
-            showCustomAlertMessage('Success', 'OTP sent to your email!', 'success');
+            // showCustomAlertMessage('Success', 'OTP sent to your email!', 'success');
             navigation.navigate('VerifyOTP', {
               email: email,
               type: 'reset_password'

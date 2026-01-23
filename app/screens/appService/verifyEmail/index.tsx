@@ -81,11 +81,11 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
             headers
           );
 
-          showCustomAlertMessage(
+          /* showCustomAlertMessage(
             'Success',
             'Email verified and updated successfully',
             'success'
-          );
+          ); */
         } catch (patchError: any) {
           console.log('Profile update error:', patchError);
           showCustomAlertMessage(
@@ -128,11 +128,11 @@ const VerifyEmailScreen = ({ navigation, route }: any) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-        showCustomAlertMessage(
+        /* showCustomAlertMessage(
           'Success',
           'New verification code sent to your email',
           'success'
-        );
+        ); */
       }
     } catch (error: any) {
       console.log('Resend OTP error:', error);

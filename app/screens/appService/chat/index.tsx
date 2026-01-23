@@ -133,7 +133,7 @@ const ChatScreen: React.FC = () => {
 
     setMessages((prev) => [...prev, newMessage]);
     setMessageText('');
-    
+
     // Scroll to bottom after sending
     setTimeout(() => {
       flatListRef.current?.scrollToEnd({ animated: true });
@@ -153,7 +153,7 @@ const ChatScreen: React.FC = () => {
   const handleCopyMessage = useCallback((message: ChatMessage) => {
     console.log('Copy message:', message.id);
     // TODO: Implement copy to clipboard
-    showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
+    // showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
   }, []);
 
   const handleForwardMessage = useCallback((message: ChatMessage) => {
@@ -164,7 +164,7 @@ const ChatScreen: React.FC = () => {
   const handleDeleteMessage = useCallback((message: ChatMessage) => {
     console.log('Delete message:', message.id);
     setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
-    showCustomAlertMessage('Success', 'Message deleted', 'success');
+    // showCustomAlertMessage('Success', 'Message deleted', 'success');
   }, []);
 
   const handleReplyMessage = useCallback((message: ChatMessage) => {
@@ -175,12 +175,12 @@ const ChatScreen: React.FC = () => {
 
   const handleStarMessage = useCallback((message: ChatMessage) => {
     console.log('Star message:', message.id);
-    showCustomAlertMessage('Success', 'Message starred', 'success');
+    // showCustomAlertMessage('Success', 'Message starred', 'success');
   }, []);
 
   const handlePinMessage = useCallback((message: ChatMessage) => {
     console.log('Pin message:', message.id);
-    showCustomAlertMessage('Success', 'Message pinned', 'success');
+    // showCustomAlertMessage('Success', 'Message pinned', 'success');
   }, []);
 
   const handleInfoMessage = useCallback((message: ChatMessage) => {
@@ -191,7 +191,7 @@ const ChatScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

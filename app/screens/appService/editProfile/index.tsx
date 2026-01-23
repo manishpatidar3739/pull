@@ -187,7 +187,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         const response = await apiCall('PATCH', apiEndPoints.USER_PROFILE, formData, headers);
 
         if (response?.status === 200 || response?.status === 201) {
-          showCustomAlertMessage('Success', 'Profile updated successfully', 'success');
+          showCustomAlertMessage('Success', 'Profile updated successfully!', 'success');
           // navigation.goBack();
         } else {
           const errorMessage = response?.data?.message || 'Failed to update profile.';

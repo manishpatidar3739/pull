@@ -57,11 +57,11 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
     const toggledSetting = settings.find((s) => s.id === settingId);
     if (toggledSetting) {
       const newState = !toggledSetting.enabled;
-      showCustomAlertMessage(
+      /* showCustomAlertMessage(
         'Success',
         `${toggledSetting.title} ${newState ? 'enabled' : 'disabled'}`,
         'success'
-      );
+      ); */
     }
 
     // API call to save settings
@@ -92,7 +92,7 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -101,7 +101,7 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
         style={styles.gradient}
       >
         <View style={styles.safeArea}>
-          <NotificationSettingsView 
+          <NotificationSettingsView
             settings={settings}
             onBack={handleBack}
             renderSettingItem={renderSettingItem}

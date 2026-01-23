@@ -182,7 +182,7 @@ const ProfileScreen = ({ navigation }: any) => {
     try {
       setSidebarVisible(false);
       await signOut();
-      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+      // showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {
       showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
     }
@@ -210,7 +210,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const handleCopyLink = () => {
     console.log('Copy Link');
     // Implement copy link functionality
-    showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
+    // showCustomAlertMessage('Success', 'Link copied to clipboard', 'success');
   };
 
   const handleShareTo = () => {
@@ -231,7 +231,7 @@ const ProfileScreen = ({ navigation }: any) => {
   const handleCopy = () => {
     console.log('Copy');
     // Implement copy functionality
-    showCustomAlertMessage('Success', 'Profile link copied', 'success');
+    // showCustomAlertMessage('Success', 'Profile link copied', 'success');
   };
 
   const handleFilterPress = () => {

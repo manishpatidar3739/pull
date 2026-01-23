@@ -28,7 +28,7 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
     if (successMessage) {
       // Small delay to ensure transition completes
       setTimeout(() => {
-        showCustomAlertMessage('Success', successMessage, 'success');
+        // showCustomAlertMessage('Success', successMessage, 'success');
       }, 500);
     }
   }, [successMessage]);
@@ -79,7 +79,7 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
 
       if (res?.status === 200 || res?.status === 201) {
         setLoading(false);
-        showCustomAlertMessage('Success', 'Email verified successfully!', 'success');
+        // showCustomAlertMessage('Success', 'Email verified successfully!', 'success');
         // Navigate to BasicInformation
         navigation.navigate('BasicInformation', {
           email: email,
@@ -139,7 +139,7 @@ const OTPVerificationScreen = ({ navigation, route }: any) => {
       console.log('Resend OTP Response:', response);
 
       if (response.status === 200 || response.status === 201) {
-        showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
+        // showCustomAlertMessage('Success', 'Verification code sent to your email!', 'success');
       } else {
         const errorMessage = response?.data?.error || response?.data?.message || 'Failed to resend code';
         showCustomAlertMessage('Error', errorMessage, 'danger');

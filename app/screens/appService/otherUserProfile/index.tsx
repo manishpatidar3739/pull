@@ -125,11 +125,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           ...prev,
           isBlocked: !prev.isBlocked,
         }));
-        showCustomAlertMessage(
+        /* showCustomAlertMessage(
           'Success',
           userProfile.isBlocked ? 'User unblocked successfully' : 'User blocked successfully',
           'success'
-        );
+        ); */
       } else {
         showCustomAlertMessage('Error', 'Failed to update block status', 'danger');
       }
@@ -150,11 +150,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       ...prev,
       isFollowing: !prev.isFollowing,
     }));
-    showCustomAlertMessage(
+    /* showCustomAlertMessage(
       'Success',
       userProfile.isFollowing ? 'Unfollowed successfully' : 'Following now',
       'success'
-    );
+    ); */
   }, [userProfile.isFollowing]);
 
   const handleMessage = useCallback(() => {

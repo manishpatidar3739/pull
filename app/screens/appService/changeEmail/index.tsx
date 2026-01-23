@@ -34,11 +34,11 @@ const ChangeEmailScreen = ({ navigation }: any) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-        showCustomAlertMessage(
+        /* showCustomAlertMessage(
           'Success',
           'Verification code sent to your email',
           'success'
-        );
+        ); */
 
         // Navigate to verify email screen
         setTimeout(() => {

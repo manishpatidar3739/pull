@@ -82,7 +82,7 @@ const ExploreScreen = ({ navigation }: any) => {
     try {
       setSidebarVisible(false);
       await signOut();
-      showCustomAlertMessage('Success', 'Logged out successfully', 'success');
+      // showCustomAlertMessage('Success', 'Logged out successfully', 'success');
     } catch (error: any) {
       showCustomAlertMessage('Error', error.message || 'Failed to logout', 'danger');
     }
