@@ -161,6 +161,10 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           ...prev,
           isFollowing: !prev.isFollowing,
         }));
+        setUserStats((prev) => ({
+          ...prev,
+          followers: String(Math.max(0, parseInt(prev.followers || '0') + (userProfile.isFollowing ? -1 : 1))),
+        }));
       }
     } catch (error) {
       console.error('Follow toggle error:', error);

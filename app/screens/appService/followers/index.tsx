@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useContext, useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FollowersView, { Follower } from './components/FollowersView';
@@ -91,8 +92,16 @@ const FollowersScreen: React.FC = () => {
   }, [userData, userId, type]);
 
   useEffect(() => {
+    // Initial fetch
     fetchFollowers(true);
-  }, [fetchFollowers]);
+
+    // Refresh on focus
+    const unsubscribe = navigation.addListener('focus', () => {
+      fetchFollowers(false);
+    });
+
+    return unsubscribe;
+  }, [navigation, fetchFollowers]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -117,6 +126,10 @@ const FollowersScreen: React.FC = () => {
             f.id === followerId ? { ...f, isFollowing: !f.isFollowing } : f
           )
         );
+        // Update total count if we are viewing 'following' list
+        if (type === 'following') {
+          setTotalCount((prev) => Math.max(0, prev + (action === 'unfollow' ? -1 : 1)));
+        }
       }
     } catch (error) {
       console.error('Follow toggle error:', error);
@@ -148,7 +161,11 @@ const FollowersScreen: React.FC = () => {
         }, headers);
 
         if (response?.status === 200 || response?.status === 201) {
-          setFollowers((prev) => prev.filter((f) => f.id !== selectedFollower.id));
+          setFollowers((prev) =>
+            prev.map((f) =>
+              f.id === selectedFollower.id ? { ...f, isFollowing: false } : f
+            )
+          );
           setSelectedFollower(null);
           setRemoveModalVisible(false);
         }
