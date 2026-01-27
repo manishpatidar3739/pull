@@ -474,7 +474,7 @@ const FeedScreen = () => {
       const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        // showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
+        showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
         // Optionally hide reported poll
         setFriendPulls((prev) => prev.filter((pull) => pull.id !== item.id));
         setForYouPulls((prev) => prev.filter((pull) => pull.id !== item.id));

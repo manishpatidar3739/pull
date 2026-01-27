@@ -6,6 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import GradientButton from '../../../../components/GradientButton';
@@ -20,10 +23,11 @@ interface ReportPollModalProps {
 }
 
 const reportCategories = [
-  'Spam',
-  'Inappropriate',
-  'Other',
+  'Profanity',
+  'Sexual content',
   'Harassment',
+  'Spam',
+  'Other',
 ];
 
 /**
@@ -37,17 +41,24 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
   onClose,
   onSubmit,
 }) => {
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [state, setState] = useState({
+    selectedCategories: [] as string[],
+    otherReason: ''
+  });
+
+  const { selectedCategories, otherReason } = state;
 
   const handleCategoryToggle = (category: string) => {
-    setSelectedCategories(prev => {
-      if (prev.includes(category)) {
-        // Remove if already selected
-        return prev.filter(c => c !== category);
-      } else {
-        // Add if not selected
-        return [...prev, category];
-      }
+    setState(prev => {
+      const isSelected = prev.selectedCategories.includes(category);
+      const newSelected = isSelected
+        ? prev.selectedCategories.filter(c => c !== category)
+        : [...prev.selectedCategories, category];
+
+      return {
+        ...prev,
+        selectedCategories: newSelected
+      };
     });
   };
 
@@ -55,14 +66,23 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
     if (selectedCategories.length === 0) {
       return;
     }
-    // Pass all selected categories as comma-separated string or array
-    onSubmit?.(selectedCategories.join(', '));
-    setSelectedCategories([]);
+
+    // Process selected categories, adding the other reason if "Other" is selected
+    const finalCategories = selectedCategories.map(cat => {
+      if (cat === 'Other' && otherReason.trim()) {
+        return `Other: ${otherReason.trim()}`;
+      }
+      return cat;
+    }).join(', ');
+
+    // Pass all selected categories as comma-separated string
+    onSubmit?.(finalCategories);
+    setState({ selectedCategories: [], otherReason: '' });
     onClose();
   };
 
   const handleClose = () => {
-    setSelectedCategories([]);
+    setState({ selectedCategories: [], otherReason: '' });
     onClose();
   };
 
@@ -72,84 +92,110 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
       transparent={true}
       animationType="slide"
       onRequestClose={handleClose}
+      statusBarTranslucent
     >
       <TouchableOpacity
         style={styles.modalOverlay}
         activeOpacity={1}
         onPress={handleClose}
       >
-        <TouchableOpacity
-          style={styles.modalContainer}
-          activeOpacity={1}
-          onPress={(e) => e.stopPropagation()}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={{ width: '100%', justifyContent: 'flex-end' }}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
         >
-          {/* Grab Handle */}
-          <View style={styles.grabHandle} />
-
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Report</Text>
-          </View>
-
-          {/* Divider */}
-          <View style={styles.divider} />
-
-          {/* Content */}
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
+          <TouchableOpacity
+            style={styles.modalContainer}
+            activeOpacity={1}
+            onPress={(e) => e.stopPropagation()}
           >
-            {/* Question */}
-            <Text style={styles.questionText}>
-              Why are you reporting this pull?
-            </Text>
+            {/* Grab Handle */}
+            <View style={styles.grabHandle} />
 
-            {/* Info Message */}
-            <Text style={styles.infoText}>
-              Your report is anonymous. If someone is in immediate danger, call the local emergency services- don't wait.
-            </Text>
-
-            {/* Category Options */}
-            <View style={styles.categoriesContainer}>
-              {reportCategories.map((category) => {
-                const isSelected = selectedCategories.includes(category);
-                return (
-                  <TouchableOpacity
-                    key={category}
-                    style={styles.categoryItem}
-                    onPress={() => handleCategoryToggle(category)}
-                    activeOpacity={0.7}
-                  >
-                    <View style={[
-                      styles.checkbox,
-                      isSelected && styles.checkboxSelected
-                    ]}>
-                      {isSelected && (
-                        <Text style={styles.checkmark}>✓</Text>
-                      )}
-                    </View>
-                    <Text style={[
-                      styles.categoryText,
-                      isSelected && styles.categoryTextSelected
-                    ]}>
-                      {category}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+            {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.headerTitle}>Report</Text>
             </View>
-          </ScrollView>
 
-          {/* Report Button */}
-          <View style={styles.buttonContainer}>
-            <GradientButton
-              title="Report"
-              onPress={handleSubmit}
-              disabled={selectedCategories.length === 0}
-            />
-          </View>
-        </TouchableOpacity>
+            {/* Divider */}
+            <View style={styles.divider} />
+
+            {/* Content Container */}
+            <View style={styles.contentContainer}>
+              <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {/* Question */}
+                <Text style={styles.questionText}>
+                  Why are you reporting this pull?
+                </Text>
+
+                {/* Info Message */}
+                <Text style={styles.infoText}>
+                  Your report is anonymous. If someone is in immediate danger, call the local emergency services- don't wait.
+                </Text>
+
+                {/* Category Options */}
+                <View style={styles.categoriesContainer}>
+                  {reportCategories.map((category) => {
+                    const isSelected = selectedCategories.includes(category);
+                    return (
+                      <TouchableOpacity
+                        key={category}
+                        style={styles.categoryItem}
+                        onPress={() => handleCategoryToggle(category)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[
+                          styles.checkbox,
+                          isSelected && styles.checkboxSelected
+                        ]}>
+                          {isSelected && (
+                            <Text style={styles.checkmark}>✓</Text>
+                          )}
+                        </View>
+                        <Text style={[
+                          styles.categoryText,
+                          isSelected && styles.categoryTextSelected
+                        ]}>
+                          {category}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* Other Reason Input */}
+                {selectedCategories.includes('Other') && (
+                  <View style={styles.otherInputContainer}>
+                    <TextInput
+                      style={styles.otherInput}
+                      placeholder="Tell us more (optional)"
+                      placeholderTextColor="#9ca3af"
+                      value={otherReason}
+                      onChangeText={(text) => setState(prev => ({ ...prev, otherReason: text }))}
+                      multiline
+                      numberOfLines={4}
+                      textAlignVertical="top"
+                    />
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+            {/* Report Button */}
+            <View style={styles.buttonContainer}>
+              <GradientButton
+                title="Report"
+                onPress={handleSubmit}
+                disabled={selectedCategories.length === 0 || (selectedCategories.includes('Other') && !otherReason.trim())}
+              />
+            </View>
+          </TouchableOpacity>
+        </KeyboardAvoidingView>
       </TouchableOpacity>
     </Modal>
   );
@@ -166,9 +212,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: '90%',
+    maxHeight: '110%',
     flexDirection: 'column',
-    paddingBottom: verticalScale(30),
+    paddingBottom: verticalScale(20), // Reduced
+  },
+  contentContainer: {
+    maxHeight: verticalScale(450), // Standardized height for content area
   },
   grabHandle: {
     width: scale(40),
@@ -197,12 +246,12 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(20),
   },
   scrollView: {
-    // Remove height constraints to allow content to show
+    flexGrow: 0,
   },
   scrollContent: {
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(4),
-    paddingBottom: verticalScale(20),
+    paddingBottom: verticalScale(100), // Increased to ensure visibility above keyboard
   },
   questionText: {
     color: '#ffffff',
@@ -265,6 +314,20 @@ const styles = StyleSheet.create({
   buttonContainer: {
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(20),
+  },
+  otherInputContainer: {
+    marginTop: verticalScale(10),
+  },
+  otherInput: {
+    backgroundColor: '#1f2937',
+    borderRadius: moderateScale(12),
+    padding: scale(15),
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    minHeight: verticalScale(100),
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
 });
 
