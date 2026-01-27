@@ -115,7 +115,10 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
             <View style={styles.contentContainer}>
               <ScrollView
                 style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
+                contentContainerStyle={[
+                  styles.scrollContent,
+                  selectedCategory === 'Other' && { paddingBottom: verticalScale(100) }
+                ]}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
               >
@@ -242,7 +245,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(4),
-    paddingBottom: verticalScale(100), // Increased to ensure visibility above keyboard
   },
   questionText: {
     color: '#ffffff',
@@ -263,12 +265,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   categoriesContainer: {
-    marginTop: verticalScale(8),
+    marginTop: verticalScale(4),
   },
   categoryItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingBottom: verticalScale(16),
+    paddingBottom: verticalScale(12),
   },
   checkbox: {
     width: scale(20),
@@ -304,7 +306,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     paddingHorizontal: scale(20),
-    paddingTop: verticalScale(20),
+    paddingTop: verticalScale(8),
   },
   otherInputContainer: {
     marginTop: verticalScale(10),
