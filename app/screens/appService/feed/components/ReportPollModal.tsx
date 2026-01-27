@@ -42,47 +42,38 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
   onSubmit,
 }) => {
   const [state, setState] = useState({
-    selectedCategories: [] as string[],
+    selectedCategory: null as string | null,
     otherReason: ''
   });
 
-  const { selectedCategories, otherReason } = state;
+  const { selectedCategory, otherReason } = state;
 
   const handleCategoryToggle = (category: string) => {
-    setState(prev => {
-      const isSelected = prev.selectedCategories.includes(category);
-      const newSelected = isSelected
-        ? prev.selectedCategories.filter(c => c !== category)
-        : [...prev.selectedCategories, category];
-
-      return {
-        ...prev,
-        selectedCategories: newSelected
-      };
-    });
+    setState(prev => ({
+      ...prev,
+      selectedCategory: prev.selectedCategory === category ? null : category
+    }));
   };
 
   const handleSubmit = () => {
-    if (selectedCategories.length === 0) {
+    if (!selectedCategory) {
       return;
     }
 
-    // Process selected categories, adding the other reason if "Other" is selected
-    const finalCategories = selectedCategories.map(cat => {
-      if (cat === 'Other' && otherReason.trim()) {
-        return `Other: ${otherReason.trim()}`;
-      }
-      return cat;
-    }).join(', ');
+    // Process selected category, adding the other reason if "Other" is selected
+    let finalReport = selectedCategory;
+    if (selectedCategory === 'Other' && otherReason.trim()) {
+      finalReport = `Other: ${otherReason.trim()}`;
+    }
 
-    // Pass all selected categories as comma-separated string
-    onSubmit?.(finalCategories);
-    setState({ selectedCategories: [], otherReason: '' });
+    // Pass selected category as string
+    onSubmit?.(finalReport);
+    setState({ selectedCategory: null, otherReason: '' });
     onClose();
   };
 
   const handleClose = () => {
-    setState({ selectedCategories: [], otherReason: '' });
+    setState({ selectedCategory: null, otherReason: '' });
     onClose();
   };
 
@@ -141,7 +132,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
                 {/* Category Options */}
                 <View style={styles.categoriesContainer}>
                   {reportCategories.map((category) => {
-                    const isSelected = selectedCategories.includes(category);
+                    const isSelected = selectedCategory === category;
                     return (
                       <TouchableOpacity
                         key={category}
@@ -169,7 +160,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
                 </View>
 
                 {/* Other Reason Input */}
-                {selectedCategories.includes('Other') && (
+                {selectedCategory === 'Other' && (
                   <View style={styles.otherInputContainer}>
                     <TextInput
                       style={styles.otherInput}
@@ -191,7 +182,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
               <GradientButton
                 title="Report"
                 onPress={handleSubmit}
-                disabled={selectedCategories.length === 0 || (selectedCategories.includes('Other') && !otherReason.trim())}
+                disabled={!selectedCategory || (selectedCategory === 'Other' && !otherReason.trim())}
               />
             </View>
           </TouchableOpacity>
