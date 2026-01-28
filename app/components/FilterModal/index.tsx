@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { moderateScale } from '../../utils/scale';
+import { colors } from '../../theme/colors';
 
 interface FilterOption {
   id: string | number;
@@ -221,7 +222,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
             </TouchableOpacity>
 
             <LinearGradient
-              colors={['#3B82F6', '#22C55E']} // Blue to Green
+              colors={[colors.gradientStart, colors.gradientMiddle, colors.gradientEnd]} // Blue to Green
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.applyButton}
