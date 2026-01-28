@@ -69,6 +69,9 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedSort, setSelectedSort] = useState<string>('');
+  const [selectedDateRange, setSelectedDateRange] = useState<string>('');
+  const [filterOptions, setFilterOptions] = useState<any>(null);
 
   // Get user data from route params
   const userId = route?.params?.userId;
@@ -250,6 +253,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
   const handleClearAll = useCallback(() => {
     setSelectedCategories([]);
+    setSelectedSort('');
+    setSelectedDateRange('');
   }, []);
 
   const handleApplyFilter = useCallback(() => {
@@ -270,12 +275,36 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     });
   }, []);
 
+  const handleSortSelect = useCallback((sortId: string) => {
+    setSelectedSort(sortId);
+  }, []);
+
+  const handleDateRangeSelect = useCallback((rangeId: string) => {
+    setSelectedDateRange(rangeId);
+  }, []);
+
   const handleRefresh = useCallback(async (showInitialLoader = false) => {
     if (showInitialLoader) {
       setIsLoading(true);
     } else {
       setIsRefreshing(true);
     }
+
+    // Fetch filter options
+    const fetchFilters = async () => {
+      if (!userData?.data?.tokens?.access) return;
+      try {
+        const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+        const response = await apiCall('GET', apiEndPoints.POLL_FILTERS, null, headers);
+        if (response?.status === 200) {
+          setFilterOptions(response.data);
+        }
+      } catch (error) {
+        console.error('Fetch filter options error:', error);
+      }
+    };
+
+    fetchFilters();
 
     try {
       if (!userData?.data?.tokens?.access || !userId) {
@@ -459,11 +488,16 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         visible={filterModalVisible}
         activeTab={activeFilterTab}
         selectedCategories={selectedCategories}
+        selectedSort={selectedSort}
+        selectedDateRange={selectedDateRange}
+        filterOptions={filterOptions}
         onClose={handleCloseFilter}
         onClearAll={handleClearAll}
         onApply={handleApplyFilter}
         onTabPress={handleFilterTabPress}
         onCategoryToggle={handleCategoryToggle}
+        onSortSelect={handleSortSelect}
+        onDateRangeSelect={handleDateRangeSelect}
       />
     </View>
   );

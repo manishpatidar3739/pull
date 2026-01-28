@@ -66,8 +66,10 @@ const ProfileScreen = ({ navigation }: any) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
-
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedSort, setSelectedSort] = useState<string>('');
+  const [selectedDateRange, setSelectedDateRange] = useState<string>('');
+  const [filterOptions, setFilterOptions] = useState<any>(null);
   const [userProfile, setUserProfile] = useState<UserProfile>({
     username: '',
     fullName: '',
@@ -166,12 +168,28 @@ const ProfileScreen = ({ navigation }: any) => {
     }
   }, [userData]);
 
+  const fetchFilterOptions = useCallback(async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.POLL_FILTERS, null, headers);
+      if (response?.status === 200) {
+        setFilterOptions(response.data);
+      }
+    } catch (error) {
+      console.error('Fetch filter options error:', error);
+    }
+  }, [userData]);
+
   useFocusEffect(
     useCallback(() => {
       // Show initial loader only if we don't have profile data yet
       const needsInitialLoad = !userProfile.username;
       handleRefresh(needsInitialLoad);
-    }, [handleRefresh])
+      fetchFilterOptions();
+    }, [handleRefresh, fetchFilterOptions])
   );
 
   const handleMenuPress = () => {
@@ -251,6 +269,8 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const handleClearAll = () => {
     setSelectedCategories([]);
+    setSelectedSort('');
+    setSelectedDateRange('');
   };
 
   const handleApplyFilter = () => {
@@ -271,6 +291,14 @@ const ProfileScreen = ({ navigation }: any) => {
         return [...prev, category];
       }
     });
+  };
+
+  const handleSortSelect = (sortId: string) => {
+    setSelectedSort(sortId);
+  };
+
+  const handleDateRangeSelect = (rangeId: string) => {
+    setSelectedDateRange(rangeId);
   };
 
   const handleToggleLike = useCallback(async (id: string) => {
@@ -632,11 +660,16 @@ const ProfileScreen = ({ navigation }: any) => {
         visible={filterModalVisible}
         activeTab={activeFilterTab}
         selectedCategories={selectedCategories}
+        selectedSort={selectedSort}
+        selectedDateRange={selectedDateRange}
+        filterOptions={filterOptions}
         onClose={handleCloseFilter}
         onClearAll={handleClearAll}
         onApply={handleApplyFilter}
         onTabPress={handleFilterTabPress}
         onCategoryToggle={handleCategoryToggle}
+        onSortSelect={handleSortSelect}
+        onDateRangeSelect={handleDateRangeSelect}
       />
 
       {/* Share Modal */}

@@ -2,16 +2,31 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
+import { moderateScale } from '../../utils/scale';
+
+interface FilterOption {
+  id: string | number;
+  name: string;
+}
 
 interface FilterModalProps {
   visible: boolean;
   activeTab: 'sort' | 'dateRange' | 'categories';
   selectedCategories: string[];
+  selectedSort?: string;
+  selectedDateRange?: string;
+  filterOptions?: {
+    sort_options?: FilterOption[];
+    date_ranges?: FilterOption[];
+    categories?: any[];
+  } | null;
   onClose: () => void;
   onClearAll: () => void;
   onApply: () => void;
   onTabPress: (tab: 'sort' | 'dateRange' | 'categories') => void;
   onCategoryToggle: (category: string) => void;
+  onSortSelect?: (sortId: string) => void;
+  onDateRangeSelect?: (rangeId: string) => void;
 }
 
 const categories = [
@@ -28,45 +43,84 @@ const FilterModal: React.FC<FilterModalProps> = ({
   visible,
   activeTab,
   selectedCategories,
+  selectedSort,
+  selectedDateRange,
+  filterOptions,
   onClose,
   onClearAll,
   onApply,
   onTabPress,
   onCategoryToggle,
+  onSortSelect,
+  onDateRangeSelect,
 }) => {
   const renderFilterContent = () => {
     if (activeTab === 'categories') {
+      const categoriesList = filterOptions?.categories || [];
       return (
         <ScrollView style={styles.categoryList} showsVerticalScrollIndicator={false}>
-          {categories.map((category) => {
-            const isSelected = selectedCategories.includes(category);
+          {categoriesList.map((item) => {
+            const categoryName = typeof item === 'string' ? item : item.name;
+            const isSelected = selectedCategories.includes(categoryName);
             return (
               <TouchableOpacity
-                key={category}
+                key={categoryName}
                 style={styles.categoryItem}
-                onPress={() => onCategoryToggle(category)}
+                onPress={() => onCategoryToggle(categoryName)}
                 activeOpacity={0.7}
               >
                 <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
                   {isSelected && <Text style={styles.checkmark}>✓</Text>}
                 </View>
-                <Text style={styles.categoryText}>{category}</Text>
+                <Text style={styles.categoryText}>{categoryName}</Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
       );
     } else if (activeTab === 'sort') {
+      const sortList = filterOptions?.sort_options || [];
       return (
-        <View style={styles.placeholderContent}>
-          <Text style={styles.placeholderText}>Sort options coming soon</Text>
-        </View>
+        <ScrollView style={styles.categoryList} showsVerticalScrollIndicator={false}>
+          {sortList.map((option) => {
+            const isSelected = selectedSort === String(option.id);
+            return (
+              <TouchableOpacity
+                key={String(option.id)}
+                style={styles.categoryItem}
+                onPress={() => onSortSelect?.(String(option.id))}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.checkbox, isSelected && styles.checkboxSelected, { borderRadius: moderateScale(10) }]}>
+                  {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                </View>
+                <Text style={styles.categoryText}>{option.name}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       );
     } else if (activeTab === 'dateRange') {
+      const dateList = filterOptions?.date_ranges || [];
       return (
-        <View style={styles.placeholderContent}>
-          <Text style={styles.placeholderText}>Date range picker coming soon</Text>
-        </View>
+        <ScrollView style={styles.categoryList} showsVerticalScrollIndicator={false}>
+          {dateList.map((range) => {
+            const isSelected = selectedDateRange === String(range.id);
+            return (
+              <TouchableOpacity
+                key={String(range.id)}
+                style={styles.categoryItem}
+                onPress={() => onDateRangeSelect?.(String(range.id))}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.checkbox, isSelected && styles.checkboxSelected, { borderRadius: moderateScale(10) }]}>
+                  {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                </View>
+                <Text style={styles.categoryText}>{range.name}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       );
     }
   };

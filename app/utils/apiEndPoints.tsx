@@ -60,5 +60,6 @@ export default {
   REPORT_ISSUE: 'users/report-issue/',
   REPORT_USER: 'users/report-user/',
   MY_STATS: 'users/me/stats/',
+  POLL_FILTERS: 'polls/poll-filters/',
 };
 
