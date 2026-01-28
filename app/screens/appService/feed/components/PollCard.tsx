@@ -459,7 +459,7 @@ const PollCard: React.FC<PollCardProps> = ({
             style={styles.friendPullIcon}
           />
           <Text style={styles.friendPullIconText}>
-            {(item.totalVotes || item.options.reduce((acc, opt) => acc + (opt.voteCount || 0), 0) || 0).toLocaleString()} Votes
+            {(item.totalVotes || item.options.reduce((acc, opt) => acc + (opt.voteCount || 0), 0) || 0).toLocaleString()}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity

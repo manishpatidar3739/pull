@@ -3,6 +3,10 @@ import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ReportIssueView from './components/ReportIssueView';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { useContext } from 'react';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
 
 export interface ReportFormData {
   category: string;
@@ -14,6 +18,7 @@ const ReportIssueScreen = ({ navigation }: any) => {
     category: '',
     description: '',
   });
+  const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
 
@@ -53,28 +58,45 @@ const ReportIssueScreen = ({ navigation }: any) => {
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
+      const accessToken = userData?.data?.tokens?.access;
+      if (!accessToken) {
+        showCustomAlertMessage('Error', 'Session expired. Please login again.', 'danger');
+        return;
+      }
 
-      /* showCustomAlertMessage(
-        'Success',
-        'Your issue has been reported successfully. We will look into it soon.',
-        'success'
-      ); */
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const payload = {
+        category: formData.category.toLowerCase(), // Backend usually expects lowercase for 'spam', etc.
+        detail: formData.description.trim()
+      };
 
-      // Reset form
-      setFormData({ category: '', description: '' });
+      const response = await apiCall('POST', apiEndPoints.REPORT_ISSUE, payload, headers);
 
-      // Navigate back after a short delay
-      setTimeout(() => {
-        navigation.goBack();
-      }, 2000);
-    } catch (error) {
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage(
+          'Success',
+          'Your issue has been reported successfully. We will look into it soon.',
+          'success'
+        );
+
+        // Reset form
+        setFormData({ category: '', description: '' });
+
+        // Navigate back after a short delay
+        setTimeout(() => {
+          navigation.goBack();
+        }, 2000);
+      } else {
+        showCustomAlertMessage(
+          'Error',
+          response?.data?.message || 'Failed to submit report. Please try again.',
+          'danger'
+        );
+      }
+    } catch (error: any) {
       showCustomAlertMessage(
         'Error',
-        'Failed to submit report. Please try again.',
+        error.message || 'Failed to submit report. Please try again.',
         'danger'
       );
     } finally {

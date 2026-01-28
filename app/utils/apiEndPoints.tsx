@@ -55,5 +55,8 @@ export default {
   FOLLOW_TOGGLE: 'users/profile/follow-toggle/',
   USER_FOLLOWERS: (user_id: string | number) => `users/users/${user_id}/followers/`,
   USER_FOLLOWING: (user_id: string | number) => `users/users/${user_id}/following/`,
+  FRIEND_POLLS: 'polls/friend-polls/',
+  FRIENDS_LIST: 'users/friends/',
+  REPORT_ISSUE: 'users/report-issue/',
 };
 

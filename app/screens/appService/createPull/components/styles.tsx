@@ -117,15 +117,15 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(13),
     fontFamily: Fonts.regular,
     fontWeight: '400',
-    borderRadius:20,
+    borderRadius: 20,
   },
   optionNumberView: {
-    alignItems:'center',
-    justifyContent:'center',
-    width:scale(28),
-    height:scale(28),
-    borderRadius:scale(20),
-    backgroundColor:'#364154',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: scale(28),
+    height: scale(28),
+    borderRadius: scale(20),
+    backgroundColor: '#364154',
     marginRight: scale(12),
   },
   optionInput: {
@@ -147,7 +147,7 @@ export const styles = StyleSheet.create({
     color: colors.greenAccent,
     fontSize: moderateScale(14),
     fontFamily: Fonts.medium,
-    fontWeight: '500',
+    // fontWeight: '500',
   },
 
   // Select Button Styles
@@ -355,7 +355,7 @@ export const styles = StyleSheet.create({
   },
   swipeActionButton: {
     width: scale(28),
-    height:scale(28),
+    height: scale(28),
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: scale(3),

@@ -239,7 +239,11 @@ const FeedScreen = () => {
       }
 
       // Fetch Friends Feed
-      setFriendPulls([]);
+      const friendsResponse = await apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers);
+      if (friendsResponse?.status === 200) {
+        const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
+        setFriendPulls(transformed);
+      }
     } catch (error) {
       console.error('Fetch feed error:', error);
     } finally {
