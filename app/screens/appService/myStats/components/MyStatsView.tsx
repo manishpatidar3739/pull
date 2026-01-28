@@ -16,6 +16,8 @@ import { styles } from './styles';
 interface MyStatsViewProps {
   activeTab: 'voting' | 'pull';
   showInfoModal: boolean;
+  isLoading: boolean;
+  stats: any;
   onBack: () => void;
   onInfo: () => void;
   onTabChange: (tab: 'voting' | 'pull') => void;
@@ -25,11 +27,18 @@ interface MyStatsViewProps {
 const MyStatsView: React.FC<MyStatsViewProps> = ({
   activeTab,
   showInfoModal,
+  isLoading,
+  stats,
   onBack,
   onInfo,
   onTabChange,
   onCloseInfoModal,
 }) => {
+  // Helper to format numbers safely
+  const formatValue = (value: number | undefined) => {
+    return value !== undefined ? value.toLocaleString() : '0';
+  };
+
   return (
     <>
       {/* Header with Gradient */}
@@ -103,7 +112,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_VOTE_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.voting_stats?.total_votes_cast)}</Text>
               <Text style={styles.statLabel}>Total Votes Cast</Text>
             </View>
 
@@ -111,7 +120,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_AGREEMENT_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.voting_stats?.public_agreement)}</Text>
               <Text style={styles.statLabel}>Public Agreement</Text>
             </View>
 
@@ -119,7 +128,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={PUBLIC_DISAGREEMENT_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.voting_stats?.public_disagreement)}</Text>
               <Text style={styles.statLabel}>Public Disagreement</Text>
             </View>
           </View>
@@ -129,7 +138,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_SENDS_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.pull_stats?.total_sends)}</Text>
               <Text style={styles.statLabel}>Total Sends</Text>
             </View>
 
@@ -137,7 +146,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_FAVORITES_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.pull_stats?.total_favorites)}</Text>
               <Text style={styles.statLabel}>Total Favorite</Text>
             </View>
 
@@ -146,7 +155,7 @@ const MyStatsView: React.FC<MyStatsViewProps> = ({
               <View style={[styles.iconCircle]}>
                 <Image source={TOTAL_COMMENTS_ICON} style={styles.statIcon} />
               </View>
-              <Text style={styles.statNumber}>5</Text>
+              <Text style={styles.statNumber}>{formatValue(stats?.pull_stats?.total_comments_received)}</Text>
               <Text style={styles.statLabel}>Total Comments Received</Text>
             </View>
           </View>

@@ -70,7 +70,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'My Stats') {
       onClose();
       // @ts-ignore
-      // navigation.navigate('MyStats');
+      navigation.navigate('MyStats');
     } else if (item === 'Favourites') {
       onClose();
       // @ts-ignore
