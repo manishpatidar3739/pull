@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "702853966050",
+    "project_id": "pull-51db7",
+    "storage_bucket": "pull-51db7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:702853966050:android:ff613fb836345bc905d6bb",
+        "android_client_info": {
+          "package_name": "com.pull.community"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "702853966050-p37ht98erkddutfa5i86ivhd3tl391vb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pull.community",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "702853966050-ef90h1da3bl9ptqpq2tgg2i45o4gt04f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXCI5O93KUUmLAaqdbGncCGrBMPmH_wlc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "702853966050-ef90h1da3bl9ptqpq2tgg2i45o4gt04f.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "702853966050-k3ievjmrnia2mk503qtcn3a8vvkvf6gg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.pull.community"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

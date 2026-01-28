@@ -1,46 +1,104 @@
 def node_require(script)
-  # Resolve script with node to allow for hoisting
-  require Pod::Executable.execute_command('node', ['-p',
-    "require.resolve(
-      '#{script}',
-      {paths: [process.argv[1]]},
-    )", __dir__]).strip
+  require Pod::Executable.execute_command(
+    'node',
+    ['-p', "require.resolve('#{script}', {paths: [process.argv[1]]})", __dir__]
+  ).strip
 end
 
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
 platform :ios, min_ios_version_supported
+
+
 prepare_react_native_project!
 
-# Setup permissions
+use_modular_headers! # Re-enabled globally for Firebase Swift compatibility with static frameworks
+
+# Permissions
 setup_permissions([
   'LocationWhenInUse',
   'Camera',
   'PhotoLibrary',
 ])
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# linkage = ENV['USE_FRAMEWORKS']
+# if linkage
+#   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+#   use_frameworks! :linkage => linkage.to_sym
+# end
+use_frameworks! :linkage => :static
 
 target 'Pull' do
   config = use_native_modules!
 
+  # Required for react-native-firebase
+  $RNFirebaseAsStaticFramework = true
+
+  # Firebase
+  pod 'Firebase'
+  pod 'FirebaseCore'
+  pod 'FirebaseCoreInternal'
+  pod 'FirebaseMessaging'
+
+  # Other native deps
+  pod 'RNAppleAuthentication', :path => '../node_modules/@invertase/react-native-apple-authentication'
+  pod 'GTMSessionFetcher'
+  pod 'AppAuth'
+
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/.."
+    :app_path => "#{Pod::Config.instance.installation_root}/..",
+    :hermes_enabled => true
   )
 
   post_install do |installer|
     react_native_post_install(
       installer,
-      config[:reactNativePath], 
-      :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false
     )
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        config.build_settings['CLANG_ENABLE_MODULE_DEBUGGING'] = 'YES'
+        config.build_settings['SCAN_ALL_SOURCE_FILES_FOR_INCLUDES'] = 'YES'
+        config.build_settings['DEFINES_MODULE'] = 'YES'
+        
+        # Disable modules for all React and Yoga targets to prevent persistent UIKit/Foundation module errors
+        if target.name.start_with?('React') || target.name.start_with?('Yoga') || target.name.start_with?('RCT')
+          config.build_settings['CLANG_ENABLE_MODULES'] = 'NO'
+          config.build_settings['GCC_PRECOMPILE_PREFIX_HEADER'] = 'NO'
+        end
+      end
+    end
+
+    # Fix module redefinition errors by renaming the module in conflicting modulemaps
+    # This is a common issue with react_runtime in RN 0.70+
+    # Using regex with \b to ensure we only match the exact whole word "react_runtime"
+    module_maps = Dir.glob("Pods/**/React-*.modulemap")
+    module_maps.each do |map_path|
+      content = File.read(map_path)
+      if map_path.include?("React-jsitooling")
+        content.gsub!(/\bmodule react_runtime\b/, "module react_runtime_jsitooling")
+      elsif map_path.include?("React-RuntimeCore")
+        content.gsub!(/\bmodule react_runtime\b/, "module react_runtime_core")
+      end
+      File.open(map_path, "w") { |file| file.puts content }
+    end
+
+    # Patch prefix headers for ALL React/Yoga targets to comment out UIKit import
+    pch_paths = Dir.glob("Pods/**/*-prefix.pch")
+    pch_paths.each do |pch_path|
+      filename = File.basename(pch_path)
+      if filename.start_with?('React') || filename.start_with?('Yoga') || filename.start_with?('RCT')
+        content = File.read(pch_path)
+        if content.include?('#import <UIKit/UIKit.h>')
+          content.gsub!('#import <UIKit/UIKit.h>', '// #import <UIKit/UIKit.h> # Removed to fix build')
+          File.open(pch_path, "w") { |file| file.puts content }
+        end
+      end
+    end
   end
 end

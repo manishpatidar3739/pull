@@ -11,11 +11,24 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import API_ENDPOINTS from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
-
+import {
+  GoogleSignin,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
 const SignInScreen = ({ navigation }: any) => {
   const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
   const { setUserData }: any = useContext(UserContext);
+
+  GoogleSignin.configure({
+    webClientId: '702853966050-ef90h1da3bl9ptqpq2tgg2i45o4gt04f.apps.googleusercontent.com',
+    offlineAccess: false,
+    scopes: [
+      'https://www.googleapis.com/auth/userinfo.email', // request email access
+      'https://www.googleapis.com/auth/userinfo.profile', // request profile access
+    ],
+  });
+
 
   const handleSignIn = async (email: string, password: string) => {
     setLoading(true);
@@ -187,10 +200,24 @@ const SignInScreen = ({ navigation }: any) => {
 
   const handleGoogleSignIn = async () => {
     try {
-      // Implement Google Sign In
-      showCustomAlertMessage('Info', 'Google Sign In - Coming Soon', 'info');
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+      console.log("userInfo+++>", userInfo);
+      if (userInfo?.data) {
+        GoogleSignin.signOut();
+        // handleGoogleAppleLoginApi(userInfo, "google");
+      }
     } catch (error: any) {
-      showCustomAlertMessage('Error', error.message || 'Google Sign In failed', 'danger');
+      console.log("error:", error)
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        showCustomAlertMessage('Error', 'User cancelled the login flow', 'danger');
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        showCustomAlertMessage('Warning', 'Sign-in is in progress already', 'warning');
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        showCustomAlertMessage('Error', 'Play services not available or outdated', 'danger');
+      } else {
+        showCustomAlertMessage('Error', 'Something went wrong', 'danger');
+      }
     }
   };
 

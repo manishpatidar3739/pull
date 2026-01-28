@@ -1,10 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StatusBar } from 'react-native';
+import { View, StatusBar, AppState, Platform } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import NetInfo from '@react-native-community/netinfo';
+import messaging from '@react-native-firebase/messaging';
+import PushNotification from 'react-native-push-notification';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { request, PERMISSIONS, requestNotifications } from 'react-native-permissions';
 import { useAuth } from '../contexts/Auth';
-import { navigationRef } from '../../rootNavigation';
+import { navigationRef, navigate } from '../../rootNavigation';
 import { colors } from '../theme/colors';
 import MyTabBar from './tabBar';
 
@@ -131,6 +136,245 @@ const AppStackScreen = () => {
 const Route = () => {
   const { authData, loading } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
+  const [isConnected, toggleConnection] = useState<boolean | null>(true);
+  const [isInternetReachable, toggleIsInternetReachable] = useState<boolean | null>(true);
+  const [appState, setAppState] = useState(AppState.currentState);
+
+  // handle internet is on or not
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', _handleAppStateChange);
+    // Subscribe
+    const noConnectionInfo = NetInfo.addEventListener((state: any) => {
+      setTimeout(() => {
+        toggleConnection(state.isConnected);
+        if (state.isInternetReachable != null) {
+          toggleIsInternetReachable(state.isInternetReachable);
+        }
+      }, 1000);
+    });
+    return () => {
+      noConnectionInfo();
+      subscription.remove();
+    };
+  }, []);
+
+  const isNetworkAvailable = async () => {
+    const response: any = await NetInfo.fetch();
+    toggleConnection(response.isConnected);
+    if (response.isInternetReachable != null) {
+      toggleIsInternetReachable(response.isInternetReachable);
+    }
+  };
+
+  const _handleAppStateChange = async (nextAppState: any) => {
+    isNetworkAvailable();
+    setAppState(nextAppState);
+  };
+
+  useEffect(() => {
+    checkApplicationPermission()
+  }, [])
+
+  async function checkApplicationPermission() {
+    let authStatus = await messaging().requestPermission();
+    const enabled =
+      authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+    if (authStatus == -1) {
+      authStatus = await messaging().requestPermission({
+        provisional: true,
+      });
+    }
+    if (enabled || authStatus) {
+      getFcmToken()
+    }
+
+    try {
+      if (Platform.OS === 'android') {
+        await requestNotifications();
+      }
+    }
+    catch (error) {
+      console.log("error:", error)
+    }
+  };
+
+  async function getFcmToken() {
+    try {
+      await messaging().registerDeviceForRemoteMessages();
+      const fcmToken = await messaging().getToken();
+      console.log("Your fcmToken is:", fcmToken);
+      if (fcmToken) {
+        await AsyncStorage.setItem('DeviceToken', JSON.stringify(fcmToken));
+
+      } else {
+        console.log("Failed", "No token received");
+      }
+    } catch (error) {
+      console.log("getFcmToken ~ error:", error)
+    }
+  };
+
+  useEffect(() => {
+    // Handle notification when app is opened from background
+    messaging().onNotificationOpenedApp((remoteMessage: any) => {
+      console.log("-remoteMessage 111-", remoteMessage)
+      // Navigate to Notifications screen when notification is tapped
+      if (authData) {
+        navigate("Notifications", {});
+      }
+    });
+
+    // Check whether an initial notification is available (app opened from quit state)
+    messaging()
+      .getInitialNotification()
+      .then(remoteMessage => {
+        if (remoteMessage) {
+          handleDisplayNotification(remoteMessage)
+          console.log("-remoteMessage 222-", remoteMessage)
+          console.log(
+            'Notification caused app to open from quit state:',
+            remoteMessage.notification,
+          );
+          // Navigate to Notifications screen when app is opened from notification
+          if (authData) {
+            navigate("Notifications", {});
+          }
+        }
+      });
+
+    // Foreground messages
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      handleDisplayNotification(remoteMessage)
+      console.log("Foreground message:", remoteMessage);
+    });
+
+    // Background / Quit state handling is typically done in index.js for Firebase Messaging
+    // but the snippet provided setBackgroundMessageHandler here. 
+    // Note: setBackgroundMessageHandler should ideally be outside the component or in index.js.
+    // However, I will keep it as requested for now.
+    messaging().setBackgroundMessageHandler(async remoteMessage => {
+      handleDisplayNotification(remoteMessage)
+      console.log("Background message:", remoteMessage);
+    });
+
+    return unsubscribe;
+  }, [authData]);
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      PushNotification.createChannel(
+        {
+          channelId: "channel-id", // (required)
+          channelName: "My channel", // (required)
+          channelDescription: "A channel to categorise your notifications", // (optional) default: undefined.
+          playSound: false, // (optional) default: true
+          soundName: "default", // (optional) See `soundName` parameter of `localNotification` function
+          importance: 4, // (optional) default: 4. Int value of the Android notification importance
+          vibrate: true, // (optional) default: true. Creates the default vibration patten if true.
+        },
+        (created: any) => console.log(`createChannel returned '${created}'`) // (optional) callback returns whether the channel was created, false means it already existed.
+      );
+    }
+
+    PushNotification.configure({
+      // (optional) Called when Token is generated (iOS and Android)
+      onRegister: function (token: any) {
+        console.log("TOKEN:", token);
+      },
+
+      // (required) Called when a remote is received or opened, or local notification is opened
+      onNotification: function (notification: any) {
+        console.log("=notification=", notification)
+        console.log("=notification.userInteraction=", notification.userInteraction)
+
+        if (!notification.userInteraction) {
+          // This means the notification was received without being tapped by the user
+          // Implement your custom logic for received notifications here
+          handleDisplayNotification(notification)
+        } else {
+          // User tapped on the notification - navigate to Notifications screen
+          if (authData) {
+            navigate("Notifications", {});
+          }
+        }
+      },
+
+      // (optional) Called when Registered Action is pressed and invokeApp is false, if true onNotification will be called (Android)
+      onAction: function (notification: any) {
+        console.log("acitonnnnnnnnnnnnnn")
+        // process the action
+      },
+
+      // (optional) Called when the user fails to register for remote notifications. Typically occurs when APNS is having issues, or the device is a simulator. (iOS)
+      onRegistrationError: function (err: { message: any; }) {
+        console.error(err.message, err);
+      },
+
+      // IOS ONLY (optional): default: all - Permissions to register.
+      permissions: {
+        alert: true,
+        badge: true,
+        sound: true,
+      },
+
+      popInitialNotification: true,
+
+      /**
+       * (optional) default: true
+       * - Specified if permissions (ios) and token (android and ios) will requested or not,
+       * - if not, you must call PushNotificationsHandler.requestPermissions() later
+       * - if you are not using remote notification or do not have Firebase installed, use this:
+       *     requestPermissions: Platform.OS === 'ios'
+       */
+      requestPermissions: Platform.OS === 'ios',
+    });
+  }, [authData]);
+
+  function handleDisplayNotification(params: any) {
+    try {
+      PushNotification.localNotification({
+        /* Android Only Properties */
+        channelId: 'channel-id', // (required) channelId, if the channel doesn't exist, notification will not trigger.
+        ticker: "My Notification Ticker", // (optional)
+        showWhen: true, // (optional) default: true
+        autoCancel: true, // (optional) default: true
+        vibrate: true, // (optional) default: true
+        vibration: 300, // vibration length in milliseconds, ignored if vibrate=false, default: 1000
+        tag: "some_tag", // (optional) add tag to message
+        group: "group", // (optional) add group to message
+        groupSummary: false, // (optional) set this notification to be the group summary for a group of notifications, default: false
+        ongoing: false, // (optional) set whether this is an "ongoing" notification
+        priority: "high", // (optional) set notification priority, default: high
+        visibility: "private", // (optional) set notification visibility, default: private
+        ignoreInForeground: false, // (optional) if true, the notification will not be visible when the app is in the foreground (useful for parity with how iOS notifications appear). should be used in combine with `com.dieam.reactnativepushnotification.notification_foreground` setting
+        shortcutId: "shortcut-id", // (optional) If this notification is duplicative of a Launcher shortcut, sets the id of the shortcut, in case the Launcher wants to hide the shortcut, default undefined
+        onlyAlertOnce: false, // (optional) alert will open only once with sound and notify, default: false
+
+        when: null, // (optional) Add a timestamp (Unix timestamp value in milliseconds) pertaining to the notification (usually the time the event occurred). For apps targeting Build.VERSION_CODES.N and above, this time is not shown anymore by default and must be opted into by using `showWhen`, default: null.
+        usesChronometer: false, // (optional) Show the `when` field as a stopwatch. Instead of presenting `when` as a timestamp, the notification will show an automatically updating display of the minutes and seconds since when. Useful when showing an elapsed time (like an ongoing phone call), default: false.
+        timeoutAfter: null, // (optional) Specifies a duration in milliseconds after which this notification should be canceled, if it is not already canceled, default: null
+
+        messageId: "google:message_id", // (optional) added as `message_id` to intent extras so opening push notification can find data stored by @react-native-firebase/messaging module. 
+
+        invokeApp: true, // (optional) This enable click on actions to bring back the application to foreground or stay in background, default: true
+
+        /* iOS only properties */
+        category: "", // (optional) default: empty string
+
+        /* iOS and Android properties */
+        id: Platform.OS == 'ios' ? 'channel-id' : 0, //(optional) Valid unique 32 bit integer specified as string. default: Autogenerated Unique ID
+        title: Platform.OS == 'ios' ? params?.data?.title?.toString() : params?.data?.title?.toString(),
+        message: Platform.OS == 'ios' ? params?.data?.body?.toString() : params?.data?.body?.toString(),
+
+        userInfo: {}, // (optional) default: {} (using null throws a JSON value '<null>' error)
+        playSound: true, // (optional) default: true
+        soundName: "default", // (optional) Sound to play when the notification is shown. Value of 'default' plays the default sound. It can be set to a custom sound such as 'android.resource://com.xyz/raw/my_sound'. It will look for the 'my_sound' audio file in 'res/raw' directory and play it. default: 'default' (default sound is played)
+      });
+    } catch (error) {
+      console.log("error----------:", error)
+    }
+  };
 
   useEffect(() => {
     // Simulate splash screen delay
