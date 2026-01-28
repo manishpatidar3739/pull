@@ -21,6 +21,7 @@ interface ReportPollModalProps {
   onClose: () => void;
   onSubmit?: (selectedCategories: string) => void; // Will be comma-separated string
   type?: 'pull' | 'user';
+  userName?: string;
 }
 
 const reportCategories = [
@@ -42,6 +43,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
   onClose,
   onSubmit,
   type,
+  userName,
 }) => {
   const [state, setState] = useState({
     selectedCategory: null as string | null,
@@ -65,7 +67,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
     // Process selected category, adding the other reason if "Other" is selected
     let finalReport = selectedCategory;
     if (selectedCategory === 'Other' && otherReason.trim()) {
-      finalReport = `Other: ${otherReason.trim()}`;
+      finalReport = `${otherReason.trim()}`;
     }
 
     // Pass selected category as string
@@ -107,7 +109,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
 
             {/* Header */}
             <View style={styles.header}>
-              <Text style={styles.headerTitle}>Report</Text>
+              <Text style={styles.headerTitle}>{type === 'user' ? 'Report User' : 'Report'}</Text>
             </View>
 
             {/* Divider */}
@@ -126,12 +128,14 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
               >
                 {/* Question */}
                 <Text style={styles.questionText}>
-                  Why are you reporting this {type || 'pull'}?
+                  Why are you reporting this {type === 'user' ? (userName || 'user') : 'pull'}?
                 </Text>
 
                 {/* Info Message */}
                 <Text style={styles.infoText}>
-                  Your report is anonymous. If someone is in immediate danger, call the local emergency services- don't wait.
+                  {type === 'user'
+                    ? 'Help us understand what is happening. Your report is anonymous.'
+                    : "Your report is anonymous. If someone is in immediate danger, call the local emergency services- don't wait."}
                 </Text>
 
                 {/* Category Options */}

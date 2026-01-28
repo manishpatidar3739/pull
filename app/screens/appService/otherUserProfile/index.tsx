@@ -418,6 +418,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         onClose={handleCloseReportModal}
         onSubmit={handleReportSubmit}
         type="user"
+        userName={userProfile.username}
       />
     </View>
   );
