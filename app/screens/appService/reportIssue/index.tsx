@@ -23,10 +23,10 @@ const ReportIssueScreen = ({ navigation }: any) => {
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
 
   const categories = [
-    'Profanity',
-    'Sexual content',
-    'Harrassment',
     'Spam',
+    'Sexual content',
+    'Profanity',
+    'Harassment',
     'Other',
   ];
 
@@ -66,7 +66,7 @@ const ReportIssueScreen = ({ navigation }: any) => {
 
       const headers = { Authorization: `Bearer ${accessToken}` };
       const payload = {
-        category: formData.category.toLowerCase(), // Backend usually expects lowercase for 'spam', etc.
+        category: formData.category.toLowerCase().replace(' ', '_'),
         detail: formData.description.trim()
       };
 

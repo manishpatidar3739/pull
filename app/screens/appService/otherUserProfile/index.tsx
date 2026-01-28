@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import OtherUserProfileView from './components/OtherUserProfileView';
 import UserProfileActionsModal from './components/UserProfileActionsModal';
+import ReportPollModal from '../../../components/ReportPollModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
@@ -63,6 +64,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [userActionsModalVisible, setUserActionsModalVisible] = useState(false);
+  const [reportModalVisible, setReportModalVisible] = useState(false);
 
   // Get user data from route params
   const userId = route?.params?.userId;
@@ -140,10 +142,53 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, [userData, userId, userProfile.isBlocked]);
 
   const handleReportUser = useCallback(() => {
-    console.log('Report user');
-    // @ts-ignore
-    navigation.navigate('ReportIssue');
-  }, [navigation]);
+    setUserActionsModalVisible(false);
+    setReportModalVisible(true);
+  }, []);
+
+  const handleReportSubmit = useCallback(async (selectedCategories: string) => {
+    if (!userData?.data?.tokens?.access || !userId) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+
+      const reasonMap: Record<string, string> = {
+        'Spam': 'spam',
+        'Sexual content': 'sexual_content',
+        'Profanity': 'profanity',
+        'Harassment': 'harassment',
+        'Other': 'other',
+      };
+
+      const selectedReason = selectedCategories.split(': ')[0].split(', ')[0];
+      const apiReason = reasonMap[selectedReason] || 'other';
+
+      const payload = {
+        reported_user_id: userId,
+        category: apiReason,
+        detail: selectedCategories
+      };
+
+      const response = await apiCall('POST', apiEndPoints.REPORT_USER, payload, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', 'User reported successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', response?.data?.message || 'Failed to report user', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Report user error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    } finally {
+      setIsLoading(false);
+      setReportModalVisible(false);
+    }
+  }, [userData, userId]);
+
+  const handleCloseReportModal = useCallback(() => {
+    setReportModalVisible(false);
+  }, []);
 
   const handleFollow = useCallback(async () => {
     if (!userData?.data?.tokens?.access || !userId) return;
@@ -365,6 +410,14 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         onBlock={handleBlockUser}
         onReport={handleReportUser}
         isBlocked={userProfile.isBlocked}
+      />
+
+      {/* Report User Modal */}
+      <ReportPollModal
+        visible={reportModalVisible}
+        onClose={handleCloseReportModal}
+        onSubmit={handleReportSubmit}
+        type="user"
       />
     </View>
   );

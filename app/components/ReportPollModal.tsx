@@ -11,22 +11,23 @@ import {
   Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import GradientButton from '../../../../components/GradientButton';
-import { Fonts } from '../../../../theme/Fonts';
-import { colors } from '../../../../theme/colors';
-import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+import GradientButton from './GradientButton';
+import { Fonts } from '../theme/Fonts';
+import { colors } from '../theme/colors';
+import { moderateScale, verticalScale, scale } from '../utils/scale';
 
 interface ReportPollModalProps {
   visible: boolean;
   onClose: () => void;
   onSubmit?: (selectedCategories: string) => void; // Will be comma-separated string
+  type?: 'pull' | 'user';
 }
 
 const reportCategories = [
-  'Profanity',
-  'Sexual content',
-  'Harassment',
   'Spam',
+  'Sexual content',
+  'Profanity',
+  'Harassment',
   'Other',
 ];
 
@@ -40,6 +41,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
   visible,
   onClose,
   onSubmit,
+  type,
 }) => {
   const [state, setState] = useState({
     selectedCategory: null as string | null,
@@ -124,7 +126,7 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
               >
                 {/* Question */}
                 <Text style={styles.questionText}>
-                  Why are you reporting this pull?
+                  Why are you reporting this {type || 'pull'}?
                 </Text>
 
                 {/* Info Message */}

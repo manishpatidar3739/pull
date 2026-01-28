@@ -462,9 +462,10 @@ const FeedScreen = () => {
       // Map categories to API reasons
       const reasonMap: Record<string, string> = {
         'Spam': 'spam',
-        'Inappropriate': 'inappropriate',
-        'Other': 'other',
+        'Sexual content': 'sexual_content',
+        'Profanity': 'profanity',
         'Harassment': 'harassment',
+        'Other': 'other',
       };
 
       // Take the first selected category that matches our map, or default to other
@@ -473,7 +474,7 @@ const FeedScreen = () => {
 
       const payload = {
         reason: apiReason,
-        details: categories // Include all selected categories in details
+        detail: categories // Changed from 'details' to 'detail' for consistency
       };
       const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
 

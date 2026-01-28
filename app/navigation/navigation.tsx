@@ -4,7 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../contexts/Auth';
-import { navigationRef } from '../../rootNavigation.ts';
+import { navigationRef } from '../../rootNavigation';
 import { colors } from '../theme/colors';
 import MyTabBar from './tabBar';
 
@@ -36,7 +36,7 @@ import VerifyEmailScreen from '../screens/appService/verifyEmail';
 import FavoritesScreen from '../screens/appService/favorites';
 import PullOfTheDayScreen from '../screens/appService/pullOfTheDay';
 import EditProfileScreen from '../screens/appService/editProfile';
-import OtherUserProfileScreen from '../screens/appService/otherUserProfile/index.tsx';
+import OtherUserProfileScreen from '../screens/appService/otherUserProfile';
 import FollowersScreen from '../screens/appService/followers';
 import ExploreDetailScreen from '../screens/appService/exploreDetail';
 import FindFriendsScreen from '../screens/appService/findFriends';

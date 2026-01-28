@@ -58,5 +58,6 @@ export default {
   FRIEND_POLLS: 'polls/friend-polls/',
   FRIENDS_LIST: 'users/friends/',
   REPORT_ISSUE: 'users/report-issue/',
+  REPORT_USER: 'users/report-user/',
 };
 

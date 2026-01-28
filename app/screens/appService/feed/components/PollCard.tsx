@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
 import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
-import ReportPollModal from './ReportPollModal';
+import ReportPollModal from '../../../../components/ReportPollModal';
 import SharePollModal from './SharePollModal';
 import PullResultModal from './PullResultModal';
 import CommentsModal, { Comment } from './CommentsModal';
