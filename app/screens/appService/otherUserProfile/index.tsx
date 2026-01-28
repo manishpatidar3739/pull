@@ -10,6 +10,7 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
+import { getDateRangeParams } from '../../../utils/dateHelpers';
 
 interface PullItem {
   id: string;
@@ -257,23 +258,17 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     setSelectedDateRange('');
   }, []);
 
-  const handleApplyFilter = useCallback(() => {
-    setFilterModalVisible(false);
-  }, []);
-
-  const handleFilterTabPress = useCallback((tab: 'sort' | 'dateRange' | 'categories') => {
-    setActiveFilterTab(tab);
-  }, []);
-
-  const handleCategoryToggle = useCallback((category: string) => {
+  const handleCategoryToggle = useCallback((categoryId: string) => {
     setSelectedCategories((prev) => {
-      if (prev.includes(category)) {
-        return prev.filter((c) => c !== category);
+      if (prev.includes(categoryId)) {
+        return prev.filter((c) => c !== categoryId);
       } else {
-        return [...prev, category];
+        return [...prev, categoryId];
       }
     });
   }, []);
+
+
 
   const handleSortSelect = useCallback((sortId: string) => {
     setSelectedSort(sortId);
@@ -306,6 +301,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
     fetchFilters();
 
+    fetchFilters();
+
     try {
       if (!userData?.data?.tokens?.access || !userId) {
         setIsLoading(false);
@@ -317,7 +314,26 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         Authorization: `Bearer ${userData?.data?.tokens?.access}`,
       };
 
-      const response = await apiCall('GET', (apiEndPoints as any).OTHER_USER_PROFILE(userId), null, headers);
+      let endpoint = (apiEndPoints as any).OTHER_USER_PROFILE(userId);
+
+      // Append query parameters
+      const params: string[] = [];
+      if (selectedCategories.length > 0) {
+        params.push(`categories=${selectedCategories.join(',')}`);
+      }
+      if (selectedSort) {
+        params.push(`sort=${selectedSort}`);
+      }
+      if (selectedDateRange) {
+        const { start_date, end_date } = getDateRangeParams(selectedDateRange);
+        if (start_date) params.push(`start_date=${start_date}`);
+      }
+
+      if (params.length > 0) {
+        endpoint += `?${params.join('&')}`;
+      }
+
+      const response = await apiCall('GET', endpoint, null, headers);
 
       if (response?.status === 200) {
         const data = response.data;
@@ -380,7 +396,16 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [userData, userId]);
+  }, [userData, userId, selectedCategories, selectedSort, selectedDateRange]);
+
+  const handleApplyFilter = useCallback(() => {
+    setFilterModalVisible(false);
+    handleRefresh(true);
+  }, [handleRefresh]);
+
+  const handleFilterTabPress = useCallback((tab: 'sort' | 'dateRange' | 'categories') => {
+    setActiveFilterTab(tab);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {

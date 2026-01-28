@@ -25,6 +25,7 @@ import { moderateScale, verticalScale, scale } from '../../../utils/scale';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
+import { getDateRangeParams } from '../../../utils/dateHelpers';
 
 interface Contact {
   id: string;
@@ -104,7 +105,27 @@ const ProfileScreen = ({ navigation }: any) => {
       };
 
       // Use OTHER_USER_PROFILE endpoint with current user ID for consistency
-      const response = await apiCall('GET', (apiEndPoints as any).OTHER_USER_PROFILE(userId), null, headers);
+      let endpoint = (apiEndPoints as any).OTHER_USER_PROFILE(userId);
+
+      // Append query parameters
+      const params: string[] = [];
+      if (selectedCategories.length > 0) {
+        params.push(`categories=${selectedCategories.join(',')}`);
+      }
+      if (selectedSort) {
+        params.push(`sort=${selectedSort}`);
+      }
+      if (selectedDateRange) {
+        const { start_date, end_date } = getDateRangeParams(selectedDateRange);
+        if (start_date) params.push(`start_date=${start_date}`);
+        // if (end_date) params.push(`end_date=${end_date}`); // Optional, depending on backend requirement
+      }
+
+      if (params.length > 0) {
+        endpoint += `?${params.join('&')}`;
+      }
+
+      const response = await apiCall('GET', endpoint, null, headers);
 
       if (response?.status === 200) {
         const data = response.data;
@@ -160,13 +181,11 @@ const ProfileScreen = ({ navigation }: any) => {
         }));
         setUserPulls(transformedPolls);
       }
-    } catch (error) {
-      console.error('Refresh error:', error);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [userData]);
+  }, [userData, selectedCategories, selectedSort, selectedDateRange]);
 
   const fetchFilterOptions = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
@@ -274,21 +293,20 @@ const ProfileScreen = ({ navigation }: any) => {
   };
 
   const handleApplyFilter = () => {
-    // Apply filter logic here
-    console.log('Applying filters:', selectedCategories);
     setFilterModalVisible(false);
+    handleRefresh(true);
   };
 
   const handleFilterTabPress = (tab: 'sort' | 'dateRange' | 'categories') => {
     setActiveFilterTab(tab);
   };
 
-  const handleCategoryToggle = (category: string) => {
+  const handleCategoryToggle = (categoryId: string) => {
     setSelectedCategories((prev) => {
-      if (prev.includes(category)) {
-        return prev.filter((c) => c !== category);
+      if (prev.includes(categoryId)) {
+        return prev.filter((c) => c !== categoryId);
       } else {
-        return [...prev, category];
+        return [...prev, categoryId];
       }
     });
   };
@@ -480,6 +498,9 @@ const ProfileScreen = ({ navigation }: any) => {
   );
 
   // Filter pulls based on search query
+  // Note: Backend filtering handles categories, but search is local for now or should be backend too?
+  // If we rely on backend for everything, we should probably add search param to API.
+  // For now, keeping local search filtering on top of fetched results.
   const filteredPulls = userPulls.filter((pull) =>
     pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
     pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())

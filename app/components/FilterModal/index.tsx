@@ -221,7 +221,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
             </TouchableOpacity>
 
             <LinearGradient
-              colors={['#3B82F6', '#10B981']}
+              colors={['#3B82F6', '#22C55E']} // Blue to Green
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.applyButton}
