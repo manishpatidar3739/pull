@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import OtherUserProfileView from './components/OtherUserProfileView';
 import UserProfileActionsModal from './components/UserProfileActionsModal';
+import FilterModal from '../../../components/FilterModal';
 import ReportPollModal from '../../../components/ReportPollModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
@@ -65,6 +66,9 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [userActionsModalVisible, setUserActionsModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   // Get user data from route params
   const userId = route?.params?.userId;
@@ -237,8 +241,33 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, [navigation, userId]);
 
   const handleFilterPress = useCallback(() => {
-    console.log('Filter pressed');
-    // Open filter modal
+    setFilterModalVisible(true);
+  }, []);
+
+  const handleCloseFilter = useCallback(() => {
+    setFilterModalVisible(false);
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setSelectedCategories([]);
+  }, []);
+
+  const handleApplyFilter = useCallback(() => {
+    setFilterModalVisible(false);
+  }, []);
+
+  const handleFilterTabPress = useCallback((tab: 'sort' | 'dateRange' | 'categories') => {
+    setActiveFilterTab(tab);
+  }, []);
+
+  const handleCategoryToggle = useCallback((category: string) => {
+    setSelectedCategories((prev) => {
+      if (prev.includes(category)) {
+        return prev.filter((c) => c !== category);
+      } else {
+        return [...prev, category];
+      }
+    });
   }, []);
 
   const handleRefresh = useCallback(async (showInitialLoader = false) => {
@@ -362,11 +391,15 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     // Navigate to poll details
   }, []);
 
-  // Filter pulls based on search query
-  const filteredPulls = userPulls.filter((pull) =>
-    pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
-    pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())
-  );
+  // Filter pulls based on search query and selected categories
+  const filteredPulls = userPulls.filter((pull) => {
+    const matchesSearch = pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
+      pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase());
+
+    const matchesCategory = selectedCategories.length === 0 || selectedCategories.includes(pull.category);
+
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <View style={styles.container}>
@@ -419,6 +452,18 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         onSubmit={handleReportSubmit}
         type="user"
         userName={userProfile.username}
+      />
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={filterModalVisible}
+        activeTab={activeFilterTab}
+        selectedCategories={selectedCategories}
+        onClose={handleCloseFilter}
+        onClearAll={handleClearAll}
+        onApply={handleApplyFilter}
+        onTabPress={handleFilterTabPress}
+        onCategoryToggle={handleCategoryToggle}
       />
     </View>
   );
