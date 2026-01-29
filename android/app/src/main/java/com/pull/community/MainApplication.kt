@@ -1,4 +1,4 @@
-package com.pull
+package com.pull.community
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -86,11 +86,11 @@ const SignInForm: React.FC<SignInFormProps> = ({
 
                 {/* Social Buttons */}
                 <View style={styles.socialContainer}>
-                  <SocialButton
+                  {Platform.OS === 'ios' && <SocialButton
                     title="Continue with Apple"
                     icon="apple"
                     onPress={onAppleSignIn}
-                  />
+                  />}
                   <SocialButton
                     title="Continue with Google"
                     icon="google"

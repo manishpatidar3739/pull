@@ -1,7 +1,9 @@
 module.exports = {
   project: {
     ios: {},
-    android: {},
+    android: {
+      packageName: 'com.pull.community',
+    },
   },
   assets: ['./app/assets/fonts/'],
 };

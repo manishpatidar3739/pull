@@ -205,7 +205,7 @@ const SignInScreen = ({ navigation }: any) => {
       console.log("userInfo+++>", userInfo);
       if (userInfo?.data) {
         GoogleSignin.signOut();
-        // handleGoogleAppleLoginApi(userInfo, "google");
+        handleGoogleAppleLoginApi(userInfo, "google");
       }
     } catch (error: any) {
       console.log("error:", error)

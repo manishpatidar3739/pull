@@ -1,4 +1,7 @@
 {
   "name": "Pull",
-  "displayName": "Pull"
+  "displayName": "Pull",
+  "android": {
+    "package": "com.pull.community"
+  }
 }
