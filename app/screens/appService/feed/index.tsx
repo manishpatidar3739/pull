@@ -234,14 +234,28 @@ const FeedScreen = () => {
       // Fetch For You Feed (Trends/General)
       const forYouResponse = await apiCall('GET', apiEndPoints.POLLS_LIST, null, headers);
       if (forYouResponse?.status === 200) {
-        const transformed = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : [])).map(mapApiToPollItem);
+        const rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
+
+        // Sort by created_at descending (latest first)
+        const sortedPolls = [...rawPolls].sort((a: any, b: any) => {
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+
+        const transformed = sortedPolls.map(mapApiToPollItem);
         setForYouPulls(transformed);
       }
 
       // Fetch Friends Feed
       const friendsResponse = await apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers);
       if (friendsResponse?.status === 200) {
-        const transformed = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : [])).map(mapApiToPollItem);
+        const rawPolls = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : []));
+
+        // Sort by created_at descending (latest first)
+        const sortedPolls = [...rawPolls].sort((a: any, b: any) => {
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+
+        const transformed = sortedPolls.map(mapApiToPollItem);
         setFriendPulls(transformed);
       }
     } catch (error) {

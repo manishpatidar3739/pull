@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, memo } from 'react';
+import React, { useState, useCallback, useMemo, memo, useRef } from 'react';
 import {
   View,
   Text,
@@ -45,7 +45,7 @@ interface CommentItemProps {
   level?: number;
   isExpanded: boolean;
   onToggleReplies: (id: string) => void;
-  onReply: (id: string) => void;
+  onReply: (id: string, name: string) => void;
   onLike: (id: string) => void;
 }
 
@@ -74,7 +74,9 @@ const CommentItem = memo<CommentItemProps>(({
       <View style={styles.commentContent}>
         {/* Name and Date */}
         <View style={styles.commentHeader}>
-          <Text style={styles.commentName}>{comment.userName}</Text>
+          <Text style={styles.commentName} numberOfLines={1} ellipsizeMode="tail">
+            {comment.userName}
+          </Text>
           <Text style={styles.commentDate}>{comment.date}</Text>
         </View>
 
@@ -84,7 +86,7 @@ const CommentItem = memo<CommentItemProps>(({
         {/* Reply Button */}
         <TouchableOpacity
           style={styles.replyButton}
-          onPress={() => onReply(comment.id)}
+          onPress={() => onReply(comment.id, comment.userName)}
           activeOpacity={0.7}
         >
           <Image source={REPLY_COMMENT_ICON} style={styles.replyIcon} />
@@ -139,7 +141,7 @@ const CommentItem = memo<CommentItemProps>(({
   );
 });
 
-const CommentsModal: React.FC<CommentsModalProps> = ({
+const CommentsModal = ({
   visible,
   onClose,
   comments,
@@ -149,10 +151,11 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
   onSendComment,
   onReply,
   onLike,
-}) => {
+}: CommentsModalProps) => {
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyingToName, setReplyingToName] = useState<string | null>(null);
 
   const handleToggleReplies = useCallback((commentId: string) => {
     setExpandedReplies((prev) => {
@@ -171,6 +174,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
       if (replyingTo) {
         onReply?.(replyingTo, commentText.trim());
         setReplyingTo(null);
+        setReplyingToName(null);
       } else {
         onSendComment?.(commentText.trim());
       }
@@ -178,8 +182,14 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
     }
   }, [commentText, onReply, onSendComment, replyingTo]);
 
-  const handleReply = useCallback((commentId: string) => {
+  const handleReply = useCallback((commentId: string, name: string) => {
     setReplyingTo(commentId);
+    setReplyingToName(name);
+  }, []);
+
+  const handleCancelReply = useCallback(() => {
+    setReplyingTo(null);
+    setReplyingToName(null);
   }, []);
 
   const handleLike = useCallback((commentId: string) => {
@@ -262,6 +272,18 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
               />
             </View>
 
+            {/* Replying to Indicator */}
+            {replyingToName && (
+              <View style={styles.replyingToIndicator}>
+                <Text style={styles.replyingToText}>
+                  Replying to <Text style={{ fontWeight: 'bold' }}>{replyingToName}</Text>
+                </Text>
+                <TouchableOpacity onPress={handleCancelReply} activeOpacity={0.7}>
+                  <Image source={SIDEBAR_CLOSE_ICON} style={styles.cancelReplyIcon} />
+                </TouchableOpacity>
+              </View>
+            )}
+
             {/* Input Field */}
             <View style={styles.inputContainer}>
               <View style={styles.inputAvatar}>
@@ -275,7 +297,7 @@ const CommentsModal: React.FC<CommentsModalProps> = ({
               </View>
               <TextInput
                 style={styles.input}
-                placeholder="Start the conversation..."
+                placeholder={replyingToName ? `Reply to ${replyingToName}...` : "Start the conversation..."}
                 placeholderTextColor="#677489"
                 value={commentText}
                 onChangeText={setCommentText}
@@ -391,6 +413,7 @@ const styles = StyleSheet.create({
   commentHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: verticalScale(4),
   },
   commentName: {
@@ -399,12 +422,14 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     marginRight: scale(8),
+    flex: 1,
   },
   commentDate: {
     color: '#9ca3af',
     fontSize: moderateScale(11),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+    flexShrink: 0,
   },
   commentText: {
     color: '#ffffff',
@@ -522,6 +547,26 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+  },
+  replyingToIndicator: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(8),
+    backgroundColor: '#1A2333',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  replyingToText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+  },
+  cancelReplyIcon: {
+    width: scale(16),
+    height: scale(16),
+    tintColor: '#9ca3af',
   },
 });
 

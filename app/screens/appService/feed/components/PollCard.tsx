@@ -163,7 +163,11 @@ const PollCard: React.FC<PollCardProps> = ({
       const response = await apiCall('GET', (apiEndPoints as any).POLL_COMMENTS(item.id), null, headers);
 
       if (response?.status === 200) {
-        const mappedComments: Comment[] = (response.data?.results || response.data || []).map((c: any) => ({
+        const rawComments = response.data?.results || response.data || [];
+        // Filter out comments that are actually replies (they have a parent ID)
+        const rootComments = rawComments.filter((c: any) => !c.parent);
+
+        const mappedComments: Comment[] = rootComments.map((c: any) => ({
           id: c.id.toString(),
           userId: c.user?.id?.toString() || '',
           userName: c.user?.display_name || c.user?.username || 'User',
