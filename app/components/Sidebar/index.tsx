@@ -39,7 +39,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTab }) => {
-  const slideAnim = useRef(new Animated.Value(-320)).current;
+  const slideAnim = useRef(new Animated.Value(-400)).current;
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -53,7 +53,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else {
       // Slide out from right to left
       Animated.timing(slideAnim, {
-        toValue: -320,
+        toValue: -400,
         duration: 250,
         useNativeDriver: true,
       }).start();
@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    width: '90%',
-    maxWidth: 400,
+    width: '70%',
+    maxWidth: 290,
     zIndex: 10,
   },
   sidebar: {
