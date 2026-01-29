@@ -415,7 +415,7 @@ const PollCard: React.FC<PollCardProps> = ({
               onPress={(e) => handleOptionPress(option.id, e)}
               activeOpacity={0.7}
             >
-              <View style={[styles.friendPullOptionRow, { marginBottom: showPercentageAndBar ? verticalScale(8) : 0 }]}>
+              <View style={styles.friendPullOptionRow}>
                 <Image
                   source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON}
                   style={styles.friendPullRadioIcon}
@@ -423,25 +423,22 @@ const PollCard: React.FC<PollCardProps> = ({
                 />
                 <View style={styles.friendPullOptionContent}>
                   <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
-                  {showPercentageAndBar && (
-                    <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
-                  )}
+                  <Text style={[styles.friendPullOptionPercentage, { opacity: showPercentageAndBar ? 1 : 0 }]}>{percentage}%</Text>
                 </View>
               </View>
-              {showPercentageAndBar && (
-                <View style={[
-                  styles.friendPullProgressBarContainer,
-                  isSelected && styles.friendPullProgressBarContainerSelected
-                ]}>
-                  <View
-                    style={[
-                      styles.friendPullProgressBar,
-                      { width: `${percentage}%` },
-                      isSelected && styles.friendPullProgressBarSelected
-                    ]}
-                  />
-                </View>
-              )}
+              <View style={[
+                styles.friendPullProgressBarContainer,
+                isSelected && styles.friendPullProgressBarContainerSelected,
+                { opacity: showPercentageAndBar ? 1 : 0 }
+              ]}>
+                <View
+                  style={[
+                    styles.friendPullProgressBar,
+                    { width: `${percentage}%` },
+                    isSelected && styles.friendPullProgressBarSelected
+                  ]}
+                />
+              </View>
             </TouchableOpacity>
           );
         })}

@@ -94,12 +94,17 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
                 style={styles.tabButton}
               >
                 {iconSource && (
-                  <Image 
-                    source={iconSource} 
-                    style={[styles.icon, isFocused && styles.iconActive]} 
+                  <Image
+                    source={iconSource}
+                    style={[styles.icon, isFocused && styles.iconActive]}
                   />
                 )}
-                <Text style={[styles.label, isFocused && styles.labelActive]}>
+                <Text
+                  style={[styles.label, isFocused && styles.labelActive]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit={true}
+                  minimumFontScale={0.7}
+                >
                   {getLabel()}
                 </Text>
               </TouchableOpacity>
@@ -148,6 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 8,
+    paddingHorizontal: 2,
   },
   icon: {
     width: 24,
