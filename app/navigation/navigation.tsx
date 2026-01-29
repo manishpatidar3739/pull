@@ -337,6 +337,8 @@ const Route = () => {
       PushNotification.localNotification({
         /* Android Only Properties */
         channelId: 'channel-id', // (required) channelId, if the channel doesn't exist, notification will not trigger.
+        smallIcon: "ic_notification",
+        largeIcon: "ic_notification",
         ticker: "My Notification Ticker", // (optional)
         showWhen: true, // (optional) default: true
         autoCancel: true, // (optional) default: true
