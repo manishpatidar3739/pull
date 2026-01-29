@@ -328,11 +328,10 @@ const styles = StyleSheet.create({
   },
   questionText: {
     color: '#ffffff',
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(13),
     fontFamily: Fonts.regular,
     fontWeight: '400',
     marginBottom: verticalScale(16),
-    lineHeight: moderateScale(20),
     textAlign: 'center'
   },
   divider: {

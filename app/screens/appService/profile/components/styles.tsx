@@ -253,10 +253,9 @@ export const styles = StyleSheet.create({
   questionText: {
     flex: 1,
     color: '#ffffff',
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(13),
     fontFamily: Fonts.medium,
     fontWeight: '500',
-    lineHeight: moderateScale(24),
     marginRight: scale(12),
   },
   starButton: {

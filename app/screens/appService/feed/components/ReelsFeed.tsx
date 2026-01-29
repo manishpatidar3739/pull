@@ -99,12 +99,12 @@ const ReelsItem = React.memo(({
         <View
           style={{
             paddingHorizontal: scale(16),
-            paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
+            // paddingTop: isFirstItem ? verticalScale(20) : verticalScale(40),
             flex: 1,
             justifyContent: 'center',
           }}
         >
-          {isFirstItem && showPullOfTheDay && (
+          {/* {isFirstItem && showPullOfTheDay && (
             <Animated.View
               style={[
                 styles.pullOfTheDayHeader,
@@ -127,16 +127,16 @@ const ReelsItem = React.memo(({
               ]}
             >
               <View style={{ alignItems: 'center' }}>
-                {/* 
+                
                   <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
                   <Image source={FRAME_ICON} style={styles.frameImage} />
                   <Text style={styles.timeLeftText}>
                     TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>12:34</Text>
                   </Text> 
-                */}
+               
               </View>
             </Animated.View>
-          )}
+          )} */}
 
           <PollCard
             item={item}
