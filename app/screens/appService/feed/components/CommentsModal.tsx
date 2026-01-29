@@ -60,14 +60,22 @@ const CommentItem = memo<CommentItemProps>(({
   const hasReplies = comment.replies && comment.replies.length > 0;
   const showReplies = hasReplies && isExpanded;
   const isLiked = comment.isLiked || false;
-
+  console.log("---------commentnnttt", comment)
   return (
     <View style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
       {/* Avatar */}
       <View style={styles.commentAvatar}>
-        <Text style={styles.commentAvatarText}>
-          {comment.userName.charAt(0).toUpperCase()}
-        </Text>
+        {comment.userAvatar ? (
+          <Image
+            source={{ uri: comment.userAvatar }}
+            style={{ width: '100%', height: '100%', borderRadius: 100 }}
+            resizeMode="cover"
+          />
+        ) : (
+          <Text style={styles.commentAvatarText}>
+            {comment.userName.charAt(0).toUpperCase()}
+          </Text>
+        )}
       </View>
 
       {/* Comment Content */}
@@ -329,7 +337,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    height: '85%',
+    height: '70%',
     flexDirection: 'column',
   },
   header: {
