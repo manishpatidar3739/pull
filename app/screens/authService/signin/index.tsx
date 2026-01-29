@@ -22,7 +22,7 @@ const SignInScreen = ({ navigation }: any) => {
 
   GoogleSignin.configure({
     webClientId: '702853966050-ef90h1da3bl9ptqpq2tgg2i45o4gt04f.apps.googleusercontent.com',
-    offlineAccess: false,
+    offlineAccess: true,
     scopes: [
       'https://www.googleapis.com/auth/userinfo.email', // request email access
       'https://www.googleapis.com/auth/userinfo.profile', // request profile access
@@ -143,6 +143,13 @@ const SignInScreen = ({ navigation }: any) => {
           first_name: result.fullName?.givenName || nameFromEmail,
           last_name: result.fullName?.familyName || nameFromEmail,
           email: finalEmail, // Use decoded email as fallback
+        };
+      } else if (type === 'google') {
+        endpoint = API_ENDPOINTS.USER_GOOGLE_CALLBACK;
+        data = {
+          code: result.data?.serverAuthCode || '',
+          first_name: result.data?.user?.givenName || 'null',
+          last_name: result.data?.user?.familyName || 'null',
         };
       } else {
         endpoint = API_ENDPOINTS.USER_SOCIAL_LOGIN;
