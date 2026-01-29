@@ -469,9 +469,9 @@ const ProfileScreen = ({ navigation }: any) => {
               onChangeText={setPullsSearchQuery}
             />
           </View>
-          <TouchableOpacity style={profileStyles.filterButton} onPress={handleFilterPress}>
+          {/* <TouchableOpacity style={profileStyles.filterButton} onPress={handleFilterPress}>
             <Image source={PAGE_INFO} style={profileStyles.filterIconImage} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </View>
     );

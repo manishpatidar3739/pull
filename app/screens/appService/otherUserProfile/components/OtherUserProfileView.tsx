@@ -216,9 +216,9 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
               onChangeText={onPullsSearchChange}
             />
           </View>
-          <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
+          {/* <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
             <Image source={PAGE_INFO} style={styles.filterIconImage} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </>
     );
