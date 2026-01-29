@@ -15,7 +15,7 @@ export default {
   OTHER_USER_PROFILE: (user_id: string | number) => `users/${user_id}/profile-with-polls/`,
   USER_SOCIAL_LOGIN: 'users/auth/social-login/',
   USER_APPLE_LOGIN: 'users/auth/apple/login/',
-  USER_GOOGLE_CALLBACK: 'users/auth/google/callback/',
+  USER_GOOGLE_CALLBACK: 'users/auth/google/login/',
   USER_BLOCK: (user_id: string | number) => `users/${user_id}/block/`,
   USER_UNBLOCK: (user_id: string | number) => `users/${user_id}/unblock/`,
   BLOCKED_USERS_LIST: 'users/blocked/',

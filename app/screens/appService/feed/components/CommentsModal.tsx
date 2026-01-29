@@ -60,7 +60,6 @@ const CommentItem = memo<CommentItemProps>(({
   const hasReplies = comment.replies && comment.replies.length > 0;
   const showReplies = hasReplies && isExpanded;
   const isLiked = comment.isLiked || false;
-  console.log("---------commentnnttt", comment)
   return (
     <View style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
       {/* Avatar */}
@@ -392,7 +391,7 @@ const styles = StyleSheet.create({
   },
   commentContainer: {
     flexDirection: 'row',
-    marginBottom: verticalScale(20),
+    marginBottom: verticalScale(5),
   },
   replyContainer: {
     marginLeft: scale(40),

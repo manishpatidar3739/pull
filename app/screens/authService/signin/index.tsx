@@ -147,9 +147,7 @@ const SignInScreen = ({ navigation }: any) => {
       } else if (type === 'google') {
         endpoint = API_ENDPOINTS.USER_GOOGLE_CALLBACK;
         data = {
-          code: result.data?.serverAuthCode || '',
-          first_name: result.data?.user?.givenName || 'null',
-          last_name: result.data?.user?.familyName || 'null',
+          id_token: result.data?.idToken || '',
         };
       } else {
         endpoint = API_ENDPOINTS.USER_SOCIAL_LOGIN;
