@@ -48,11 +48,12 @@ const formatTimestamp = (dateString: string) => {
   } else {
     const day = date.getDate();
     const month = date.toLocaleDateString('en-US', { month: 'short' });
-    const year = date.getFullYear().toString().slice(-2);
-    const hours = date.getHours().toString().padStart(2, '0');
+    const year = date.getFullYear().toString();
+    const hours = date.getHours() % 12 || 12;
+    const hoursStr = hours.toString().padStart(2, '0');
     const minutes = date.getMinutes().toString().padStart(2, '0');
     const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `${day} ${month}, ${year} | ${hours}:${minutes} ${ampm}`;
+    return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
   }
 };
 
