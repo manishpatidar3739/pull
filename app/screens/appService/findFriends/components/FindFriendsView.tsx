@@ -198,7 +198,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
               ) : (
                 <>
                   <Image source={TRENDING_ICON} style={styles.trendingIcon} />
-                  <Text style={styles.trendingText}>Trending User</Text>
+                  <Text style={styles.trendingText}>Trending Users</Text>
                 </>
               )}
             </View>
