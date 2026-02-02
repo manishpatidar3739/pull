@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
   },
   countContainer: {
     paddingHorizontal: scale(16),
-    paddingTop:20
+    paddingTop: 20
   },
   countText: {
     color: '#ffffff',
@@ -115,7 +115,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(6),
     backgroundColor: '#0081DF',
     borderRadius: moderateScale(6),
-    minWidth: scale(80),
+    minWidth: scale(100),
     alignItems: 'center',
   },
   followBackButtonText: {
@@ -129,7 +129,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(6),
     backgroundColor: '#1CA234',
     borderRadius: moderateScale(6),
-    minWidth: scale(80),
+    minWidth: scale(100),
     alignItems: 'center',
   },
   messageButtonText: {
@@ -143,7 +143,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(6),
     backgroundColor: '#D53A3B',
     borderRadius: moderateScale(6),
-    minWidth: scale(70),
+    minWidth: scale(100),
     alignItems: 'center',
   },
   removeButtonText: {

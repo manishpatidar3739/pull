@@ -84,21 +84,23 @@ const CommentItem = memo<CommentItemProps>(({
           <Text style={styles.commentName} numberOfLines={1} ellipsizeMode="tail">
             {comment.userName}
           </Text>
-          <Text style={styles.commentDate}>{comment.date}</Text>
         </View>
 
         {/* Comment Text */}
         <Text style={styles.commentText}>{comment.text}</Text>
 
         {/* Reply Button */}
-        <TouchableOpacity
-          style={styles.replyButton}
-          onPress={() => onReply(comment.id, comment.userName)}
-          activeOpacity={0.7}
-        >
-          <Image source={REPLY_COMMENT_ICON} style={styles.replyIcon} />
-          <Text style={styles.replyButtonText}>Reply</Text>
-        </TouchableOpacity>
+        {/* Date and Reply Button */}
+        <View style={styles.commentFooter}>
+          <Text style={styles.commentDate}>{comment.date}</Text>
+          <TouchableOpacity
+            style={styles.replyButton}
+            onPress={() => onReply(comment.id, comment.userName)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.replyButtonText}>Reply</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* View/Hide Replies Link */}
         {hasReplies && (
@@ -431,12 +433,17 @@ const styles = StyleSheet.create({
     marginRight: scale(8),
     flex: 1,
   },
+  commentFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: verticalScale(4),
+  },
   commentDate: {
     color: '#9ca3af',
     fontSize: moderateScale(11),
     fontFamily: Fonts.regular,
     fontWeight: '400',
-    flexShrink: 0,
+    marginRight: scale(12),
   },
   commentText: {
     color: '#ffffff',
@@ -449,14 +456,6 @@ const styles = StyleSheet.create({
   replyButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: verticalScale(4),
-  },
-  replyIcon: {
-    width: scale(14),
-    height: scale(14),
-    tintColor: '#9ca3af',
-    marginRight: scale(4),
-    resizeMode: 'contain',
   },
   replyButtonText: {
     color: '#9ca3af',
@@ -497,7 +496,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: scale(20),
-    paddingVertical: verticalScale(16),
+    paddingTop: verticalScale(16),
+    paddingBottom: verticalScale(40),
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.1)',
     backgroundColor: '#121826',
