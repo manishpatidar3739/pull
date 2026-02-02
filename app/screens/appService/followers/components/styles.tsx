@@ -111,11 +111,11 @@ export const styles = StyleSheet.create({
     marginLeft: scale(8),
   },
   followBackButton: {
-    paddingHorizontal: scale(12),
+    // paddingHorizontal: scale(12),
     paddingVertical: verticalScale(6),
     backgroundColor: '#0081DF',
     borderRadius: moderateScale(6),
-    minWidth: scale(100),
+    minWidth: scale(75),
     alignItems: 'center',
   },
   followBackButtonText: {
@@ -125,11 +125,11 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
   },
   messageButton: {
-    paddingHorizontal: scale(12),
+    // paddingHorizontal: scale(12),
     paddingVertical: verticalScale(6),
     backgroundColor: '#1CA234',
     borderRadius: moderateScale(6),
-    minWidth: scale(100),
+    minWidth: scale(75),
     alignItems: 'center',
   },
   messageButtonText: {
@@ -139,11 +139,11 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
   },
   removeButton: {
-    paddingHorizontal: scale(12),
+    // paddingHorizontal: scale(12),
     paddingVertical: verticalScale(6),
     backgroundColor: '#D53A3B',
     borderRadius: moderateScale(6),
-    minWidth: scale(100),
+    minWidth: scale(75),
     alignItems: 'center',
   },
   removeButtonText: {
