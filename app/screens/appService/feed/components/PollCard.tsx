@@ -522,6 +522,8 @@ const PollCard: React.FC<PollCardProps> = ({
       {/* Share Poll Modal */}
       <SharePollModal
         visible={shareModalVisible}
+        shareType="poll"
+        contentId={item.id}
         onClose={handleCloseShareModal}
         onCopyLink={onCopyLink}
         onShareTo={onShareTo}

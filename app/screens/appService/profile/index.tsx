@@ -26,12 +26,8 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { getDateRangeParams } from '../../../utils/dateHelpers';
+import SharePollModal from '../feed/components/SharePollModal';
 
-interface Contact {
-  id: string;
-  name: string;
-  avatar: string;
-}
 
 // Format timestamp helper function
 const formatTimestamp = (dateString: string) => {
@@ -65,7 +61,6 @@ const ProfileScreen = ({ navigation }: any) => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [pullsSearchQuery, setPullsSearchQuery] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -249,7 +244,6 @@ const ProfileScreen = ({ navigation }: any) => {
 
   const handleCloseShareModal = () => {
     setShareModalVisible(false);
-    setSearchQuery('');
   };
 
   const handleCopyLink = () => {
@@ -263,14 +257,12 @@ const ProfileScreen = ({ navigation }: any) => {
     // Implement native share
   };
 
-  const handleWhatsApp = () => {
-    console.log('WhatsApp');
-    // Implement WhatsApp share
+  const handleWhatsApp = async () => {
+    // Handled by SharePollModal
   };
 
-  const handleInstagram = () => {
-    console.log('Instagram');
-    // Implement Instagram share
+  const handleInstagram = async () => {
+    // Handled by SharePollModal
   };
 
   const handleCopy = () => {
@@ -478,25 +470,6 @@ const ProfileScreen = ({ navigation }: any) => {
     );
   }, [userProfile, userStats, userPulls, pullsSearchQuery, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
 
-  // Sample Contacts Data
-  const contacts: Contact[] = [
-    { id: '1', name: 'Jhon Edwert', avatar: '' },
-    { id: '2', name: 'Jhon Edwert', avatar: '' },
-    { id: '3', name: 'Jhon Edwert', avatar: '' },
-    { id: '4', name: 'Jhon Edwert', avatar: '' },
-    { id: '5', name: 'Jhon Edwert', avatar: '' },
-    { id: '6', name: 'Jhon Edwert', avatar: '' },
-    { id: '7', name: 'Jhon Edwert', avatar: '' },
-    { id: '8', name: 'Jhon Edwert', avatar: '' },
-    { id: '9', name: 'Jhon Edwert', avatar: '' },
-    { id: '10', name: 'Jhon Edwert', avatar: '' },
-    { id: '11', name: 'Jhon Edwert', avatar: '' },
-    { id: '12', name: 'Jhon Edwert', avatar: '' },
-  ];
-
-  const filteredContacts = contacts.filter((contact) =>
-    contact.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   // Filter pulls based on search query
   // Note: Backend filtering handles categories, but search is local for now or should be backend too?
@@ -507,135 +480,20 @@ const ProfileScreen = ({ navigation }: any) => {
     pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())
   );
 
-  // Share Modal Render Functions
-  const renderContactItem = ({ item }: { item: Contact }) => {
-    return (
-      <TouchableOpacity style={shareModalStyles.contactItem} activeOpacity={0.7}>
-        <View style={shareModalStyles.contactAvatar}>
-          <Text style={{ color: '#ffffff', fontSize: moderateScale(20), fontFamily: Fonts.semiBold }}>
-            {item.name.substring(0, 2).toUpperCase()}
-          </Text>
-        </View>
-        <Text style={shareModalStyles.contactName} numberOfLines={1}>
-          {item.name}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
 
   const renderShareModal = () => {
     return (
-      <Modal
+      <SharePollModal
         visible={shareModalVisible}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={handleCloseShareModal}
-      >
-        <TouchableOpacity
-          style={shareModalStyles.modalOverlay}
-          activeOpacity={1}
-          onPress={handleCloseShareModal}
-        >
-          <TouchableOpacity
-            style={shareModalStyles.modalContainer}
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
-          >
-            {/* Search Bar */}
-            <View style={shareModalStyles.searchContainer}>
-              <View style={shareModalStyles.searchBar}>
-                <Image source={SEARCH_ICON} style={shareModalStyles.searchIcon} />
-                <TextInput
-                  style={shareModalStyles.searchInput}
-                  placeholder="Search"
-                  placeholderTextColor="#677489"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                />
-              </View>
-            </View>
-
-            <View style={shareModalStyles.divider} />
-
-            {/* Contacts Grid */}
-            <FlatList
-              data={filteredContacts}
-              renderItem={renderContactItem}
-              keyExtractor={(item) => item.id}
-              numColumns={3}
-              style={shareModalStyles.contactsContainer}
-              contentContainerStyle={shareModalStyles.contactsGrid}
-              showsVerticalScrollIndicator={false}
-              ListEmptyComponent={
-                <View style={shareModalStyles.emptyContainer}>
-                  <Text style={shareModalStyles.emptyText}>No contacts found</Text>
-                </View>
-              }
-            />
-
-            <View style={shareModalStyles.divider} />
-
-            {/* Action Buttons */}
-            <View style={shareModalStyles.actionsContainer}>
-              <TouchableOpacity
-                style={shareModalStyles.actionItem}
-                onPress={handleCopyLink}
-                activeOpacity={0.7}
-              >
-                <View style={[shareModalStyles.actionButton]}>
-                  <Image source={PROFILE_COPYLINK_ICON} style={shareModalStyles.actionIcon} />
-                </View>
-                <Text style={shareModalStyles.actionLabel}>Copy Link</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={shareModalStyles.actionItem}
-                onPress={handleShareTo}
-                activeOpacity={0.7}
-              >
-                <View style={[shareModalStyles.actionButton]}>
-                  <Image source={PROFILE_SHARETO_ICON} style={shareModalStyles.actionIcon} />
-                </View>
-                <Text style={shareModalStyles.actionLabel}>Share to...</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={shareModalStyles.actionItem}
-                onPress={handleWhatsApp}
-                activeOpacity={0.7}
-              >
-                <View style={[shareModalStyles.actionButton]}>
-                  <Image source={PROFILE_WHATSAPP_ICON} style={shareModalStyles.actionIcon} />
-                </View>
-                <Text style={shareModalStyles.actionLabel}>WhatsApp</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={shareModalStyles.actionItem}
-                onPress={handleInstagram}
-                activeOpacity={0.7}
-              >
-                <View
-                  style={[shareModalStyles.actionButton]}>
-                  <Image source={PROFILE_INSTAGRAM_ICON} style={shareModalStyles.actionIcon} />
-                </View>
-                <Text style={shareModalStyles.actionLabel}>Instagram</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={shareModalStyles.actionItem}
-                onPress={handleCopy}
-                activeOpacity={0.7}
-              >
-                <View style={[shareModalStyles.actionButton]}>
-                  <Image source={PROFILE_COPYLINK_ICON} style={shareModalStyles.actionIcon} />
-                </View>
-                <Text style={shareModalStyles.actionLabel}>Copy</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+        shareType="profile"
+        contentId={userData?.data?.user?.id}
+        onClose={handleCloseShareModal}
+        onCopyLink={handleCopyLink}
+        onShareTo={handleShareTo}
+        onWhatsApp={handleWhatsApp}
+        onInstagram={handleInstagram}
+        onCopy={handleCopy}
+      />
     );
   };
 

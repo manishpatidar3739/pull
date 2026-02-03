@@ -62,5 +62,12 @@ export default {
   REPORT_USER: 'users/report-user/',
   MY_STATS: 'users/me/stats/',
   POLL_FILTERS: 'polls/poll-filters/',
+
+  // Sharing
+  SHARE_PROFILE: 'users/profile/share/',
+  SHARE_POLL: 'polls/share/',
+
+  // Account Management
+  DELETE_ACCOUNT: 'users/account/delete/',
 };
 

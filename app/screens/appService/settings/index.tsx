@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import SettingsView from './components/SettingsView';
@@ -11,8 +11,13 @@ import {
   SETTINGS_TERMS_ICON,
   SETTINGS_PRIVACY_ICON,
   SETTINGS_DELETE_ICON,
-} from '../../../theme/constantImages';
+}
+  from '../../../theme/constantImages';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { useAuthSignOut } from '../../../utils/useAuthSignOut';
 
 export interface SettingItem {
   id: string;
@@ -23,6 +28,7 @@ export interface SettingItem {
 }
 
 const SettingsScreen = ({ navigation, route }: any) => {
+  const { userData } = useContext(UserContext);
   const { from = 'Feed' } = route?.params || {};
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
   const [deleteAccountIsChecked, setDeleteAccountIsChecked] = useState(false);
@@ -74,11 +80,32 @@ const SettingsScreen = ({ navigation, route }: any) => {
     setDeleteAccountIsChecked(!deleteAccountIsChecked);
   };
 
-  const handleConfirmDeleteAccount = () => {
-    console.log('Delete account confirmed');
-    // showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
-    setDeleteAccountIsChecked(false);
-    // Add actual delete account logic here
+  const handleConfirmDeleteAccount = async () => {
+    if (!userData?.data?.tokens?.access) {
+      showCustomAlertMessage('Error', 'Authentication required', 'danger');
+      return;
+    }
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('DELETE', apiEndPoints.DELETE_ACCOUNT, null, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        setDeleteAccountModalVisible(false);
+        setDeleteAccountIsChecked(false);
+        showCustomAlertMessage('Success', 'Account deleted successfully', 'success');
+
+        // Sign out the user after successful deletion
+        setTimeout(() => {
+          useAuthSignOut();
+        }, 1500);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to delete account. Please try again.', 'danger');
+      }
+    } catch (error) {
+      console.error('Delete account error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while deleting account', 'danger');
+    }
   };
 
   const settingsItems: SettingItem[] = [
