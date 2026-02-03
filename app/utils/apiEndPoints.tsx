@@ -69,5 +69,8 @@ export default {
 
   // Account Management
   DELETE_ACCOUNT: 'users/account/delete/',
+
+  // Notifications
+  NOTIFICATION_SETTINGS_TOGGLE: 'notifications/settings/toggle/',
 };
 

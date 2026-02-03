@@ -5,6 +5,9 @@ import NotificationSettingsView from './components/NotificationSettingsView';
 import CustomToggle from './components/CustomToggle';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { styles as settingStyles } from './components/styles';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
 
 export interface SettingOption {
   id: string;
@@ -14,6 +17,7 @@ export interface SettingOption {
 }
 
 const NotificationSettingsScreen = ({ navigation }: any) => {
+  const { userData }: any = React.useContext(UserContext);
   const [settings, setSettings] = useState<SettingOption[]>([
     {
       id: 'push_notification',
@@ -44,28 +48,45 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
     navigation.goBack();
   };
 
-  const handleToggleSetting = (settingId: string) => {
-    setSettings((prevSettings) =>
-      prevSettings.map((setting) =>
+  const handleToggleSetting = async (settingId: string) => {
+    let updatedSettings: SettingOption[] = [];
+    setSettings((prevSettings) => {
+      updatedSettings = prevSettings.map((setting) =>
         setting.id === settingId
           ? { ...setting, enabled: !setting.enabled }
           : setting
-      )
-    );
+      );
+      return updatedSettings;
+    });
 
-    // Find the setting that was toggled
-    const toggledSetting = settings.find((s) => s.id === settingId);
-    if (toggledSetting) {
-      const newState = !toggledSetting.enabled;
-      /* showCustomAlertMessage(
-        'Success',
-        `${toggledSetting.title} ${newState ? 'enabled' : 'disabled'}`,
-        'success'
-      ); */
+    // Determine the enabled status for the API body based on the updated state
+    const getEnabled = (id: string, currentUpdatedSettings: SettingOption[]) =>
+      currentUpdatedSettings.find(s => s.id === id)?.enabled ?? true;
+
+    // We wait for the state update or use the computed values
+    const body = {
+      poll_activity: updatedSettings.find(s => s.id === 'poll_activity')?.enabled ?? true,
+      friend_activity: updatedSettings.find(s => s.id === 'friend_activity')?.enabled ?? true,
+      push: updatedSettings.find(s => s.id === 'push_notification')?.enabled ?? true,
+      app_updates: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
+      announcements: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
+    };
+
+    try {
+      const accessToken = userData?.data?.tokens?.access;
+      if (!accessToken) return;
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('POST', apiEndPoints.NOTIFICATION_SETTINGS_TOGGLE, body, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        // Success
+      } else {
+        console.error('Failed to update notification settings', response);
+      }
+    } catch (error) {
+      console.error('Error updating notification settings:', error);
     }
-
-    // API call to save settings
-    // await apiService.updateNotificationSettings(settingId, !enabled);
   };
 
   // Render Functions
