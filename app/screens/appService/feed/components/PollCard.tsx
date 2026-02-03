@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext, useEffect, useCallback, memo } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
 import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON } from '../../../../theme/constantImages';
@@ -7,12 +7,12 @@ import ReportPollModal from '../../../../components/ReportPollModal';
 import SharePollModal from './SharePollModal';
 import PullResultModal from './PullResultModal';
 import CommentsModal, { Comment } from './CommentsModal';
-import { useContext, useEffect, useCallback } from 'react';
 import { UserContext } from '../../../../utils/UserContext';
 import { apiCall } from '../../../../utils/httpClient';
 import apiEndPoints from '../../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../../components/showAlertMessage';
 import { verticalScale } from '../../../../utils/scale';
+import { useNavigation } from '@react-navigation/native';
 
 /**
  * PollOption interface - represents a single poll option
@@ -126,25 +126,28 @@ interface PollCardProps {
  * };
  * ```
  */
-const PollCard: React.FC<PollCardProps> = ({
-  item,
-  onOptionSelect,
-  onToggleFavorite,
-  onShare,
-  onMenu,
-  onPress,
-  onForwardToGroup,
-  onNotInterested,
-  onBlockUser,
-  onReport,
-  onAvatarPress,
-  onToggleLike,
-  onCopyLink,
-  onShareTo,
-  onWhatsApp,
-  onInstagram,
-  onCopy,
-}) => {
+const PollCard = memo((props: PollCardProps) => {
+  const {
+    item,
+    onOptionSelect,
+    onToggleFavorite,
+    onShare,
+    onMenu,
+    onPress,
+    onForwardToGroup,
+    onNotInterested,
+    onBlockUser,
+    onReport,
+    onAvatarPress,
+    onToggleLike,
+    onCopyLink,
+    onShareTo,
+    onWhatsApp,
+    onInstagram,
+    onCopy,
+  } = props;
+
+  const navigation = useNavigation();
   const { userData } = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
@@ -153,6 +156,17 @@ const PollCard: React.FC<PollCardProps> = ({
   const [commentsModalVisible, setCommentsModalVisible] = useState(false);
   const [pollComments, setPollComments] = useState<Comment[]>([]);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
+
+  const handleUserProfilePress = useCallback((userId: string, userName: string) => {
+    setCommentsModalVisible(false);
+    if (userId === userData?.data?.user?.id) {
+      // @ts-ignore
+      navigation.navigate('Profile');
+    } else {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', { userId, userName });
+    }
+  }, [navigation, userData]);
 
   const fetchComments = useCallback(async () => {
     if (!userData?.data?.tokens?.access) return;
@@ -550,9 +564,10 @@ const PollCard: React.FC<PollCardProps> = ({
         onSendComment={handleSendComment}
         onReply={handleReplyComment}
         onLike={handleLikeComment}
+        onUserProfilePress={handleUserProfilePress}
       />
     </TouchableOpacity>
   );
-};
+});
 
-export default React.memo(PollCard);
+export default PollCard;

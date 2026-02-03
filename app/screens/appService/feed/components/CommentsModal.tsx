@@ -38,6 +38,7 @@ interface CommentsModalProps {
   onSendComment?: (text: string) => void;
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
+  onUserProfilePress?: (userId: string, userName: string) => void;
 }
 
 interface CommentItemProps {
@@ -47,6 +48,7 @@ interface CommentItemProps {
   onToggleReplies: (id: string) => void;
   onReply: (id: string, name: string) => void;
   onLike: (id: string) => void;
+  onUserProfilePress?: (userId: string, userName: string) => void;
 }
 
 const CommentItem = memo<CommentItemProps>(({
@@ -56,6 +58,7 @@ const CommentItem = memo<CommentItemProps>(({
   onToggleReplies,
   onReply,
   onLike,
+  onUserProfilePress,
 }) => {
   const hasReplies = comment.replies && comment.replies.length > 0;
   const showReplies = hasReplies && isExpanded;
@@ -63,7 +66,11 @@ const CommentItem = memo<CommentItemProps>(({
   return (
     <View style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
       {/* Avatar */}
-      <View style={styles.commentAvatar}>
+      <TouchableOpacity
+        style={styles.commentAvatar}
+        onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+        activeOpacity={0.7}
+      >
         {comment.userAvatar ? (
           <Image
             source={{ uri: comment.userAvatar }}
@@ -75,16 +82,20 @@ const CommentItem = memo<CommentItemProps>(({
             {comment.userName.charAt(0).toUpperCase()}
           </Text>
         )}
-      </View>
+      </TouchableOpacity>
 
       {/* Comment Content */}
       <View style={styles.commentContent}>
         {/* Name and Date */}
-        <View style={styles.commentHeader}>
+        <TouchableOpacity
+          style={styles.commentHeader}
+          onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+          activeOpacity={0.7}
+        >
           <Text style={styles.commentName} numberOfLines={1} ellipsizeMode="tail">
             {comment.userName}
           </Text>
-        </View>
+        </TouchableOpacity>
 
         {/* Comment Text */}
         <Text style={styles.commentText}>{comment.text}</Text>
@@ -127,6 +138,7 @@ const CommentItem = memo<CommentItemProps>(({
                 onToggleReplies={onToggleReplies}
                 onReply={onReply}
                 onLike={onLike}
+                onUserProfilePress={onUserProfilePress}
               />
             ))}
           </View>
@@ -160,6 +172,7 @@ const CommentsModal = ({
   onSendComment,
   onReply,
   onLike,
+  onUserProfilePress,
 }: CommentsModalProps) => {
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
@@ -212,8 +225,9 @@ const CommentsModal = ({
       onToggleReplies={handleToggleReplies}
       onReply={handleReply}
       onLike={handleLike}
+      onUserProfilePress={onUserProfilePress}
     />
-  ), [expandedReplies, handleToggleReplies, handleReply, handleLike]);
+  ), [expandedReplies, handleToggleReplies, handleReply, handleLike, onUserProfilePress]);
 
   const keyExtractor = useCallback((item: Comment) => item.id, []);
 
