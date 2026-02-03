@@ -428,7 +428,7 @@ const PollCard: React.FC<PollCardProps> = ({
                   resizeMode="contain"
                 />
                 <View style={styles.friendPullOptionContent}>
-                  <Text style={styles.friendPullOptionText} numberOfLines={2} ellipsizeMode="tail">{option.text}</Text>
+                  <Text style={styles.friendPullOptionText} numberOfLines={3} ellipsizeMode="tail">{option.text}</Text>
                   <Text style={[styles.friendPullOptionPercentage, { opacity: showPercentageAndBar ? 1 : 0 }]}>{percentage}%</Text>
                 </View>
               </View>

@@ -373,7 +373,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     onChangeText={handleChange('question')}
                     onBlur={handleBlur('question')}
                     multiline
-                    numberOfLines={4}
+                    numberOfLines={3}
                     textAlignVertical="top"
                     editable={!isLoading}
                   />
