@@ -12,6 +12,7 @@ import { UserContext } from '../../../utils/UserContext';
 import { useContext } from 'react';
 
 export interface Category {
+  icon_url: any;
   id: string;
   title: string;
   pullCount: string;
@@ -50,7 +51,7 @@ const ExploreScreen = ({ navigation }: any) => {
           id: String(cat.id),
           title: cat.name || cat.title || 'Category',
           pullCount: `${cat.polls_count || cat.count || 0} Pulls`,
-          image: cat.image ? { uri: cat.image } : null, // Removed default fallback image
+          image: cat.icon_url ? { uri: cat.icon_url } : null, // Removed default fallback image
         }));
 
         setCategories(mappedCategories);
@@ -119,7 +120,7 @@ const ExploreScreen = ({ navigation }: any) => {
   // Render Functions
   const renderCategoryCard = ({ item, index }: { item: Category; index: number }) => {
     const isLeft = index % 2 === 0;
-
+    console.log("item", item)
     return (
       <TouchableOpacity
         key={item.id}
