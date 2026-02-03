@@ -145,8 +145,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconAvatar: {
-    width: moderateScale(25),
-    height: moderateScale(25),
+    width: moderateScale(22),
+    height: moderateScale(22),
+  },
+  iconCircle: {
+    width: moderateScale(36),
+    height: moderateScale(36),
+    borderRadius: moderateScale(18),
+    backgroundColor: '#E3E8EF',
     justifyContent: 'center',
     alignItems: 'center',
   },

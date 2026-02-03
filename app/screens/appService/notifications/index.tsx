@@ -221,11 +221,13 @@ const NotificationsScreen = ({ navigation }: any) => {
       >
         {/* Icon Container */}
         <View style={styles.avatarContainer}>
-          <Image
-            source={getIcon()}
-            style={styles.iconAvatar}
-            resizeMode="contain"
-          />
+          <View style={styles.iconCircle}>
+            <Image
+              source={getIcon()}
+              style={styles.iconAvatar}
+              resizeMode="contain"
+            />
+          </View>
         </View>
 
         {/* Content */}
