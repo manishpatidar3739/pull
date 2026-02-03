@@ -9,10 +9,11 @@ import {
   ListRenderItem,
   Platform,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
-import { MENU_ICON, FILTER_ICON } from '../../../../theme/constantImages';
+import { MENU_ICON, FILTER_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 export interface PullItem {
@@ -52,8 +53,108 @@ interface ProfileViewProps {
   onFollowersPress: () => void;
   onRefresh: () => void;
   renderPullCard: ListRenderItem<PullItem>;
-  renderHeader: () => React.ReactElement;
+  // Search props
+  searchQuery: string;
+  onSearchChange: (text: string) => void;
 }
+
+interface ProfileHeaderProps {
+  userProfile: UserProfile;
+  userStats: UserStats;
+  userPulls: PullItem[];
+  onEditProfile: () => void;
+  onShareProfile: () => void;
+  onFollowersPress: () => void;
+  searchQuery: string;
+  onSearchChange: (text: string) => void;
+}
+
+const ProfileHeader = React.memo(({
+  userProfile,
+  userStats,
+  userPulls,
+  onEditProfile,
+  onShareProfile,
+  onFollowersPress,
+  searchQuery,
+  onSearchChange,
+}: ProfileHeaderProps) => (
+  <View>
+    {/* Profile Info Section */}
+    <View style={styles.profileSection}>
+      {/* Avatar */}
+      <LinearGradient
+        colors={['#4CAF50', '#2196F3']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.avatarGradient}
+      >
+        <View style={styles.avatarInner}>
+          {userProfile?.profilePic ? (
+            <Image
+              source={{ uri: userProfile.profilePic }}
+              style={{ width: '100%', height: '100%', borderRadius: 100 }}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text style={styles.avatarText}>{userProfile?.avatar}</Text>
+          )}
+        </View>
+      </LinearGradient>
+
+      {/* Username and Full Name */}
+      <Text style={styles.username}>{userProfile?.username}</Text>
+      <Text style={styles.fullName}>{userProfile?.fullName}</Text>
+
+      {/* Stats */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statItem}>
+          <Text style={styles.statValue}>{userStats.pullsCreated}</Text>
+          <Text style={styles.statLabel}>Pulls Created</Text>
+        </View>
+        <View style={styles.statDivider} />
+        <TouchableOpacity style={styles.statItem} onPress={onFollowersPress} activeOpacity={0.7}>
+          <Text style={styles.statValue}>{userStats.followers}</Text>
+          <Text style={styles.statLabel}>Followers</Text>
+        </TouchableOpacity>
+        <View style={styles.statDivider} />
+        <View style={styles.statItem}>
+          <Text style={styles.statValue}>{userStats.votesReceived}</Text>
+          <Text style={styles.statLabel}>Votes Received</Text>
+        </View>
+      </View>
+
+      {/* Action Buttons */}
+      <View style={styles.actionsContainer}>
+        <TouchableOpacity style={styles.actionButton} onPress={onEditProfile}>
+          <Text style={styles.actionButtonText}>Edit Profile</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={onShareProfile}>
+          <Text style={styles.actionButtonText}>Share Profile</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+
+    {/* Your Pulls Header */}
+    <View style={styles.pullsHeader}>
+      <Text style={styles.pullsHeaderText}>User's Pulls ({userPulls.length})</Text>
+    </View>
+
+    {/* Search Bar */}
+    <View style={styles.searchContainer}>
+      <View style={styles.searchBar}>
+        <Image source={SEARCH_ICON} style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search Pulls"
+          placeholderTextColor="#677489"
+          value={searchQuery}
+          onChangeText={onSearchChange}
+        />
+      </View>
+    </View>
+  </View>
+));
 
 const ProfileView: React.FC<ProfileViewProps> = ({
   userProfile,
@@ -68,10 +169,24 @@ const ProfileView: React.FC<ProfileViewProps> = ({
   onFollowersPress,
   onRefresh,
   renderPullCard,
-  renderHeader,
+  searchQuery,
+  onSearchChange,
 }) => {
   const insets = useSafeAreaInsets();
   const keyExtractor = (item: PullItem) => item.id;
+
+  const headerElement = React.useMemo(() => (
+    <ProfileHeader
+      userProfile={userProfile}
+      userStats={userStats}
+      userPulls={userPulls}
+      onEditProfile={onEditProfile}
+      onShareProfile={onShareProfile}
+      onFollowersPress={onFollowersPress}
+      searchQuery={searchQuery}
+      onSearchChange={onSearchChange}
+    />
+  ), [userProfile, userStats, userPulls, onEditProfile, onShareProfile, onFollowersPress, searchQuery, onSearchChange]);
 
   return (
     <>
@@ -101,9 +216,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={headerElement}
         contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         ListEmptyComponent={() => (
           <View style={isLoading && !isRefreshing ? styles.loadingContainer : styles.emptyContainer}>
             {isLoading && !isRefreshing ? (

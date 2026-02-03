@@ -188,6 +188,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
             hasNoUsers && styles.emptyListContent
           ]}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={styles.trendingHeader}>
               {isSearching ? (
@@ -214,6 +215,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
             hasNoPulls && styles.emptyListContent
           ]}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={styles.trendingHeader}>
               {isSearching ? (

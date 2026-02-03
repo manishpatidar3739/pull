@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect, useContext } from 'react';
-import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text } from 'react-native';
+import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text, KeyboardAvoidingView, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FindFriendsView, { User } from './components/FindFriendsView';
 import { useNavigation, useFocusEffect, useRoute } from '@react-navigation/native';
@@ -309,25 +309,30 @@ const FindFriendsScreen: React.FC = () => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <LinearGradient colors={['#022D5B', '#01050E', '#0A1A09']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.gradient}>
-        <View style={styles.safeArea}>
-          <FindFriendsView
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onClearSearch={() => setSearchQuery('')}
-            onBack={handleBack}
-            users={filteredUsers}
-            renderUserItem={renderUserItem}
-            pulls={filteredPulls}
-            renderPullCard={renderPullCard}
-            isLoading={isLoading}
-            isRefreshing={isRefreshing}
-            isLoadingMore={isLoadingMore}
-            onRefresh={handleRefresh}
-            onLoadMore={handleLoadMore}
-          />
-        </View>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={{ flex: 1 }}
+        >
+          <View style={styles.safeArea}>
+            <FindFriendsView
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onClearSearch={() => setSearchQuery('')}
+              onBack={handleBack}
+              users={filteredUsers}
+              renderUserItem={renderUserItem}
+              pulls={filteredPulls}
+              renderPullCard={renderPullCard}
+              isLoading={isLoading}
+              isRefreshing={isRefreshing}
+              isLoadingMore={isLoadingMore}
+              onRefresh={handleRefresh}
+              onLoadMore={handleLoadMore}
+            />
+          </View>
+        </KeyboardAvoidingView>
       </LinearGradient>
     </View>
   );

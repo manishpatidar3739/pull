@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList } from 'react-native';
+import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ProfileView, { PullItem, UserStats, UserProfile } from './components/ProfileView';
 import Sidebar from '../../../components/Sidebar';
@@ -386,91 +386,7 @@ const ProfileScreen = ({ navigation }: any) => {
         </TouchableOpacity>
       </View>
     );
-  }, [handleCardPress]);
-  const renderHeader = useCallback(() => {
-    return (
-      <View>
-        {/* Profile Info Section */}
-        <View style={profileStyles.profileSection}>
-          {/* Avatar */}
-          <LinearGradient
-            colors={['#4CAF50', '#2196F3']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={profileStyles.avatarGradient}
-          >
-            <View style={profileStyles.avatarInner}>
-              {userProfile?.profilePic ? (
-                <Image
-                  source={{ uri: userProfile.profilePic }}
-                  style={{ width: '100%', height: '100%', borderRadius: 100 }}
-                  resizeMode="cover"
-                />
-              ) : (
-                <Text style={profileStyles.avatarText}>{userProfile?.avatar}</Text>
-              )}
-            </View>
-          </LinearGradient>
-
-          {/* Username and Full Name */}
-          <Text style={profileStyles.username}>{userProfile?.username}</Text>
-          <Text style={profileStyles.fullName}>{userProfile?.fullName}</Text>
-
-          {/* Stats */}
-          <View style={profileStyles.statsContainer}>
-            <View style={profileStyles.statItem}>
-              <Text style={profileStyles.statValue}>{userStats.pullsCreated}</Text>
-              <Text style={profileStyles.statLabel}>Pulls Created</Text>
-            </View>
-            <View style={profileStyles.statDivider} />
-            <TouchableOpacity style={profileStyles.statItem} onPress={handleFollowersPress} activeOpacity={0.7}>
-              <Text style={profileStyles.statValue}>{userStats.followers}</Text>
-              <Text style={profileStyles.statLabel}>Followers</Text>
-            </TouchableOpacity>
-            <View style={profileStyles.statDivider} />
-            <View style={profileStyles.statItem}>
-              <Text style={profileStyles.statValue}>{userStats.votesReceived}</Text>
-              <Text style={profileStyles.statLabel}>Votes Received</Text>
-            </View>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={profileStyles.actionsContainer}>
-            <TouchableOpacity style={profileStyles.actionButton} onPress={handleEditProfile}>
-              <Text style={profileStyles.actionButtonText}>Edit Profile</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={profileStyles.actionButton} onPress={handleShareProfile}>
-              <Text style={profileStyles.actionButtonText}>Share Profile</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Your Pulls Header */}
-        <View style={profileStyles.pullsHeader}>
-          <Text style={profileStyles.pullsHeaderText}>User's Pulls ({userPulls.length})</Text>
-        </View>
-
-        {/* Search Bar */}
-        <View style={profileStyles.searchContainer}>
-          <View style={profileStyles.searchBar}>
-            <Image source={SEARCH_ICON} style={profileStyles.searchIcon} />
-            <TextInput
-              style={profileStyles.searchInput}
-              placeholder="Search Pulls"
-              placeholderTextColor="#677489"
-              value={pullsSearchQuery}
-              onChangeText={setPullsSearchQuery}
-            />
-          </View>
-          {/* <TouchableOpacity style={profileStyles.filterButton} onPress={handleFilterPress}>
-            <Image source={PAGE_INFO} style={profileStyles.filterIconImage} />
-          </TouchableOpacity> */}
-        </View>
-      </View>
-    );
-  }, [userProfile, userStats, userPulls, pullsSearchQuery, handleEditProfile, handleShareProfile, handleFollowersPress, handleFilterPress]);
-
-
+  }, [handleCardPress, handleToggleLike]);
   // Filter pulls based on search query
   // Note: Backend filtering handles categories, but search is local for now or should be backend too?
   // If we rely on backend for everything, we should probably add search param to API.
@@ -508,23 +424,30 @@ const ProfileScreen = ({ navigation }: any) => {
         locations={[0, 0.5, 1]}
         style={styles.gradient}
       >
-        <View style={styles.safeArea}>
-          <ProfileView
-            userProfile={userProfile}
-            userStats={userStats}
-            userPulls={filteredPulls}
-            isLoading={isLoading}
-            isRefreshing={isRefreshing}
-            onMenuPress={handleMenuPress}
-            onEditProfile={handleEditProfile}
-            onShareProfile={handleShareProfile}
-            onFilterPress={handleFilterPress}
-            onFollowersPress={handleFollowersPress}
-            onRefresh={handleRefresh}
-            renderPullCard={renderPullCard}
-            renderHeader={renderHeader}
-          />
-        </View>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'position' : undefined}
+          style={{ flex: 1 }}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(40) : 0}
+        >
+          <View style={styles.safeArea}>
+            <ProfileView
+              userProfile={userProfile}
+              userStats={userStats}
+              userPulls={filteredPulls}
+              isLoading={isLoading}
+              isRefreshing={isRefreshing}
+              onMenuPress={handleMenuPress}
+              onEditProfile={handleEditProfile}
+              onShareProfile={handleShareProfile}
+              onFilterPress={handleFilterPress}
+              onFollowersPress={handleFollowersPress}
+              onRefresh={handleRefresh}
+              renderPullCard={renderPullCard}
+              searchQuery={pullsSearchQuery}
+              onSearchChange={setPullsSearchQuery}
+            />
+          </View>
+        </KeyboardAvoidingView>
       </LinearGradient>
 
       {/* Sidebar */}
