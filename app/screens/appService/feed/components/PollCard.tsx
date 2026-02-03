@@ -483,7 +483,13 @@ const PollCard = memo((props: PollCardProps) => {
           style={styles.friendPullIconButton}
           onPress={(e) => {
             e?.stopPropagation();
-            setCommentsModalVisible(true);
+            const isCreator = item.creatorId === userData?.data?.user?.id;
+            const hasVoted = item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null);
+            if (hasVoted || isCreator) {
+              setCommentsModalVisible(true);
+            } else {
+              showCustomAlertMessage('Info', 'You must vote to see comments', 'info');
+            }
           }}
           activeOpacity={0.7}
         >
