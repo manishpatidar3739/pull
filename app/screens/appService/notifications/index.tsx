@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useContext } from 'react';
 import { View, StyleSheet, StatusBar, TouchableOpacity, Text, Image, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Sidebar from '../../../components/Sidebar';
 import NotificationsView from './components/NotificationsView';
 import NotificationOptionsModal from './components/NotificationOptionsModal';
 import { useAuth } from '../../../contexts/Auth';
+import { useFocusEffect } from '@react-navigation/native';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { styles as notificationStyles } from './components/styles';
 import { UserContext } from '../../../utils/UserContext';
@@ -32,7 +33,7 @@ export interface Notification {
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
-  const { userData }: any = React.useContext(UserContext);
+  const { userData }: any = useContext(UserContext);
   const { signOut } = useAuth();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
@@ -43,7 +44,7 @@ const NotificationsScreen = ({ navigation }: any) => {
   const [error, setError] = useState<string | null>(null);
 
   // API call to fetch notifications
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
@@ -84,7 +85,7 @@ const NotificationsScreen = ({ navigation }: any) => {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  };
+  }, [userData, activeTab]);
 
   const formatTime = (timestamp: string) => {
     if (!timestamp) return 'Now';
@@ -98,10 +99,12 @@ const NotificationsScreen = ({ navigation }: any) => {
     return `${Math.floor(diff / 86400)}d`;
   };
 
-  React.useEffect(() => {
+  const onFocus = useCallback(() => {
     setIsLoading(true);
     fetchNotifications();
-  }, [activeTab]);
+  }, [fetchNotifications]);
+
+  useFocusEffect(onFocus);
 
   const handleMenuPress = () => {
     setSidebarVisible(true);

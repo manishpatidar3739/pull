@@ -152,7 +152,7 @@ export const styles = StyleSheet.create({
     width: moderateScale(36),
     height: moderateScale(36),
     borderRadius: moderateScale(18),
-    backgroundColor: '#E3E8EF',
+    backgroundColor: '#3c4045ff',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -173,7 +173,7 @@ export const styles = StyleSheet.create({
   },
   notificationTitle: {
     color: '#ffffff',
-    fontSize: Platform.OS === 'android' ? moderateScale(15) : moderateScale(14),
+    fontSize: Platform.OS === 'android' ? moderateScale(15) : moderateScale(13),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     flex: 1,
@@ -195,6 +195,7 @@ export const styles = StyleSheet.create({
     color: '#ffffff',
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
+    textDecorationLine: 'underline'
   },
 
   // Action Buttons
