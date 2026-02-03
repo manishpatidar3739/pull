@@ -29,6 +29,7 @@ export interface SettingItem {
 
 const SettingsScreen = ({ navigation, route }: any) => {
   const { userData } = useContext(UserContext);
+  const signOut = useAuthSignOut();
   const { from = 'Feed' } = route?.params || {};
   const [deleteAccountModalVisible, setDeleteAccountModalVisible] = useState(false);
   const [deleteAccountIsChecked, setDeleteAccountIsChecked] = useState(false);
@@ -97,7 +98,7 @@ const SettingsScreen = ({ navigation, route }: any) => {
 
         // Sign out the user after successful deletion
         setTimeout(() => {
-          useAuthSignOut();
+          signOut();
         }, 1500);
       } else {
         showCustomAlertMessage('Error', 'Failed to delete account. Please try again.', 'danger');

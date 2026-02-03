@@ -8,12 +8,12 @@ import {
   StyleSheet,
   FlatList,
   TextInput,
-  Share,
   Clipboard,
   Alert,
   Platform,
   Linking,
 } from 'react-native';
+import Share from 'react-native-share';
 import {
   SEARCH_ICON,
   PROFILE_COPYLINK_ICON,
@@ -34,6 +34,8 @@ interface Contact {
   name: string;
   avatar?: string;
 }
+
+const BASE_URL = 'https://pullapp.net';
 
 interface SharePollModalProps {
   visible: boolean;
@@ -143,8 +145,8 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     if (!contentId) return;
 
     const shareUrl = shareType === 'poll'
-      ? `https://pullapp.net/polls/${contentId}`
-      : `https://pullapp.net/profile/${contentId}`;
+      ? `${BASE_URL}/polls/${contentId}`
+      : `${BASE_URL}/profile/${contentId}`;
 
     const message = shareType === 'poll'
       ? `Check out this poll on Pull: ${shareUrl}`
@@ -166,22 +168,49 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
         return;
       }
 
-      // For all other platforms (Instagram, WhatsApp, X, etc.), 
-      // use the native system share sheet to avoid "coming soon" or library-specific issues.
-      const result = await Share.share({
+      let shareOptions: any = {
+        title: shareType === 'poll' ? 'Share Poll' : 'Share Profile',
         message: message,
-        url: shareUrl, // iOS only
-      });
+        url: shareUrl,
+      };
 
-      if (result.action === Share.sharedAction) {
-        // Record the share event in the backend
-        await handleShareContent(platform || (result.activityType || 'other'));
-        console.log('Shared successfully');
-      } else if (result.action === Share.dismissedAction) {
-        console.log('Share dismissed');
+      // Handle specific platforms using shareSingle if applicable, 
+      // or open with a preferred social platform.
+      if (platform === 'whatsapp') {
+        shareOptions.social = Share.Social.WHATSAPP;
+        await Share.shareSingle(shareOptions);
+      } else if (platform === 'instagram') {
+        shareOptions.social = Share.Social.INSTAGRAM;
+        await Share.shareSingle(shareOptions);
+      } else if (platform === 'facebook') {
+        shareOptions.social = Share.Social.FACEBOOK;
+        await Share.shareSingle(shareOptions);
+      } else if (platform === 'messenger') {
+        shareOptions.social = Share.Social.MESSENGER;
+        await Share.shareSingle(shareOptions);
+      } else {
+        // Default to a generic open if no specific platform or for "Share to..."
+        await Share.open(shareOptions);
       }
+
+      // Record the share event in the backend
+      await handleShareContent(platform || 'other');
+      console.log('Shared successfully');
     } catch (error: any) {
-      console.error('Native share error:', error.message);
+      if (error && error.message && error.message.includes('User did not share')) {
+        console.log('Share dismissed');
+      } else {
+        console.error('react-native-share error:', error.message);
+        // Robust fallback to Share.open if shareSingle fails
+        try {
+          await Share.open({
+            message: message,
+            url: shareUrl,
+          });
+        } catch (fallbackError) {
+          console.error('Fallback sharing error:', fallbackError);
+        }
+      }
     }
   };
 
