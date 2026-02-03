@@ -455,7 +455,7 @@ const ProfileScreen = ({ navigation }: any) => {
 
         {/* Your Pulls Header */}
         <View style={profileStyles.pullsHeader}>
-          <Text style={profileStyles.pullsHeaderText}>Your Pulls ({userPulls.length})</Text>
+          <Text style={profileStyles.pullsHeaderText}>User's Pulls ({userPulls.length})</Text>
         </View>
 
         {/* Search Bar */}

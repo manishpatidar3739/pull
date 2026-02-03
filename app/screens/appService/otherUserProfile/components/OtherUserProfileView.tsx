@@ -201,7 +201,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 
         {/* Your Pulls Header */}
         <View style={styles.pullsHeader}>
-          <Text style={styles.pullsHeaderText}>Your Pulls ({totalPullsCount})</Text>
+          <Text style={styles.pullsHeaderText}>User's Pulls ({totalPullsCount})</Text>
         </View>
 
         {/* Search Bar */}
