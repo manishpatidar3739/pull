@@ -213,6 +213,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Content */}
       <FlatList
+        style={{ flex: 1 }}
         data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}

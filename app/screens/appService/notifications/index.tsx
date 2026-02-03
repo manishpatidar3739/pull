@@ -7,21 +7,32 @@ import NotificationOptionsModal from './components/NotificationOptionsModal';
 import { useAuth } from '../../../contexts/Auth';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { styles as notificationStyles } from './components/styles';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { verticalScale } from '../../../utils/scale';
+import {
+  NOTIFICATION_BELL_ICON,
+  NOTIFICATION_CHAT_ICON,
+  NOTIFICATION_FRIEND_ICON
+} from '../../../theme/constantImages';
 
 export type NotificationType = 'friend_request' | 'comment' | 'mention' | 'like' | 'follow';
 
 export interface Notification {
   id: string;
-  type: NotificationType;
+  type: string;
   title: string;
   username: string;
   message: string;
   time: string;
   avatarUrl?: any;
   isRead: boolean;
+  tag?: string;
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
+  const { userData }: any = React.useContext(UserContext);
   const { signOut } = useAuth();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
@@ -31,66 +42,66 @@ const NotificationsScreen = ({ navigation }: any) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Mock data - Replace with API call
+  // API call to fetch notifications
   const fetchNotifications = async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
     try {
       setError(null);
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1000);
-      });
+      // Determine tag based on active tab
+      // For "All Notifications", we might fetch all or specific tags
+      // For "Friend Requests", we fetch with tag=friend_request
+      let url = apiEndPoints.NOTIFICATIONS_LIST;
+      if (activeTab === 'friend_requests') {
+        url += '?tag=friend_request';
+      }
 
-      const mockData: Notification[] = [
-        {
-          id: '1',
-          type: 'friend_request',
-          title: 'New Friend Request',
-          username: 'Michael@12',
-          message: 'has sent you a friend request.',
-          time: '1h',
-          isRead: false,
-        },
-        {
-          id: '2',
-          type: 'comment',
-          title: 'New Comment on Your Pull',
-          username: 'Emilyjackson',
-          message: 'commented on your Pull: "Loved your idea! Can you explain more?"',
-          time: '3h',
-          isRead: false,
-        },
-        {
-          id: '3',
-          type: 'friend_request',
-          title: 'New Friend Request',
-          username: 'Nikkijackson',
-          message: 'has sent you a friend request.',
-          time: '1h',
-          isRead: false,
-        },
-        {
-          id: '4',
-          type: 'mention',
-          title: 'You Were Mentioned',
-          username: 'Emilyjackson',
-          message: 'mentioned you in a comment: "@You, check this out!"',
-          time: '3h',
-          isRead: false,
-        },
-      ];
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', url, null, headers);
 
-      setNotifications(mockData);
+      if (response?.status === 200) {
+        const results = Array.isArray(response.data) ? response.data : (response.data?.results || []);
+
+        const transformed: Notification[] = results.map((notif: any) => ({
+          id: String(notif.id),
+          type: notif.type || 'comment',
+          tag: notif.tag,
+          title: notif.tag === 'friend_request' ? 'Friend Request' : (notif.type === 'like' ? 'New Like' : (notif.type === 'comment' ? 'New Comment' : 'Notification')),
+          username: notif.actor_username || 'User',
+          message: notif.message,
+          time: formatTime(notif.created_at),
+          avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
+          isRead: notif.is_read || false,
+        }));
+
+        setNotifications(transformed);
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load notifications');
-      showCustomAlertMessage('Error', 'Failed to load notifications', 'danger');
+      // showCustomAlertMessage('Error', 'Failed to load notifications', 'danger');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
   };
 
+  const formatTime = (timestamp: string) => {
+    if (!timestamp) return 'Now';
+    const now = new Date();
+    const created = new Date(timestamp);
+    const diff = Math.floor((now.getTime() - created.getTime()) / 1000);
+
+    if (diff < 60) return `${diff}s`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+    return `${Math.floor(diff / 86400)}d`;
+  };
+
   React.useEffect(() => {
+    setIsLoading(true);
     fetchNotifications();
-  }, []);
+  }, [activeTab]);
 
   const handleMenuPress = () => {
     setSidebarVisible(true);
@@ -186,15 +197,21 @@ const NotificationsScreen = ({ navigation }: any) => {
 
   // Filter notifications based on active tab
   const getFilteredNotifications = () => {
-    if (activeTab === 'friend_requests') {
-      return notifications.filter(n => n.type === 'friend_request');
-    }
     return notifications;
   };
 
   // Render Functions
   const renderNotificationItem = ({ item }: { item: Notification }) => {
-    const isFriendRequest = item.type === 'friend_request';
+    const isFriendRequest = item.tag === 'friend_request' || item.type === 'friend_request';
+
+    const getIcon = () => {
+      const tag = item.tag;
+      const type = item.type;
+
+      if (tag === 'friend_request' || type === 'friend_request') return NOTIFICATION_FRIEND_ICON;
+      if (tag === 'social' || type === 'comment' || type === 'mention') return NOTIFICATION_CHAT_ICON;
+      return NOTIFICATION_BELL_ICON;
+    };
 
     return (
       <TouchableOpacity
@@ -202,13 +219,13 @@ const NotificationsScreen = ({ navigation }: any) => {
         onPress={() => handleNotificationPress(item)}
         activeOpacity={0.8}
       >
-        {/* Avatar */}
+        {/* Icon Container */}
         <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {item.username.charAt(0).toUpperCase()}
-            </Text>
-          </View>
+          <Image
+            source={getIcon()}
+            style={styles.iconAvatar}
+            resizeMode="contain"
+          />
         </View>
 
         {/* Content */}
@@ -218,7 +235,7 @@ const NotificationsScreen = ({ navigation }: any) => {
             <Text style={styles.notificationTime}>{item.time}</Text>
           </View>
 
-          <Text style={styles.notificationMessage}>
+          <Text style={styles.notificationMessage} numberOfLines={3}>
             <Text style={styles.username}>{item.username}</Text> {item.message}
           </Text>
 

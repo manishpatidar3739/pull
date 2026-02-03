@@ -99,8 +99,7 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
 
       {/* Content */}
       <FlatList
-        // data={notifications && Array.isArray(notifications) ? notifications : []}
-        data={[]}
+        data={notifications && Array.isArray(notifications) ? notifications : []}
         renderItem={renderNotificationItem}
         keyExtractor={keyExtractor}
         contentContainerStyle={[

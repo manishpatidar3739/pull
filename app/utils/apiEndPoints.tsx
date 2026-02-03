@@ -72,5 +72,6 @@ export default {
 
   // Notifications
   NOTIFICATION_SETTINGS_TOGGLE: 'notifications/settings/toggle/',
+  NOTIFICATIONS_LIST: 'notifications/',
 };
 

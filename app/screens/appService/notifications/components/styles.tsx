@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
   // FlatList Styles
   flatListContent: {
     paddingBottom: Platform.OS === 'ios' ? verticalScale(20) : verticalScale(20),
-    paddingTop:20
+    paddingTop: 20
   },
   flatListContentEmpty: {
     flexGrow: 1,
@@ -141,6 +141,12 @@ export const styles = StyleSheet.create({
     height: moderateScale(38),
     borderRadius: moderateScale(24),
     backgroundColor: '#2BA4BA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  iconAvatar: {
+    width: moderateScale(25),
+    height: moderateScale(25),
     justifyContent: 'center',
     alignItems: 'center',
   },

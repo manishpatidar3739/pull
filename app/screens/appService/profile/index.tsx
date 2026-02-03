@@ -425,9 +425,9 @@ const ProfileScreen = ({ navigation }: any) => {
         style={styles.gradient}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'position' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(40) : 0}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? verticalScale(0) : 0}
         >
           <View style={styles.safeArea}>
             <ProfileView
