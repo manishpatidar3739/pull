@@ -34,6 +34,31 @@ const ExploreDetailScreen: React.FC = () => {
     navigation.goBack();
   }, [navigation]);
 
+  // Format timestamp helper function
+  const formatTimestamp = (dateString: string) => {
+    if (!dateString) return 'Just now';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) {
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `Today | ${hours}:${minutes} ${ampm}`;
+    } else {
+      const day = date.getDate();
+      const month = date.toLocaleDateString('en-US', { month: 'short' });
+      const year = date.getFullYear().toString();
+      const hours = date.getHours() % 12 || 12;
+      const hoursStr = hours.toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+      return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
+    }
+  };
+
   const { userData } = useContext(UserContext);
 
   const fetchCategoryPolls = useCallback(async () => {
@@ -55,12 +80,7 @@ const ExploreDetailScreen: React.FC = () => {
         const rawPulls = response.data.polls || (Array.isArray(response.data.results) ? response.data.results : response.data);
         const mappedPulls: PullItem[] = (Array.isArray(rawPulls) ? rawPulls : []).map((p: any) => ({
           id: String(p.id),
-          timestamp: p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: 'numeric'
-          }) : 'Just now',
+          timestamp: formatTimestamp(p.created_at),
           question: p.question,
           votes: p.total_votes || 0,
           comments: p.total_comments || 0,
