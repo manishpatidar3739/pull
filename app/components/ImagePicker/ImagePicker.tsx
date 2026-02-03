@@ -17,7 +17,7 @@ const FormImagePicker = ({
   ...rest
 }: any) => {
   const [isVisible, setVisible] = useState(false);
-  
+
   // Get Android API level for permission handling (Android 13+ = API 33+ uses READ_MEDIA_IMAGES)
   // For Android, getSystemVersion() returns API level as string (e.g., "33"), parse it
   const getAndroidApiLevel = () => {
@@ -50,6 +50,7 @@ const FormImagePicker = ({
       setTimeout(() => {
         ImageCropPicker.openCamera({
           cropping: isBackgroundImage ? false : true,
+          cropperCircleOverlay: isBackgroundImage ? false : true,
           mediaType: "photo",
         })
           .then((image: any) => {
@@ -73,6 +74,7 @@ const FormImagePicker = ({
       setTimeout(() => {
         ImageCropPicker.openPicker({
           cropping: isBackgroundImage ? false : true,
+          cropperCircleOverlay: isBackgroundImage ? false : true,
           mediaType: "photo",
         })
           .then((image: any) => {
