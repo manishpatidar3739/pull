@@ -57,13 +57,13 @@ const NotificationOptionsModal: React.FC<NotificationOptionsModalProps> = ({
             <View style={styles.divider} />
 
             {/* Option: Show Unread */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={styles.optionButton}
               onPress={onShowUnread}
               activeOpacity={0.7}
             >
               <Text style={styles.optionText}>Show Unread</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             {/* Divider */}
             <View style={styles.divider} />

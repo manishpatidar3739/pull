@@ -126,7 +126,7 @@ export const styles = StyleSheet.create({
   notificationCard: {
     flexDirection: 'row',
     paddingHorizontal: scale(20),
-    paddingVertical: verticalScale(10),
+    paddingVertical: verticalScale(5),
     backgroundColor: 'transparent',
   },
   notificationCardUnread: {
