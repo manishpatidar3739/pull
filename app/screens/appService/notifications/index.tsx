@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useContext } from 'react';
-import { View, StyleSheet, StatusBar, TouchableOpacity, Text, Image, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, StatusBar, TouchableOpacity, Text, Image, ActivityIndicator, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Sidebar from '../../../components/Sidebar';
 import NotificationsView from './components/NotificationsView';
@@ -137,13 +137,32 @@ const NotificationsScreen = ({ navigation }: any) => {
     setOptionsModalVisible(false);
   };
 
+  const markAsRead = async (id?: string) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const url = apiEndPoints.MARK_NOTIFICATION_READ(id);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('POST', url, null, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        if (id) {
+          // Update single notification
+          setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+        } else {
+          // Update all
+          setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+        }
+      }
+    } catch (err: any) {
+      console.log('Error marking as read:', err);
+    }
+  };
+
   const handleMarkAllAsRead = () => {
     setOptionsModalVisible(false);
-    console.log('Mark all as read');
-    // API call to mark all notifications as read
-    const updatedNotifications = notifications.map(n => ({ ...n, isRead: true }));
-    setNotifications(updatedNotifications);
-    // showCustomAlertMessage('Success', 'All notifications marked as read', 'success');
+    markAsRead();
   };
 
   const handleShowUnread = () => {
@@ -154,12 +173,42 @@ const NotificationsScreen = ({ navigation }: any) => {
     showCustomAlertMessage('Info', 'Showing unread notifications', 'info');
   };
 
+  const clearAllNotifications = async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('DELETE', apiEndPoints.CLEAR_ALL_NOTIFICATIONS, null, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        setNotifications([]);
+        showCustomAlertMessage('Success', 'All notifications cleared', 'success');
+      }
+    } catch (err: any) {
+      console.log('Error clearing notifications:', err);
+      showCustomAlertMessage('Error', 'Failed to clear notifications', 'danger');
+    }
+  };
+
   const handleClearAll = () => {
     setOptionsModalVisible(false);
-    console.log('Clear all notifications');
-    // API call to clear all notifications
-    setNotifications([]);
-    // showCustomAlertMessage('Success', 'All notifications cleared', 'success');
+
+    Alert.alert(
+      'Clear All',
+      'Are you sure you want to clear all notifications?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Clear All',
+          style: 'destructive',
+          onPress: () => clearAllNotifications(),
+        },
+      ]
+    );
   };
 
   const handleNotificationSettings = () => {
@@ -195,6 +244,9 @@ const NotificationsScreen = ({ navigation }: any) => {
 
   const handleNotificationPress = (notification: Notification) => {
     console.log('Notification pressed:', notification);
+    if (!notification.isRead) {
+      markAsRead(notification.id);
+    }
     // Navigate to relevant screen based on type
   };
 
@@ -218,7 +270,7 @@ const NotificationsScreen = ({ navigation }: any) => {
 
     return (
       <TouchableOpacity
-        style={[styles.notificationCard]}
+        style={[styles.notificationCard, !item.isRead && styles.notificationCardUnread]}
         onPress={() => handleNotificationPress(item)}
         activeOpacity={0.8}
       >
@@ -230,6 +282,7 @@ const NotificationsScreen = ({ navigation }: any) => {
               style={styles.iconAvatar}
               resizeMode="contain"
             />
+            {!item.isRead && <View style={styles.unreadDot} />}
           </View>
         </View>
 

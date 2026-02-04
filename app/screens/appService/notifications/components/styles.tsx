@@ -309,5 +309,16 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
   },
+  unreadDot: {
+    width: moderateScale(10),
+    height: moderateScale(10),
+    borderRadius: moderateScale(5),
+    backgroundColor: '#22c55e',
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    borderWidth: 2,
+    borderColor: '#3c4045ff', // Match iconCircle background
+  },
 });
 
