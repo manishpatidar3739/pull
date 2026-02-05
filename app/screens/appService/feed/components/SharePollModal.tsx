@@ -12,6 +12,7 @@ import {
   Alert,
   Platform,
   Linking,
+  ActivityIndicator,
 } from 'react-native';
 import Share from 'react-native-share';
 import {
@@ -341,27 +342,35 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
           {/* Contacts List */}
           <View style={{ minHeight: verticalScale(200), maxHeight: verticalScale(400) }}>
-            <FlatList
-              data={filteredContacts}
-              renderItem={renderContactItem}
-              keyExtractor={(item) => item.id}
-              style={styles.contactsContainer}
-              contentContainerStyle={styles.contactsList}
-              showsVerticalScrollIndicator={false}
-              ListEmptyComponent={
-                <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyText}>No contacts found</Text>
-                </View>
-              }
-            />
-            {selectedContacts.length > 0 && (
-              <TouchableOpacity
-                style={styles.sendButton}
-                activeOpacity={0.8}
-                onPress={handleSendToUsers}
-              >
-                <Text style={styles.sendButtonText}>Send</Text>
-              </TouchableOpacity>
+            {isLoadingUsers ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color="#ffffff" />
+              </View>
+            ) : (
+              <>
+                <FlatList
+                  data={filteredContacts}
+                  renderItem={renderContactItem}
+                  keyExtractor={(item) => item.id}
+                  style={styles.contactsContainer}
+                  contentContainerStyle={styles.contactsList}
+                  showsVerticalScrollIndicator={false}
+                  ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                      <Text style={styles.emptyText}>No contacts found</Text>
+                    </View>
+                  }
+                />
+                {selectedContacts.length > 0 && (
+                  <TouchableOpacity
+                    style={styles.sendButton}
+                    activeOpacity={0.8}
+                    onPress={handleSendToUsers}
+                  >
+                    <Text style={styles.sendButtonText}>Send</Text>
+                  </TouchableOpacity>
+                )}
+              </>
             )}
           </View>
 
@@ -637,6 +646,11 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
