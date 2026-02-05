@@ -78,7 +78,10 @@ const NotificationsScreen = ({ navigation }: any) => {
           actorId: notif.actor_id, // Capture actor_id for follow/friends actions
         }));
 
-        setNotifications(transformed);
+        setNotifications(prev => {
+          const isDifferent = JSON.stringify(prev) !== JSON.stringify(transformed);
+          return isDifferent ? transformed : prev;
+        });
       }
     } catch (err: any) {
       setError(err.message || 'Failed to load notifications');
