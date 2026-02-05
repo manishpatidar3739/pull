@@ -159,7 +159,7 @@ const PollCard = memo((props: PollCardProps) => {
 
   const handleUserProfilePress = useCallback((userId: string, userName: string) => {
     setCommentsModalVisible(false);
-    if (userId === userData?.data?.user?.id) {
+    if (String(userId) === String(userData?.data?.user?.id)) {
       // @ts-ignore
       navigation.navigate('Profile');
     } else {
