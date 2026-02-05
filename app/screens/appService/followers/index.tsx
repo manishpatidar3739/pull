@@ -75,8 +75,8 @@ const FollowersScreen: React.FC = () => {
             bio: profile.bio || 'No bio available',
             avatar: initials,
             profilePic: profile.profile_pic ? `https://api.pullapp.net${profile.profile_pic}` : undefined,
-            isFollowing: user.is_followed || false,
-            followsYou: true, // In followers list, everyone follows you
+            isFollowing: user.i_follow || false,
+            followsYou: user.they_follow || false,
           };
         });
         setFollowers(mappedFollowers);
@@ -251,7 +251,9 @@ const FollowersScreen: React.FC = () => {
                   onPress={() => handleFollowBack(item.id)}
                   activeOpacity={0.7}
                 >
-                  <Text style={followerStyles.followBackButtonText}>Follow Back</Text>
+                  <Text style={followerStyles.followBackButtonText}>
+                    {item.followsYou ? 'Follow Back' : 'Follow'}
+                  </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={followerStyles.messageButton}

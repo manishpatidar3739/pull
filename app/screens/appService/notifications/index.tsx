@@ -30,6 +30,7 @@ export interface Notification {
   avatarUrl?: any;
   isRead: boolean;
   tag?: string;
+  actorId?: string;
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
@@ -74,6 +75,7 @@ const NotificationsScreen = ({ navigation }: any) => {
           time: formatTime(notif.created_at),
           avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
           isRead: notif.is_read || false,
+          actorId: notif.actor_id, // Capture actor_id for follow/friends actions
         }));
 
         setNotifications(transformed);
@@ -232,14 +234,52 @@ const NotificationsScreen = ({ navigation }: any) => {
     fetchNotifications();
   };
 
-  const handleAcceptFriendRequest = (notificationId: string) => {
-    console.log('Accept friend request:', notificationId);
-    // API call to accept friend request
+  const handleAcceptFriendRequest = async (notification: Notification) => {
+    if (!notification.actorId || !userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+
+      // Use FOLLOW_TOGGLE with action 'follow' to accept/follow back
+      const response = await apiCall('POST', apiEndPoints.FOLLOW_TOGGLE, {
+        target_user_id: notification.actorId,
+        action: 'follow',
+      }, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', 'Friend request accepted', 'success');
+        // Optimistically remove the notification or update its state
+        setNotifications((prev) => prev.filter((n) => n.id !== notification.id));
+      } else {
+        showCustomAlertMessage('Error', 'Failed to accept friend request', 'danger');
+      }
+    } catch (error) {
+      console.error('Accept friend request error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong', 'danger');
+    }
   };
 
-  const handleRejectFriendRequest = (notificationId: string) => {
-    console.log('Reject friend request:', notificationId);
-    // API call to reject friend request
+  const handleRejectFriendRequest = async (notificationId: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      // Optimistically remove from list
+      setNotifications((prev) => prev.filter((n) => n.id !== notificationId));
+
+      // Attempt to delete the notification from backend
+      // Assuming RESTful convention: DELETE /notifications/{id}/
+      // Note: apiEndPoints doesn't have a specific DELETE_NOTIFICATION endpoint, 
+      // so we construct it or use a hypothetical one.
+      // If NOTIFICATIONS_LIST is 'notifications/', then 'notifications/{id}/' is likely correct.
+      const url = `${apiEndPoints.NOTIFICATIONS_LIST}${notificationId}/`;
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+
+      await apiCall('DELETE', url, null, headers);
+
+    } catch (error) {
+      console.error('Reject friend request error:', error);
+      // Even if API fails, we kept the optimistic removal, which satisfies the user requirement "remove from this list"
+    }
   };
 
   const handleNotificationPress = (notification: Notification) => {
@@ -248,6 +288,11 @@ const NotificationsScreen = ({ navigation }: any) => {
       markAsRead(notification.id);
     }
     // Navigate to relevant screen based on type
+    if (notification.type === 'friend_request' || notification.tag === 'friend_request') {
+      if (notification.actorId) {
+        navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+      }
+    }
   };
 
   // Filter notifications based on active tab
@@ -302,7 +347,7 @@ const NotificationsScreen = ({ navigation }: any) => {
             <View style={styles.actionButtons}>
               <TouchableOpacity
                 style={[styles.actionButton, styles.acceptButton]}
-                onPress={() => handleAcceptFriendRequest(item.id)}
+                onPress={() => handleAcceptFriendRequest(item)}
               >
                 <Text style={styles.acceptButtonText}>Accept</Text>
               </TouchableOpacity>

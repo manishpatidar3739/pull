@@ -28,6 +28,7 @@ export interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  followsYou: boolean;
   isBlocked: boolean;
   profilePic?: string;
 }
@@ -188,9 +189,9 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 
           {/* Action Buttons */}
           <View style={styles.actionsContainer}>
-            <TouchableOpacity style={[styles.actionButton, { backgroundColor: userProfile.isFollowing ? '#0081DF' : '#1CA234' }]} onPress={onFollow}>
+            <TouchableOpacity style={[styles.actionButton, { backgroundColor: userProfile.isFollowing ? '#0081DF' : (userProfile.followsYou ? '#0081DF' : '#1CA234') }]} onPress={onFollow}>
               <Text style={styles.actionButtonText}>
-                {userProfile.isFollowing ? 'Unfollow' : 'Follow'}
+                {userProfile.isFollowing ? 'Unfollow' : (userProfile.followsYou ? 'Follow Back' : 'Follow')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton} onPress={onMessage}>

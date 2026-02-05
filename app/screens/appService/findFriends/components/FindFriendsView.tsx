@@ -12,6 +12,7 @@ export interface User {
   bio: string;
   avatar: string;
   isFollowing: boolean;
+  followsYou: boolean;
   hasGreenBorder: boolean;
 }
 

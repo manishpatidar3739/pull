@@ -33,6 +33,7 @@ interface UserProfile {
   fullName: string;
   avatar: string;
   isFollowing: boolean;
+  followsYou: boolean;
   isBlocked: boolean;
   profilePic?: string;
 }
@@ -88,6 +89,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       .map((p: string) => p[0]?.toUpperCase())
       .join('') || '',
     isFollowing: false,
+    followsYou: false,
     isBlocked: false,
   });
 
@@ -367,7 +369,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           fullName: displaySecondary, // Grey text
           avatar: initials,
           profilePic: profilePic,
-          isFollowing: profile?.is_followed || profile?.is_following || false,
+          isFollowing: profile?.i_follow || profile?.is_following || false,
+          followsYou: profile?.they_follow || false,
           isBlocked: profile?.is_blocked || false,
         });
 

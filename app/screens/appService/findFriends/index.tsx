@@ -123,7 +123,8 @@ const FindFriendsScreen: React.FC = () => {
           name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.display_name || user.username || 'User',
           bio: user.profile?.bio || "No bio available",
           avatar: user.profile?.profile_pic ? `https://api.pullapp.net${user.profile.profile_pic}` : (user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined),
-          isFollowing: user.is_followed || user.is_following || false,
+          isFollowing: user.i_follow || false,
+          followsYou: user.they_follow || false,
           hasGreenBorder: false,
         }));
         setUsers(transformed);
@@ -298,7 +299,9 @@ const FindFriendsScreen: React.FC = () => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity style={findFriendsStyles.followButton} onPress={() => handleFollow(item.id)} activeOpacity={0.7}>
-            <Text style={findFriendsStyles.followButtonText}>Follow</Text>
+            <Text style={findFriendsStyles.followButtonText}>
+              {item.followsYou ? 'Follow Back' : 'Follow'}
+            </Text>
           </TouchableOpacity>
         )}
       </View>
