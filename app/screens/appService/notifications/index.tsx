@@ -101,12 +101,23 @@ const NotificationsScreen = ({ navigation }: any) => {
     return `${Math.floor(diff / 86400)}d`;
   };
 
-  const onFocus = useCallback(() => {
-    setIsLoading(true);
-    fetchNotifications();
-  }, [fetchNotifications]);
+  useFocusEffect(
+    useCallback(() => {
+      // Trigger initial load on focus
+      setIsLoading(true);
+      fetchNotifications();
 
-  useFocusEffect(onFocus);
+      // Set up polling to fetch notifications every 10 seconds while focused
+      const intervalId = setInterval(() => {
+        fetchNotifications();
+      }, 10000);
+
+      // Cleanup interval on blur
+      return () => {
+        clearInterval(intervalId);
+      };
+    }, [fetchNotifications])
+  );
 
   const handleMenuPress = () => {
     setSidebarVisible(true);
