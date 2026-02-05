@@ -42,20 +42,23 @@ const ExploreDetailScreen: React.FC = () => {
     const diffMs = now.getTime() - date.getTime();
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
+    // Convert hours to 12-hour format
+    const getFormattedTime = (dateObj: Date) => {
+      let hours = dateObj.getHours();
+      const minutes = dateObj.getMinutes().toString().padStart(2, '0');
+      const ampm = hours >= 12 ? 'pm' : 'am';
+      hours = hours % 12;
+      hours = hours ? hours : 12; // the hour '0' should be '12'
+      return `${hours}:${minutes} ${ampm}`;
+    };
+
     if (diffDays === 0) {
-      const hours = date.getHours().toString().padStart(2, '0');
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-      return `Today | ${hours}:${minutes} ${ampm}`;
+      return `Today | ${getFormattedTime(date)}`;
     } else {
       const day = date.getDate();
       const month = date.toLocaleDateString('en-US', { month: 'short' });
       const year = date.getFullYear().toString();
-      const hours = date.getHours() % 12 || 12;
-      const hoursStr = hours.toString().padStart(2, '0');
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-      const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-      return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
+      return `${day} ${month}, ${year} | ${getFormattedTime(date)}`;
     }
   };
 
@@ -150,9 +153,16 @@ const ExploreDetailScreen: React.FC = () => {
   }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
-    console.log('Card pressed:', item.id);
-    // Navigate to poll details
-  }, []);
+    // Navigate to poll details (PullResultDetail matches standard detail view)
+    // @ts-ignore
+    navigation.navigate('PullResultDetail', { id: item.id, creatorId: userData?.data?.user?.id });
+  }, [navigation, userData]);
+
+  const handleSearchPress = useCallback(() => {
+    // Navigate to FindFriends (Screenshot 4 view)
+    // @ts-ignore
+    navigation.navigate('FindFriends');
+  }, [navigation]);
 
   // Render Functions
   const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
@@ -226,6 +236,7 @@ const ExploreDetailScreen: React.FC = () => {
             isRefreshing={isRefreshing}
             onBack={handleBack}
             onRefresh={handleRefresh}
+            onSearchPress={handleSearchPress}
             renderPullCard={renderPullCard}
           />
         </View>

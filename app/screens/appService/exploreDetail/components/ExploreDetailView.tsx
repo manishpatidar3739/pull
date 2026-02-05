@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image, Platform, StatusBar, FlatList, RefreshControl, ListRenderItem, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
-import { BACK_GREY_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 import { PullItem } from '../index';
 
 interface ExploreDetailViewProps {
@@ -12,6 +12,7 @@ interface ExploreDetailViewProps {
   isRefreshing: boolean;
   onBack: () => void;
   onRefresh: () => void;
+  onSearchPress: () => void;
   renderPullCard: ListRenderItem<PullItem>;
 }
 
@@ -22,6 +23,7 @@ const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
   isRefreshing,
   onBack,
   onRefresh,
+  onSearchPress,
   renderPullCard,
 }) => {
   const keyExtractor = (item: PullItem) => item.id;
@@ -48,7 +50,12 @@ const ExploreDetailView: React.FC<ExploreDetailViewProps> = ({
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{categoryName}</Text>
-          <View style={styles.placeholder} />
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onSearchPress}
+          >
+            <Image source={SEARCH_ICON} style={styles.backIcon} />
+          </TouchableOpacity>
         </View>
       </LinearGradient>
 

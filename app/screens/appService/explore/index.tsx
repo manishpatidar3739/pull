@@ -91,8 +91,8 @@ const ExploreScreen = ({ navigation }: any) => {
 
   const handleSearchPress = () => {
     console.log('Search pressed');
-    // Add navigation to search screen here
-    // navigation.navigate('Search');
+    // @ts-ignore
+    navigation.navigate('FindFriends');
   };
 
   const handleCategoryPress = (category: Category) => {
