@@ -300,6 +300,10 @@ const FeedScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
+      // Reset indices to show first card when screen is focused
+      setForYouIndex(0);
+      setFriendsIndex(0);
+      
       loadVotedPolls();
       fetchFeed();
       fetchUserProfile();
