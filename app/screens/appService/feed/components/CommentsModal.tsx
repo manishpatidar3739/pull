@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
-import { COMMENT_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON } from '../../../../theme/constantImages';
+import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON } from '../../../../theme/constantImages';
 
 export interface Comment {
   id: string;
@@ -255,7 +255,7 @@ const CommentsModal = ({
             {/* Header */}
             <View style={styles.header}>
               <View style={styles.headerLeft}>
-                <Image source={COMMENT_ICON} style={styles.headerIcon} />
+                <Image source={COMMENT_NOTIFY_ICON} style={styles.headerIcon} />
                 <View>
                   <Text style={styles.headerTitle}>Comments</Text>
                   <Text style={styles.headerSubtitle}>{totalComments} comments</Text>

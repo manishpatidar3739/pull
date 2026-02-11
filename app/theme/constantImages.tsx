@@ -31,6 +31,7 @@ export const BOTTOM_PLUS_ICON = require('../assets/feed/bottomplus.png');
 export const REQUEST_ICON = require('../assets/feed/request.png');
 export const TRENDING_ICON = require('../assets/feed/trending.png');
 export const COMMENT_ICON = require('../assets/feed/comment.png');
+export const COMMENT_NOTIFY_ICON = require('../assets/notification/comments.png');
 export const SHARE_ICON = require('../assets/feed/share.png');
 export const THREE_DOT_ICON = require('../assets/feed/threedot.png');
 export const STATES_ICON = require('../assets/feed/states.png');
@@ -68,6 +69,8 @@ export const MENU_DOT_ICON = require('../assets/notification/menudot.png');
 export const NOTIFICATION_BELL_ICON = require('../assets/notification/notification.png');
 export const NOTIFICATION_CHAT_ICON = require('../assets/notification/comments.png');
 export const NOTIFICATION_FRIEND_ICON = require('../assets/notification/user.png');
+export const LIKE_ICON = require('../assets/notification/like.png');
+export const POLLING_ICON = require('../assets/notification/polling.png');
 
 // My Stats Icons
 export const TOTAL_VOTE_ICON = require('../assets/mystats/totalvote.png');

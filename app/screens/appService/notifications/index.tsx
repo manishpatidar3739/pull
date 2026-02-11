@@ -15,7 +15,9 @@ import { verticalScale } from '../../../utils/scale';
 import {
   NOTIFICATION_BELL_ICON,
   NOTIFICATION_CHAT_ICON,
-  NOTIFICATION_FRIEND_ICON
+  NOTIFICATION_FRIEND_ICON,
+  LIKE_ICON,
+  POLLING_ICON
 } from '../../../theme/constantImages';
 
 export type NotificationType = 'friend_request' | 'comment' | 'mention' | 'like' | 'follow';
@@ -322,8 +324,10 @@ const NotificationsScreen = ({ navigation }: any) => {
       const tag = item.tag;
       const type = item.type;
 
-      if (tag === 'friend_request' || type === 'friend_request') return NOTIFICATION_FRIEND_ICON;
-      if (tag === 'social' || type === 'comment' || type === 'mention') return NOTIFICATION_CHAT_ICON;
+      if (tag === 'friend_request' || type === 'friend_request' || tag === 'social') return NOTIFICATION_FRIEND_ICON;
+      if (type === 'comment' || type === 'mention') return NOTIFICATION_CHAT_ICON;
+      if (type === 'like') return LIKE_ICON;
+      if (tag === 'poll') return POLLING_ICON;
       return NOTIFICATION_BELL_ICON;
     };
 

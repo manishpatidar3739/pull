@@ -67,7 +67,7 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
 
       {/* Tabs */}
       <View style={styles.tabsContainer}>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('all')}
         >
@@ -78,9 +78,9 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
             All Notifications
           </Text>
           {activeTab === 'all' && <View style={styles.activeIndicator} />}
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
-        <TouchableOpacity
+        {/* <TouchableOpacity
           style={styles.tab}
           onPress={() => onTabChange('friend_requests')}
         >
@@ -91,7 +91,7 @@ const NotificationsView: React.FC<NotificationsViewProps> = ({
             Friend Requests
           </Text>
           {activeTab === 'friend_requests' && <View style={styles.activeIndicator} />}
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       {/* Tab Border */}
