@@ -31,6 +31,7 @@ export interface UserProfile {
   followsYou: boolean;
   isBlocked: boolean;
   profilePic?: string;
+  bio?: string;
 }
 
 export interface PullItem {
@@ -167,7 +168,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 
           {/* Username and Full Name */}
           <Text style={styles.username}>{userProfile?.username}</Text>
-          <Text style={styles.fullName}>{userProfile?.fullName}</Text>
+          <Text style={styles.fullName}>{userProfile?.bio || 'No bio available'}</Text>
 
           {/* Stats */}
           <View style={styles.statsContainer}>

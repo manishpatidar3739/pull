@@ -36,6 +36,7 @@ interface UserProfile {
   followsYou: boolean;
   isBlocked: boolean;
   profilePic?: string;
+  bio?: string;
 }
 
 // Format timestamp helper function
@@ -91,6 +92,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     isFollowing: false,
     followsYou: false,
     isBlocked: false,
+    bio: '',
   });
 
   const [userStats, setUserStats] = useState<UserStats>({
@@ -369,6 +371,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           fullName: displaySecondary, // Grey text
           avatar: initials,
           profilePic: profilePic,
+          bio: profile?.profile?.bio || profile?.bio || '',
           isFollowing: profile?.i_follow || profile?.is_following || false,
           followsYou: profile?.they_follow || false,
           isBlocked: profile?.is_blocked || false,
