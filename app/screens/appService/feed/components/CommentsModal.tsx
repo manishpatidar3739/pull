@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(16),
-    paddingBottom: verticalScale(55),
+    paddingBottom: verticalScale(20),
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.1)',
     backgroundColor: '#121826',

@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  FlatList,
+  ScrollView,
   TextInput,
   Clipboard,
   Alert,
@@ -29,6 +29,7 @@ import { UserContext } from '../../../../utils/UserContext';
 import { apiCall } from '../../../../utils/httpClient';
 import apiEndPoints from '../../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../../components/showAlertMessage';
+import { DimensionsScale } from '../../../../theme/Dimensions';
 
 interface Contact {
   id: string;
@@ -348,19 +349,26 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               </View>
             ) : (
               <>
-                <FlatList
-                  data={filteredContacts}
-                  renderItem={renderContactItem}
-                  keyExtractor={(item) => item.id}
-                  style={styles.contactsContainer}
+                <ScrollView
+                  style={[
+                    styles.contactsContainer,
+                    { height: selectedContacts.length > 0 ? DimensionsScale.height / 2.8 : DimensionsScale.height / 2.5 }
+                  ]}
                   contentContainerStyle={styles.contactsList}
                   showsVerticalScrollIndicator={false}
-                  ListEmptyComponent={
+                >
+                  {filteredContacts.length > 0 ? (
+                    filteredContacts.map((item) => (
+                      <>
+                        {renderContactItem({ item })}
+                      </>
+                    ))
+                  ) : (
                     <View style={styles.emptyContainer}>
                       <Text style={styles.emptyText}>No contacts found</Text>
                     </View>
-                  }
-                />
+                  )}
+                </ScrollView>
                 {selectedContacts.length > 0 && (
                   <TouchableOpacity
                     style={styles.sendButton}
@@ -390,7 +398,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               <View style={styles.actionButton}>
                 <Image source={PROFILE_COPYLINK_ICON} style={styles.actionIcon} />
               </View>
-              <Text style={styles.actionLabel}>Copy Link</Text>
+              <Text style={styles.actionLabel} numberOfLines={1}>Copy Link</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -405,7 +413,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               <View style={styles.actionButton}>
                 <Image source={PROFILE_SHARETO_ICON} style={styles.actionIcon} />
               </View>
-              <Text style={styles.actionLabel}>Share to...</Text>
+              <Text style={styles.actionLabel} numberOfLines={1}>Share to...</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -420,7 +428,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               <View style={styles.actionButton}>
                 <Image source={PROFILE_WHATSAPP_ICON} style={styles.actionIcon} />
               </View>
-              <Text style={styles.actionLabel}>WhatsApp</Text>
+              <Text style={styles.actionLabel} numberOfLines={1}>WhatsApp</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -435,7 +443,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               <View style={styles.actionButton}>
                 <Image source={PROFILE_INSTAGRAM_ICON} style={styles.actionIcon} />
               </View>
-              <Text style={styles.actionLabel}>Instagram</Text>
+              <Text style={styles.actionLabel} numberOfLines={1}>Instagram</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -450,7 +458,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               <View style={styles.actionButton}>
                 <Image source={PROFILE_COPYLINK_ICON} style={styles.actionIcon} />
               </View>
-              <Text style={styles.actionLabel}>Copy</Text>
+              <Text style={styles.actionLabel} numberOfLines={1}>Copy</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -514,7 +522,6 @@ const styles = StyleSheet.create({
   contactsContainer: {
     paddingTop: verticalScale(16),
     paddingHorizontal: scale(20),
-    maxHeight: verticalScale(400),
   },
   contactsList: {
     paddingBottom: verticalScale(10),
@@ -522,8 +529,7 @@ const styles = StyleSheet.create({
   contactItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: verticalScale(12),
-    paddingHorizontal: scale(4),
+    paddingVertical: verticalScale(10)
   },
   contactAvatar: {
     width: scale(48),
@@ -615,7 +621,8 @@ const styles = StyleSheet.create({
   },
   actionItem: {
     alignItems: 'center',
-    paddingHorizontal: scale(8),
+    paddingHorizontal: scale(4),
+    width: scale(70),
   },
   actionButton: {
     width: scale(56),
@@ -632,10 +639,11 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     color: '#ffffff',
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11),
     fontFamily: Fonts.regular,
     fontWeight: '400',
     textAlign: 'center',
+    width: '100%',
   },
   emptyContainer: {
     paddingVertical: verticalScale(40),
