@@ -642,6 +642,17 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
+  friendPullLockIcon: {
+    width: scale(10),
+    height: scale(10),
+    tintColor: '#9ca3af',
+    marginLeft: scale(4),
+    resizeMode: 'contain',
+    alignSelf: 'center',
+  },
+  friendPullIconButtonLocked: {
+    opacity: 0.6,
+  },
   // Pull of the Day Header Styles
   pullOfTheDayHeader: {
     paddingHorizontal: scale(16),

@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect, useCallback, memo } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON, LOCK_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from '../../../../components/ReportPollModal';
 import SharePollModal from './SharePollModal';
@@ -480,21 +480,22 @@ const PollCard = memo((props: PollCardProps) => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.friendPullIconButton}
+          style={[
+            styles.friendPullIconButton,
+            !(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id) && styles.friendPullIconButtonLocked
+          ]}
+          disabled={!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id)}
           onPress={(e) => {
             e?.stopPropagation();
-            const isCreator = item.creatorId === userData?.data?.user?.id;
-            const hasVoted = item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null);
-            if (hasVoted || isCreator) {
-              setCommentsModalVisible(true);
-            } else {
-              showCustomAlertMessage('Info', 'You must vote to see comments', 'info');
-            }
+            setCommentsModalVisible(true);
           }}
           activeOpacity={0.7}
         >
           <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.comments}</Text>
+          {!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id) && (
+            <Image source={LOCK_ICON} style={styles.friendPullLockIcon} />
+          )}
         </TouchableOpacity>
         <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity
