@@ -114,7 +114,6 @@ export const styles = StyleSheet.create({
   // FlatList Styles
   flatListContent: {
     paddingBottom: Platform.OS === 'ios' ? verticalScale(20) : verticalScale(20),
-    paddingTop: 20
   },
   flatListContentEmpty: {
     flexGrow: 1,
@@ -130,7 +129,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   notificationCardUnread: {
-    backgroundColor: 'rgba(132, 204, 22, 0.05)',
+    backgroundColor: 'rgba(34, 197, 94, 0.18)',
   },
   avatarContainer: {
     marginRight: scale(12),
@@ -310,13 +309,13 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   unreadDot: {
-    width: moderateScale(10),
-    height: moderateScale(10),
-    borderRadius: moderateScale(5),
+    width: moderateScale(14),
+    height: moderateScale(14),
+    borderRadius: moderateScale(7),
     backgroundColor: '#22c55e',
     position: 'absolute',
-    top: -2,
-    right: -2,
+    top: -4,
+    right: -4,
     borderWidth: 2,
     borderColor: '#3c4045ff', // Match iconCircle background
   },

@@ -643,10 +643,10 @@ export const styles = StyleSheet.create({
     fontWeight: '400',
   },
   friendPullLockIcon: {
-    width: scale(10),
-    height: scale(10),
+    width: scale(12),
+    height: scale(12),
     tintColor: '#9ca3af',
-    marginLeft: scale(4),
+    marginLeft: scale(2),
     resizeMode: 'contain',
     alignSelf: 'center',
   },
