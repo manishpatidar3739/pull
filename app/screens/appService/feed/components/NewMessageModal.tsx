@@ -99,7 +99,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
             )}
 
             {/* New Group */}
-            {/* {onNewGroup && (
+            {onNewGroup && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -108,14 +108,14 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 }}
                 activeOpacity={0.7}
               >
-                <Image 
-                  source={FRIENDS_ONLY_ICON} 
+                <Image
+                  source={FRIENDS_ONLY_ICON}
                   style={styles.menuIcon}
                   resizeMode="contain"
                 />
                 <Text style={styles.menuText}>New Group</Text>
               </TouchableOpacity>
-            )} */}
+            )}
 
             {/* New Community */}
             {/* {onNewCommunity && (

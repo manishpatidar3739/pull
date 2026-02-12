@@ -55,6 +55,7 @@ interface FeedViewProps {
   onMessagePlusPress?: () => void;
   onConversationPress?: (item: Message) => void;
   onPinnedPress?: (item: Message) => void;
+  onConversationLongPress?: (item: Message) => void;
 }
 
 const FeedView: React.FC<FeedViewProps> = ({
@@ -93,6 +94,7 @@ const FeedView: React.FC<FeedViewProps> = ({
   onMessagePlusPress,
   onConversationPress,
   onPinnedPress,
+  onConversationLongPress,
 }) => {
   return (
     <View style={styles.container}>
@@ -227,6 +229,7 @@ const FeedView: React.FC<FeedViewProps> = ({
               onPlusPress={onMessagePlusPress}
               onConversationPress={onConversationPress}
               onPinnedPress={onPinnedPress}
+              onConversationLongPress={onConversationLongPress}
             />
           ) : null}
         </ScrollView>

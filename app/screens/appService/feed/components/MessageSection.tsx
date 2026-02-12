@@ -27,6 +27,7 @@ interface MessageSectionProps {
   onPlusPress?: () => void;
   onConversationPress?: (item: Message) => void;
   onPinnedPress?: (item: Message) => void;
+  onConversationLongPress?: (item: Message) => void;
 }
 
 const MessageSection: React.FC<MessageSectionProps> = ({
@@ -37,10 +38,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onPlusPress,
   onConversationPress,
   onPinnedPress,
+  onConversationLongPress,
 }) => {
 
   const renderPinnedItem = ({ item }: { item: Message }) => (
-    <TouchableOpacity onPress={() => onPinnedPress?.(item)} activeOpacity={0.7}>
+    <TouchableOpacity
+      onPress={() => onPinnedPress?.(item)}
+      onLongPress={() => onConversationLongPress?.(item)}
+      activeOpacity={0.7}
+    >
       <View style={styles.pinnedAvatarContainer}>
         <View style={styles.pinnedAvatarWrapper}>
           <LinearGradient
@@ -129,6 +135,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         style={styles.conversationItem}
         activeOpacity={0.7}
         onPress={() => onConversationPress?.(item)}
+        onLongPress={() => onConversationLongPress?.(item)}
       >
         <View style={styles.conversationAvatarContainer}>
           {renderAvatar()}
@@ -188,27 +195,32 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
 
       {/* Pinned Section */}
-      <View style={styles.pinnedSection}>
-        <View style={styles.pinnedHeader}>
-          <Image source={PIN_ICON} style={styles.pinnedIcon} resizeMode="contain" />
-          <Text style={styles.pinnedLabel}>Pinned</Text>
-        </View>
-        <FlatList
-          data={pinnedMessages && Array.isArray(pinnedMessages) ? pinnedMessages : []}
-          renderItem={renderPinnedItem}
-          keyExtractor={(item) => item.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.pinnedList}
-          ListEmptyComponent={null}
-        />
-      </View>
-      <View style={{
-        height: 1,
-        backgroundColor: '#3a4a5c',
-        marginBottom: verticalScale(10),
-        width: '100%'
-      }} />
+      {pinnedMessages && pinnedMessages.length > 0 && (
+        <>
+          <View style={styles.pinnedSection}>
+            <View style={styles.pinnedHeader}>
+              <Image source={PIN_ICON} style={styles.pinnedIcon} resizeMode="contain" />
+              <Text style={styles.pinnedLabel}>Pinned</Text>
+            </View>
+            <FlatList
+              data={pinnedMessages}
+              renderItem={renderPinnedItem}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.pinnedList}
+              ListEmptyComponent={null}
+            />
+          </View>
+          <View style={{
+            height: 1,
+            backgroundColor: '#3a4a5c',
+            marginBottom: verticalScale(10),
+            width: '100%'
+          }} />
+        </>
+      )}
+
 
       {/* Conversations List */}
       <FlatList

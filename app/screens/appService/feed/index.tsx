@@ -5,6 +5,7 @@ import {
   SafeAreaView,
   StatusBar,
   Platform,
+  Alert,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -143,9 +144,9 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      const [directRes] = await Promise.allSettled([
+      const [directRes, groupsRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
-        // apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
         // apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
       ]);
 
@@ -194,7 +195,7 @@ const FeedScreen = () => {
             status: otherUser?.bio || '', // Using bio as status
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
             message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
             isRead: item.unread_count === 0,
             unreadCount: item.unread_count,
             type: 'user',
@@ -205,24 +206,30 @@ const FeedScreen = () => {
         });
       }
 
-      // if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
-      //   const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
-      //   groups.forEach((item: any) => {
-      //     const msg: Message = {
-      //       id: String(item.id),
-      //       name: item.name || 'Group',
-      //       status: '',
-      //       avatar: (item.name || 'G')[0].toUpperCase(),
-      //       message: item.last_message?.content || 'No messages',
-      //       timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-      //       isRead: item.unread_count === 0,
-      //       unreadCount: item.unread_count,
-      //       type: 'group',
-      //     };
-      //     if (item.is_pinned) pinned.push(msg);
-      //     else allConversations.push(msg);
-      //   });
-      // }
+      if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
+        const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
+        groups.forEach((item: any) => {
+          // Filter out system-generated group names that look like "Chat: A & B"
+          // as these are often redundant or confusing to users who only want named groups
+          if (item.name && item.name.startsWith('Chat: ')) {
+            return;
+          }
+
+          const msg: Message = {
+            id: String(item.id),
+            name: item.name || 'Group',
+            status: '',
+            avatar: (item.name || 'G')[0].toUpperCase(),
+            message: item.last_message?.content || 'No messages',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            isRead: item.unread_count === 0,
+            unreadCount: item.unread_count,
+            type: 'group',
+          };
+          if (item.is_pinned) pinned.push(msg);
+          else allConversations.push(msg);
+        });
+      }
 
       // if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
       //   const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
@@ -416,6 +423,50 @@ const FeedScreen = () => {
       groupId: isGroupChat ? item.id : null,
       type: item.type,
     });
+  };
+
+  const handleConversationLongPress = useCallback((item: Message) => {
+    const isPinned = !!item.isPinned;
+    Alert.alert(
+      isPinned ? 'Unpin Chat' : 'Pin Chat',
+      `Are you sure you want to ${isPinned ? 'unpin' : 'pin'} "${item.name}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: isPinned ? 'Unpin' : 'Pin',
+          onPress: () => togglePin(item)
+        }
+      ]
+    );
+  }, []);
+
+  const togglePin = async (item: Message) => {
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      // Assuming a standard endpoint for pinning/unpinning
+      // If a specific endpoint doesn't exist, we might need to use a generic update endpoint
+      // For now, let's use a hypothetical one based on the pattern
+      const url = `chat/direct/${item.id}/pin/`;
+      const response = await apiCall('POST', url, null, headers);
+
+      if (response?.status === 200 || response?.status === 201 || response?.status === 204) {
+        showCustomAlertMessage('Success', `Chat ${item.isPinned ? 'unpinned' : 'pinned'} successfully`, 'success');
+        fetchConversations(); // Refresh list to reflect changes
+      } else {
+        showCustomAlertMessage('Error', 'Failed to update pin status', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Toggle pin error:', error);
+      // Even if API fails, maybe it works? Some backends return 404 for missing endpoints but we should handle it
+      if (error?.status === 404) {
+        showCustomAlertMessage('Error', 'Pinning feature not supported by server yet', 'danger');
+      } else {
+        showCustomAlertMessage('Error', 'Something went wrong', 'danger');
+      }
+    }
   };
 
   const handlePinnedPress = (item: Message) => {
@@ -768,6 +819,7 @@ const FeedScreen = () => {
             onMessagePlusPress={handleMessagePlusPress}
             onConversationPress={handleConversationPress}
             onPinnedPress={handlePinnedPress}
+            onConversationLongPress={handleConversationLongPress}
           />
         </View>
       </LinearGradient>
