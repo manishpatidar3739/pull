@@ -252,7 +252,7 @@ const ChatScreen: React.FC = () => {
             fileType: msg.file_type,
             reactions: msg.reactions || [],
           };
-        });
+        }).reverse();
 
         if (pageNum === 1) {
           setMessages(mappedMessages);
