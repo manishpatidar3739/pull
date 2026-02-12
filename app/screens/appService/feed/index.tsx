@@ -413,17 +413,13 @@ const FeedScreen = () => {
   };
 
   const handleNewChat = () => {
-    console.log('New Chat pressed');
-    showCustomAlertMessage('Info', 'New Chat feature coming soon', 'info');
-    // Navigate to new chat screen
     // @ts-ignore
-    // navigation.navigate('NewChat');
+    navigation.navigate('NewGroup', { isNewChat: true });
   };
 
   const handleNewGroup = () => {
-    // Navigate to new group screen
     // @ts-ignore
-    navigation.navigate('NewGroup');
+    navigation.navigate('NewGroup', { isNewChat: false });
   };
 
   const handleNewCommunity = () => {

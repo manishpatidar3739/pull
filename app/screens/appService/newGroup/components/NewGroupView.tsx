@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, FlatList, Image, ListRenderItem, ActivityIndicator, TextInput } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
 import { BACK_GREY_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
 
@@ -25,6 +24,7 @@ interface NewGroupViewProps {
   selectedCount: number;
   isLoading?: boolean;
   isSearchActive?: boolean;
+  isNewChat?: boolean;
 }
 
 const NewGroupView: React.FC<NewGroupViewProps> = ({
@@ -39,18 +39,19 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
   selectedCount,
   isLoading = false,
   isSearchActive = false,
+  isNewChat = false,
 }) => {
   const inputRef = React.useRef<TextInput>(null);
 
   React.useEffect(() => {
-    if (isSearchActive) {
+    if (isSearchActive && !isNewChat) {
       // Small delay to ensure the component is fully mounted in Fabric
       const timer = setTimeout(() => {
         inputRef.current?.focus();
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [isSearchActive]);
+  }, [isSearchActive, isNewChat]);
 
   return (
     <View style={styles.container}>
@@ -66,7 +67,7 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
         <View style={styles.statusBarSpacer} />
 
         <View style={styles.header}>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <TouchableOpacity
               style={styles.backButton}
               onPress={onBack}
@@ -76,7 +77,7 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
             </TouchableOpacity>
 
             <View style={styles.headerContent}>
-              {/* {isSearchActive ? (
+              {isSearchActive && !isNewChat ? (
                 <TextInput
                   key="search-input-field"
                   ref={inputRef}
@@ -86,23 +87,24 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
                   value={searchQuery}
                   onChangeText={onSearchChange}
                 />
-              ) : ( */}
-              <View key="header-title-container">
-                <Text style={styles.headerTitle}>New Group</Text>
-                <Text style={styles.headerSubtitle}>Add members</Text>
-              </View>
-              {/* )} */}
+              ) : (
+                <View key="header-title-container">
+                  <Text style={styles.headerTitle}>{isNewChat ? 'New Chat' : 'New Group'}</Text>
+                  {!isNewChat && <Text style={styles.headerSubtitle}>Add members</Text>}
+                </View>
+              )}
             </View>
           </View>
 
-
-          <TouchableOpacity
-            style={styles.searchButton}
-            onPress={onSearchPress}
-            activeOpacity={0.7}
-          >
-            <Image source={SEARCH_ICON} style={styles.searchIcon} />
-          </TouchableOpacity>
+          {!isNewChat && (
+            <TouchableOpacity
+              style={styles.searchButton}
+              // onPress={onSearchPress}
+              activeOpacity={0.7}
+            >
+              {/* <Image source={SEARCH_ICON} style={styles.searchIcon} /> */}
+            </TouchableOpacity>
+          )}
         </View>
       </LinearGradient>
 
@@ -131,10 +133,8 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
           )}
         />
       )}
-
     </View>
   );
 };
 
 export default NewGroupView;
-

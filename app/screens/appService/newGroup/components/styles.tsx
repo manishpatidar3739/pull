@@ -98,17 +98,18 @@ export const styles = StyleSheet.create({
   },
   name: {
     color: '#ffffff',
-    fontSize: moderateScale(15),
+    fontSize: moderateScale(13),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
-    marginBottom: verticalScale(4),
+    marginBottom: verticalScale(2),
   },
   bio: {
     color: '#B0BAC9',
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(10),
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
+
   checkboxContainer: {
     width: scale(21),
     height: scale(21),

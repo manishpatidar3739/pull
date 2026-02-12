@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import NewGroupView, { Contact } from './components/NewGroupView';
 import GradientButton from '../../../components/GradientButton';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { styles as newGroupStyles } from './components/styles';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { moderateScale, verticalScale, scale } from '../../../utils/scale';
@@ -14,6 +14,9 @@ import { UserContext } from '../../../utils/UserContext';
 
 const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
+  const route = useRoute();
+  // @ts-ignore
+  const { isNewChat = false } = route.params || {};
   const insets = useSafeAreaInsets();
   const { userData }: any = useContext(UserContext);
 
@@ -112,6 +115,40 @@ const NewGroupScreen: React.FC = () => {
     navigation.navigate('CreateGroupDetails', { selectedMembers });
   }, [contacts, navigation]);
 
+  const handleMessage = useCallback(async (item: Contact) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      setIsLoadingUsers(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(item.id), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const chatRoom = response.data?.data || response.data;
+        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: item.name,
+          contactStatus: item.bio,
+          contactAvatar: item.avatar,
+          roomId: extractedRoomId,
+          contactId: item.id,
+          isGroupChat: false,
+          type: 'direct',
+        });
+      } else {
+        showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
+      }
+    } catch (error) {
+      console.error('Initiate chat error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  }, [navigation, userData]);
+
   const getInitials = (name: string) => {
     if (!name) return 'U';
     const parts = name.trim().split(' ');
@@ -158,21 +195,31 @@ const NewGroupScreen: React.FC = () => {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[
-            newGroupStyles.checkboxContainer,
-            item.isSelected && newGroupStyles.checkboxSelected
-          ]}
-          onPress={() => handleContactToggle(item.id)}
-          activeOpacity={0.7}
-        >
-          {item.isSelected && (
-            <Text style={newGroupStyles.checkmarkText}>✓</Text>
-          )}
-        </TouchableOpacity>
+        {isNewChat ? (
+          <TouchableOpacity
+            style={newGroupStyles.messageButton}
+            onPress={() => handleMessage(item)}
+            activeOpacity={0.7}
+          >
+            <Text style={newGroupStyles.messageButtonText}>Message</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={[
+              newGroupStyles.checkboxContainer,
+              item.isSelected && newGroupStyles.checkboxSelected
+            ]}
+            onPress={() => handleContactToggle(item.id)}
+            activeOpacity={0.7}
+          >
+            {item.isSelected && (
+              <Text style={newGroupStyles.checkmarkText}>✓</Text>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     );
-  }, [handleContactToggle]);
+  }, [handleContactToggle, handleMessage, isNewChat]);
 
   return (
     <View style={styles.container}>
@@ -196,11 +243,12 @@ const NewGroupScreen: React.FC = () => {
             renderContactItem={renderContactItem}
             selectedCount={contacts.filter(c => c.isSelected).length}
             isLoading={isLoadingUsers}
+            isNewChat={isNewChat}
           />
         </View>
       </LinearGradient>
 
-      {contacts.some(c => c.isSelected) && (
+      {!isNewChat && contacts.some(c => c.isSelected) && (
         <View style={styles.buttonContainerWrapper} pointerEvents="box-none">
           <LinearGradient
             colors={['#0C0E16', '#0B1316', 'rgba(10, 26, 9, 0.4)', '#0A0E16']}
