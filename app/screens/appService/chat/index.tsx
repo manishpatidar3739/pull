@@ -196,7 +196,11 @@ const ChatScreen: React.FC = () => {
         break;
       case 'typing':
         if (data.user?.id !== userDataRef.current?.data?.user?.id) {
-          setTypingUser(data.is_typing ? (data.user?.display_name || data.user?.username || 'Someone') : null);
+          let name = data.user?.display_name || data.user?.username;
+          if (!name && !isGroupChat) {
+            name = currentContactName;
+          }
+          setTypingUser(data.is_typing ? (name || 'Someone') : null);
         }
         break;
       case 'reaction':
@@ -251,7 +255,7 @@ const ChatScreen: React.FC = () => {
         }
         break;
     }
-  }, []);
+  }, [isGroupChat, currentContactName]);
 
   const fetchOnlineUsers = useCallback(async () => {
     const token = userDataRef.current?.data?.tokens?.access;
