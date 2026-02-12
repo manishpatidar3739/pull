@@ -40,6 +40,17 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
   isLoading = false,
   isSearchActive = false,
 }) => {
+  const inputRef = React.useRef<TextInput>(null);
+
+  React.useEffect(() => {
+    if (isSearchActive) {
+      // Small delay to ensure the component is fully mounted in Fabric
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isSearchActive]);
 
   return (
     <View style={styles.container}>
@@ -65,21 +76,22 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
             </TouchableOpacity>
 
             <View style={styles.headerContent}>
-              {isSearchActive ? (
+              {/* {isSearchActive ? (
                 <TextInput
+                  key="search-input-field"
+                  ref={inputRef}
                   style={[styles.headerTitle, { width: 200, padding: 0 }]}
                   placeholder="Search members..."
                   placeholderTextColor="#9ca3af"
                   value={searchQuery}
                   onChangeText={onSearchChange}
-                  autoFocus
                 />
-              ) : (
-                <>
-                  <Text style={styles.headerTitle}>New Group</Text>
-                  <Text style={styles.headerSubtitle}>Add members</Text>
-                </>
-              )}
+              ) : ( */}
+              <View key="header-title-container">
+                <Text style={styles.headerTitle}>New Group</Text>
+                <Text style={styles.headerSubtitle}>Add members</Text>
+              </View>
+              {/* )} */}
             </View>
           </View>
 
