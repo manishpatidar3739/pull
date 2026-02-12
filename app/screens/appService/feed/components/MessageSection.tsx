@@ -16,6 +16,7 @@ export interface Message {
   isPinned?: boolean;
   unreadCount?: number;
   type?: 'user' | 'group' | 'community'; // Conversation type
+  otherUserId?: string; // For direct chats, the ID of the other user
 }
 
 interface MessageSectionProps {

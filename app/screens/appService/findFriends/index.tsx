@@ -195,7 +195,7 @@ const FindFriendsScreen: React.FC = () => {
         navigation.navigate('Chat', {
           contactName: user.name,
           contactStatus: user.bio,
-          contactId: chatRoom.id || userId,
+          contactId: userId, // Pass the target user ID, not the chat room ID
           contactAvatar: user.avatar,
           isGroupChat: false,
           type: 'direct',

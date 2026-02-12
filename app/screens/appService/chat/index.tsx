@@ -22,7 +22,8 @@ const ChatScreen: React.FC = () => {
   const contactName = routeParams.contactName || 'User';
   const contactStatus = routeParams.contactStatus || '';
   const contactAvatar = routeParams.contactAvatar || null;
-  const contactId = routeParams.contactId || '';
+  const contactId = routeParams.contactId || ''; // User ID for profile fetching
+  const roomId = routeParams.roomId || contactId; // Room ID for WebSocket and messages, fallback to contactId for backward compatibility
   const isGroupChat = routeParams.isGroupChat || false; // Check if it's a group chat
   const groupId = routeParams.groupId || null;
 
@@ -95,7 +96,7 @@ const ChatScreen: React.FC = () => {
   }, [fetchContactProfile]);
 
   const { isConnected, incomingMessage, sendMessage } = useChatSocket(
-    contactId,
+    roomId, // Use room ID for WebSocket connection
     accessToken,
     roomType as any
   );
@@ -235,13 +236,13 @@ const ChatScreen: React.FC = () => {
 
   const fetchOnlineUsers = useCallback(async () => {
     const token = userDataRef.current?.data?.tokens?.access;
-    if (!token || !contactId) return;
+    if (!token || !roomId) return;
 
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const response = await apiCall(
         'GET',
-        apiEndPoints.GET_ROOM_ONLINE_USERS(roomType, contactId),
+        apiEndPoints.GET_ROOM_ONLINE_USERS(roomType, roomId), // Use roomId for API call
         null,
         headers
       );
@@ -252,11 +253,11 @@ const ChatScreen: React.FC = () => {
     } catch (error) {
       console.error('Fetch online users error:', error);
     }
-  }, [contactId, roomType]);
+  }, [roomId, roomType]);
 
   const fetchMessageHistory = useCallback(async (pageNum = 1) => {
     const token = userDataRef.current?.data?.tokens?.access;
-    if (!token || !contactId) return;
+    if (!token || !roomId) return;
 
     try {
       setIsLoading(true);
@@ -264,7 +265,7 @@ const ChatScreen: React.FC = () => {
 
       const response = await apiCall(
         'GET',
-        apiEndPoints.GET_ROOM_MESSAGES(roomType, contactId, pageNum),
+        apiEndPoints.GET_ROOM_MESSAGES(roomType, roomId, pageNum), // Use roomId for API call
         null,
         headers
       );
@@ -645,10 +646,10 @@ const ChatScreen: React.FC = () => {
 
   const getDisplayStatus = () => {
     if (isGroupChat) {
-      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : currentContactBio;
+      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
     } else {
       const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
-      return isOnline ? 'Online' : currentContactBio;
+      return isOnline ? 'Online' : (currentContactBio || 'No bio available');
     }
   };
 

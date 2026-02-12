@@ -198,6 +198,7 @@ const FeedScreen = () => {
             isRead: item.unread_count === 0,
             unreadCount: item.unread_count,
             type: 'user',
+            otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
           };
           if (item.is_pinned) pinned.push(msg);
           else allConversations.push(msg);
@@ -400,12 +401,17 @@ const FeedScreen = () => {
     console.log('Conversation pressed:', item.id);
     // Navigate to chat screen
     const isGroupChat = item.type === 'group' || item.type === 'community';
+    // For direct chats: roomId is the chat room ID, contactId is the other user's ID
+    // For groups/communities: both IDs are the same (group/community ID)
+    const roomId = item.id; // Always the room ID
+    const contactId = item.type === 'user' && item.otherUserId ? item.otherUserId : item.id;
     // @ts-ignore
     navigation.navigate('Chat', {
       contactName: item.name,
       contactStatus: item.status || '',
       contactAvatar: item.avatar || null,
-      contactId: item.id,
+      roomId: roomId, // Add room ID for WebSocket
+      contactId: contactId, // User ID for profile fetching
       isGroupChat: isGroupChat,
       groupId: isGroupChat ? item.id : null,
       type: item.type,
@@ -416,12 +422,17 @@ const FeedScreen = () => {
     console.log('Pinned pressed:', item.id);
     // Navigate to chat screen
     const isGroupChat = item.type === 'group' || item.type === 'community';
+    // For direct chats: roomId is the chat room ID, contactId is the other user's ID
+    // For groups/communities: both IDs are the same (group/community ID)
+    const roomId = item.id; // Always the room ID
+    const contactId = item.type === 'user' && item.otherUserId ? item.otherUserId : item.id;
     // @ts-ignore
     navigation.navigate('Chat', {
       contactName: item.name,
       contactStatus: item.status || '',
       contactAvatar: item.avatar || null,
-      contactId: item.id,
+      roomId: roomId, // Add room ID for WebSocket
+      contactId: contactId, // User ID for profile fetching
       isGroupChat: isGroupChat,
       groupId: isGroupChat ? item.id : null,
       type: item.type,
