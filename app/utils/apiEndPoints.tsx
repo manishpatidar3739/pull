@@ -75,5 +75,26 @@ export default {
   NOTIFICATIONS_LIST: 'notifications/',
   MARK_NOTIFICATION_READ: (id?: string | number) => id ? `notifications/${id}/read/` : 'notifications/read-all/',
   CLEAR_ALL_NOTIFICATIONS: 'notifications/clear-all/',
+
+  // Messaging
+  SOCKET_BASE_URL: 'wss://api.pullapp.net/ws/chat/',
+  GET_ROOM_MESSAGES: (room_type: string, room_id: string | number, page?: number) => `chat/${room_type}/${room_id}/messages/${page ? `?page=${page}` : ''}`,
+  GET_ROOM_ONLINE_USERS: (room_type: string, room_id: string | number) => `chat/${room_type}/${room_id}/online/`,
+
+  COMMUNITIES_LIST: 'chat/communities/',
+  COMMUNITY_DETAILS: (community_id: string | number) => `chat/communities/${community_id}/`,
+  COMMUNITY_JOIN: (community_id: string | number) => `chat/communities/${community_id}/join/`,
+  COMMUNITY_LEAVE: (community_id: string | number) => `chat/communities/${community_id}/leave/`,
+  COMMUNITY_CREATE: 'chat/communities/create/',
+
+  DIRECT_CHATS_LIST: 'chat/direct/',
+  DIRECT_CHAT_CREATE: (user_id: string | number) => `chat/direct/${user_id}/create`,
+
+  GROUPS_LIST: 'chat/groups/',
+  GROUP_DETAILS: (group_id: string | number) => `chat/groups/${group_id}/`,
+  GROUP_JOIN_CANCEL: (group_id: string | number) => `chat/groups/${group_id}/join/`,
+  GROUP_LEAVE: (group_id: string | number) => `chat/groups/${group_id}/leave/`,
+  GROUP_CREATE: 'chat/groups/create/',
+  CHAT_MEDIA_UPLOAD: 'chat/upload/',
 };
 

@@ -7,11 +7,17 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ADD_A_PHOTO_ICON } from '../../../theme/constantImages';
 import { styles as viewStyles } from './components/styles';
+import { UserContext } from '../../../utils/UserContext';
+import { useContext } from 'react';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
 
 const CreateGroupDetailsScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const { userData }: any = useContext(UserContext);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Get selected members from route params
   const routeParams = (route.params as any) || {};
@@ -80,25 +86,49 @@ const CreateGroupDetailsScreen: React.FC = () => {
     setGroupImageData(source);
   }, []);
 
-  const handleCreateGroup = useCallback(() => {
+  const handleCreateGroup = useCallback(async () => {
     if (!groupName.trim()) {
       showCustomAlertMessage('Error', 'Please enter a group name', 'danger');
       return;
     }
 
-    console.log('Creating group:', {
-      name: groupName,
-      members: selectedMembers,
-      image: groupImage,
-    });
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) {
+      showCustomAlertMessage('Error', 'Session expired. Please login again.', 'danger');
+      return;
+    }
 
-    // TODO: Implement API call to create group
-    // showCustomAlertMessage('Success', 'Group created successfully!', 'success');
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const body = {
+        name: groupName.trim(),
+        member_ids: selectedMembers.map(m => Number(m.id)),
+      };
 
-    // Navigate back to previous screen after successful creation
-    // @ts-ignore
-    navigation.navigate('MainTabs');
-  }, [groupName, selectedMembers, groupImage, navigation]);
+      const response = await apiCall('POST', apiEndPoints.GROUP_CREATE, body, headers);
+
+      if (response?.status === 201 || response?.status === 200) {
+        showCustomAlertMessage('Success', 'Group created successfully!', 'success');
+
+        const chatRoom = response.data;
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: chatRoom.name || groupName,
+          contactId: chatRoom.id,
+          isGroupChat: true,
+          groupId: chatRoom.id,
+        });
+      } else {
+        showCustomAlertMessage('Error', response?.data?.message || 'Failed to create group', 'danger');
+      }
+    } catch (error) {
+      console.error('Create group error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while creating group', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [groupName, selectedMembers, userData, navigation]);
 
   const memberCount = selectedMembers.length;
 

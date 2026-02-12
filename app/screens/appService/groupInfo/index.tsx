@@ -9,7 +9,7 @@ const GroupInfoScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const routeParams = (route.params as any) || {};
-  
+
   const groupName = routeParams.groupName || 'Weekend Vibes';
   const groupStatus = routeParams.groupStatus || '🥰🥰🥰 Sunday Funday';
   const groupAvatar = routeParams.groupAvatar || null;
@@ -20,147 +20,147 @@ const GroupInfoScreen: React.FC = () => {
     {
       id: '1',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
       isAdmin: true,
     },
     {
       id: '2',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
       postsDisabled: true,
     },
     {
       id: '3',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '4',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '5',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '6',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '7',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '8',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '9',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '10',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '11',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '12',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '13',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '14',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '15',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '16',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '17',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '18',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '19',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '20',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '21',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '22',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '23',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
     {
       id: '24',
       name: 'Jhon Edwert',
-      status: '🥰🥰🥰 Fall in Love',
+      status: 'Active',
       avatar: null,
     },
   ]);
@@ -187,7 +187,7 @@ const GroupInfoScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

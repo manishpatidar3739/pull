@@ -218,7 +218,7 @@ const FeedView: React.FC<FeedViewProps> = ({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* {activeTab === 'Message' ? (
+          {activeTab === 'Message' ? (
             <MessageSection
               pinnedMessages={pinnedMessages}
               conversations={conversations}
@@ -228,10 +228,7 @@ const FeedView: React.FC<FeedViewProps> = ({
               onConversationPress={onConversationPress}
               onPinnedPress={onPinnedPress}
             />
-          ) : null} */}
-          <View style={{ height: '60%', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 15, color: "white", textAlign: 'center' }}>Comming soon!</Text>
-          </View>
+          ) : null}
         </ScrollView>
       )}
     </View>

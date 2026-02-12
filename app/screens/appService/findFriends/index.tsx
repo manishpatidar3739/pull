@@ -9,6 +9,7 @@ import { styles as pullStyles } from '../exploreDetail/components/styles';
 import { UserContext } from '../../../utils/UserContext';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 export interface PullItem {
   id: string;
@@ -179,17 +180,36 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [userData, users]);
 
-  const handleMessage = useCallback((userId: string) => {
+  const handleMessage = useCallback(async (userId: string) => {
     const user = users.find(u => u.id === userId);
-    if (!user) return;
-    // @ts-ignore
-    navigation.navigate('Chat', {
-      contactName: user.name,
-      contactId: user.id,
-      contactAvatar: user.avatar,
-      isGroupChat: false,
-    });
-  }, [navigation, users]);
+    if (!user || !userData?.data?.tokens?.access) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(userId), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const chatRoom = response.data;
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: user.name,
+          contactStatus: user.bio,
+          contactId: chatRoom.id || userId,
+          contactAvatar: user.avatar,
+          isGroupChat: false,
+          type: 'direct',
+        });
+      } else {
+        showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
+      }
+    } catch (error) {
+      console.error('Initiate chat error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [navigation, users, userData]);
 
   const handleUserPress = useCallback((userId: string) => {
     // @ts-ignore

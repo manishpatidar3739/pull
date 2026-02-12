@@ -14,68 +14,68 @@ const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   const [contacts, setContacts] = useState<Contact[]>([
     {
       id: '1',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user1',
       isSelected: false,
     },
     {
       id: '2',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user2',
       isSelected: false,
     },
     {
       id: '3',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user3',
       isSelected: false,
     },
     {
       id: '4',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user4',
       isSelected: false,
     },
     {
       id: '5',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user5',
       isSelected: false,
     },
     {
       id: '6',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user6',
       isSelected: false,
     },
     {
       id: '7',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user7',
       isSelected: false,
     },
     {
       id: '8',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user8',
       isSelected: false,
     },
     {
       id: '9',
       name: 'Jhon Edwert',
-      bio: '🥰🥰🥰 Fall in Love',
+      bio: 'Active',
       avatar: 'user9',
       isSelected: false,
     },
@@ -107,7 +107,7 @@ const NewGroupScreen: React.FC = () => {
       return;
     }
     const selectedContacts = (contacts || []).filter(c => c.isSelected);
-    
+
     if (selectedContacts.length === 0) {
       showCustomAlertMessage('Error', 'Please select at least one member', 'danger');
       return;
@@ -129,7 +129,7 @@ const NewGroupScreen: React.FC = () => {
   const renderContactItem = useCallback(({ item }: { item: Contact }) => {
     return (
       <View style={newGroupStyles.contactItem}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={newGroupStyles.contactInfo}
           onPress={() => handleContactToggle(item.id)}
           activeOpacity={0.7}
@@ -166,7 +166,7 @@ const NewGroupScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -186,7 +186,7 @@ const NewGroupScreen: React.FC = () => {
           />
         </View>
       </LinearGradient>
-      
+
       {/* Select Members Button - Positioned at absolute bottom of screen */}
       {contacts.filter(c => c.isSelected).length > 0 && (
         <View style={styles.buttonContainerWrapper} pointerEvents="box-none">

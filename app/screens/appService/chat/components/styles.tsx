@@ -141,7 +141,7 @@ export const styles = StyleSheet.create({
   },
   messageItemSelected: {
     backgroundColor: "#364154", // Light blue highlight
-    width:'100%'
+    width: '100%'
   },
   messageLeft: {
     alignItems: 'flex-start',
@@ -161,7 +161,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(12),
     fontFamily: Fonts.medium,
     fontWeight: '500',
-    right:verticalScale(5)
+    right: verticalScale(5)
   },
   senderNameLeft: {
     color: '#84CC16', // Green for EMILY
@@ -237,8 +237,8 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
     maxHeight: verticalScale(100),
-    borderWidth:1,
-    borderColor:"#677489"
+    borderWidth: 1,
+    borderColor: "#677489"
   },
   sendButton: {
     width: scale(36),
@@ -279,6 +279,59 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.1)',
     zIndex: 998,
     elevation: 998,
+  },
+  fileContainer: {
+    width: width * 0.6,
+    height: width * 0.6,
+    borderRadius: moderateScale(12),
+    overflow: 'hidden',
+    backgroundColor: '#1E293B',
+    marginBottom: verticalScale(8),
+  },
+  messageImage: {
+    width: '100%',
+    height: '100%',
+  },
+  filePlaceholder: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: scale(16),
+  },
+  fileIcon: {
+    width: scale(40),
+    height: scale(40),
+    tintColor: '#94A3B8',
+    marginBottom: verticalScale(8),
+  },
+  fileText: {
+    color: '#94A3B8',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+  },
+  reactionsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: verticalScale(8),
+  },
+  reactionBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#334155',
+    borderRadius: moderateScale(12),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    marginRight: scale(4),
+    marginBottom: scale(4),
+  },
+  reactionEmoji: {
+    fontSize: moderateScale(12),
+    marginRight: scale(2),
+  },
+  reactionCount: {
+    color: '#ffffff',
+    fontSize: moderateScale(10),
+    fontFamily: Fonts.medium,
   },
 });
 

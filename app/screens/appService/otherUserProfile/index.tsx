@@ -229,17 +229,42 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     }
   }, [userData, userId, userProfile.isFollowing]);
 
-  const handleMessage = useCallback(() => {
-    if (!userProfile) return;
+  const handleMessage = useCallback(async () => {
+    if (!userProfile || !userId || !userData?.data?.tokens?.access) return;
 
-    // // @ts-ignore
-    // navigation.navigate('Chat', {
-    //   contactName: userProfile.username, // This is the full name in our display logic
-    //   contactId: userId,
-    //   contactAvatar: userProfile.profilePic,
-    //   isGroupChat: false,
-    // });
-  }, [navigation, userProfile, userId]);
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+
+      // CREATE MESSAGE ROOM : API : PUT {{server_url}}/chat/direct/<target_user_id>/create
+      const response = await apiCall(
+        'PUT',
+        apiEndPoints.DIRECT_CHAT_CREATE(userId),
+        { target_user_id: userId },
+        headers
+      );
+
+      if (response?.status === 200 || response?.status === 201) {
+        const chatRoom = response.data;
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: userProfile.username || userProfile.fullName,
+          contactStatus: userProfile.bio || '',
+          contactId: chatRoom.id || userId,
+          contactAvatar: userProfile.profilePic,
+          isGroupChat: false,
+          type: 'direct',
+        });
+      } else {
+        showCustomAlertMessage('Error', 'Failed to create chat room', 'danger');
+      }
+    } catch (error) {
+      console.error('Create chat room error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while starting chat', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [navigation, userProfile, userId, userData]);
 
   const handleFollowersPress = useCallback(() => {
     // @ts-ignore

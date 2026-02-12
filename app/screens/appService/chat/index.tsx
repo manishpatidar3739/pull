@@ -1,10 +1,16 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Platform, Alert } from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatView, { ChatMessage } from './components/ChatView';
 import ChatMenuModal from './components/ChatMenuModal';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
+import { useContext, useEffect } from 'react';
+import { useChatSocket, SocketMessage } from '../../../utils/useChatSocket';
 
 const ChatScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -13,38 +19,274 @@ const ChatScreen: React.FC = () => {
 
   // Get contact info from route params
   const routeParams = (route.params as any) || {};
-  const contactName = routeParams.contactName || 'Jhon Edwert';
-  const contactStatus = routeParams.contactStatus || '😘😘😘 Fall in Love';
+  const contactName = routeParams.contactName || 'User';
+  const contactStatus = routeParams.contactStatus || '';
   const contactAvatar = routeParams.contactAvatar || null;
   const contactId = routeParams.contactId || '';
   const isGroupChat = routeParams.isGroupChat || false; // Check if it's a group chat
   const groupId = routeParams.groupId || null;
 
+  const { userData }: any = useContext(UserContext);
+  const userDataRef = useRef(userData);
+
+  useEffect(() => {
+    userDataRef.current = userData;
+  }, [userData]);
+
   const [messageText, setMessageText] = useState('');
   const [menuModalVisible, setMenuModalVisible] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: '1',
-      sender: 'other',
-      senderName: 'EMILY',
-      message: 'Hey Jake 👋, did you finish the project report?',
-      timestamp: '10:00 AM',
-    },
-    {
-      id: '2',
-      sender: 'me',
-      senderName: 'ME',
-      message: "Not yet, I'm still polishing the graphs. I'll send it tonight.",
-      timestamp: '10:00 AM',
-    },
-    {
-      id: '3',
-      sender: 'other',
-      senderName: 'EMILY',
-      message: 'Cool, just make sure it\'s in before midnight.',
-      timestamp: '10:00 AM',
-    },
-  ]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isTyping, setIsTyping] = useState(false);
+  const [typingUser, setTypingUser] = useState<string | null>(null);
+  const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
+
+  const accessToken = userData?.data?.tokens?.access;
+  const roomType = isGroupChat ? (routeParams.type === 'community' ? 'community' : 'group') : 'direct';
+
+  const { isConnected, incomingMessage, sendMessage } = useChatSocket(
+    contactId,
+    accessToken,
+    roomType as any
+  );
+
+  // Handle incoming real-time messages
+  useEffect(() => {
+    if (incomingMessage) {
+      handleSocketMessage(incomingMessage);
+    }
+  }, [incomingMessage]);
+
+  const handleSocketMessage = useCallback((data: SocketMessage) => {
+    switch (data.type) {
+      case 'message':
+      case 'file_message':
+        if (data.message) {
+          const currentUserId = String(userDataRef.current?.data?.user?.id);
+          const senderId = String(data.message.sender?.id);
+          const isMe = senderId === currentUserId;
+
+          console.log('Socket Msg:', {
+            msgId: data.message.id,
+            senderId,
+            currentUserId,
+            isMe
+          });
+
+          let senderName = 'User';
+          if (isMe) {
+            senderName = 'Me';
+          } else if (data.message.sender) {
+            const s = data.message.sender;
+            senderName = s.display_name ||
+              (s.first_name ? `${s.first_name} ${s.last_name || ''}`.trim() : '') ||
+              s.username ||
+              'User';
+          }
+
+          const newMsg: ChatMessage = {
+            id: String(data.message.id),
+            sender: isMe ? 'me' : 'other',
+            senderName: senderName,
+            message: data.message.content || '',
+            timestamp: new Date(data.message.created_at).toLocaleTimeString('en-US', {
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true,
+            }),
+            type: data.type === 'file_message' ? 'file' : 'text',
+            fileUrl: data.message.file_url,
+            fileType: data.message.file_type,
+          };
+
+          setMessages(prev => {
+            // Check if message with same ID already exists
+            if (prev.some(m => m.id === newMsg.id)) return prev;
+
+            // If it's my message, check for optimistic update to replace
+            if (isMe) {
+              const tempMessageIndex = prev.findIndex(m =>
+                m.id.startsWith('temp-') &&
+                m.message === newMsg.message
+              );
+
+              if (tempMessageIndex !== -1) {
+                // Replace temp message with real one
+                const newMessages = [...prev];
+                newMessages[tempMessageIndex] = newMsg;
+                return newMessages;
+              }
+            }
+
+            return [...prev, newMsg];
+          });
+          setTypingUser(null);
+          setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+        }
+        break;
+      case 'typing':
+        if (data.user?.id !== userDataRef.current?.data?.user?.id) {
+          setTypingUser(data.is_typing ? (data.user?.display_name || data.user?.username || 'Someone') : null);
+        }
+        break;
+      case 'reaction':
+        if (data.message_id && data.reaction) {
+          console.log('Reaction received:', data.message_id, data.reaction.emoji, data.reaction.action);
+          setMessages(prev => prev.map(m => {
+            if (m.id === String(data.message_id)) {
+              const reactions = m.reactions || [];
+              const emoji = data.reaction?.emoji;
+              const action = data.reaction?.action;
+
+              if (action === 'added') {
+                const existing = reactions.find(r => r.emoji === emoji);
+                if (existing) {
+                  return { ...m, reactions: reactions.map(r => r.emoji === emoji ? { ...r, count: r.count + 1 } : r) };
+                } else {
+                  return { ...m, reactions: [...reactions, { emoji: emoji!, count: 1 }] };
+                }
+              } else if (action === 'removed') {
+                return { ...m, reactions: reactions.map(r => r.emoji === emoji ? { ...r, count: Math.max(0, r.count - 1) } : r).filter(r => r.count > 0) };
+              }
+            }
+            return m;
+          }));
+        }
+        break;
+      case 'edit_message':
+      case 'message_edited':
+        if (data.message_id && data.content) {
+          setMessages(prev => prev.map(m =>
+            m.id === String(data.message_id) ? { ...m, message: data.content! } : m
+          ));
+        }
+        break;
+      case 'delete_message':
+      case 'message_deleted':
+        setMessages(prev => prev.filter(m => m.id !== String(data.message_id)));
+        break;
+      case 'user_joined':
+        if (data.user) {
+          setOnlineUsers(prev => {
+            if (prev.some(u => u.id === data.user.id)) return prev;
+            return [...prev, data.user];
+          });
+          console.log('User joined:', data.user.display_name || data.user.username);
+        }
+        break;
+      case 'user_left':
+        if (data.user) {
+          setOnlineUsers(prev => prev.filter(u => u.id !== data.user.id));
+          console.log('User left:', data.user.display_name || data.user.username);
+        }
+        break;
+    }
+  }, []);
+
+  const fetchOnlineUsers = useCallback(async () => {
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token || !contactId) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await apiCall(
+        'GET',
+        apiEndPoints.GET_ROOM_ONLINE_USERS(roomType, contactId),
+        null,
+        headers
+      );
+
+      if (response?.status === 200) {
+        setOnlineUsers(response.data?.online_users || response.data || []);
+      }
+    } catch (error) {
+      console.error('Fetch online users error:', error);
+    }
+  }, [contactId, roomType]);
+
+  const fetchMessageHistory = useCallback(async (pageNum = 1) => {
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token || !contactId) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${token}` };
+
+      const response = await apiCall(
+        'GET',
+        apiEndPoints.GET_ROOM_MESSAGES(roomType, contactId, pageNum),
+        null,
+        headers
+      );
+
+      if (response?.status === 200) {
+        const apiMessages = response.data?.messages || response.data?.results || [];
+        const mappedMessages = apiMessages.map((msg: any) => {
+          const isMe = msg.sender?.id === userDataRef.current?.data?.user?.id;
+
+          let senderName = 'User';
+          if (isMe) {
+            senderName = 'Me';
+          } else if (msg.sender) {
+            const s = msg.sender;
+            senderName = s.display_name ||
+              (s.first_name ? `${s.first_name} ${s.last_name || ''}`.trim() : '') ||
+              s.username ||
+              'User';
+          }
+
+          return {
+            id: String(msg.id),
+            sender: isMe ? 'me' : 'other',
+            senderName: senderName,
+            message: msg.content || msg.text || '',
+            timestamp: new Date(msg.created_at).toLocaleTimeString('en-US', {
+              hour: 'numeric',
+              minute: '2-digit',
+              hour12: true,
+            }),
+            type: msg.file_url ? 'file' : 'text',
+            fileUrl: msg.file_url,
+            fileType: msg.file_type,
+            reactions: msg.reactions || [],
+          };
+        });
+
+        if (pageNum === 1) {
+          setMessages(mappedMessages);
+          // TODO: Handle pinned_messages if ChatView supports them
+          setTimeout(() => {
+            flatListRef.current?.scrollToEnd({ animated: false });
+          }, 100);
+        } else {
+          setMessages(prev => [...mappedMessages, ...prev]);
+        }
+
+        const hasMoreData = response.data?.has_more !== undefined ? response.data.has_more : mappedMessages.length > 0;
+        setHasMore(hasMoreData);
+        setPage(pageNum);
+      }
+    } catch (error) {
+      console.error('Fetch message history error:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [contactId, roomType]);
+
+  const loadMore = useCallback(() => {
+    if (!isLoading && hasMore) {
+      fetchMessageHistory(page + 1);
+    }
+  }, [isLoading, hasMore, page, fetchMessageHistory]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchMessageHistory();
+      fetchOnlineUsers();
+    }, [fetchMessageHistory, fetchOnlineUsers])
+  );
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -116,33 +358,160 @@ const ChatScreen: React.FC = () => {
     setMessageText(text);
   }, []);
 
-  const handleSendMessage = useCallback(() => {
-    if (!messageText.trim()) return;
+  const handleSendMessage = useCallback((replyToId?: string | number, attachment?: { url: string, type: 'image' | 'file' }) => {
+    if ((!messageText.trim() && !attachment) || !isConnected) return;
 
-    const newMessage: ChatMessage = {
-      id: Date.now().toString(),
-      sender: 'me',
-      senderName: 'ME',
-      message: messageText.trim(),
-      timestamp: new Date().toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }),
-    };
+    const payload: SocketMessage = attachment
+      ? {
+        type: 'file_message',
+        file_url: attachment.url,
+        file_type: attachment.type,
+      }
+      : {
+        type: 'message',
+        content: messageText.trim(),
+        reply_to_id: replyToId,
+      };
 
-    setMessages((prev) => [...prev, newMessage]);
-    setMessageText('');
+    sendMessage(payload);
 
-    // Scroll to bottom after sending
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  }, [messageText]);
+    // Optimistic update for text
+    if (!attachment) {
+      const tempId = `temp-${Date.now()}`;
+      const newMessage: ChatMessage = {
+        id: tempId,
+        sender: 'me',
+        senderName: 'Me',
+        message: messageText.trim(),
+        timestamp: new Date().toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }),
+      };
+
+      setMessages(prev => [...prev, newMessage]);
+      setMessageText('');
+      sendMessage({ type: 'typing', is_typing: false });
+      setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    }
+  }, [messageText, isConnected, sendMessage]);
+
+  const handleTyping = useCallback((text: string) => {
+    setMessageText(text);
+    if (text.length > 0 && !isTyping) {
+      setIsTyping(true);
+      sendMessage({ type: 'typing', is_typing: true });
+    } else if (text.length === 0 && isTyping) {
+      setIsTyping(false);
+      sendMessage({ type: 'typing', is_typing: false });
+    }
+  }, [isTyping, sendMessage]);
+
+  const handleFileUpload = async (file: any) => {
+    if (!userDataRef.current?.data?.tokens?.access) return;
+
+    try {
+      setIsLoading(true); // Or use a separate upload loading state
+      const formData = new FormData();
+
+      const fileName = file.filename || file.path.split('/').pop() || `image_${Date.now()}.jpg`;
+      const fileType = file.mime || 'image/jpeg';
+
+      const photo = {
+        uri: Platform.OS === 'ios' ? file.path.replace('file://', '') : file.path,
+        type: fileType,
+        name: fileName,
+      };
+
+      // @ts-ignore
+      formData.append('file', photo);
+
+      const headers = {
+        Authorization: `Bearer ${userDataRef.current.data.tokens.access}`,
+        'Content-Type': 'multipart/form-data',
+      };
+
+      // Assuming the upload endpoint returns { url: '...' } or { file_url: '...' }
+      const response = await apiCall('POST', apiEndPoints.CHAT_MEDIA_UPLOAD, formData, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const fileUrl = response.data?.url || response.data?.file_url || response.data?.file;
+        if (fileUrl) {
+          // Ensure URL is absolute if needed, but assuming backend returns full or relative correctly
+          // If relative, prepend BASEURL, but normally chat expects full URL or handling in ChatView
+          // For now assume logic handles it or backend returns full. 
+          // If ChatView renders it, it usually expects full URL.
+          // Let's check ChatView: <Image source={{ uri: item.fileUrl }} ... />
+          // So it likely needs full URL.
+          const fullUrl = fileUrl.startsWith('http') ? fileUrl : `https://api.pullapp.net${fileUrl}`;
+
+          handleSendMessage(undefined, { url: fullUrl, type: 'image' });
+        } else {
+          showCustomAlertMessage('Error', 'Failed to get file URL', 'danger');
+        }
+      } else {
+        showCustomAlertMessage('Error', 'Failed to upload image', 'danger');
+      }
+    } catch (error) {
+      console.error('File upload error:', error);
+      showCustomAlertMessage('Error', 'Failed to upload image', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const openCamera = async () => {
+    try {
+      const image = await ImagePicker.openCamera({
+        width: 800,
+        height: 800,
+        cropping: true,
+        mediaType: 'photo',
+      });
+      handleFileUpload(image);
+    } catch (error: any) {
+      if (error.code !== 'E_PICKER_CANCELLED') {
+        console.log('Camera error:', error);
+      }
+    }
+  };
+
+  const openGallery = async () => {
+    try {
+      const image = await ImagePicker.openPicker({
+        width: 800,
+        height: 800,
+        cropping: true,
+        mediaType: 'photo',
+      });
+      handleFileUpload(image);
+    } catch (error: any) {
+      if (error.code !== 'E_PICKER_CANCELLED') {
+        console.log('Gallery error:', error);
+      }
+    }
+  };
 
   const handlePlusPress = useCallback(() => {
-    console.log('Plus pressed - attach media');
-    // TODO: Show attachment options
+    Alert.alert(
+      'Send Attachment',
+      'Choose an option',
+      [
+        {
+          text: 'Camera',
+          onPress: () => openCamera(),
+        },
+        {
+          text: 'Gallery',
+          onPress: () => openGallery(),
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]
+    );
   }, []);
 
   // Message long press handlers
@@ -163,9 +532,19 @@ const ChatScreen: React.FC = () => {
 
   const handleDeleteMessage = useCallback((message: ChatMessage) => {
     console.log('Delete message:', message.id);
+    if (!isConnected) {
+      showCustomAlertMessage('Error', 'Socket not connected', 'danger');
+      return;
+    }
+
+    sendMessage({
+      type: 'delete_message',
+      message_id: message.id,
+    });
+
     setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
     // showCustomAlertMessage('Success', 'Message deleted', 'success');
-  }, []);
+  }, [isConnected, sendMessage]);
 
   const handleReplyMessage = useCallback((message: ChatMessage) => {
     console.log('Reply to message:', message.id);
@@ -175,18 +554,53 @@ const ChatScreen: React.FC = () => {
 
   const handleStarMessage = useCallback((message: ChatMessage) => {
     console.log('Star message:', message.id);
-    // showCustomAlertMessage('Success', 'Message starred', 'success');
+    // This could also be a socket message or REST call if backend supports it
+    showCustomAlertMessage('Info', 'Star feature coming soon', 'info');
   }, []);
 
   const handlePinMessage = useCallback((message: ChatMessage) => {
     console.log('Pin message:', message.id);
-    // showCustomAlertMessage('Success', 'Message pinned', 'success');
-  }, []);
+    if (!isConnected) return;
+
+    sendMessage({
+      type: 'pin_message',
+      message_id: message.id,
+    });
+    showCustomAlertMessage('Success', 'Message pinned', 'success');
+  }, [isConnected, sendMessage]);
+
+  const handleReaction = useCallback((message: ChatMessage, emoji: string) => {
+    if (!isConnected) return;
+    sendMessage({
+      type: 'reaction',
+      message_id: message.id,
+      emoji: emoji,
+    });
+  }, [isConnected, sendMessage]);
+
+  const handleEditMessage = useCallback((messageId: string, newContent: string) => {
+    if (!isConnected) return;
+    sendMessage({
+      type: 'edit_message',
+      message_id: messageId,
+      content: newContent,
+    });
+    setMessages(prev => prev.map(m => m.id === messageId ? { ...m, message: newContent } : m));
+  }, [isConnected, sendMessage]);
 
   const handleInfoMessage = useCallback((message: ChatMessage) => {
     console.log('Info message:', message.id);
     showCustomAlertMessage('Info', `Message sent at ${message.timestamp}`, 'info');
   }, []);
+
+  const getDisplayStatus = () => {
+    if (isGroupChat) {
+      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : contactStatus;
+    } else {
+      const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
+      return isOnline ? 'Online' : contactStatus;
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -201,14 +615,14 @@ const ChatScreen: React.FC = () => {
         <View style={styles.safeArea}>
           <ChatView
             contactName={contactName}
-            contactStatus={contactStatus}
+            contactStatus={getDisplayStatus()}
             contactAvatar={contactAvatar}
             messages={messages}
             messageText={messageText}
             onBack={handleBack}
             onMenuPress={handleMenuPress}
-            onMessageTextChange={handleMessageTextChange}
-            onSendMessage={handleSendMessage}
+            onMessageTextChange={handleTyping}
+            onSendMessage={() => handleSendMessage()}
             onPlusPress={handlePlusPress}
             flatListRef={flatListRef}
             onMessageLongPress={handleMessageLongPress}
@@ -218,7 +632,12 @@ const ChatScreen: React.FC = () => {
             onReplyMessage={handleReplyMessage}
             onStarMessage={handleStarMessage}
             onPinMessage={handlePinMessage}
+            onReaction={handleReaction}
+            onEditMessage={handleEditMessage}
             onInfoMessage={handleInfoMessage}
+            typingUser={typingUser}
+            onLoadMore={loadMore}
+            isLoadingMore={isLoading}
           />
 
           {/* Chat Menu Modal */}

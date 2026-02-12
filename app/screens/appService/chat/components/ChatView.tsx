@@ -13,10 +13,10 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from './styles';
-import { 
-  BACK_GREY_ICON, 
-  THREE_DOT_ICON, 
-  USER_AVATAR_ICON, 
+import {
+  BACK_GREY_ICON,
+  THREE_DOT_ICON,
+  USER_AVATAR_ICON,
   SHARE_ICON,
   REPLY_COMMENT_ICON,
   PIN_ICON,
@@ -37,6 +37,10 @@ export interface ChatMessage {
   senderName: string;
   message: string;
   timestamp: string;
+  type?: 'text' | 'file';
+  fileUrl?: string;
+  fileType?: 'image' | 'file';
+  reactions?: { emoji: string, count: number }[];
 }
 
 interface ChatViewProps {
@@ -59,6 +63,11 @@ interface ChatViewProps {
   onStarMessage?: (message: ChatMessage) => void;
   onPinMessage?: (message: ChatMessage) => void;
   onInfoMessage?: (message: ChatMessage) => void;
+  onReaction?: (message: ChatMessage, emoji: string) => void;
+  onEditMessage?: (messageId: string, newContent: string) => void;
+  typingUser?: string | null;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -81,12 +90,17 @@ const ChatView: React.FC<ChatViewProps> = ({
   onStarMessage,
   onPinMessage,
   onInfoMessage,
+  onReaction,
+  onEditMessage,
+  typingUser,
+  onLoadMore,
+  isLoadingMore,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
   const [selectedMessage, setSelectedMessage] = useState<ChatMessage | null>(null);
   const isMenuOpenRef = useRef(false);
-  const handleMessageLongPressRef = useRef<(message: ChatMessage) => void>(() => {});
+  const handleMessageLongPressRef = useRef<(message: ChatMessage) => void>(() => { });
 
   // Reset menu state when selectedMessage changes
   useEffect(() => {
@@ -106,13 +120,13 @@ const ChatView: React.FC<ChatViewProps> = ({
       onMessageLongPress?.(message);
     };
   }, [onMessageLongPress]);
-  
+
   // Helper function to check if contactAvatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
     if (!uri || typeof uri !== 'string') return false;
     const trimmedUri = uri.trim();
     if (trimmedUri === '') return false;
-    
+
     // Check if it's a valid URI pattern
     // Valid patterns: http://, https://, file://, content://, data:
     const validUriPatterns = [
@@ -121,10 +135,10 @@ const ChatView: React.FC<ChatViewProps> = ({
       /^content:\/\//i,        // content:// (Android)
       /^data:image\//i,        // data:image/ (base64)
     ];
-    
+
     return validUriPatterns.some(pattern => pattern.test(trimmedUri));
   };
-  
+
   // Handle message long press - using ref to avoid dependency issues
   const handleMessageLongPress = useCallback((message: ChatMessage) => {
     if (handleMessageLongPressRef.current) {
@@ -192,12 +206,12 @@ const ChatView: React.FC<ChatViewProps> = ({
   const renderMessage: ListRenderItem<ChatMessage> = useCallback(({ item }) => {
     const isMe = item.sender === 'me';
     const isSelected = selectedMessage?.id === item.id;
-    
+
     return (
       <TouchableOpacity
         style={[
-          styles.messageItem, 
-          styles.messageLeft,
+          styles.messageItem,
+          isMe ? styles.messageRight : styles.messageLeft,
           isSelected && styles.messageItemSelected
         ]}
         onLongPress={() => {
@@ -222,7 +236,30 @@ const ChatView: React.FC<ChatViewProps> = ({
           isMe ? styles.messageBubbleRight : styles.messageBubbleLeft,
           isSelected && styles.messageBubbleSelected
         ]}>
+          {item.type === 'file' && item.fileUrl ? (
+            <View style={styles.fileContainer}>
+              {item.fileType === 'image' ? (
+                <Image source={{ uri: item.fileUrl }} style={styles.messageImage} resizeMode="cover" />
+              ) : (
+                <View style={styles.filePlaceholder}>
+                  <Image source={CHAT_FRAME_ICON} style={styles.fileIcon} />
+                  <Text style={styles.fileText} numberOfLines={1}>File Attachment</Text>
+                </View>
+              )}
+            </View>
+          ) : null}
           <Text style={styles.messageText}>{item.message}</Text>
+
+          {item.reactions && item.reactions.length > 0 && (
+            <View style={styles.reactionsContainer}>
+              {item.reactions.map((r, i) => (
+                <View key={i} style={styles.reactionBadge}>
+                  <Text style={styles.reactionEmoji}>{r.emoji}</Text>
+                  <Text style={styles.reactionCount}>{r.count}</Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
       </TouchableOpacity>
     );
@@ -263,56 +300,56 @@ const ChatView: React.FC<ChatViewProps> = ({
               >
                 <Image source={BACK_GREY_ICON} style={styles.headerActionIcon} />
               </TouchableOpacity>
-              
-              <View style={{flex:4,flexDirection:'row',justifyContent:'flex-end'}}>
 
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={handleReply}
-                activeOpacity={0.7}
-              >
-                <Image source={REPLY_COMMENT_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={handleCopy}
-                activeOpacity={0.7}
-              >
-                <Image source={CHAT_TAB_GROUP_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={handleDelete}
-                activeOpacity={0.7}
-              >
-                <Image source={DELETE_OPTION_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={handlePin}
-                activeOpacity={0.7}
-              >
-                <Image source={CHAT_FRAME_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={handleInfo}
-                activeOpacity={0.7}
-              >
-                <Image source={CHAT_ALERT_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.headerActionButton}
-                onPress={onMenuPress}
-                activeOpacity={0.7}
-              >
-                <Image source={THREE_DOT_ICON} style={styles.headerActionIcon} />
-              </TouchableOpacity>
+              <View style={{ flex: 4, flexDirection: 'row', justifyContent: 'flex-end' }}>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={handleReply}
+                  activeOpacity={0.7}
+                >
+                  <Image source={REPLY_COMMENT_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={handleCopy}
+                  activeOpacity={0.7}
+                >
+                  <Image source={CHAT_TAB_GROUP_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={handleDelete}
+                  activeOpacity={0.7}
+                >
+                  <Image source={DELETE_OPTION_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={handlePin}
+                  activeOpacity={0.7}
+                >
+                  <Image source={CHAT_FRAME_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={handleInfo}
+                  activeOpacity={0.7}
+                >
+                  <Image source={CHAT_ALERT_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.headerActionButton}
+                  onPress={onMenuPress}
+                  activeOpacity={0.7}
+                >
+                  <Image source={THREE_DOT_ICON} style={styles.headerActionIcon} />
+                </TouchableOpacity>
               </View>
 
             </>
@@ -342,11 +379,11 @@ const ChatView: React.FC<ChatViewProps> = ({
                     <Text style={styles.headerAvatarText}>
                       {contactName && contactName.trim() !== ''
                         ? contactName
-                            .split(' ')
-                            .map(word => word[0])
-                            .join('')
-                            .toUpperCase()
-                            .substring(0, 2)
+                          .split(' ')
+                          .map(word => word[0])
+                          .join('')
+                          .toUpperCase()
+                          .substring(0, 2)
                         : 'AC'}
                     </Text>
                   )}
@@ -402,8 +439,30 @@ const ChatView: React.FC<ChatViewProps> = ({
                 <Text style={styles.emptyMessagesSubtext}>Start a conversation</Text>
               </View>
             )}
+            ListHeaderComponent={() => (
+              isLoadingMore ? (
+                <View style={{ padding: 10, alignItems: 'center' }}>
+                  <Text style={{ color: '#9ca3af', fontSize: 12 }}>Loading older messages...</Text>
+                </View>
+              ) : null
+            )}
+            ListFooterComponent={() => (
+              typingUser ? (
+                <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+                  <Text style={{ color: '#9ca3af', fontSize: 12, fontStyle: 'italic' }}>
+                    {typingUser} is typing...
+                  </Text>
+                </View>
+              ) : null
+            )}
+            onScroll={(event) => {
+              const { contentOffset } = event.nativeEvent;
+              if (contentOffset.y <= 0 && !isLoadingMore) {
+                onLoadMore?.();
+              }
+            }}
             onContentSizeChange={() => {
-              if (messages && messages.length > 0 && !selectedMessage && !isMenuOpenRef.current) {
+              if (messages && messages.length > 0 && !selectedMessage && !isMenuOpenRef.current && !isLoadingMore) {
                 setTimeout(() => {
                   try {
                     listRef.current?.scrollToEnd({ animated: false });

@@ -66,7 +66,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
     const isSharedPoll = item.message === 'Shared a poll';
     const conversationType = item.type || 'user';
-    
+
     const getInitials = (name: string) => {
       return name
         .split(' ')
@@ -81,18 +81,18 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       if (conversationType === 'community') {
         // House shape only with gradient border
         return (
-       
-            <View style={styles.houseShapeContainer}>
-              <View style={styles.houseRoof} />
-              <View style={styles.houseBody} />
-            </View>
+
+          <View style={styles.houseShapeContainer}>
+            <View style={styles.houseRoof} />
+            <View style={styles.houseBody} />
+          </View>
         );
       }
 
-      const gradientStyle = conversationType === 'group' 
+      const gradientStyle = conversationType === 'group'
         ? styles.conversationAvatarGradientSquare
         : styles.conversationAvatarGradient;
-      
+
       const avatarStyle = conversationType === 'group'
         ? styles.conversationAvatarSquare
         : styles.conversationAvatar;
@@ -108,7 +108,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             {conversationType === 'group' ? (
               <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
             ) : (
-              <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
+              item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+                <Image
+                  source={{ uri: item.avatar }}
+                  style={{ width: '100%', height: '100%', borderRadius: 999 }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
+              )
             )}
           </View>
         </LinearGradient>
@@ -116,15 +124,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
     };
 
     return (
-      <TouchableOpacity 
-        style={styles.conversationItem} 
+      <TouchableOpacity
+        style={styles.conversationItem}
         activeOpacity={0.7}
         onPress={() => onConversationPress?.(item)}
       >
         <View style={styles.conversationAvatarContainer}>
           {renderAvatar()}
         </View>
-        
+
         <View style={styles.conversationContent}>
           <View style={styles.conversationHeader}>
             <View style={styles.conversationNameContainer}>
@@ -133,7 +141,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             </View>
             <Text style={styles.conversationTimestamp}>{item.timestamp}</Text>
           </View>
-          
+
           <View style={styles.conversationMessageContainer}>
             {isSharedPoll ? (
               <>
@@ -143,10 +151,10 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             ) : (
               <Text style={styles.conversationMessage}>{item.message}</Text>
             )}
-        <View style={[styles.statusDot, item.isRead ? styles.statusDotRead : styles.statusDotUnread]} />
+            <View style={[styles.statusDot, item.isRead ? styles.statusDotRead : styles.statusDotUnread]} />
           </View>
         </View>
-        
+
       </TouchableOpacity>
     );
   };
@@ -166,15 +174,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           />
         </View>
         <TouchableOpacity style={styles.messagePlusButton} activeOpacity={0.7} onPress={onPlusPress}>
-          <Text style={{color:"#97A3B6",fontSize:verticalScale(15)}}>+</Text>
+          <Text style={{ color: "#97A3B6", fontSize: verticalScale(15) }}>+</Text>
 
         </TouchableOpacity>
       </View>
       <View style={{
-          height: 1,
-          backgroundColor: '#3a4a5c',
-          marginBottom: verticalScale(10),
-          width:'100%'
+        height: 1,
+        backgroundColor: '#3a4a5c',
+        marginBottom: verticalScale(10),
+        width: '100%'
       }} />
 
 
@@ -195,10 +203,10 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         />
       </View>
       <View style={{
-          height: 1,
-          backgroundColor: '#3a4a5c',
-          marginBottom: verticalScale(10),
-          width:'100%'
+        height: 1,
+        backgroundColor: '#3a4a5c',
+        marginBottom: verticalScale(10),
+        width: '100%'
       }} />
 
       {/* Conversations List */}

@@ -54,95 +54,8 @@ const FeedScreen = () => {
   const [friendsIndex, setFriendsIndex] = useState(0);
 
   // Message data - in real app, this would come from API
-  const [pinnedMessages] = useState<Message[]>([
-    {
-      id: 'pinned-1',
-      name: 'Alex Chen',
-      status: '',
-      avatar: 'A',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-2',
-      name: 'College F..',
-      status: '',
-      avatar: 'CF',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-3',
-      name: 'Sarah will..',
-      status: '',
-      avatar: 'S',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-    {
-      id: 'pinned-4',
-      name: 'Mike Joh..',
-      status: '',
-      avatar: 'M',
-      message: '',
-      timestamp: '',
-      isRead: false,
-      isPinned: true,
-      unreadCount: 1,
-    },
-  ]);
-
-  const [conversations] = useState<Message[]>([
-    {
-      id: '1',
-      name: 'Alex Chen',
-      status: '😟',
-      avatar: 'A',
-      message: 'Shared a poll',
-      timestamp: '12:00 PM',
-      isRead: false,
-      type: 'user',
-    },
-    {
-      id: '2',
-      name: 'Sarah Willsom',
-      status: '😘',
-      avatar: 'S',
-      message: 'Shared a poll',
-      timestamp: '2d ago',
-      isRead: false,
-      type: 'user',
-    },
-    {
-      id: '3',
-      name: 'College Group',
-      status: '',
-      avatar: 'CG',
-      message: 'Anyone up for lunch?',
-      timestamp: '5w ago',
-      isRead: true,
-      type: 'group',
-    },
-    {
-      id: '4',
-      name: 'Pull Communities Name',
-      status: '',
-      avatar: 'PC',
-      message: 'Shared a poll',
-      timestamp: '99w ago',
-      isRead: true,
-      type: 'community',
-    },
-  ]);
+  const [pinnedMessages, setPinnedMessages] = useState<Message[]>([]);
+  const [conversations, setConversations] = useState<Message[]>([]);
 
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([]);
   const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([]);
@@ -223,6 +136,108 @@ const FeedScreen = () => {
     };
   };
 
+  const fetchConversations = useCallback(async () => {
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+
+      const [directRes, groupsRes, communitiesRes] = await Promise.allSettled([
+        apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
+      ]);
+
+      const allConversations: Message[] = [];
+      const pinned: Message[] = [];
+
+      if (directRes.status === 'fulfilled' && directRes.value?.status === 200) {
+        const direct = directRes.value.data?.results || (Array.isArray(directRes.value.data) ? directRes.value.data : []);
+        direct.forEach((item: any) => {
+          const currentUserId = userDataRef.current?.data?.user?.id;
+          let otherUser = item.other_user;
+
+          // If other_user is not provided, find it in members
+          if (!otherUser && item.members && Array.isArray(item.members)) {
+            otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+          }
+
+          // Fallback if still not found (e.g. self chat or issue)
+          if (!otherUser && item.members && item.members.length > 0) {
+            otherUser = item.members[0];
+          }
+
+          const displayName = otherUser?.display_name ||
+            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
+            otherUser?.username ||
+            'User';
+
+          const avatarUrl = otherUser?.profile_pic
+            ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)
+            : null;
+
+          const msg: Message = {
+            id: String(item.id),
+            name: displayName,
+            status: otherUser?.bio || '', // Using bio as status
+            avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
+            message: item.last_message?.content || 'No messages',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            isRead: item.unread_count === 0,
+            unreadCount: item.unread_count,
+            type: 'user',
+          };
+          if (item.is_pinned) pinned.push(msg);
+          else allConversations.push(msg);
+        });
+      }
+
+      if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
+        const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
+        groups.forEach((item: any) => {
+          const msg: Message = {
+            id: String(item.id),
+            name: item.name || 'Group',
+            status: '',
+            avatar: (item.name || 'G')[0].toUpperCase(),
+            message: item.last_message?.content || 'No messages',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            isRead: item.unread_count === 0,
+            unreadCount: item.unread_count,
+            type: 'group',
+          };
+          if (item.is_pinned) pinned.push(msg);
+          else allConversations.push(msg);
+        });
+      }
+
+      if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
+        const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
+        communities.forEach((item: any) => {
+          const msg: Message = {
+            id: String(item.id),
+            name: item.name || 'Community',
+            status: '',
+            avatar: (item.name || 'C')[0].toUpperCase(),
+            message: item.last_message?.content || 'No messages',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            isRead: item.unread_count === 0,
+            unreadCount: item.unread_count,
+            type: 'community',
+          };
+          if (item.is_pinned) pinned.push(msg);
+          else allConversations.push(msg);
+        });
+      }
+
+      setConversations(allConversations);
+      setPinnedMessages(pinned);
+    } catch (error) {
+      console.error('Fetch conversations error:', error);
+    }
+  }, []);
+
   const fetchFeed = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken) return;
@@ -231,33 +246,25 @@ const FeedScreen = () => {
       setIsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      // Fetch For You Feed (Trends/General)
-      const forYouResponse = await apiCall('GET', apiEndPoints.POLLS_LIST, null, headers);
+      // Fetch Feed and Conversations
+      const [forYouResponse, friendsResponse] = await Promise.all([
+        apiCall('GET', apiEndPoints.POLLS_LIST, null, headers),
+        apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers)
+      ]);
+
       if (forYouResponse?.status === 200) {
         const rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
-
-        // Sort by created_at descending (latest first)
-        const sortedPolls = [...rawPolls].sort((a: any, b: any) => {
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        });
-
-        const transformed = sortedPolls.map(mapApiToPollItem);
-        setForYouPulls(transformed);
+        const sortedPolls = [...rawPolls].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        setForYouPulls(sortedPolls.map(mapApiToPollItem));
       }
 
-      // Fetch Friends Feed
-      const friendsResponse = await apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers);
       if (friendsResponse?.status === 200) {
         const rawPolls = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : []));
-
-        // Sort by created_at descending (latest first)
-        const sortedPolls = [...rawPolls].sort((a: any, b: any) => {
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        });
-
-        const transformed = sortedPolls.map(mapApiToPollItem);
-        setFriendPulls(transformed);
+        const sortedPolls = [...rawPolls].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        setFriendPulls(sortedPolls.map(mapApiToPollItem));
       }
+
+      fetchConversations();
     } catch (error) {
       console.error('Fetch feed error:', error);
     } finally {
@@ -303,7 +310,7 @@ const FeedScreen = () => {
       // Reset indices to show first card when screen is focused
       setForYouIndex(0);
       setFriendsIndex(0);
-      
+
       loadVotedPolls();
       fetchFeed();
       fetchUserProfile();
@@ -390,6 +397,7 @@ const FeedScreen = () => {
       contactId: item.id,
       isGroupChat: isGroupChat,
       groupId: isGroupChat ? item.id : null,
+      type: item.type,
     });
   };
 
@@ -405,6 +413,7 @@ const FeedScreen = () => {
       contactId: item.id,
       isGroupChat: isGroupChat,
       groupId: isGroupChat ? item.id : null,
+      type: item.type,
     });
   };
 
