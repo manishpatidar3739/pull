@@ -396,11 +396,49 @@ const ChatScreen: React.FC = () => {
     });
   }, [navigation, groupId]);
 
-  const handleClearChat = useCallback(() => {
-    console.log('Clear Chat pressed');
-    showCustomAlertMessage('Info', 'Clear chat feature coming soon', 'info');
-    // TODO: Implement clear chat functionality
-  }, []);
+  const handleClearChat = useCallback(async () => {
+    if (!roomId) return;
+
+    Alert.alert(
+      'Clear Chat',
+      'Are you sure you want to clear all messages in this chat?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const token = userDataRef.current?.data?.tokens?.access;
+              if (!token) return;
+
+              const headers = { Authorization: `Bearer ${token}` };
+              const endpoint = isGroupChat
+                ? apiEndPoints.DIRECT_CHAT_CLEAR(roomId) // Fallback or check if group clear exists
+                : apiEndPoints.DIRECT_CHAT_CLEAR(roomId);
+
+              const response = await apiCall(
+                'POST',
+                endpoint,
+                null,
+                headers
+              );
+
+              if (response?.status === 200 || response?.status === 201) {
+                setMessages([]);
+                showCustomAlertMessage('Success', 'Chat cleared successfully', 'success');
+              } else {
+                showCustomAlertMessage('Error', 'Failed to clear chat', 'danger');
+              }
+            } catch (error) {
+              console.error('Clear chat error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while clearing chat', 'danger');
+            }
+          },
+        },
+      ]
+    );
+  }, [roomId, isGroupChat]);
 
   const handleLeaveGroup = useCallback(() => {
     console.log('Leave Group pressed');

@@ -99,5 +99,6 @@ export default {
   CHAT_MEDIA_UPLOAD: 'chat/upload/',
   PINNED_CHATS_LIST: 'chat/pinned/',
   CHAT_PIN_TOGGLE: (chat_id: string | number) => `chat/direct/${chat_id}/pin/`,
+  DIRECT_CHAT_CLEAR: (chat_id: string | number) => `chat/direct/${chat_id}/clear/`,
 };
 
