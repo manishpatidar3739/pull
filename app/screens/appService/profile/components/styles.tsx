@@ -10,6 +10,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   statusBarSpacer: {
+    height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
     // Height set dynamically via useSafeAreaInsets
   },
   header: {
@@ -41,6 +42,18 @@ export const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     marginHorizontal: scale(16),
+  },
+  searchIconButton: {
+    padding: scale(8),
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchIconStyle: {
+    width: verticalScale(22),
+    height: verticalScale(22),
+    tintColor: '#97A3B6',
   },
   placeholder: {
     width: scale(40),

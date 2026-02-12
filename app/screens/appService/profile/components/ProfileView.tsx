@@ -191,7 +191,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <>
       {/* Header with Gradient */}
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#0E2A42', '#0E1928', '#0E1015']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
@@ -206,6 +206,26 @@ const ProfileView: React.FC<ProfileViewProps> = ({
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
           <View style={styles.placeholder} />
+        </View>
+      </LinearGradient> */}
+
+      <LinearGradient
+        colors={['#0E2A42', '#0E1928', '#0E1015']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.5, 1]}
+        style={styles.headerGradient}
+      >
+        {/* Status Bar Spacer */}
+        <View style={styles.statusBarSpacer} />
+
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
+            <Image source={MENU_ICON} style={styles.menuIcon} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <TouchableOpacity style={styles.searchIconButton} >
+          </TouchableOpacity>
         </View>
       </LinearGradient>
 

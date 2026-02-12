@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
     width: scale(40),
     height: scale(40),
     justifyContent: 'center',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   menuIcon: {
     width: scale(24),
