@@ -144,10 +144,10 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      const [directRes, groupsRes] = await Promise.allSettled([
+      const [directRes, groupsRes, pinnedRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
         apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
-        // apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
+        apiCall('GET', apiEndPoints.PINNED_CHATS_LIST, null, headers)
       ]);
 
       const allConversations: Message[] = [];
@@ -199,6 +199,7 @@ const FeedScreen = () => {
             isRead: item.unread_count === 0,
             unreadCount: item.unread_count,
             type: 'user',
+            isPinned: !!item.is_pinned,
             otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
           };
           if (item.is_pinned) pinned.push(msg);
@@ -225,37 +226,66 @@ const FeedScreen = () => {
             isRead: item.unread_count === 0,
             unreadCount: item.unread_count,
             type: 'group',
+            isPinned: !!item.is_pinned,
           };
           if (item.is_pinned) pinned.push(msg);
           else allConversations.push(msg);
         });
       }
 
-      // if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
-      //   const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
-      //   communities.forEach((item: any) => {
-      //     const msg: Message = {
-      //       id: String(item.id),
-      //       name: item.name || 'Community',
-      //       status: '',
-      //       avatar: (item.name || 'C')[0].toUpperCase(),
-      //       message: item.last_message?.content || 'No messages',
-      //       timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-      //       isRead: item.unread_count === 0,
-      //       unreadCount: item.unread_count,
-      //       type: 'community',
-      //     };
-      //     if (item.is_pinned) pinned.push(msg);
-      //     else allConversations.push(msg);
-      //   });
-      // }
+      // Process Pinned Chats (from specific pinned endpoint)
+      if (pinnedRes.status === 'fulfilled' && pinnedRes.value?.status === 200) {
+        const pinnedData = pinnedRes.value.data?.results || (Array.isArray(pinnedRes.value.data) ? pinnedRes.value.data : []);
+        pinnedData.forEach((item: any) => {
+          // Check if already in pinned (to avoid duplicates if directRes also had it)
+          if (pinned.some(p => p.id === String(item.id))) return;
 
-      setConversations(allConversations);
+          const currentUserId = userDataRef.current?.data?.user?.id;
+          let otherUser = item.other_user;
+          if (!otherUser && item.members && Array.isArray(item.members)) {
+            otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+          }
+          if (!otherUser && item.members && item.members.length > 0) {
+            otherUser = item.members[0];
+          }
+
+          let displayName = item.name || otherUser?.display_name ||
+            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
+            'User';
+
+          if (displayName === 'User' && item.name && item.name.startsWith('Chat: ')) {
+            displayName = item.name.replace('Chat: ', '');
+          }
+
+          const avatarUrl = otherUser?.profile_pic
+            ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)
+            : null;
+
+          const msg: Message = {
+            id: String(item.id),
+            name: displayName,
+            status: otherUser?.bio || '',
+            avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
+            message: item.last_message?.content || 'No messages',
+            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            isRead: item.unread_count === 0,
+            unreadCount: item.unread_count,
+            type: item.type === 'group' ? 'group' : 'user',
+            isPinned: true,
+            otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
+          };
+          pinned.push(msg);
+        });
+      }
+
       setPinnedMessages(pinned);
+      setConversations(allConversations);
     } catch (error) {
       console.error('Fetch conversations error:', error);
+    } finally {
+      setIsLoading(false);
     }
-  }, []);
+  }, [userData]);
 
   const fetchFeed = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
@@ -446,26 +476,22 @@ const FeedScreen = () => {
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      // Assuming a standard endpoint for pinning/unpinning
-      // If a specific endpoint doesn't exist, we might need to use a generic update endpoint
-      // For now, let's use a hypothetical one based on the pattern
-      const url = `chat/direct/${item.id}/pin/`;
-      const response = await apiCall('POST', url, null, headers);
+      const isCurrentlyPinned = !!item.isPinned;
+      const url = apiEndPoints.CHAT_PIN_TOGGLE(item.id);
+
+      // Method post for pin, delete for unpin
+      const method = isCurrentlyPinned ? 'DELETE' : 'POST';
+      const response = await apiCall(method, url, null, headers);
 
       if (response?.status === 200 || response?.status === 201 || response?.status === 204) {
-        showCustomAlertMessage('Success', `Chat ${item.isPinned ? 'unpinned' : 'pinned'} successfully`, 'success');
+        showCustomAlertMessage('Success', `Chat ${isCurrentlyPinned ? 'unpinned' : 'pinned'} successfully`, 'success');
         fetchConversations(); // Refresh list to reflect changes
       } else {
         showCustomAlertMessage('Error', 'Failed to update pin status', 'danger');
       }
     } catch (error: any) {
       console.error('Toggle pin error:', error);
-      // Even if API fails, maybe it works? Some backends return 404 for missing endpoints but we should handle it
-      if (error?.status === 404) {
-        showCustomAlertMessage('Error', 'Pinning feature not supported by server yet', 'danger');
-      } else {
-        showCustomAlertMessage('Error', 'Something went wrong', 'danger');
-      }
+      showCustomAlertMessage('Error', 'Something went wrong', 'danger');
     }
   };
 

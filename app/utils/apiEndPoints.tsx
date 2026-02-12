@@ -96,5 +96,7 @@ export default {
   GROUP_LEAVE: (group_id: string | number) => `chat/groups/${group_id}/leave/`,
   GROUP_CREATE: 'chat/groups/create/',
   CHAT_MEDIA_UPLOAD: 'chat/upload/',
+  PINNED_CHATS_LIST: 'chat/pinned/',
+  CHAT_PIN_TOGGLE: (chat_id: string | number) => `chat/direct/${chat_id}/pin/`,
 };
 

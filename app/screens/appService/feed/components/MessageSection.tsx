@@ -41,6 +41,17 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onConversationLongPress,
 }) => {
 
+  const getInitials = (name: string) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .filter(word => word.length > 0)
+      .map(word => word[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
+  };
+
   const renderPinnedItem = ({ item }: { item: Message }) => (
     <TouchableOpacity
       onPress={() => onPinnedPress?.(item)}
@@ -56,7 +67,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             style={styles.pinnedAvatarGradient}
           >
             <View style={styles.pinnedAvatar}>
-              <Text style={styles.pinnedAvatarText}>{item.avatar}</Text>
+              {item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+                <Image
+                  source={{ uri: item.avatar }}
+                  style={{ width: '100%', height: '100%', borderRadius: 999 }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
+              )}
             </View>
           </LinearGradient>
           {item.unreadCount && item.unreadCount > 0 && (
@@ -73,15 +92,6 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
     const isSharedPoll = item.message === 'Shared a poll';
     const conversationType = item.type || 'user';
-
-    const getInitials = (name: string) => {
-      return name
-        .split(' ')
-        .map(word => word[0])
-        .join('')
-        .toUpperCase()
-        .substring(0, 2);
-    };
 
     // Render different avatar shapes based on type
     const renderAvatar = () => {
