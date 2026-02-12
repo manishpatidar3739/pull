@@ -67,7 +67,7 @@ const ChatMenuModal: React.FC<ChatMenuModalProps> = ({
     } else {
       if (onViewProfile) options.push({ label: 'View Profile', onPress: onViewProfile });
       if (onClearChat) options.push({ label: 'Clear Chat', onPress: onClearChat });
-      if (onBlockUser) options.push({ label: 'Block User', onPress: onBlockUser, isDanger: true });
+      // if (onBlockUser) options.push({ label: 'Block User', onPress: onBlockUser, isDanger: true });
     }
 
     return options;
