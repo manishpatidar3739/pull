@@ -190,21 +190,30 @@ const FindFriendsScreen: React.FC = () => {
       const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(userId), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        const chatRoom = response.data;
+        // Handle potentially nested data in response body
+        const chatRoom = response.data?.data || response.data;
+        console.log('Chat room created FULL body:', JSON.stringify(response.data, null, 2));
+
+        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+        console.log('Extracted Room ID:', extractedRoomId);
+
         // @ts-ignore
         navigation.navigate('Chat', {
           contactName: user.name,
           contactStatus: user.bio,
-          contactId: userId, // Pass the target user ID, not the chat room ID
+          roomId: extractedRoomId, // Pass the chat room ID
+          contactId: userId, // Pass the target user ID for profile fetching
           contactAvatar: user.avatar,
           isGroupChat: false,
           type: 'direct',
         });
       } else {
+        console.error('Failed to create chat room. Status:', response?.status, 'Data:', response?.data);
         showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Initiate chat error:', error);
+      console.error('Error response:', error?.response?.data);
       showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
     } finally {
       setIsLoading(false);

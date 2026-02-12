@@ -23,12 +23,31 @@ const ChatScreen: React.FC = () => {
   const contactStatus = routeParams.contactStatus || '';
   const contactAvatar = routeParams.contactAvatar || null;
   const contactId = routeParams.contactId || ''; // User ID for profile fetching
-  const roomId = routeParams.roomId || contactId; // Room ID for WebSocket and messages, fallback to contactId for backward compatibility
+  const roomIdFromParams = routeParams.roomId;
+  const roomId = roomIdFromParams || contactId; // Room ID for WebSocket and messages, fallback to contactId for backward compatibility
   const isGroupChat = routeParams.isGroupChat || false; // Check if it's a group chat
   const groupId = routeParams.groupId || null;
 
+  console.log('ChatScreen Navigation Resolved IDs:', {
+    contactId,
+    roomId,
+    roomIdSource: roomIdFromParams ? 'routeParams.roomId' : 'fallback_to_contactId',
+    isGroupChat,
+    name: contactName
+  });
+
+
   const { userData }: any = useContext(UserContext);
   const userDataRef = useRef(userData);
+
+  console.log('ChatScreen FULL Route Params:', JSON.stringify(route.params, null, 2));
+  console.log('ChatScreen Resolve IDs:', { roomId, contactId, isGroupChat });
+
+  if (!isGroupChat && roomId === contactId && roomId !== '') {
+    console.warn('⚠️ WARNING: roomId is same as contactId for direct chat. This usually indicates a navigation logic error where the user ID was passed instead of the room ID.');
+    // Optional: add a tiny visual indicator or alert if in dev mode
+  }
+
   const accessToken = userData?.data?.tokens?.access;
   const roomType = isGroupChat ? (routeParams.type === 'community' ? 'community' : 'group') : 'direct';
 
@@ -324,7 +343,7 @@ const ChatScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [contactId, roomType]);
+  }, [roomId, roomType]);
 
   const loadMore = useCallback(() => {
     if (!isLoading && hasMore) {

@@ -245,21 +245,30 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-        const chatRoom = response.data;
+        // Handle potentially nested data in response body
+        const chatRoom = response.data?.data || response.data;
+        console.log('Chat room created FULL body:', JSON.stringify(response.data, null, 2));
+
+        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+        console.log('Extracted Room ID:', extractedRoomId);
+
         // @ts-ignore
         navigation.navigate('Chat', {
           contactName: userProfile.username || userProfile.fullName,
           contactStatus: userProfile.bio || '',
-          contactId: chatRoom.id || userId,
+          roomId: extractedRoomId, // Pass the chat room ID
+          contactId: userId, // Pass the target user ID for profile fetching
           contactAvatar: userProfile.profilePic,
           isGroupChat: false,
           type: 'direct',
         });
       } else {
+        console.error('Failed to create chat room. Status:', response?.status, 'Data:', response?.data);
         showCustomAlertMessage('Error', 'Failed to create chat room', 'danger');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Create chat room error:', error);
+      console.error('Error response:', error?.response?.data);
       showCustomAlertMessage('Error', 'An error occurred while starting chat', 'danger');
     } finally {
       setIsLoading(false);

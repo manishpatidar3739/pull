@@ -115,9 +115,11 @@ const CreateGroupDetailsScreen: React.FC = () => {
         // @ts-ignore
         navigation.navigate('Chat', {
           contactName: chatRoom.name || groupName,
-          contactId: chatRoom.id,
+          roomId: chatRoom.id, // Use for socket
+          contactId: chatRoom.id, // Group ID is same as contact ID for groups
           isGroupChat: true,
           groupId: chatRoom.id,
+          type: 'group',
         });
       } else {
         showCustomAlertMessage('Error', response?.data?.message || 'Failed to create group', 'danger');
