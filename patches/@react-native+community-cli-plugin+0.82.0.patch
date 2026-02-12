@@ -1,0 +1,53 @@
+diff --git a/node_modules/@react-native/community-cli-plugin/dist/commands/start/runServer.js b/node_modules/@react-native/community-cli-plugin/dist/commands/start/runServer.js
+index 7fb3d6b..8901da2 100644
+--- a/node_modules/@react-native/community-cli-plugin/dist/commands/start/runServer.js
++++ b/node_modules/@react-native/community-cli-plugin/dist/commands/start/runServer.js
+@@ -43,7 +43,7 @@ function _interopRequireWildcard(e, t) {
+         ((i =
+           (o = Object.defineProperty) &&
+           Object.getOwnPropertyDescriptor(e, t)) &&
+-        (i.get || i.set)
++          (i.get || i.set)
+           ? o(f, t, i)
+           : (f[t] = e[t]));
+     return f;
+@@ -74,8 +74,12 @@ async function runServer(_argv, cliConfig, args) {
+     hostname,
+     port,
+   });
++
++  /* Safe fallback for older Node versions */
++  const styleText = _util.styleText || ((format, text) => text);
++
+   console.info(
+-    (0, _util.styleText)(
++    styleText(
+       "blue",
+       `\nWelcome to React Native v${cliConfig.reactNativeVersion}`,
+     ),
+@@ -92,7 +96,7 @@ async function runServer(_argv, cliConfig, args) {
+   } else if (serverStatus === "port_taken") {
+     console.error(
+       `${(0, _util.styleText)("red", "error")}: Another process is running on port ${port}. Please terminate this ` +
+-        'process and try again, or use another port with "--port".',
++      'process and try again, or use another port with "--port".',
+     );
+     return;
+   }
+@@ -120,11 +124,11 @@ async function runServer(_argv, cliConfig, args) {
+     watchFolders,
+   });
+   const { middleware, websocketEndpoints } = (0,
+-  _devMiddleware.createDevMiddleware)({
+-    projectRoot,
+-    serverBaseUrl: devServerUrl,
+-    logger: (0, _createDevMiddlewareLogger.default)(terminalReporter),
+-  });
++    _devMiddleware.createDevMiddleware)({
++      projectRoot,
++      serverBaseUrl: devServerUrl,
++      logger: (0, _createDevMiddlewareLogger.default)(terminalReporter),
++    });
+   metroConfig.reporter = {
+     update(event) {
+       terminalReporter.update(event);
