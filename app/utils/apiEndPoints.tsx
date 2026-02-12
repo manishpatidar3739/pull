@@ -58,6 +58,7 @@ export default {
   USER_FOLLOWING: (user_id: string | number) => `users/users/${user_id}/following/`,
   FRIEND_POLLS: 'polls/friend-polls/',
   FRIENDS_LIST: 'users/friends/',
+  FRIENDS_LIST_FOR_GROUP: (user_id: string | number) => `users/users/${user_id}/friends-list/`,
   REPORT_ISSUE: 'users/report-issue/',
   REPORT_USER: 'users/report-user/',
   MY_STATS: 'users/me/stats/',

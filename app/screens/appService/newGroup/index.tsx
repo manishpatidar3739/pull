@@ -1,11 +1,10 @@
-import React, { useState, useCallback, useEffect, useContext, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useContext } from 'react';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image, Platform, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import NewGroupView, { Contact } from './components/NewGroupView';
 import GradientButton from '../../../components/GradientButton';
 import { useNavigation } from '@react-navigation/native';
-import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as newGroupStyles } from './components/styles';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { moderateScale, verticalScale, scale } from '../../../utils/scale';
@@ -16,37 +15,23 @@ import { UserContext } from '../../../utils/UserContext';
 const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { userData }: any = useContext(UserContext);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
-
-  const { userData }: any = useContext(UserContext);
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [allContacts, setAllContacts] = useState<Contact[]>([]); // To support local search
+  const [allContacts, setAllContacts] = useState<Contact[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
-  useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setContacts(allContacts);
-    } else {
-      const filtered = allContacts.filter(contact =>
-        contact.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setContacts(filtered);
-    }
-  }, [searchQuery, allContacts]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
-    if (!accessToken) return;
+    const userId = userData?.data?.user?.id;
+    if (!accessToken || !userId) return;
 
     setIsLoadingUsers(true);
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.USERS_LIST, null, headers);
+      const response = await apiCall('GET', apiEndPoints.FRIENDS_LIST_FOR_GROUP(userId), null, headers);
       if (response?.status === 200) {
         const results = response.data?.users || (Array.isArray(response.data) ? response.data : []);
         const formattedContacts: Contact[] = results.map((user: any) => {
@@ -72,8 +57,22 @@ const NewGroupScreen: React.FC = () => {
     } finally {
       setIsLoadingUsers(false);
     }
-  };
+  }, [userData]);
 
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  useEffect(() => {
+    if (searchQuery.trim() === '') {
+      setContacts(allContacts);
+    } else {
+      const filtered = allContacts.filter(contact =>
+        contact.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setContacts(filtered);
+    }
+  }, [searchQuery, allContacts]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -87,84 +86,51 @@ const NewGroupScreen: React.FC = () => {
   }, [isSearchActive]);
 
   const handleContactToggle = useCallback((contactId: string) => {
-    setContacts((prev) => {
-      if (!prev || !Array.isArray(prev)) return [];
-      return prev.map((contact) =>
+    setContacts((prev) =>
+      prev.map((contact) =>
         contact.id === contactId
           ? { ...contact, isSelected: !contact.isSelected }
           : contact
-      );
-    });
+      )
+    );
   }, []);
 
-  const handleMessage = useCallback(async (item: Contact) => {
-    const accessToken = userData?.data?.tokens?.access;
-    if (!accessToken) return;
-
-    try {
-      setIsLoadingUsers(true);
-      const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(item.id), null, headers);
-
-      if (response?.status === 200 || response?.status === 201) {
-        const chatRoom = response.data?.data || response.data;
-        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
-
-        // @ts-ignore
-        navigation.navigate('Chat', {
-          contactName: item.name,
-          contactStatus: item.bio,
-          contactAvatar: item.avatar,
-          roomId: extractedRoomId,
-          contactId: item.id,
-          isGroupChat: false,
-          type: 'direct',
-        });
-      } else {
-        showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
-      }
-    } catch (error) {
-      console.error('Initiate chat error:', error);
-      showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
-    } finally {
-      setIsLoadingUsers(false);
-    }
-  }, [navigation, userData]);
-
   const handleSelectMembers = useCallback(() => {
-    if (!contacts || !Array.isArray(contacts)) {
-      showCustomAlertMessage('Error', 'No contacts available', 'danger');
-      return;
-    }
-    const selectedContacts = (contacts || []).filter(c => c.isSelected);
-
+    const selectedContacts = contacts.filter(c => c.isSelected);
     if (selectedContacts.length === 0) {
       showCustomAlertMessage('Error', 'Please select at least one member', 'danger');
       return;
     }
 
-    // Map selected contacts to SelectedMember format
     const selectedMembers = selectedContacts.map((contact) => ({
       id: contact.id,
       name: contact.name,
       avatar: contact.avatar,
     }));
 
-    // Navigate to CreateGroupDetails screen with selected members
     // @ts-ignore
     navigation.navigate('CreateGroupDetails', { selectedMembers });
   }, [contacts, navigation]);
 
   const getInitials = (name: string) => {
-    if (!name) return '';
+    if (!name) return 'U';
     const parts = name.trim().split(' ');
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
-    return parts[0][0].toUpperCase();
+    return parts[parts.length > 0 ? 0 : 0][0]?.toUpperCase() || 'U';
   };
 
-  // Render Functions
+  // Fixed initials logic to be safer
+  const safeGetInitials = (name: string) => {
+    if (!name) return 'U';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0][0]?.toUpperCase() || 'U';
+  };
+
   const renderContactItem = useCallback(({ item }: { item: Contact }) => {
     return (
       <View style={newGroupStyles.contactItem}>
@@ -182,7 +148,7 @@ const NewGroupScreen: React.FC = () => {
               />
             ) : (
               <Text style={{ color: '#ffffff', fontSize: moderateScale(16), fontWeight: 'bold' }}>
-                {getInitials(item.name)}
+                {safeGetInitials(item.name)}
               </Text>
             )}
           </View>
@@ -192,36 +158,25 @@ const NewGroupScreen: React.FC = () => {
           </View>
         </TouchableOpacity>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TouchableOpacity
-            style={newGroupStyles.messageButton}
-            onPress={() => handleMessage(item)}
-            activeOpacity={0.7}
-          >
-            <Text style={newGroupStyles.messageButtonText}>Message</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              newGroupStyles.checkboxContainer,
-              item.isSelected && newGroupStyles.checkboxSelected
-            ]}
-            onPress={() => handleContactToggle(item.id)}
-            activeOpacity={0.7}
-          >
-            {item.isSelected && (
-              <Text style={newGroupStyles.checkmarkText}>✓</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={[
+            newGroupStyles.checkboxContainer,
+            item.isSelected && newGroupStyles.checkboxSelected
+          ]}
+          onPress={() => handleContactToggle(item.id)}
+          activeOpacity={0.7}
+        >
+          {item.isSelected && (
+            <Text style={newGroupStyles.checkmarkText}>✓</Text>
+          )}
+        </TouchableOpacity>
       </View>
     );
-  }, [handleContactToggle, handleMessage]);
+  }, [handleContactToggle]);
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}
@@ -232,21 +187,20 @@ const NewGroupScreen: React.FC = () => {
           <NewGroupView
             contacts={contacts}
             searchQuery={searchQuery}
-            onSearchChange={setSearchQuery} // We need to update NewGroupView to accept this
+            onSearchChange={setSearchQuery}
             onBack={handleBack}
             onSearchPress={handleSearchPress}
             isSearchActive={isSearchActive}
             onContactToggle={handleContactToggle}
             onSelectMembers={handleSelectMembers}
             renderContactItem={renderContactItem}
-            selectedCount={allContacts.filter(c => c.isSelected).length}
+            selectedCount={contacts.filter(c => c.isSelected).length}
             isLoading={isLoadingUsers}
           />
         </View>
       </LinearGradient>
 
-      {/* Select Members Button - Positioned at absolute bottom of screen */}
-      {contacts.filter(c => c.isSelected).length > 0 && (
+      {contacts.some(c => c.isSelected) && (
         <View style={styles.buttonContainerWrapper} pointerEvents="box-none">
           <LinearGradient
             colors={['#0C0E16', '#0B1316', 'rgba(10, 26, 9, 0.4)', '#0A0E16']}
@@ -254,14 +208,12 @@ const NewGroupScreen: React.FC = () => {
             end={{ x: 0, y: 0 }}
             locations={[0, 0.3, 0.7, 1]}
             style={styles.buttonContainer}
-            pointerEvents="box-none"
           >
             <SafeAreaView edges={['bottom']} style={styles.buttonSafeArea}>
               <View style={styles.buttonWrapper}>
                 <GradientButton
                   title="Select Members"
                   onPress={handleSelectMembers}
-                  disabled={false}
                 />
               </View>
             </SafeAreaView>
@@ -308,4 +260,3 @@ const styles = StyleSheet.create({
 });
 
 export default NewGroupScreen;
-
