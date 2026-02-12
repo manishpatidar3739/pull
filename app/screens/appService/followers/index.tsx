@@ -9,6 +9,7 @@ import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as followerStyles } from './components/styles';
 import { UserContext } from '../../../utils/UserContext';
 import apiEndPoints from '../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 
 const FollowersScreen: React.FC = () => {
@@ -136,10 +137,39 @@ const FollowersScreen: React.FC = () => {
     }
   }, [userData, followers]);
 
-  const handleMessage = useCallback((followerId: string) => {
-    // Navigate to message screen or open chat
-    console.log('Message follower:', followerId);
-  }, []);
+  const handleMessage = useCallback(async (followerId: string) => {
+    const follower = followers.find(f => f.id === followerId);
+    if (!follower || !userData?.data?.tokens?.access) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(followerId), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const chatRoom = response.data?.data || response.data;
+        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: follower.name,
+          contactStatus: follower.bio,
+          contactAvatar: follower.profilePic || null,
+          roomId: extractedRoomId,
+          contactId: followerId,
+          isGroupChat: false,
+          type: 'direct',
+        });
+      } else {
+        showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
+      }
+    } catch (error) {
+      console.error('Initiate chat error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [navigation, userData, followers]);
 
   const handleRemove = useCallback((followerId: string) => {
     if (!followers || !Array.isArray(followers)) return;

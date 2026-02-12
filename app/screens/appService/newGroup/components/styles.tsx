@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     backgroundColor: 'transparent',
-    justifyContent:'space-between'
+    justifyContent: 'space-between'
   },
   backButton: {
     padding: scale(8),
@@ -129,6 +129,20 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.bold,
     fontWeight: '700',
+  },
+  messageButton: {
+    paddingVertical: verticalScale(6),
+    backgroundColor: '#1CA234',
+    borderRadius: moderateScale(6),
+    minWidth: scale(75),
+    alignItems: 'center',
+    marginRight: scale(8),
+  },
+  messageButtonText: {
+    color: '#ffffff',
+    fontSize: moderateScale(11),
+    fontFamily: Fonts.medium,
+    fontWeight: '500',
   },
   buttonContainer: {
     position: 'absolute',

@@ -97,6 +97,40 @@ const NewGroupScreen: React.FC = () => {
     });
   }, []);
 
+  const handleMessage = useCallback(async (item: Contact) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      setIsLoadingUsers(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('PUT', apiEndPoints.DIRECT_CHAT_CREATE(item.id), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const chatRoom = response.data?.data || response.data;
+        const extractedRoomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+
+        // @ts-ignore
+        navigation.navigate('Chat', {
+          contactName: item.name,
+          contactStatus: item.bio,
+          contactAvatar: item.avatar,
+          roomId: extractedRoomId,
+          contactId: item.id,
+          isGroupChat: false,
+          type: 'direct',
+        });
+      } else {
+        showCustomAlertMessage('Error', 'Failed to initiate chat', 'danger');
+      }
+    } catch (error) {
+      console.error('Initiate chat error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while starting chat', 'danger');
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  }, [navigation, userData]);
+
   const handleSelectMembers = useCallback(() => {
     if (!contacts || !Array.isArray(contacts)) {
       showCustomAlertMessage('Error', 'No contacts available', 'danger');
@@ -158,21 +192,31 @@ const NewGroupScreen: React.FC = () => {
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[
-            newGroupStyles.checkboxContainer,
-            item.isSelected && newGroupStyles.checkboxSelected
-          ]}
-          onPress={() => handleContactToggle(item.id)}
-          activeOpacity={0.7}
-        >
-          {item.isSelected && (
-            <Text style={newGroupStyles.checkmarkText}>✓</Text>
-          )}
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <TouchableOpacity
+            style={newGroupStyles.messageButton}
+            onPress={() => handleMessage(item)}
+            activeOpacity={0.7}
+          >
+            <Text style={newGroupStyles.messageButtonText}>Message</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              newGroupStyles.checkboxContainer,
+              item.isSelected && newGroupStyles.checkboxSelected
+            ]}
+            onPress={() => handleContactToggle(item.id)}
+            activeOpacity={0.7}
+          >
+            {item.isSelected && (
+              <Text style={newGroupStyles.checkmarkText}>✓</Text>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
     );
-  }, [handleContactToggle]);
+  }, [handleContactToggle, handleMessage]);
 
   return (
     <View style={styles.container}>
