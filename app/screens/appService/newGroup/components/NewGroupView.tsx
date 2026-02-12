@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, Image, ListRenderItem } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, Image, ListRenderItem, ActivityIndicator, TextInput } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import GradientButton from '../../../../components/GradientButton';
 import { styles } from './styles';
@@ -9,30 +9,36 @@ export interface Contact {
   id: string;
   name: string;
   bio: string;
-  avatar: string;
+  avatar: string | null;
   isSelected: boolean;
 }
 
 interface NewGroupViewProps {
   contacts: Contact[];
   searchQuery: string;
+  onSearchChange: (text: string) => void;
   onBack: () => void;
   onSearchPress: () => void;
   onContactToggle: (contactId: string) => void;
   onSelectMembers: () => void;
   renderContactItem: ListRenderItem<Contact>;
   selectedCount: number;
+  isLoading?: boolean;
+  isSearchActive?: boolean;
 }
 
 const NewGroupView: React.FC<NewGroupViewProps> = ({
   contacts,
   searchQuery,
+  onSearchChange,
   onBack,
   onSearchPress,
   onContactToggle,
   onSelectMembers,
   renderContactItem,
   selectedCount,
+  isLoading = false,
+  isSearchActive = false,
 }) => {
 
   return (
@@ -47,24 +53,37 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
-            <View style={{flexDirection:'row'}}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={onBack}
-            activeOpacity={0.7}
-          >
-            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
-          </TouchableOpacity>
-          
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>New Group</Text>
-            <Text style={styles.headerSubtitle}>Add members</Text>
-          </View>
+          <View style={{ flexDirection: 'row' }}>
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={onBack}
+              activeOpacity={0.7}
+            >
+              <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+            </TouchableOpacity>
+
+            <View style={styles.headerContent}>
+              {isSearchActive ? (
+                <TextInput
+                  style={[styles.headerTitle, { width: 200, padding: 0 }]}
+                  placeholder="Search members..."
+                  placeholderTextColor="#9ca3af"
+                  value={searchQuery}
+                  onChangeText={onSearchChange}
+                  autoFocus
+                />
+              ) : (
+                <>
+                  <Text style={styles.headerTitle}>New Group</Text>
+                  <Text style={styles.headerSubtitle}>Add members</Text>
+                </>
+              )}
+            </View>
           </View>
 
-          
+
           <TouchableOpacity
             style={styles.searchButton}
             onPress={onSearchPress}
@@ -79,22 +98,28 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
       <View style={styles.headerBorder} />
 
       {/* Contacts List */}
-      <FlatList
-        data={contacts && Array.isArray(contacts) ? contacts : []}
-        renderItem={renderContactItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={[
-          styles.listContent,
-          (!contacts || contacts.length === 0) && styles.emptyListContent,
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={() => (
-          <View style={styles.emptyContactsContainer}>
-            <Text style={styles.emptyContactsText}>No contacts available</Text>
-          </View>
-        )}
-      />
-      
+      {isLoading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#ffffff" />
+        </View>
+      ) : (
+        <FlatList
+          data={contacts && Array.isArray(contacts) ? contacts : []}
+          renderItem={renderContactItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[
+            styles.listContent,
+            (!contacts || contacts.length === 0) && styles.emptyListContent,
+          ]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={() => (
+            <View style={styles.emptyContactsContainer}>
+              <Text style={styles.emptyContactsText}>No contacts available</Text>
+            </View>
+          )}
+        />
+      )}
+
     </View>
   );
 };

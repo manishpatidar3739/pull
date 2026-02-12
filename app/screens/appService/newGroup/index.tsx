@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image, Platform } from 'react-native';
+import React, { useState, useCallback, useEffect, useContext, useRef } from 'react';
+import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image, Platform, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 import NewGroupView, { Contact } from './components/NewGroupView';
@@ -9,86 +9,82 @@ import { USER_AVATAR_ICON } from '../../../theme/constantImages';
 import { styles as newGroupStyles } from './components/styles';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { moderateScale, verticalScale, scale } from '../../../utils/scale';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
 
-  const [contacts, setContacts] = useState<Contact[]>([
-    {
-      id: '1',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user1',
-      isSelected: false,
-    },
-    {
-      id: '2',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user2',
-      isSelected: false,
-    },
-    {
-      id: '3',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user3',
-      isSelected: false,
-    },
-    {
-      id: '4',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user4',
-      isSelected: false,
-    },
-    {
-      id: '5',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user5',
-      isSelected: false,
-    },
-    {
-      id: '6',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user6',
-      isSelected: false,
-    },
-    {
-      id: '7',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user7',
-      isSelected: false,
-    },
-    {
-      id: '8',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user8',
-      isSelected: false,
-    },
-    {
-      id: '9',
-      name: 'Jhon Edwert',
-      bio: 'Active',
-      avatar: 'user9',
-      isSelected: false,
-    },
-  ]);
+  const { userData }: any = useContext(UserContext);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [allContacts, setAllContacts] = useState<Contact[]>([]); // To support local search
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    if (searchQuery.trim() === '') {
+      setContacts(allContacts);
+    } else {
+      const filtered = allContacts.filter(contact =>
+        contact.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setContacts(filtered);
+    }
+  }, [searchQuery, allContacts]);
+
+  const fetchUsers = async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    setIsLoadingUsers(true);
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.USERS_LIST, null, headers);
+      if (response?.status === 200) {
+        const results = response.data?.users || (Array.isArray(response.data) ? response.data : []);
+        const formattedContacts: Contact[] = results.map((user: any) => {
+          const profile = user.profile || {};
+          const bio = profile.bio || user.bio || 'No bio available';
+          const avatarPic = profile.profile_pic || user.profile_pic;
+          return {
+            id: String(user.id),
+            name: user.display_name || (user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : '') || user.username || 'User',
+            bio: bio,
+            avatar: avatarPic ? (avatarPic.startsWith('http') ? avatarPic : `https://api.pullapp.net${avatarPic}`) : null,
+            isSelected: false,
+          };
+        });
+        setContacts(formattedContacts);
+        setAllContacts(formattedContacts);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to fetch users', 'danger');
+      }
+    } catch (error) {
+      console.error('Fetch users error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while fetching users', 'danger');
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  };
+
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
   const handleSearchPress = useCallback(() => {
-    console.log('Search pressed');
-    // Implement search functionality
-  }, []);
+    setIsSearchActive(prev => !prev);
+    if (isSearchActive) {
+      setSearchQuery('');
+    }
+  }, [isSearchActive]);
 
   const handleContactToggle = useCallback((contactId: string) => {
     setContacts((prev) => {
@@ -125,6 +121,15 @@ const NewGroupScreen: React.FC = () => {
     navigation.navigate('CreateGroupDetails', { selectedMembers });
   }, [contacts, navigation]);
 
+  const getInitials = (name: string) => {
+    if (!name) return '';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+  };
+
   // Render Functions
   const renderContactItem = useCallback(({ item }: { item: Contact }) => {
     return (
@@ -134,12 +139,18 @@ const NewGroupScreen: React.FC = () => {
           onPress={() => handleContactToggle(item.id)}
           activeOpacity={0.7}
         >
-          <View style={newGroupStyles.avatarContainer}>
-            <Image
-              source={USER_AVATAR_ICON}
-              style={newGroupStyles.avatar}
-              resizeMode="cover"
-            />
+          <View style={[newGroupStyles.avatarContainer, !item.avatar && { justifyContent: 'center', alignItems: 'center' }]}>
+            {item.avatar ? (
+              <Image
+                source={{ uri: item.avatar }}
+                style={newGroupStyles.avatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={{ color: '#ffffff', fontSize: moderateScale(16), fontWeight: 'bold' }}>
+                {getInitials(item.name)}
+              </Text>
+            )}
           </View>
           <View style={newGroupStyles.textContainer}>
             <Text style={newGroupStyles.name}>{item.name}</Text>
@@ -177,12 +188,15 @@ const NewGroupScreen: React.FC = () => {
           <NewGroupView
             contacts={contacts}
             searchQuery={searchQuery}
+            onSearchChange={setSearchQuery} // We need to update NewGroupView to accept this
             onBack={handleBack}
             onSearchPress={handleSearchPress}
+            isSearchActive={isSearchActive}
             onContactToggle={handleContactToggle}
             onSelectMembers={handleSelectMembers}
             renderContactItem={renderContactItem}
-            selectedCount={contacts.filter(c => c.isSelected).length}
+            selectedCount={allContacts.filter(c => c.isSelected).length}
+            isLoading={isLoadingUsers}
           />
         </View>
       </LinearGradient>
