@@ -168,10 +168,21 @@ const FeedScreen = () => {
             otherUser = item.members[0];
           }
 
-          const displayName = otherUser?.display_name ||
+          let displayName = otherUser?.display_name ||
             (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
             otherUser?.username ||
             'User';
+
+          // Special handling for auto-generated group names like "Chat: A & B"
+          if (displayName === 'User' && item.name && item.name.startsWith('Chat: ')) {
+            const parts = item.name.replace('Chat: ', '').split(' & ');
+            // We don't know which one is the other user easily from strings, but usually it's the one that isn't me. 
+            // Since we don't have my name here easily accessible besides userdata, we rely on the members filter above.
+            // If members filter failed, we might use the raw item name but try to strip "Chat: "
+            displayName = item.name.replace('Chat: ', '');
+          } else if (displayName === 'User' && item.name) {
+            displayName = item.name;
+          }
 
           const avatarUrl = otherUser?.profile_pic
             ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)

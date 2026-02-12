@@ -28,6 +28,8 @@ const ChatScreen: React.FC = () => {
 
   const { userData }: any = useContext(UserContext);
   const userDataRef = useRef(userData);
+  const accessToken = userData?.data?.tokens?.access;
+  const roomType = isGroupChat ? (routeParams.type === 'community' ? 'community' : 'group') : 'direct';
 
   useEffect(() => {
     userDataRef.current = userData;
@@ -36,6 +38,7 @@ const ChatScreen: React.FC = () => {
   const [messageText, setMessageText] = useState('');
   const [menuModalVisible, setMenuModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -43,8 +46,53 @@ const ChatScreen: React.FC = () => {
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
 
-  const accessToken = userData?.data?.tokens?.access;
-  const roomType = isGroupChat ? (routeParams.type === 'community' ? 'community' : 'group') : 'direct';
+  // Local state for contact details to support updates
+  const [currentContactName, setCurrentContactName] = useState(contactName);
+  const [currentContactAvatar, setCurrentContactAvatar] = useState(contactAvatar);
+  const [currentContactBio, setCurrentContactBio] = useState(contactStatus);
+
+  useEffect(() => {
+    setCurrentContactName(contactName);
+    setCurrentContactAvatar(contactAvatar);
+    setCurrentContactBio(contactStatus);
+  }, [contactName, contactAvatar, contactStatus]);
+
+  const fetchContactProfile = useCallback(async () => {
+    if (isGroupChat || !contactId || !accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.OTHER_USER_PROFILE(contactId), null, headers);
+
+      if (response?.status === 200) {
+        // API structure: data -> profile -> { first_name, ... profile: { bio, profile_pic } }
+        const outerProfile = response.data?.profile || response.data;
+        const innerProfile = outerProfile?.profile || {};
+
+        const name = outerProfile.display_name ||
+          (outerProfile.first_name ? `${outerProfile.first_name} ${outerProfile.last_name || ''}`.trim() : '') ||
+          outerProfile.username ||
+          'User';
+
+        const bio = innerProfile.bio || '';
+
+        const rawAvatar = innerProfile.profile_pic || outerProfile.profile_pic;
+        const avatar = rawAvatar
+          ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
+          : null;
+
+        setCurrentContactName(name);
+        setCurrentContactAvatar(avatar);
+        if (bio) setCurrentContactBio(bio);
+      }
+    } catch (error) {
+      console.error('Fetch contact profile error:', error);
+    }
+  }, [contactId, isGroupChat, accessToken]);
+
+  useEffect(() => {
+    fetchContactProfile();
+  }, [fetchContactProfile]);
 
   const { isConnected, incomingMessage, sendMessage } = useChatSocket(
     contactId,
@@ -222,6 +270,7 @@ const ChatScreen: React.FC = () => {
       );
 
       if (response?.status === 200) {
+        setIsInitialLoading(false);
         const apiMessages = response.data?.messages || response.data?.results || [];
         const mappedMessages = apiMessages.map((msg: any) => {
           const isMe = msg.sender?.id === userDataRef.current?.data?.user?.id;
@@ -270,6 +319,7 @@ const ChatScreen: React.FC = () => {
       }
     } catch (error) {
       console.error('Fetch message history error:', error);
+      setIsInitialLoading(false);
     } finally {
       setIsLoading(false);
     }
@@ -595,10 +645,10 @@ const ChatScreen: React.FC = () => {
 
   const getDisplayStatus = () => {
     if (isGroupChat) {
-      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : contactStatus;
+      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : currentContactBio;
     } else {
       const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
-      return isOnline ? 'Online' : contactStatus;
+      return isOnline ? 'Online' : currentContactBio;
     }
   };
 
@@ -614,9 +664,9 @@ const ChatScreen: React.FC = () => {
       >
         <View style={styles.safeArea}>
           <ChatView
-            contactName={contactName}
-            contactStatus={getDisplayStatus()}
-            contactAvatar={contactAvatar}
+            contactName={currentContactName}
+            contactStatus={getDisplayStatus()} // Could also fetch status/bio if needed
+            contactAvatar={currentContactAvatar}
             messages={messages}
             messageText={messageText}
             onBack={handleBack}
@@ -638,6 +688,7 @@ const ChatScreen: React.FC = () => {
             typingUser={typingUser}
             onLoadMore={loadMore}
             isLoadingMore={isLoading}
+            isInitialLoading={isInitialLoading}
           />
 
           {/* Chat Menu Modal */}

@@ -68,6 +68,7 @@ interface ChatViewProps {
   typingUser?: string | null;
   onLoadMore?: () => void;
   isLoadingMore?: boolean;
+  isInitialLoading?: boolean;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -95,6 +96,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   typingUser,
   onLoadMore,
   isLoadingMore,
+  isInitialLoading,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -434,13 +436,19 @@ const ChatView: React.FC<ChatViewProps> = ({
             removeClippedSubviews={false}
             extraData={selectedMessage?.id}
             ListEmptyComponent={() => (
-              <View style={styles.emptyMessagesContainer}>
-                <Text style={styles.emptyMessagesText}>No messages yet</Text>
-                <Text style={styles.emptyMessagesSubtext}>Start a conversation</Text>
-              </View>
+              isInitialLoading ? (
+                <View style={styles.emptyMessagesContainer}>
+                  <Text style={styles.emptyMessagesText}>Loading messages...</Text>
+                </View>
+              ) : (
+                <View style={styles.emptyMessagesContainer}>
+                  <Text style={styles.emptyMessagesText}>No messages yet</Text>
+                  <Text style={styles.emptyMessagesSubtext}>Start a conversation</Text>
+                </View>
+              )
             )}
             ListHeaderComponent={() => (
-              isLoadingMore ? (
+              (isLoadingMore && !isInitialLoading) ? (
                 <View style={{ padding: 10, alignItems: 'center' }}>
                   <Text style={{ color: '#9ca3af', fontSize: 12 }}>Loading older messages...</Text>
                 </View>
