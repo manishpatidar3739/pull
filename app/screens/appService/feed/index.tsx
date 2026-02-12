@@ -143,10 +143,10 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      const [directRes, groupsRes, communitiesRes] = await Promise.allSettled([
+      const [directRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
-        apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
-        apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
+        // apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
+        // apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
       ]);
 
       const allConversations: Message[] = [];
@@ -205,43 +205,43 @@ const FeedScreen = () => {
         });
       }
 
-      if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
-        const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
-        groups.forEach((item: any) => {
-          const msg: Message = {
-            id: String(item.id),
-            name: item.name || 'Group',
-            status: '',
-            avatar: (item.name || 'G')[0].toUpperCase(),
-            message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-            isRead: item.unread_count === 0,
-            unreadCount: item.unread_count,
-            type: 'group',
-          };
-          if (item.is_pinned) pinned.push(msg);
-          else allConversations.push(msg);
-        });
-      }
+      // if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
+      //   const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
+      //   groups.forEach((item: any) => {
+      //     const msg: Message = {
+      //       id: String(item.id),
+      //       name: item.name || 'Group',
+      //       status: '',
+      //       avatar: (item.name || 'G')[0].toUpperCase(),
+      //       message: item.last_message?.content || 'No messages',
+      //       timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      //       isRead: item.unread_count === 0,
+      //       unreadCount: item.unread_count,
+      //       type: 'group',
+      //     };
+      //     if (item.is_pinned) pinned.push(msg);
+      //     else allConversations.push(msg);
+      //   });
+      // }
 
-      if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
-        const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
-        communities.forEach((item: any) => {
-          const msg: Message = {
-            id: String(item.id),
-            name: item.name || 'Community',
-            status: '',
-            avatar: (item.name || 'C')[0].toUpperCase(),
-            message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
-            isRead: item.unread_count === 0,
-            unreadCount: item.unread_count,
-            type: 'community',
-          };
-          if (item.is_pinned) pinned.push(msg);
-          else allConversations.push(msg);
-        });
-      }
+      // if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
+      //   const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
+      //   communities.forEach((item: any) => {
+      //     const msg: Message = {
+      //       id: String(item.id),
+      //       name: item.name || 'Community',
+      //       status: '',
+      //       avatar: (item.name || 'C')[0].toUpperCase(),
+      //       message: item.last_message?.content || 'No messages',
+      //       timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      //       isRead: item.unread_count === 0,
+      //       unreadCount: item.unread_count,
+      //       type: 'community',
+      //     };
+      //     if (item.is_pinned) pinned.push(msg);
+      //     else allConversations.push(msg);
+      //   });
+      // }
 
       setConversations(allConversations);
       setPinnedMessages(pinned);

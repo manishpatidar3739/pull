@@ -89,8 +89,8 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 }}
                 activeOpacity={0.7}
               >
-                <Image 
-                  source={ACCOUNT_CIRCLE_ICON} 
+                <Image
+                  source={ACCOUNT_CIRCLE_ICON}
                   style={styles.menuIcon}
                   resizeMode="contain"
                 />
@@ -99,7 +99,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
             )}
 
             {/* New Group */}
-            {onNewGroup && (
+            {/* {onNewGroup && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -115,10 +115,10 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 />
                 <Text style={styles.menuText}>New Group</Text>
               </TouchableOpacity>
-            )}
+            )} */}
 
             {/* New Community */}
-            {onNewCommunity && (
+            {/* {onNewCommunity && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -134,7 +134,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 />
                 <Text style={styles.menuText}>New Community</Text>
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
         </TouchableOpacity>
       </TouchableOpacity>
