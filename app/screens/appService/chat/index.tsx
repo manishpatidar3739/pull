@@ -127,6 +127,42 @@ const ChatScreen: React.FC = () => {
     }
   }, [incomingMessage]);
 
+  const processingMessagesRef = useRef<Set<number>>(new Set());
+
+  const handleMarkAsRead = useCallback(async (messageIds: number[]) => {
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token || !messageIds || messageIds.length === 0) return;
+
+    // Filter out already processing IDs
+    const newIds = messageIds.filter(id => !processingMessagesRef.current.has(id));
+    if (newIds.length === 0) return;
+
+    newIds.forEach(id => processingMessagesRef.current.add(id));
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const response = await apiCall(
+        'POST',
+        apiEndPoints.MARK_MESSAGES_READ,
+        { message_ids: newIds },
+        headers
+      );
+
+      if (response?.status === 200 || response?.status === 201) {
+        setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) =>
+          newIds.includes(Number(m.id)) ? { ...m, isRead: true } : m
+        ));
+      }
+    } catch (error) {
+      console.error('Mark as read error:', error);
+    } finally {
+      // We keep them in processing for a bit to avoid re-hits while state updates propagate
+      setTimeout(() => {
+        newIds.forEach(id => processingMessagesRef.current.delete(id));
+      }, 2000);
+    }
+  }, []);
+
   const handleSocketMessage = useCallback((data: SocketMessage) => {
     switch (data.type) {
       case 'message':
@@ -135,13 +171,6 @@ const ChatScreen: React.FC = () => {
           const currentUserId = String(userDataRef.current?.data?.user?.id);
           const senderId = String(data.message.sender?.id);
           const isMe = senderId === currentUserId;
-
-          console.log('Socket Msg:', {
-            msgId: data.message.id,
-            senderId,
-            currentUserId,
-            isMe
-          });
 
           let senderName = 'User';
           if (isMe) {
@@ -167,13 +196,12 @@ const ChatScreen: React.FC = () => {
             type: data.type === 'file_message' ? 'file' : 'text',
             fileUrl: data.message.file_url,
             fileType: data.message.file_type,
+            isRead: isMe,
           };
 
-          setMessages(prev => {
-            // Check if message with same ID already exists
+          setMessages((prev: ChatMessage[]) => {
             if (prev.some(m => m.id === newMsg.id)) return prev;
 
-            // If it's my message, check for optimistic update to replace
             if (isMe) {
               const tempMessageIndex = prev.findIndex(m =>
                 m.id.startsWith('temp-') &&
@@ -181,7 +209,6 @@ const ChatScreen: React.FC = () => {
               );
 
               if (tempMessageIndex !== -1) {
-                // Replace temp message with real one
                 const newMessages = [...prev];
                 newMessages[tempMessageIndex] = newMsg;
                 return newMessages;
@@ -190,6 +217,11 @@ const ChatScreen: React.FC = () => {
 
             return [...prev, newMsg];
           });
+
+          if (!isMe) {
+            handleMarkAsRead([data.message.id]);
+          }
+
           setTypingUser(null);
           setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
         }
@@ -205,8 +237,7 @@ const ChatScreen: React.FC = () => {
         break;
       case 'reaction':
         if (data.message_id && data.reaction) {
-          console.log('Reaction received:', data.message_id, data.reaction.emoji, data.reaction.action);
-          setMessages(prev => prev.map(m => {
+          setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
             if (m.id === String(data.message_id)) {
               const reactions = m.reactions || [];
               const emoji = data.reaction?.emoji;
@@ -230,32 +261,30 @@ const ChatScreen: React.FC = () => {
       case 'edit_message':
       case 'message_edited':
         if (data.message_id && data.content) {
-          setMessages(prev => prev.map(m =>
+          setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) =>
             m.id === String(data.message_id) ? { ...m, message: data.content! } : m
           ));
         }
         break;
       case 'delete_message':
       case 'message_deleted':
-        setMessages(prev => prev.filter(m => m.id !== String(data.message_id)));
+        setMessages((prev: ChatMessage[]) => prev.filter((m: ChatMessage) => m.id !== String(data.message_id)));
         break;
       case 'user_joined':
         if (data.user) {
-          setOnlineUsers(prev => {
+          setOnlineUsers((prev: any[]) => {
             if (prev.some(u => u.id === data.user.id)) return prev;
             return [...prev, data.user];
           });
-          console.log('User joined:', data.user.display_name || data.user.username);
         }
         break;
       case 'user_left':
         if (data.user) {
-          setOnlineUsers(prev => prev.filter(u => u.id !== data.user.id));
-          console.log('User left:', data.user.display_name || data.user.username);
+          setOnlineUsers((prev: any[]) => prev.filter(u => u.id !== data.user.id));
         }
         break;
     }
-  }, [isGroupChat, currentContactName]);
+  }, [isGroupChat, currentContactName, handleMarkAsRead]);
 
   const fetchOnlineUsers = useCallback(async () => {
     const token = userDataRef.current?.data?.tokens?.access;
@@ -265,7 +294,7 @@ const ChatScreen: React.FC = () => {
       const headers = { Authorization: `Bearer ${token}` };
       const response = await apiCall(
         'GET',
-        apiEndPoints.GET_ROOM_ONLINE_USERS(roomType, roomId), // Use roomId for API call
+        apiEndPoints.GET_ROOM_ONLINE_USERS(roomType, roomId),
         null,
         headers
       );
@@ -288,7 +317,7 @@ const ChatScreen: React.FC = () => {
 
       const response = await apiCall(
         'GET',
-        apiEndPoints.GET_ROOM_MESSAGES(roomType, roomId, pageNum), // Use roomId for API call
+        apiEndPoints.GET_ROOM_MESSAGES(roomType, roomId, pageNum),
         null,
         headers
       );
@@ -296,7 +325,7 @@ const ChatScreen: React.FC = () => {
       if (response?.status === 200) {
         setIsInitialLoading(false);
         const apiMessages = response.data?.messages || response.data?.results || [];
-        const mappedMessages = apiMessages.map((msg: any) => {
+        const mappedMessages: ChatMessage[] = apiMessages.map((msg: any) => {
           const isMe = msg.sender?.id === userDataRef.current?.data?.user?.id;
 
           let senderName = 'User';
@@ -325,12 +354,22 @@ const ChatScreen: React.FC = () => {
             fileType: msg.file_type,
             reactions: msg.reactions || [],
             is_pinned: msg.is_pinned || false,
+            isRead: msg.is_read || false,
           };
         }).reverse();
 
         if (pageNum === 1) {
           setMessages(mappedMessages);
-          // TODO: Handle pinned_messages if ChatView supports them
+
+          // Identify unread messages from others and mark them as read
+          const unreadIds = mappedMessages
+            .filter(m => m.sender === 'other' && !m.isRead)
+            .map(m => Number(m.id));
+
+          if (unreadIds.length > 0) {
+            handleMarkAsRead(unreadIds);
+          }
+
           setTimeout(() => {
             flatListRef.current?.scrollToEnd({ animated: false });
           }, 100);
@@ -348,7 +387,7 @@ const ChatScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [roomId, roomType]);
+  }, [roomId, roomType, handleMarkAsRead]);
 
   const loadMore = useCallback(() => {
     if (!isLoading && hasMore) {
@@ -377,7 +416,6 @@ const ChatScreen: React.FC = () => {
 
   // Menu action handlers for Group Chat
   const handleGroupInfo = useCallback(() => {
-    console.log('Group Info pressed');
     // @ts-ignore
     navigation.navigate('GroupInfo', {
       groupId: groupId,
@@ -388,12 +426,10 @@ const ChatScreen: React.FC = () => {
   }, [navigation, groupId, contactName, contactStatus, contactAvatar]);
 
   const handleSearch = useCallback(() => {
-    console.log('Search pressed');
     showCustomAlertMessage('Info', 'Search in chat feature coming soon', 'info');
   }, []);
 
   const handleAddMembers = useCallback(() => {
-    console.log('Add Members pressed');
     // @ts-ignore
     navigation.navigate('NewGroup', {
       existingGroupId: groupId,
@@ -419,15 +455,10 @@ const ChatScreen: React.FC = () => {
 
               const headers = { Authorization: `Bearer ${token}` };
               const endpoint = isGroupChat
-                ? apiEndPoints.DIRECT_CHAT_CLEAR(roomId) // Fallback or check if group clear exists
+                ? apiEndPoints.DIRECT_CHAT_CLEAR(roomId)
                 : apiEndPoints.DIRECT_CHAT_CLEAR(roomId);
 
-              const response = await apiCall(
-                'POST',
-                endpoint,
-                null,
-                headers
-              );
+              const response = await apiCall('POST', endpoint, null, headers);
 
               if (response?.status === 200 || response?.status === 201) {
                 setMessages([]);
@@ -446,14 +477,11 @@ const ChatScreen: React.FC = () => {
   }, [roomId, isGroupChat]);
 
   const handleLeaveGroup = useCallback(() => {
-    console.log('Leave Group pressed');
     showCustomAlertMessage('Info', 'Leave group feature coming soon', 'info');
-    // TODO: Implement leave group functionality
   }, []);
 
   // Menu action handlers for 1-1 Chat
   const handleViewProfile = useCallback(() => {
-    console.log('View Profile pressed');
     // @ts-ignore
     navigation.navigate('OtherUserPofile', {
       userId: contactId,
@@ -462,9 +490,7 @@ const ChatScreen: React.FC = () => {
   }, [navigation, contactId, contactName]);
 
   const handleBlockUser = useCallback(() => {
-    console.log('Block User pressed');
     showCustomAlertMessage('Info', 'Block user feature coming soon', 'info');
-    // TODO: Implement block user functionality
   }, []);
 
   const handleMessageTextChange = useCallback((text: string) => {
@@ -488,7 +514,6 @@ const ChatScreen: React.FC = () => {
 
     sendMessage(payload);
 
-    // Optimistic update for text
     if (!attachment) {
       const tempId = `temp-${Date.now()}`;
       const newMessage: ChatMessage = {
@@ -501,9 +526,10 @@ const ChatScreen: React.FC = () => {
           minute: '2-digit',
           hour12: true,
         }),
+        isRead: true,
       };
 
-      setMessages(prev => [...prev, newMessage]);
+      setMessages((prev: ChatMessage[]) => [...prev, newMessage]);
       setMessageText('');
       sendMessage({ type: 'typing', is_typing: false });
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
@@ -525,18 +551,15 @@ const ChatScreen: React.FC = () => {
     if (!userDataRef.current?.data?.tokens?.access) return;
 
     try {
-      setIsLoading(true); // Or use a separate upload loading state
+      setIsLoading(true);
       const formData = new FormData();
-
       const fileName = file.filename || file.path.split('/').pop() || `image_${Date.now()}.jpg`;
       const fileType = file.mime || 'image/jpeg';
-
       const photo = {
         uri: Platform.OS === 'ios' ? file.path.replace('file://', '') : file.path,
         type: fileType,
         name: fileName,
       };
-
       // @ts-ignore
       formData.append('file', photo);
 
@@ -545,20 +568,12 @@ const ChatScreen: React.FC = () => {
         'Content-Type': 'multipart/form-data',
       };
 
-      // Assuming the upload endpoint returns { url: '...' } or { file_url: '...' }
       const response = await apiCall('POST', apiEndPoints.CHAT_MEDIA_UPLOAD, formData, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         const fileUrl = response.data?.url || response.data?.file_url || response.data?.file;
         if (fileUrl) {
-          // Ensure URL is absolute if needed, but assuming backend returns full or relative correctly
-          // If relative, prepend BASEURL, but normally chat expects full URL or handling in ChatView
-          // For now assume logic handles it or backend returns full. 
-          // If ChatView renders it, it usually expects full URL.
-          // Let's check ChatView: <Image source={{ uri: item.fileUrl }} ... />
-          // So it likely needs full URL.
           const fullUrl = fileUrl.startsWith('http') ? fileUrl : `https://api.pullapp.net${fileUrl}`;
-
           handleSendMessage(undefined, { url: fullUrl, type: 'image' });
         } else {
           showCustomAlertMessage('Error', 'Failed to get file URL', 'danger');
@@ -576,183 +591,96 @@ const ChatScreen: React.FC = () => {
 
   const openCamera = async () => {
     try {
-      const image = await ImagePicker.openCamera({
-        width: 800,
-        height: 800,
-        cropping: true,
-        mediaType: 'photo',
-      });
+      const image = await ImagePicker.openCamera({ width: 800, height: 800, cropping: true, mediaType: 'photo' });
       handleFileUpload(image);
     } catch (error: any) {
-      if (error.code !== 'E_PICKER_CANCELLED') {
-        console.log('Camera error:', error);
-      }
+      if (error.code !== 'E_PICKER_CANCELLED') console.log('Camera error:', error);
     }
   };
 
   const openGallery = async () => {
     try {
-      const image = await ImagePicker.openPicker({
-        width: 800,
-        height: 800,
-        cropping: true,
-        mediaType: 'photo',
-      });
+      const image = await ImagePicker.openPicker({ width: 800, height: 800, cropping: true, mediaType: 'photo' });
       handleFileUpload(image);
     } catch (error: any) {
-      if (error.code !== 'E_PICKER_CANCELLED') {
-        console.log('Gallery error:', error);
-      }
+      if (error.code !== 'E_PICKER_CANCELLED') console.log('Gallery error:', error);
     }
   };
 
   const handlePlusPress = useCallback(() => {
-    Alert.alert(
-      'Send Attachment',
-      'Choose an option',
-      [
-        {
-          text: 'Camera',
-          onPress: () => openCamera(),
-        },
-        {
-          text: 'Gallery',
-          onPress: () => openGallery(),
-        },
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-      ]
-    );
+    Alert.alert('Send Attachment', 'Choose an option', [
+      { text: 'Camera', onPress: () => openCamera() },
+      { text: 'Gallery', onPress: () => openGallery() },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   }, []);
 
-  // Message long press handlers
-  const handleMessageLongPress = useCallback((message: ChatMessage) => {
-    console.log('Message long pressed:', message.id);
-  }, []);
-
+  const handleMessageLongPress = useCallback((message: ChatMessage) => { console.log('Long press:', message.id); }, []);
   const handleCopyMessage = useCallback((message: ChatMessage) => {
-    console.log('Copy message:', message.id);
     if (message.message) {
       Clipboard.setString(message.message);
       showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
     }
   }, []);
-
-  const handleForwardMessage = useCallback((message: ChatMessage) => {
-    console.log('Forward message:', message.id);
-    showCustomAlertMessage('Info', 'Forward message feature coming soon', 'info');
-  }, []);
-
+  const handleForwardMessage = useCallback((message: ChatMessage) => { showCustomAlertMessage('Info', 'Coming soon', 'info'); }, []);
   const handleDeleteMessage = useCallback(async (message: ChatMessage) => {
-    console.log('Delete message:', message.id);
     const token = userDataRef.current?.data?.tokens?.access;
     if (!token) return;
-
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const body = {
-        message_ids: [parseInt(message.id)]
-      };
-
+      const body = { message_ids: [parseInt(message.id)] };
       const response = await apiCall('POST', apiEndPoints.CHAT_MESSAGES_DELETE, body, headers);
-
       if (response?.status === 200 || response?.status === 204) {
-        setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
+        setMessages((prev: ChatMessage[]) => prev.filter((msg: ChatMessage) => msg.id !== message.id));
         showCustomAlertMessage('Success', 'Message deleted', 'success');
-      } else {
-        showCustomAlertMessage('Error', 'Failed to delete message', 'danger');
       }
-    } catch (error) {
-      console.error('Delete message error:', error);
-      showCustomAlertMessage('Error', 'An error occurred while deleting message', 'danger');
-    }
+    } catch (error) { console.error('Delete error:', error); }
   }, []);
-
-  const handleReplyMessage = useCallback((message: ChatMessage) => {
-    console.log('Reply to message:', message.id);
-    // TODO: Implement reply functionality
-    showCustomAlertMessage('Info', 'Reply feature coming soon', 'info');
-  }, []);
-
-  const handleStarMessage = useCallback((message: ChatMessage) => {
-    console.log('Star message:', message.id);
-    // This could also be a socket message or REST call if backend supports it
-    showCustomAlertMessage('Info', 'Star feature coming soon', 'info');
-  }, []);
-
+  const handleReplyMessage = useCallback((message: ChatMessage) => { showCustomAlertMessage('Info', 'Coming soon', 'info'); }, []);
+  const handleStarMessage = useCallback((message: ChatMessage) => { showCustomAlertMessage('Info', 'Coming soon', 'info'); }, []);
   const handlePinMessage = useCallback(async (message: ChatMessage) => {
-    console.log('Pin/Unpin message:', message.id, 'currently pinned:', message.is_pinned);
     const token = userDataRef.current?.data?.tokens?.access;
     if (!token) return;
-
     try {
       const headers = { Authorization: `Bearer ${token}` };
       const method = message.is_pinned ? 'DELETE' : 'POST';
       const response = await apiCall(method, apiEndPoints.MESSAGE_PIN(message.id), null, headers);
-
       if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
-        setMessages(prev => prev.map(m =>
-          m.id === message.id ? { ...m, is_pinned: !m.is_pinned } : m
-        ));
-        showCustomAlertMessage('Success', message.is_pinned ? 'Message unpinned' : 'Message pinned', 'success');
-      } else {
-        showCustomAlertMessage('Error', `Failed to ${message.is_pinned ? 'unpin' : 'pin'} message`, 'danger');
+        setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => m.id === message.id ? { ...m, is_pinned: !m.is_pinned } : m));
+        showCustomAlertMessage('Success', message.is_pinned ? 'Unpinned' : 'Pinned', 'success');
       }
-    } catch (error) {
-      console.error('Pin/Unpin message error:', error);
-      showCustomAlertMessage('Error', 'An error occurred', 'danger');
-    }
+    } catch (error) { console.error('Pin error:', error); }
   }, []);
 
   const handleReaction = useCallback((message: ChatMessage, emoji: string) => {
     if (!isConnected) return;
-    sendMessage({
-      type: 'reaction',
-      message_id: message.id,
-      emoji: emoji,
-    });
+    sendMessage({ type: 'reaction', message_id: message.id, emoji: emoji });
   }, [isConnected, sendMessage]);
 
   const handleEditMessage = useCallback((messageId: string, newContent: string) => {
     if (!isConnected) return;
-    sendMessage({
-      type: 'edit_message',
-      message_id: messageId,
-      content: newContent,
-    });
-    setMessages(prev => prev.map(m => m.id === messageId ? { ...m, message: newContent } : m));
+    sendMessage({ type: 'edit_message', message_id: messageId, content: newContent });
+    setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => m.id === messageId ? { ...m, message: newContent } : m));
   }, [isConnected, sendMessage]);
 
   const handleInfoMessage = useCallback((message: ChatMessage) => {
-    console.log('Info message:', message.id);
-    showCustomAlertMessage('Info', `Message sent at ${message.timestamp}`, 'info');
+    showCustomAlertMessage('Info', `Sent at ${message.timestamp}`, 'info');
   }, []);
 
   const getDisplayStatus = () => {
-    if (isGroupChat) {
-      return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
-    } else {
-      const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
-      return isOnline ? 'Online' : (currentContactBio || 'No bio available');
-    }
+    if (isGroupChat) return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
+    const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
+    return isOnline ? 'Online' : (currentContactBio || 'No bio available');
   };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-
-      <LinearGradient
-        colors={['#022D5B', '#01050E', '#0A1A09']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={styles.gradient}
-      >
+      <LinearGradient colors={['#022D5B', '#01050E', '#0A1A09']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.gradient}>
         <View style={styles.safeArea}>
           <ChatView
             contactName={currentContactName}
-            contactStatus={getDisplayStatus()} // Could also fetch status/bio if needed
+            contactStatus={getDisplayStatus()}
             contactAvatar={currentContactAvatar}
             messages={messages}
             messageText={messageText}
@@ -778,8 +706,6 @@ const ChatScreen: React.FC = () => {
             isInitialLoading={isInitialLoading}
             pinnedMessages={messages.filter(m => m.is_pinned)}
           />
-
-          {/* Chat Menu Modal */}
           <ChatMenuModal
             visible={menuModalVisible}
             onClose={handleCloseMenuModal}
@@ -799,16 +725,9 @@ const ChatScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#022D5B',
-  },
-  gradient: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
+  container: { flex: 1, backgroundColor: '#022D5B' },
+  gradient: { flex: 1 },
+  safeArea: { flex: 1 },
 });
 
 export default ChatScreen;

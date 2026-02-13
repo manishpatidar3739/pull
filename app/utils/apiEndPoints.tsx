@@ -102,5 +102,6 @@ export default {
   DIRECT_CHAT_CLEAR: (chat_id: string | number) => `chat/direct/${chat_id}/clear/`,
   MESSAGE_PIN: (message_id: string | number) => `chat/messages/${message_id}/pin/`,
   CHAT_MESSAGES_DELETE: 'chat/messages/delete/',
+  MARK_MESSAGES_READ: 'chat/messages/mark-read/',
 };
 

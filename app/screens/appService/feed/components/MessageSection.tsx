@@ -142,6 +142,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       );
     };
 
+    console.log("item", item);
     return (
       <TouchableOpacity
         style={styles.conversationItem}

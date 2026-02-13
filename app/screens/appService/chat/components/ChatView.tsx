@@ -42,6 +42,7 @@ export interface ChatMessage {
   fileType?: 'image' | 'file';
   reactions?: { emoji: string, count: number }[];
   is_pinned?: boolean;
+  isRead?: boolean;
 }
 
 interface ChatViewProps {
