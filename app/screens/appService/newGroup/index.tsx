@@ -261,7 +261,8 @@ const NewGroupScreen: React.FC = () => {
               <View style={styles.buttonWrapper}>
                 <GradientButton
                   title="Select Members"
-                  onPress={handleSelectMembers}
+                  onPress={() => { }}
+                // onPress={handleSelectMembers}
                 />
               </View>
             </SafeAreaView>
