@@ -1,5 +1,6 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useContext, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, Platform, Alert } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import ImagePicker from 'react-native-image-crop-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import ChatView, { ChatMessage } from './components/ChatView';
@@ -9,7 +10,6 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
-import { useContext, useEffect } from 'react';
 import { useChatSocket, SocketMessage } from '../../../utils/useChatSocket';
 
 const ChatScreen: React.FC = () => {
@@ -633,8 +633,10 @@ const ChatScreen: React.FC = () => {
 
   const handleCopyMessage = useCallback((message: ChatMessage) => {
     console.log('Copy message:', message.id);
-    // TODO: Implement copy to clipboard
-    // showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
+    if (message.message) {
+      Clipboard.setString(message.message);
+      showCustomAlertMessage('Success', 'Message copied to clipboard', 'success');
+    }
   }, []);
 
   const handleForwardMessage = useCallback((message: ChatMessage) => {

@@ -178,12 +178,12 @@ export const styles = StyleSheet.create({
   },
   messageBubbleLeft: {
     backgroundColor: 'transparent',
-    borderLeftWidth: 3,
+    borderLeftWidth: 1.5,
     borderLeftColor: '#84CC16',
   },
   messageBubbleRight: {
     backgroundColor: 'transparent',
-    borderLeftWidth: 3,
+    borderLeftWidth: 1.5,
     borderLeftColor: '#0B8DE9',
   },
   messageBubbleSelected: {

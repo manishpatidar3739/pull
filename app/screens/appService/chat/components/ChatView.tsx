@@ -156,6 +156,7 @@ const ChatView: React.FC<ChatViewProps> = ({
 
   // Handle menu actions
   const handleCopy = useCallback(() => {
+    console.log('handleCopy called, selectedMessage:', selectedMessage);
     if (selectedMessage) {
       onCopyMessage?.(selectedMessage);
       closeMessageMenu();
@@ -286,7 +287,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         locations={[0, 0.5, 1]}
-        style={styles.headerGradient}
+        style={[styles.headerGradient, { zIndex: 1000 }]}
       >
         {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
@@ -305,13 +306,13 @@ const ChatView: React.FC<ChatViewProps> = ({
 
               <View style={{ flex: 4, flexDirection: 'row', justifyContent: 'flex-end' }}>
 
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   style={styles.headerActionButton}
                   onPress={handleReply}
                   activeOpacity={0.7}
                 >
                   <Image source={REPLY_COMMENT_ICON} style={styles.headerActionIcon} />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 <TouchableOpacity
                   style={styles.headerActionButton}
