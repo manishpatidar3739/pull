@@ -197,6 +197,8 @@ const ChatScreen: React.FC = () => {
             fileUrl: data.message.file_url,
             fileType: data.message.file_type,
             isRead: isMe,
+            is_edited: data.message.is_edited || false,
+            createdAt: data.message.created_at,
           };
 
           setMessages((prev: ChatMessage[]) => {
@@ -355,6 +357,8 @@ const ChatScreen: React.FC = () => {
             reactions: msg.reactions || [],
             is_pinned: msg.is_pinned || false,
             isRead: msg.is_read || false,
+            is_edited: msg.is_edited || false,
+            createdAt: msg.created_at,
           };
         }).reverse();
 
@@ -664,7 +668,16 @@ const ChatScreen: React.FC = () => {
   }, [isConnected, sendMessage]);
 
   const handleInfoMessage = useCallback((message: ChatMessage) => {
-    showCustomAlertMessage('Info', `Sent at ${message.timestamp}`, 'info');
+    const fullTime = message.createdAt ? new Date(message.createdAt).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }) : message.timestamp;
+
+    const info = `Status: ${message.isRead ? 'Read' : 'Sent'}\nSent at: ${fullTime}${message.is_edited ? '\nEdited: Yes' : ''}`;
+    showCustomAlertMessage('Message Info', info, 'info');
   }, []);
 
   const getDisplayStatus = () => {

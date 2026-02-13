@@ -43,6 +43,8 @@ export interface ChatMessage {
   reactions?: { emoji: string, count: number }[];
   is_pinned?: boolean;
   isRead?: boolean;
+  is_edited?: boolean;
+  createdAt?: string;
 }
 
 interface ChatViewProps {
