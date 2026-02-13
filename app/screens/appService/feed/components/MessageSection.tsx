@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
@@ -28,6 +28,7 @@ interface MessageSectionProps {
   onConversationPress?: (item: Message) => void;
   onPinnedPress?: (item: Message) => void;
   onConversationLongPress?: (item: Message) => void;
+  isLoading?: boolean;
 }
 
 const MessageSection: React.FC<MessageSectionProps> = ({
@@ -39,6 +40,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onConversationPress,
   onPinnedPress,
   onConversationLongPress,
+  isLoading = false,
 }) => {
 
   const getInitials = (name: string) => {
@@ -169,13 +171,25 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             ) : (
               <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
             )}
-            <View style={[styles.statusDot, item.isRead ? styles.statusDotRead : styles.statusDotUnread]} />
+            {!item.isRead && (
+              <View style={[styles.statusDot, styles.statusDotUnread]} />
+            )}
           </View>
         </View>
 
       </TouchableOpacity>
     );
   };
+
+  const filteredPinned = pinnedMessages.filter(item =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.message.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredConversations = conversations.filter(item =>
+    item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.message.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <View style={styles.messageContainer}>
@@ -205,7 +219,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
 
       {/* Pinned Section */}
-      {pinnedMessages && pinnedMessages.length > 0 && (
+      {filteredPinned && filteredPinned.length > 0 && (
         <>
           <View style={styles.pinnedSection}>
             <View style={styles.pinnedHeader}>
@@ -213,7 +227,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
               <Text style={styles.pinnedLabel}>Pinned</Text>
             </View>
             <FlatList
-              data={pinnedMessages}
+              data={filteredPinned}
               renderItem={renderPinnedItem}
               keyExtractor={(item) => item.id}
               horizontal
@@ -233,22 +247,32 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
 
       {/* Conversations List */}
-      <FlatList
-        data={conversations && Array.isArray(conversations) ? conversations : []}
-        renderItem={renderConversationItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={[
-          styles.conversationsList,
-          (!conversations || conversations.length === 0) && styles.emptyConversationsList,
-        ]}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={() => (
-          <View style={styles.emptyConversationsContainer}>
-            <Text style={styles.emptyConversationsText}>No conversations yet</Text>
-            <Text style={styles.emptyConversationsSubtext}>Start a new conversation</Text>
-          </View>
-        )}
-      />
+      {isLoading && (!filteredConversations || filteredConversations.length === 0) && searchQuery === '' ? (
+        <View style={[styles.conversationsList, styles.emptyConversationsList]}>
+          <ActivityIndicator size="large" color="#FFFFFF" />
+        </View>
+      ) : (
+        <FlatList
+          data={filteredConversations && Array.isArray(filteredConversations) ? filteredConversations : []}
+          renderItem={renderConversationItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={[
+            styles.conversationsList,
+            (!filteredConversations || filteredConversations.length === 0) && styles.emptyConversationsList,
+          ]}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={() => (
+            <View style={styles.emptyConversationsContainer}>
+              <Text style={styles.emptyConversationsText}>
+                {searchQuery !== '' ? 'No results found' : 'No conversations yet'}
+              </Text>
+              <Text style={styles.emptyConversationsSubtext}>
+                {searchQuery !== '' ? `No matches for "${searchQuery}"` : 'Start a new conversation'}
+              </Text>
+            </View>
+          )}
+        />
+      )}
     </View>
   );
 };

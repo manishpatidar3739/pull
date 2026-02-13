@@ -31,6 +31,8 @@ const FeedScreen = () => {
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isConversationsLoading, setIsConversationsLoading] = useState(false);
+  const [isFeedLoading, setIsFeedLoading] = useState(false);
   const [votedPollIds, setVotedPollIds] = useState<Set<string>>(new Set());
   const [votedChoices, setVotedChoices] = useState<Record<string, string>>({});
   const votedPollIdsRef = React.useRef<Set<string>>(new Set());
@@ -142,6 +144,7 @@ const FeedScreen = () => {
     if (!accessToken) return;
 
     try {
+      setIsConversationsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
       const [directRes, groupsRes, pinnedRes] = await Promise.allSettled([
@@ -283,16 +286,16 @@ const FeedScreen = () => {
     } catch (error) {
       console.error('Fetch conversations error:', error);
     } finally {
-      setIsLoading(false);
+      setIsConversationsLoading(false);
     }
-  }, [userData]);
+  }, []);
 
   const fetchFeed = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken) return;
 
     try {
-      setIsLoading(true);
+      setIsFeedLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
       // Fetch Feed and Conversations
@@ -312,12 +315,10 @@ const FeedScreen = () => {
         const sortedPolls = [...rawPolls].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         setFriendPulls(sortedPolls.map(mapApiToPollItem));
       }
-
-      fetchConversations();
     } catch (error) {
       console.error('Fetch feed error:', error);
     } finally {
-      setIsLoading(false);
+      setIsFeedLoading(false);
     }
   }, []);
 
@@ -362,8 +363,9 @@ const FeedScreen = () => {
 
       loadVotedPolls();
       fetchFeed();
+      fetchConversations();
       fetchUserProfile();
-    }, [loadVotedPolls, fetchFeed, fetchUserProfile])
+    }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile])
   );
 
   // No mock comments needed
@@ -807,7 +809,8 @@ const FeedScreen = () => {
         <View style={styles.safeArea}>
           <FeedView
             activeTab={activeTab}
-            isLoading={isLoading}
+            isLoading={isFeedLoading}
+            isConversationsLoading={isConversationsLoading}
             onTabChange={handleTabChange}
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}

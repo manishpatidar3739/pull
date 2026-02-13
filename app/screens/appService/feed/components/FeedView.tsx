@@ -21,6 +21,7 @@ export type { PollOption } from './PollCard';
 interface FeedViewProps {
   activeTab: string;
   isLoading?: boolean;
+  isConversationsLoading?: boolean;
   onTabChange: (tab: string) => void;
   onMenuPress: () => void;
   onSearchPress: () => void;
@@ -61,6 +62,7 @@ interface FeedViewProps {
 const FeedView: React.FC<FeedViewProps> = ({
   activeTab,
   isLoading = false,
+  isConversationsLoading = false,
   onTabChange,
   onMenuPress,
   onSearchPress,
@@ -230,6 +232,7 @@ const FeedView: React.FC<FeedViewProps> = ({
               onConversationPress={onConversationPress}
               onPinnedPress={onPinnedPress}
               onConversationLongPress={onConversationLongPress}
+              isLoading={isConversationsLoading}
             />
           ) : null}
         </ScrollView>

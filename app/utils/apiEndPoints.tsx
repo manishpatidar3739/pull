@@ -100,5 +100,7 @@ export default {
   PINNED_CHATS_LIST: 'chat/pinned/',
   CHAT_PIN_TOGGLE: (chat_id: string | number) => `chat/direct/${chat_id}/pin/`,
   DIRECT_CHAT_CLEAR: (chat_id: string | number) => `chat/direct/${chat_id}/clear/`,
+  MESSAGE_PIN: (message_id: string | number) => `chat/messages/${message_id}/pin/`,
+  CHAT_MESSAGES_DELETE: 'chat/messages/delete/',
 };
 

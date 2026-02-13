@@ -41,6 +41,7 @@ export interface ChatMessage {
   fileUrl?: string;
   fileType?: 'image' | 'file';
   reactions?: { emoji: string, count: number }[];
+  is_pinned?: boolean;
 }
 
 interface ChatViewProps {
@@ -69,6 +70,7 @@ interface ChatViewProps {
   onLoadMore?: () => void;
   isLoadingMore?: boolean;
   isInitialLoading?: boolean;
+  pinnedMessages?: ChatMessage[];
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -97,6 +99,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   onLoadMore,
   isLoadingMore,
   isInitialLoading,
+  pinnedMessages,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -139,6 +142,17 @@ const ChatView: React.FC<ChatViewProps> = ({
     ];
 
     return validUriPatterns.some(pattern => pattern.test(trimmedUri));
+  };
+
+  const getInitials = (name: string) => {
+    if (!name || name.trim() === '') return 'AC';
+    return name
+      .split(' ')
+      .filter(word => word.length > 0)
+      .map(word => word[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
   };
 
   // Handle message long press - using ref to avoid dependency issues
@@ -232,7 +246,12 @@ const ChatView: React.FC<ChatViewProps> = ({
           ]}>
             {item.senderName}
           </Text>
-          <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+            {item.is_pinned && (
+              <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+            )}
+          </View>
         </View>
         <View style={[
           styles.messageBubble,
@@ -415,6 +434,37 @@ const ChatView: React.FC<ChatViewProps> = ({
 
       {/* Header Border */}
       <View style={styles.headerBorder} />
+
+      {/* Pinned Messages Header List */}
+      {pinnedMessages && pinnedMessages.length > 0 && (
+        <View>
+          {pinnedMessages.map((msg, index) => (
+            <View
+              key={`pinned-${msg.id}`}
+              style={[
+                styles.pinnedHeaderContainer,
+                index < pinnedMessages.length - 1 && { borderBottomWidth: 0.5, borderBottomColor: 'rgba(58, 74, 92, 0.5)' }
+              ]}
+            >
+              <View style={styles.pinnedHeaderAvatar}>
+                {msg.sender === 'other' && isValidImageUri(contactAvatar) ? (
+                  <Image source={{ uri: contactAvatar! }} style={styles.pinnedHeaderAvatarImage} />
+                ) : (
+                  <Text style={styles.pinnedHeaderAvatarText}>
+                    {msg.sender === 'me' ? 'ME' : getInitials(msg.senderName)}
+                  </Text>
+                )}
+              </View>
+              <View style={styles.pinnedHeaderContent}>
+                <Text style={styles.pinnedHeaderText} numberOfLines={1}>
+                  {msg.message}
+                </Text>
+              </View>
+              <Image source={PIN_ICON} style={styles.pinnedHeaderPinIcon} resizeMode="contain" />
+            </View>
+          ))}
+        </View>
+      )}
 
       {/* Messages List */}
       <KeyboardAvoidingView

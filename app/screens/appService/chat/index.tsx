@@ -324,6 +324,7 @@ const ChatScreen: React.FC = () => {
             fileUrl: msg.file_url,
             fileType: msg.file_type,
             reactions: msg.reactions || [],
+            is_pinned: msg.is_pinned || false,
           };
         }).reverse();
 
@@ -644,21 +645,30 @@ const ChatScreen: React.FC = () => {
     showCustomAlertMessage('Info', 'Forward message feature coming soon', 'info');
   }, []);
 
-  const handleDeleteMessage = useCallback((message: ChatMessage) => {
+  const handleDeleteMessage = useCallback(async (message: ChatMessage) => {
     console.log('Delete message:', message.id);
-    if (!isConnected) {
-      showCustomAlertMessage('Error', 'Socket not connected', 'danger');
-      return;
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const body = {
+        message_ids: [parseInt(message.id)]
+      };
+
+      const response = await apiCall('POST', apiEndPoints.CHAT_MESSAGES_DELETE, body, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
+        showCustomAlertMessage('Success', 'Message deleted', 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to delete message', 'danger');
+      }
+    } catch (error) {
+      console.error('Delete message error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while deleting message', 'danger');
     }
-
-    sendMessage({
-      type: 'delete_message',
-      message_id: message.id,
-    });
-
-    setMessages((prev) => prev.filter((msg) => msg.id !== message.id));
-    // showCustomAlertMessage('Success', 'Message deleted', 'success');
-  }, [isConnected, sendMessage]);
+  }, []);
 
   const handleReplyMessage = useCallback((message: ChatMessage) => {
     console.log('Reply to message:', message.id);
@@ -672,16 +682,29 @@ const ChatScreen: React.FC = () => {
     showCustomAlertMessage('Info', 'Star feature coming soon', 'info');
   }, []);
 
-  const handlePinMessage = useCallback((message: ChatMessage) => {
-    console.log('Pin message:', message.id);
-    if (!isConnected) return;
+  const handlePinMessage = useCallback(async (message: ChatMessage) => {
+    console.log('Pin/Unpin message:', message.id, 'currently pinned:', message.is_pinned);
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token) return;
 
-    sendMessage({
-      type: 'pin_message',
-      message_id: message.id,
-    });
-    showCustomAlertMessage('Success', 'Message pinned', 'success');
-  }, [isConnected, sendMessage]);
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const method = message.is_pinned ? 'DELETE' : 'POST';
+      const response = await apiCall(method, apiEndPoints.MESSAGE_PIN(message.id), null, headers);
+
+      if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
+        setMessages(prev => prev.map(m =>
+          m.id === message.id ? { ...m, is_pinned: !m.is_pinned } : m
+        ));
+        showCustomAlertMessage('Success', message.is_pinned ? 'Message unpinned' : 'Message pinned', 'success');
+      } else {
+        showCustomAlertMessage('Error', `Failed to ${message.is_pinned ? 'unpin' : 'pin'} message`, 'danger');
+      }
+    } catch (error) {
+      console.error('Pin/Unpin message error:', error);
+      showCustomAlertMessage('Error', 'An error occurred', 'danger');
+    }
+  }, []);
 
   const handleReaction = useCallback((message: ChatMessage, emoji: string) => {
     if (!isConnected) return;
@@ -753,6 +776,7 @@ const ChatScreen: React.FC = () => {
             onLoadMore={loadMore}
             isLoadingMore={isLoading}
             isInitialLoading={isInitialLoading}
+            pinnedMessages={messages.filter(m => m.is_pinned)}
           />
 
           {/* Chat Menu Modal */}

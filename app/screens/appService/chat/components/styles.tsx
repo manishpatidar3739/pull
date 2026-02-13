@@ -203,6 +203,12 @@ export const styles = StyleSheet.create({
     color: '#9ca3af',
     marginLeft: scale(8),
   },
+  messagePinIcon: {
+    width: scale(12),
+    height: scale(12),
+    tintColor: '#84CC16',
+    marginLeft: scale(4),
+  },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -332,6 +338,50 @@ export const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: moderateScale(10),
     fontFamily: Fonts.medium,
+  },
+  pinnedHeaderContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#0E2A42',
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(10),
+    borderBottomWidth: 1,
+    borderBottomColor: '#3a4a5c',
+    zIndex: 999,
+  },
+  pinnedHeaderAvatar: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: '#364154',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: scale(12),
+  },
+  pinnedHeaderAvatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: scale(16),
+  },
+  pinnedHeaderAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+  },
+  pinnedHeaderContent: {
+    flex: 1,
+    marginRight: scale(12),
+  },
+  pinnedHeaderText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    lineHeight: moderateScale(20),
+  },
+  pinnedHeaderPinIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#84CC16', // Green color from the image
   },
 });
 
