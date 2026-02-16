@@ -13,7 +13,8 @@ export type SocketMessageType =
     | 'pin_message'
     | 'user_joined'
     | 'user_left'
-    | 'poll';
+    | 'poll'
+    | 'system';
 
 export interface SocketMessage {
     type: SocketMessageType;

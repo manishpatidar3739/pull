@@ -38,7 +38,7 @@ export interface ChatMessage {
   senderName: string;
   message: string;
   timestamp: string;
-  type?: 'text' | 'file' | 'poll';
+  type?: 'text' | 'file' | 'poll' | 'system';
   fileUrl?: string;
   fileType?: 'image' | 'file';
   pollData?: any;
@@ -224,82 +224,138 @@ const ChatView: React.FC<ChatViewProps> = ({
     }
   }, [selectedMessage, onInfoMessage, closeMessageMenu]);
 
+  // Helper to format date for headers: "Sun, 1 Feb"
+  const formatDateHeader = (dateString?: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === now.toDateString()) {
+      return 'Today';
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return 'Yesterday';
+    }
+
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    return `${days[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`;
+  };
+
   // Render message item - stable callback to prevent crashes
-  const renderMessage: ListRenderItem<ChatMessage> = useCallback(({ item }) => {
+  const renderMessage: ListRenderItem<ChatMessage> = useCallback(({ item, index }) => {
     const isMe = item.sender === 'me';
     const isSelected = selectedMessage?.id === item.id;
+    const isSystem = item.type === 'system';
 
-    return (
-      <TouchableOpacity
-        style={[
-          styles.messageItem,
-          isMe ? styles.messageRight : styles.messageLeft,
-          isSelected && styles.messageItemSelected
-        ]}
-        onLongPress={() => {
-          if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
-            handleMessageLongPressRef.current(item);
-          }
-        }}
-        activeOpacity={0.7}
-        delayLongPress={500}
-      >
-        <View style={styles.messageHeader}>
-          <Text style={[
-            styles.senderName,
-            isMe ? styles.senderNameRight : styles.senderNameLeft
-          ]}>
-            {item.senderName}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
-            {item.is_pinned && (
-              <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
-            )}
+    // Date header logic
+    let showDateHeader = false;
+    if (index === 0) {
+      showDateHeader = true;
+    } else {
+      const prevMessage = messages[index - 1];
+      if (prevMessage && item.createdAt && prevMessage.createdAt) {
+        const currentDate = new Date(item.createdAt).toDateString();
+        const prevDate = new Date(prevMessage.createdAt).toDateString();
+        if (currentDate !== prevDate) {
+          showDateHeader = true;
+        }
+      }
+    }
+
+    const messageContent = (
+      <>
+        {showDateHeader && (
+          <View style={styles.systemMessageContainer}>
+            <View style={styles.systemMessageBadge}>
+              <Text style={styles.systemMessageText}>{formatDateHeader(item.createdAt)}</Text>
+            </View>
           </View>
-        </View>
-        <View style={[
-          styles.messageBubble,
-          isMe ? styles.messageBubbleRight : styles.messageBubbleLeft,
-          isSelected && styles.messageBubbleSelected
-        ]}>
-          {item.type === 'file' && item.fileUrl ? (
-            <View style={styles.fileContainer}>
-              {item.fileType === 'image' ? (
-                <Image source={{ uri: item.fileUrl }} style={styles.messageImage} resizeMode="cover" />
+        )}
+
+        {isSystem ? (
+          <View style={styles.systemMessageContainer}>
+            <View style={styles.systemMessageBadge}>
+              <Text style={styles.systemMessageText}>{item.message}</Text>
+            </View>
+          </View>
+        ) : (
+          <TouchableOpacity
+            style={[
+              styles.messageItem,
+              isMe ? styles.messageRight : styles.messageLeft,
+              isSelected && styles.messageItemSelected
+            ]}
+            onLongPress={() => {
+              if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
+                handleMessageLongPressRef.current(item);
+              }
+            }}
+            activeOpacity={0.7}
+            delayLongPress={500}
+          >
+            <View style={styles.messageHeader}>
+              <Text style={[
+                styles.senderName,
+                isMe ? styles.senderNameRight : styles.senderNameLeft
+              ]}>
+                {item.senderName}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                {item.is_pinned && (
+                  <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+                )}
+              </View>
+            </View>
+            <View style={[
+              styles.messageBubble,
+              isMe ? styles.messageBubbleRight : styles.messageBubbleLeft,
+              isSelected && styles.messageBubbleSelected
+            ]}>
+              {item.type === 'file' && item.fileUrl ? (
+                <View style={styles.fileContainer}>
+                  {item.fileType === 'image' ? (
+                    <Image source={{ uri: item.fileUrl }} style={styles.messageImage} resizeMode="cover" />
+                  ) : (
+                    <View style={styles.filePlaceholder}>
+                      <Image source={CHAT_FRAME_ICON} style={styles.fileIcon} />
+                      <Text style={styles.fileText} numberOfLines={1}>File Attachment</Text>
+                    </View>
+                  )}
+                </View>
+              ) : null}
+              {item.type === 'poll' && item.pollData ? (
+                <View style={{ marginBottom: verticalScale(10) }}>
+                  <PollCard
+                    item={item.pollData}
+                  // Options/Votes handling can be added here if needed
+                  />
+                </View>
               ) : (
-                <View style={styles.filePlaceholder}>
-                  <Image source={CHAT_FRAME_ICON} style={styles.fileIcon} />
-                  <Text style={styles.fileText} numberOfLines={1}>File Attachment</Text>
+                <Text style={styles.messageText}>{item.message}</Text>
+              )}
+
+              {item.reactions && item.reactions.length > 0 && (
+                <View style={styles.reactionsContainer}>
+                  {item.reactions.map((r, i) => (
+                    <View key={i} style={styles.reactionBadge}>
+                      <Text style={styles.reactionEmoji}>{r.emoji}</Text>
+                      <Text style={styles.reactionCount}>{r.count}</Text>
+                    </View>
+                  ))}
                 </View>
               )}
             </View>
-          ) : null}
-          {item.type === 'poll' && item.pollData ? (
-            <View style={{ marginBottom: verticalScale(10) }}>
-              <PollCard
-                item={item.pollData}
-              // Options/Votes handling can be added here if needed
-              />
-            </View>
-          ) : (
-            <Text style={styles.messageText}>{item.message}</Text>
-          )}
-
-          {item.reactions && item.reactions.length > 0 && (
-            <View style={styles.reactionsContainer}>
-              {item.reactions.map((r, i) => (
-                <View key={i} style={styles.reactionBadge}>
-                  <Text style={styles.reactionEmoji}>{r.emoji}</Text>
-                  <Text style={styles.reactionCount}>{r.count}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
+          </TouchableOpacity>
+        )}
+      </>
     );
-  }, [selectedMessage]);
+
+    return messageContent;
+  }, [selectedMessage, messages]);
 
   return (
     <View style={styles.container}>
@@ -552,9 +608,8 @@ const ChatView: React.FC<ChatViewProps> = ({
         <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154' }}>
           <View style={styles.inputContainer}>
             <TouchableOpacity
-              disabled
               style={styles.plusButton}
-              // onPress={onPlusPress}
+              onPress={onPlusPress}
               activeOpacity={0.7}
             >
               <Text style={styles.plusIcon}>+</Text>

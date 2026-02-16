@@ -383,5 +383,24 @@ export const styles = StyleSheet.create({
     height: scale(20),
     tintColor: '#84CC16', // Green color from the image
   },
+  systemMessageContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: verticalScale(12),
+    paddingHorizontal: scale(20),
+    width: '100%',
+  },
+  systemMessageBadge: {
+    backgroundColor: '#364154',
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(6),
+    borderRadius: moderateScale(15),
+  },
+  systemMessageText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    textAlign: 'center',
+  },
 });
 
