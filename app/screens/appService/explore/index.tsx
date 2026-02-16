@@ -120,7 +120,6 @@ const ExploreScreen = ({ navigation }: any) => {
   // Render Functions
   const renderCategoryCard = ({ item, index }: { item: Category; index: number }) => {
     const isLeft = index % 2 === 0;
-    console.log("item", item)
     return (
       <TouchableOpacity
         key={item.id}

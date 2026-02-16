@@ -263,23 +263,28 @@ const FeedScreen = () => {
 
           const currentUserId = userDataRef.current?.data?.user?.id;
           let otherUser = item.other_user;
-          if (!otherUser && item.members && Array.isArray(item.members)) {
-            otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
-          }
-          if (!otherUser && item.members && item.members.length > 0) {
-            otherUser = item.members[0];
+          const isGroup = item.type === 'group' || !!item.group_pic;
+
+          if (!isGroup) {
+            if (!otherUser && item.members && Array.isArray(item.members)) {
+              otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+            }
+            if (!otherUser && item.members && item.members.length > 0) {
+              otherUser = item.members[0];
+            }
           }
 
           let displayName = item.name || otherUser?.display_name ||
             (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
-            'User';
+            (isGroup ? 'Group' : 'User');
 
           if (displayName === 'User' && item.name && item.name.startsWith('Chat: ')) {
             displayName = item.name.replace('Chat: ', '');
           }
 
-          const avatarUrl = otherUser?.profile_pic
-            ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)
+          const rawAvatar = item.group_pic || otherUser?.profile_pic;
+          const avatarUrl = rawAvatar
+            ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
             : null;
 
           const lastMsg = item.last_message;

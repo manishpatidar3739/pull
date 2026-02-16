@@ -69,14 +69,18 @@ const MessageSection: React.FC<MessageSectionProps> = ({
             style={styles.pinnedAvatarGradient}
           >
             <View style={styles.pinnedAvatar}>
-              {item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
-                <Image
-                  source={{ uri: item.avatar }}
-                  style={{ width: '100%', height: '100%', borderRadius: 999 }}
-                  resizeMode="cover"
-                />
+              {item.type === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
+                <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
               ) : (
-                <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
+                item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+                  <Image
+                    source={{ uri: item.avatar }}
+                    style={{ width: '100%', height: '100%', borderRadius: 999 }}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
+                )
               )}
             </View>
           </LinearGradient>
@@ -124,13 +128,13 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           style={gradientStyle}
         >
           <View style={avatarStyle}>
-            {conversationType === 'group' ? (
+            {conversationType === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
               <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
             ) : (
               item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
                 <Image
                   source={{ uri: item.avatar }}
-                  style={{ width: '100%', height: '100%', borderRadius: 999 }}
+                  style={{ width: '100%', height: '100%', borderRadius: conversationType === 'group' ? 8 : 999 }}
                   resizeMode="cover"
                 />
               ) : (
@@ -142,7 +146,6 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       );
     };
 
-    console.log("item", item);
     return (
       <TouchableOpacity
         style={styles.conversationItem}
