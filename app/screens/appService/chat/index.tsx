@@ -459,7 +459,7 @@ const ChatScreen: React.FC = () => {
 
               const headers = { Authorization: `Bearer ${token}` };
               const endpoint = isGroupChat
-                ? apiEndPoints.DIRECT_CHAT_CLEAR(roomId)
+                ? apiEndPoints.GROUP_CHAT_CLEAR(roomId)
                 : apiEndPoints.DIRECT_CHAT_CLEAR(roomId);
 
               const response = await apiCall('POST', endpoint, null, headers);
@@ -480,9 +480,44 @@ const ChatScreen: React.FC = () => {
     );
   }, [roomId, isGroupChat]);
 
-  const handleLeaveGroup = useCallback(() => {
-    showCustomAlertMessage('Info', 'Leave group feature coming soon', 'info');
-  }, []);
+  const handleLeaveGroup = useCallback(async () => {
+    if (!roomId) return;
+
+    Alert.alert(
+      'Leave Group',
+      'Are you sure you want to leave this group?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const token = userDataRef.current?.data?.tokens?.access;
+              if (!token) return;
+
+              const headers = { Authorization: `Bearer ${token}` };
+              const response = await apiCall('DELETE', apiEndPoints.GROUP_LEAVE(roomId), null, headers);
+
+              if (response?.status === 200 || response?.status === 201) {
+                showCustomAlertMessage('Success', 'You have left the group', 'success');
+                // @ts-ignore
+                navigation.navigate('MainTabs', {
+                  screen: 'Feed',
+                  params: { initialTab: 'Message' }
+                });
+              } else {
+                showCustomAlertMessage('Error', 'Failed to leave group', 'danger');
+              }
+            } catch (error) {
+              console.error('Leave group error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while leaving group', 'danger');
+            }
+          },
+        },
+      ]
+    );
+  }, [roomId, navigation]);
 
   // Menu action handlers for 1-1 Chat
   const handleViewProfile = useCallback(() => {

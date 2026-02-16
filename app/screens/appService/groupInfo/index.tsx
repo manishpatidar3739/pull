@@ -1,182 +1,168 @@
-import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import React, { useState, useCallback, useEffect, useContext } from 'react';
+import { View, StyleSheet, StatusBar, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import GroupInfoView, { GroupMember } from './components/GroupInfoView';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
 
 const GroupInfoScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const routeParams = (route.params as any) || {};
 
-  const groupName = routeParams.groupName || 'Weekend Vibes';
-  const groupStatus = routeParams.groupStatus || '🥰🥰🥰 Sunday Funday';
-  const groupAvatar = routeParams.groupAvatar || null;
+  const { userData }: any = useContext(UserContext);
+  const accessToken = userData?.data?.tokens?.access;
+
+  const [groupName, setGroupName] = useState(routeParams.groupName || 'Group');
+  const [groupStatus, setGroupStatus] = useState(routeParams.groupStatus || '');
+  const [groupAvatar, setGroupAvatar] = useState(routeParams.groupAvatar || null);
   const groupId = routeParams.groupId || '';
 
-  // Mock members data - replace with actual API call
-  const [members] = useState<GroupMember[]>([
-    {
-      id: '1',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-      isAdmin: true,
-    },
-    {
-      id: '2',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-      postsDisabled: true,
-    },
-    {
-      id: '3',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '4',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '5',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '6',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '7',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '8',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '9',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '10',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '11',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '12',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '13',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '14',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '15',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '16',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '17',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '18',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '19',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '20',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '21',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '22',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '23',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-    {
-      id: '24',
-      name: 'Jhon Edwert',
-      status: 'Active',
-      avatar: null,
-    },
-  ]);
+  const [members, setMembers] = useState<GroupMember[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const fetchGroupDetails = useCallback(async () => {
+    if (!groupId || !accessToken) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(groupId), null, headers);
+
+      if (response?.status === 200) {
+        const groupData = response.data?.data || response.data;
+        setGroupName(groupData.name || groupName);
+        setGroupStatus(groupData.description || groupStatus);
+
+        const rawAvatar = groupData.image || groupData.icon;
+        if (rawAvatar) {
+          setGroupAvatar(rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`);
+        }
+
+        const apiAdmins = groupData.admins || [];
+        const adminIds = new Set(apiAdmins.map((a: any) => String(a.id)));
+
+        const apiMembers = groupData.members || [];
+        const formattedMembers: GroupMember[] = apiMembers.map((m: any) => {
+          const user = m.user || m;
+          const profile = user.profile || {};
+          const avatarPic = profile.profile_pic || user.profile_pic;
+          const userId = String(user.id);
+          const isUserAdmin = adminIds.has(userId) || m.is_admin || m.role === 'admin' || m.role === 'owner';
+          console.log("=====user===", user)
+          return {
+            id: userId,
+            name: user.display_name || (user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : '') || user.username || 'User',
+            email: user.email,
+            avatar: avatarPic ? (avatarPic.startsWith('http') ? avatarPic : `https://api.pullapp.net${avatarPic}`) : null,
+            isAdmin: isUserAdmin,
+            postsDisabled: m.posts_disabled || false,
+          };
+        });
+        setMembers(formattedMembers);
+      }
+    } catch (error) {
+      console.error('Fetch group details error:', error);
+      showCustomAlertMessage('Error', 'Failed to fetch group details', 'danger');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [groupId, accessToken, groupName, groupStatus]);
+
+  useEffect(() => {
+    fetchGroupDetails();
+  }, [fetchGroupDetails]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
 
+  const handleLeaveGroup = useCallback(async () => {
+    Alert.alert(
+      'Leave Group',
+      'Are you sure you want to leave this group?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (!accessToken) return;
+              const headers = { Authorization: `Bearer ${accessToken}` };
+              const response = await apiCall('DELETE', apiEndPoints.GROUP_LEAVE(groupId), null, headers);
+
+              if (response?.status === 200 || response?.status === 201) {
+                showCustomAlertMessage('Success', 'You have left the group', 'success');
+                // @ts-ignore
+                navigation.navigate('MainTabs', {
+                  screen: 'Feed',
+                  params: { initialTab: 'Message' }
+                });
+              } else {
+                showCustomAlertMessage('Error', 'Failed to leave group', 'danger');
+              }
+            } catch (error) {
+              console.error('Leave group error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while leaving group', 'danger');
+            }
+          },
+        },
+      ]
+    );
+  }, [groupId, accessToken, navigation]);
+
+  const handleClearChat = useCallback(async () => {
+    Alert.alert(
+      'Clear Chat',
+      'Are you sure you want to clear all messages in this group?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Clear',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (!accessToken) return;
+              const headers = { Authorization: `Bearer ${accessToken}` };
+              const response = await apiCall('POST', apiEndPoints.GROUP_CHAT_CLEAR(groupId), null, headers);
+
+              if (response?.status === 200 || response?.status === 201) {
+                showCustomAlertMessage('Success', 'Chat cleared', 'success');
+              } else {
+                showCustomAlertMessage('Error', 'Failed to clear chat', 'danger');
+              }
+            } catch (error) {
+              console.error('Clear chat error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while clearing chat', 'danger');
+            }
+          },
+        },
+      ]
+    );
+  }, [groupId, accessToken]);
+
+  const handleAddMembers = useCallback(() => {
+    // @ts-ignore
+    navigation.navigate('NewGroup', {
+      existingGroupId: groupId,
+      isAddingMembers: true,
+    });
+  }, [navigation, groupId]);
+
   const handleMenuPress = useCallback(() => {
-    console.log('Menu pressed');
-    // TODO: Show group info menu options
-    showCustomAlertMessage('Info', 'Group menu options coming soon', 'info');
-  }, []);
+    Alert.alert('Group Options', 'Choose an action', [
+      { text: 'Add Members', onPress: handleAddMembers },
+      { text: 'Clear Chat', onPress: handleClearChat },
+      { text: 'Leave Group', onPress: handleLeaveGroup, style: 'destructive' },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }, [handleClearChat, handleLeaveGroup, handleAddMembers]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
-    console.log('Member pressed:', member.id);
     // @ts-ignore
     navigation.navigate('OtherUserProfile', {
       userId: member.id,
@@ -203,6 +189,7 @@ const GroupInfoScreen: React.FC = () => {
             onBack={handleBack}
             onMenuPress={handleMenuPress}
             onMemberPress={handleMemberPress}
+            isLoading={isLoading}
           />
         </View>
       </LinearGradient>
@@ -224,4 +211,3 @@ const styles = StyleSheet.create({
 });
 
 export default GroupInfoScreen;
-

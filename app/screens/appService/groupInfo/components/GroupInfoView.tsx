@@ -8,12 +8,14 @@ import {
   ScrollView,
   ListRenderItem,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 
 export interface GroupMember {
+  email: string;
   id: string;
   name: string;
   status: string;
@@ -31,6 +33,7 @@ interface GroupInfoViewProps {
   onMenuPress: () => void;
   onMemberPress?: (member: GroupMember) => void;
   renderMemberItem?: ListRenderItem<GroupMember>;
+  isLoading?: boolean;
 }
 
 const GroupInfoView: React.FC<GroupInfoViewProps> = ({
@@ -42,20 +45,21 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
   onMenuPress,
   onMemberPress,
   renderMemberItem,
+  isLoading,
 }) => {
   // Helper function to check if avatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
     if (!uri || typeof uri !== 'string') return false;
     const trimmedUri = uri.trim();
     if (trimmedUri === '') return false;
-    
+
     const validUriPatterns = [
       /^https?:\/\//i,
       /^file:\/\//i,
       /^content:\/\//i,
       /^data:image\//i,
     ];
-    
+
     return validUriPatterns.some(pattern => pattern.test(trimmedUri));
   };
 
@@ -95,7 +99,7 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
               {item.name}
             </Text>
             <Text style={styles.memberStatus} numberOfLines={1}>
-              {item.status || ''}
+              {item.email || ''}
             </Text>
           </View>
         </View>
@@ -156,55 +160,63 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Group Profile Section */}
-        <View style={styles.profileSection}>
-          <View style={styles.groupAvatar}>
-            {isValidImageUri(groupAvatar) ? (
-              <Image
-                source={{ uri: groupAvatar! }}
-                style={styles.groupAvatarImage}
-                resizeMode="cover"
-              />
-            ) : (
-              <Text style={styles.groupAvatarText}>
-                {groupName
-                  .split(' ')
-                  .map(word => word[0])
-                  .join('')
-                  .toUpperCase()
-                  .substring(0, 2)}
-              </Text>
-            )}
+        {isLoading ? (
+          <View style={{ paddingVertical: 40 }}>
+            <ActivityIndicator size="large" color="#ffffff" />
           </View>
-          <Text style={styles.groupName}>{groupName}</Text>
-        </View>
+        ) : (
+          <>
+            {/* Group Profile Section */}
+            <View style={styles.profileSection}>
+              <View style={styles.groupAvatar}>
+                {isValidImageUri(groupAvatar) ? (
+                  <Image
+                    source={{ uri: groupAvatar! }}
+                    style={styles.groupAvatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={styles.groupAvatarText}>
+                    {groupName
+                      .split(' ')
+                      .map(word => word[0])
+                      .join('')
+                      .toUpperCase()
+                      .substring(0, 2)}
+                  </Text>
+                )}
+              </View>
+              <Text style={styles.groupName}>{groupName}</Text>
+            </View>
 
-        {/* Bio Section */}
-        {groupStatus && (
-          <View style={styles.bioSection}>
-            <Text style={styles.bioLabel}>Bio</Text>
-            <Text style={styles.bioText}>{groupStatus}</Text>
-          </View>
-        )}
-
-        {/* Group Members Section */}
-        <View style={styles.membersSection}>
-          <Text style={styles.membersLabel}>
-            Group Members ({members && Array.isArray(members) ? members.length : 0})
-          </Text>
-          <FlatList
-            data={members && Array.isArray(members) ? members : []}
-            renderItem={renderMember}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={() => (
-              <View style={styles.emptyMembersContainer}>
-                <Text style={styles.emptyMembersText}>No members found</Text>
+            {/* Bio Section */}
+            {groupStatus && (
+              <View style={styles.bioSection}>
+                <Text style={styles.bioLabel}>Bio</Text>
+                <Text style={styles.bioText}>{groupStatus}</Text>
               </View>
             )}
-          />
-        </View>
+
+            {/* Group Members Section */}
+            <View style={styles.membersSection}>
+              <Text style={styles.membersLabel}>
+                Group Members ({members && Array.isArray(members) ? members.length : 0})
+              </Text>
+              <FlatList
+                data={members && Array.isArray(members) ? members : []}
+                renderItem={renderMember}
+                keyExtractor={(item) => item.id}
+                scrollEnabled={false}
+                showsVerticalScrollIndicator={false}
+                ListEmptyComponent={() => (
+                  <View style={styles.emptyMembersContainer}>
+                    <Text style={styles.emptyMembersText}>No members found</Text>
+                  </View>
+                )}
+              />
+            </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );

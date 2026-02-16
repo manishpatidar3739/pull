@@ -96,6 +96,8 @@ export default {
   GROUP_JOIN_CANCEL: (group_id: string | number) => `chat/groups/${group_id}/join/`,
   GROUP_LEAVE: (group_id: string | number) => `chat/groups/${group_id}/leave/`,
   GROUP_CREATE: 'chat/groups/create/',
+  GROUP_MEMBERS_ADD: (group_id: string | number) => `chat/groups/${group_id}/members/add/`,
+  GROUP_CHAT_CLEAR: (group_id: string | number) => `chat/groups/${group_id}/clear/`,
   CHAT_MEDIA_UPLOAD: 'chat/upload/',
   PINNED_CHATS_LIST: 'chat/pinned/',
   CHAT_PIN_TOGGLE: (chat_id: string | number) => `chat/direct/${chat_id}/pin/`,

@@ -8,7 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useRoute } from '@react-navigation/native';
 import FeedView, { FriendPullItem } from './components/FeedView';
 import Sidebar from '../../../components/Sidebar';
 import { useAuth } from '../../../contexts/Auth';
@@ -24,9 +24,19 @@ import { trackVotedPoll, getVotedPollsData, clearVotedPollsData } from '../../..
 
 const FeedScreen = () => {
   const navigation = useNavigation();
+  const route = useRoute();
   const { signOut } = useAuth();
   const { userData, setUserData }: any = useContext(UserContext);
-  const [activeTab, setActiveTab] = useState('ForYou');
+
+  // @ts-ignore
+  const { initialTab = 'ForYou' } = route.params || {};
+  const [activeTab, setActiveTab] = useState(initialTab);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState('');
   const [newMessageModalVisible, setNewMessageModalVisible] = useState(false);

@@ -16,7 +16,7 @@ const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   // @ts-ignore
-  const { isNewChat = false } = route.params || {};
+  const { isNewChat = false, isAddingMembers = false, existingGroupId = null } = route.params || {};
   const insets = useSafeAreaInsets();
   const { userData }: any = useContext(UserContext);
 
@@ -25,6 +25,26 @@ const NewGroupScreen: React.FC = () => {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [allContacts, setAllContacts] = useState<Contact[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [existingMemberIds, setExistingMemberIds] = useState<string[]>([]);
+
+  const fetchExistingMembers = useCallback(async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!existingGroupId || !accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(existingGroupId), null, headers);
+
+      if (response?.status === 200) {
+        const groupData = response.data?.data || response.data;
+        const membersList = groupData.members || [];
+        const ids = membersList.map((m: any) => String(m.user?.id || m.user_id || m.id));
+        setExistingMemberIds(ids);
+      }
+    } catch (error) {
+      console.error('Fetch existing members error:', error);
+    }
+  }, [existingGroupId, userData]);
 
   const fetchUsers = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
@@ -64,18 +84,26 @@ const NewGroupScreen: React.FC = () => {
 
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+    if (isAddingMembers) {
+      fetchExistingMembers();
+    }
+  }, [fetchUsers, fetchExistingMembers, isAddingMembers]);
 
   useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setContacts(allContacts);
-    } else {
-      const filtered = allContacts.filter(contact =>
+    let filtered = allContacts;
+
+    if (searchQuery.trim() !== '') {
+      filtered = filtered.filter(contact =>
         contact.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
-      setContacts(filtered);
     }
-  }, [searchQuery, allContacts]);
+
+    if (isAddingMembers && existingMemberIds.length > 0) {
+      filtered = filtered.filter(contact => !existingMemberIds.includes(contact.id));
+    }
+
+    setContacts(filtered);
+  }, [searchQuery, allContacts, isAddingMembers, existingMemberIds]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -98,22 +126,49 @@ const NewGroupScreen: React.FC = () => {
     );
   }, []);
 
-  const handleSelectMembers = useCallback(() => {
+  const handleSelectMembers = useCallback(async () => {
     const selectedContacts = contacts.filter(c => c.isSelected);
     if (selectedContacts.length === 0) {
       showCustomAlertMessage('Error', 'Please select at least one member', 'danger');
       return;
     }
 
-    const selectedMembers = selectedContacts.map((contact) => ({
-      id: contact.id,
-      name: contact.name,
-      avatar: contact.avatar,
-    }));
+    if (isAddingMembers && existingGroupId) {
+      const accessToken = userData?.data?.tokens?.access;
+      if (!accessToken) return;
 
-    // @ts-ignore
-    navigation.navigate('CreateGroupDetails', { selectedMembers });
-  }, [contacts, navigation]);
+      try {
+        setIsLoadingUsers(true);
+        const headers = { Authorization: `Bearer ${accessToken}` };
+        const body = {
+          user_ids: selectedContacts.map(m => m.id),
+        };
+
+        const response = await apiCall('POST', apiEndPoints.GROUP_MEMBERS_ADD(existingGroupId), body, headers);
+
+        if (response?.status === 200 || response?.status === 201) {
+          showCustomAlertMessage('Success', 'Members added successfully', 'success');
+          navigation.goBack();
+        } else {
+          showCustomAlertMessage('Error', response?.data?.message || 'Failed to add members', 'danger');
+        }
+      } catch (error) {
+        console.error('Add members error:', error);
+        showCustomAlertMessage('Error', 'An error occurred while adding members', 'danger');
+      } finally {
+        setIsLoadingUsers(false);
+      }
+    } else {
+      const selectedMembers = selectedContacts.map((contact) => ({
+        id: contact.id,
+        name: contact.name,
+        avatar: contact.avatar,
+      }));
+
+      // @ts-ignore
+      navigation.navigate('CreateGroupDetails', { selectedMembers });
+    }
+  }, [contacts, navigation, isAddingMembers, existingGroupId, userData]);
 
   const handleMessage = useCallback(async (item: Contact) => {
     const accessToken = userData?.data?.tokens?.access;
