@@ -141,13 +141,13 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Group Info</Text>
-          {/* <TouchableOpacity
+          <TouchableOpacity
             style={styles.menuButton}
-            onPress={onMenuPress}
+            // onPress={onMenuPress}
             activeOpacity={0.7}
           >
-            <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
-          </TouchableOpacity> */}
+            {/* <Image source={THREE_DOT_ICON} style={styles.menuIcon} /> */}
+          </TouchableOpacity>
         </View>
       </LinearGradient>
 
