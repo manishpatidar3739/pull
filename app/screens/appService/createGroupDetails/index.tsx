@@ -131,7 +131,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
           name: fileName,
         };
         // @ts-ignore
-        formData.append('image', photo);
+        formData.append('group_pic', photo);
       }
 
       const headers = {

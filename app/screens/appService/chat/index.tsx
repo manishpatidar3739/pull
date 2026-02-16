@@ -74,6 +74,14 @@ const ChatScreen: React.FC = () => {
       const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(groupId), null, headers);
       if (response?.status === 200) {
         const groupData = response.data?.data || response.data;
+
+        // Handle group_pic for avatar refresh
+        const rawAvatar = groupData.group_pic || groupData.image || groupData.icon;
+        if (rawAvatar) {
+          const avatar = rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`;
+          setCurrentContactAvatar(avatar);
+        }
+
         const apiAdmins = groupData.admins || [];
         const currentUserId = String(userData?.data?.user?.id);
         const isUserAdmin = apiAdmins.some((a: any) => String(a.id) === currentUserId);

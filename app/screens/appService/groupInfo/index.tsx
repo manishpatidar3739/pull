@@ -38,7 +38,7 @@ const GroupInfoScreen: React.FC = () => {
         setGroupName(groupData.name || groupName);
         setGroupStatus(groupData.description || groupStatus);
 
-        const rawAvatar = groupData.image || groupData.icon;
+        const rawAvatar = groupData.group_pic || groupData.image || groupData.icon;
         if (rawAvatar) {
           setGroupAvatar(rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`);
         }
@@ -158,9 +158,12 @@ const GroupInfoScreen: React.FC = () => {
 
   const handleMenuPress = useCallback(() => {
     const menuOptions: any[] = [
-      { text: 'Add Members', onPress: handleAddMembers },
       { text: 'Clear Chat', onPress: handleClearChat },
     ];
+
+    if (isUserAdmin) {
+      menuOptions.unshift({ text: 'Add Members', onPress: handleAddMembers });
+    }
 
     if (!isUserAdmin) {
       menuOptions.push({ text: 'Leave Group', onPress: handleLeaveGroup, style: 'destructive' });

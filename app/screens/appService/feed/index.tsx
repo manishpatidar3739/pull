@@ -229,13 +229,21 @@ const FeedScreen = () => {
             return;
           }
 
+          const lastMsg = item.last_message;
+          let lastMsgDisplay = lastMsg?.content || 'No messages';
+
+          // Prepend sender name for groups if last message exists
+          if (lastMsg && lastMsg.sender && lastMsg.sender.first_name) {
+            lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+          }
+
           const msg: Message = {
             id: String(item.id),
             name: item.name || 'Group',
             status: '',
             avatar: (item.name || 'G')[0].toUpperCase(),
-            message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            message: lastMsgDisplay,
+            timestamp: lastMsg?.created_at ? new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'group',
@@ -274,16 +282,25 @@ const FeedScreen = () => {
             ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)
             : null;
 
+          const lastMsg = item.last_message;
+          let lastMsgDisplay = lastMsg?.content || 'No messages';
+          const roomType = item.type === 'group' ? 'group' : 'user';
+
+          // Prepend sender name for groups if last message exists
+          if (roomType === 'group' && lastMsg && lastMsg.sender && lastMsg.sender.first_name) {
+            lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+          }
+
           const msg: Message = {
             id: String(item.id),
             name: displayName,
             status: otherUser?.bio || '',
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
-            message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
-            isRead: item.last_message?.is_read === true || (item.unread_count === 0 && item.last_message?.is_read !== false),
+            message: lastMsgDisplay,
+            timestamp: lastMsg?.created_at ? new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            isRead: lastMsg?.is_read === true || (item.unread_count === 0 && lastMsg?.is_read !== false),
             unreadCount: item.unread_count,
-            type: item.type === 'group' ? 'group' : 'user',
+            type: roomType,
             isPinned: true,
             otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
           };
