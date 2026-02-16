@@ -592,9 +592,9 @@ export const styles = StyleSheet.create({
   },
   friendPullOptionPercentage: {
     color: '#ffffff',
-    fontSize: moderateScale(14),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.bold,
+    fontWeight: '700',
     flexShrink: 0,
   },
   friendPullProgressBarContainer: {

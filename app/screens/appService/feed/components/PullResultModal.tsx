@@ -373,9 +373,9 @@ const styles = StyleSheet.create({
   },
   percentageText: {
     color: '#ffffff',
-    fontSize: moderateScale(12),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '400',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.bold,
+    fontWeight: '700',
   },
   optionBorderLine: {
     width: '100%',
