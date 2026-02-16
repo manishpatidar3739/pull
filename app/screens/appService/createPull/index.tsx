@@ -23,13 +23,16 @@ export interface CreatePullFormData {
   poll_of_the_day?: boolean;
 }
 
-const CreatePullScreen = ({ navigation }: any) => {
+const CreatePullScreen = ({ navigation, route }: any) => {
   const { userData }: any = useContext(UserContext);
+  const routeParams = route.params || {};
+  const { fromChat, roomId, roomType } = routeParams;
+
   const [formData, setFormData] = useState<CreatePullFormData>({
     question: '',
     options: ['', ''],
     categories: [],
-    visibility: '',
+    visibility: fromChat ? 'public' : '',
     poll_of_the_day: false,
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -99,6 +102,21 @@ const CreatePullScreen = ({ navigation }: any) => {
 
       if (response?.status === 201 || response?.status === 200) {
         showCustomAlertMessage('Success', 'Your Pull has been posted!', 'success');
+        const newPollId = response.data?.poll_id || response.data?.id;
+
+        if (fromChat && newPollId) {
+          try {
+            // Share poll to the room
+            await apiCall('POST', apiEndPoints.SHARE_POLL, {
+              poll_id: newPollId,
+              platform: 'in_app_chat',
+              room_id: roomId,
+              room_type: roomType
+            }, headers);
+          } catch (shareError) {
+            console.error('Error sharing poll to chat:', shareError);
+          }
+        }
 
         setFormData({
           question: '',
@@ -151,6 +169,7 @@ const CreatePullScreen = ({ navigation }: any) => {
             onCategoryPress={() => setShowCategoryPicker(true)}
             onCategoryPickerClose={handleCategoryPickerClose}
             onSubmit={handleSubmit}
+            fromChat={fromChat}
           />
         </View>
       </LinearGradient>

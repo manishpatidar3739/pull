@@ -28,6 +28,7 @@ import {
   CHAT_FRAME_ICON,
   CHAT_TAB_GROUP_ICON,
 } from '../../../../theme/constantImages';
+import PollCard from '../../feed/components/PollCard';
 import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -37,9 +38,10 @@ export interface ChatMessage {
   senderName: string;
   message: string;
   timestamp: string;
-  type?: 'text' | 'file';
+  type?: 'text' | 'file' | 'poll';
   fileUrl?: string;
   fileType?: 'image' | 'file';
+  pollData?: any;
   reactions?: { emoji: string, count: number }[];
   is_pinned?: boolean;
   isRead?: boolean;
@@ -273,7 +275,16 @@ const ChatView: React.FC<ChatViewProps> = ({
               )}
             </View>
           ) : null}
-          <Text style={styles.messageText}>{item.message}</Text>
+          {item.type === 'poll' && item.pollData ? (
+            <View style={{ marginBottom: verticalScale(10) }}>
+              <PollCard
+                item={item.pollData}
+              // Options/Votes handling can be added here if needed
+              />
+            </View>
+          ) : (
+            <Text style={styles.messageText}>{item.message}</Text>
+          )}
 
           {item.reactions && item.reactions.length > 0 && (
             <View style={styles.reactionsContainer}>

@@ -32,6 +32,7 @@ interface CreatePullViewProps {
   onCategoryPress: () => void;
   onCategoryPickerClose: () => void;
   onSubmit: (values: CreatePullFormData) => void;
+  fromChat?: boolean;
 }
 
 // Validation Schema
@@ -224,6 +225,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
   onCategoryPress,
   onCategoryPickerClose,
   onSubmit,
+  fromChat,
 }) => {
   return (
     <Formik
@@ -341,7 +343,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                   <TouchableOpacity style={styles.backButton} onPress={onBack}>
                     <Image source={BACK_GREY_ICON} style={styles.backIcon} />
                   </TouchableOpacity>
-                  <Text style={styles.headerTitle}>Create Pull</Text>
+                  <Text style={styles.headerTitle}>{fromChat ? 'Create Pull' : 'Create Pull'}</Text>
                   <View style={styles.placeholder} />
                 </View>
               </LinearGradient>
@@ -550,7 +552,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 {/* Create Pull Button */}
                 <View style={styles.submitButtonWrapper}>
                   <GradientButton
-                    title="Create Pull"
+                    title={fromChat ? "Send To Chat" : "Create Pull"}
                     onPress={handleSubmit}
                     disabled={isLoading || !isFormValid}
                     loading={isLoading}

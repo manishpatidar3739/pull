@@ -193,6 +193,7 @@ const ChatScreen: React.FC = () => {
     switch (data.type) {
       case 'message':
       case 'file_message':
+      case 'poll':
         if (data.message) {
           const currentUserId = String(userDataRef.current?.data?.user?.id);
           const senderId = String(data.message.sender?.id);
@@ -219,9 +220,10 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: data.type === 'file_message' ? 'file' : 'text',
+            type: data.type === 'file_message' ? 'file' : (data.type === 'poll' ? 'poll' : 'text'),
             fileUrl: data.message.file_url,
             fileType: data.message.file_type,
+            pollData: data.message.poll_data,
             isRead: isMe,
             is_edited: data.message.is_edited || false,
             createdAt: data.message.created_at,
@@ -377,9 +379,10 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: msg.file_url ? 'file' : 'text',
+            type: msg.poll_data || msg.type === 'poll' ? 'poll' : (msg.file_url ? 'file' : 'text'),
             fileUrl: msg.file_url,
             fileType: msg.file_type,
+            pollData: msg.poll_data,
             reactions: msg.reactions || [],
             is_pinned: msg.is_pinned || false,
             isRead: msg.is_read || false,
@@ -682,12 +685,14 @@ const ChatScreen: React.FC = () => {
   };
 
   const handlePlusPress = useCallback(() => {
-    Alert.alert('Send Attachment', 'Choose an option', [
-      { text: 'Camera', onPress: () => openCamera() },
-      { text: 'Gallery', onPress: () => openGallery() },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
-  }, []);
+    // @ts-ignore
+    navigation.navigate('CreatePull', {
+      fromChat: true,
+      roomId: roomId,
+      roomType: roomType,
+      contactName: currentContactName,
+    });
+  }, [roomId, roomType, currentContactName, navigation]);
 
   const handleMessageLongPress = useCallback((message: ChatMessage) => { console.log('Long press:', message.id); }, []);
   const handleCopyMessage = useCallback((message: ChatMessage) => {

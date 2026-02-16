@@ -12,7 +12,8 @@ export type SocketMessageType =
     | 'message_deleted'
     | 'pin_message'
     | 'user_joined'
-    | 'user_left';
+    | 'user_left'
+    | 'poll';
 
 export interface SocketMessage {
     type: SocketMessageType;
