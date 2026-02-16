@@ -159,12 +159,12 @@ export const styles = StyleSheet.create({
   },
   pinnedSection: {
     marginBottom: verticalScale(20),
-    paddingHorizontal: scale(16),
   },
   pinnedHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: verticalScale(12),
+    paddingHorizontal: scale(16),
   },
   pinnedIcon: {
     width: scale(14),
@@ -178,8 +178,9 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
   },
   pinnedList: {
-    paddingRight: scale(16),
-    paddingTop: verticalScale(10)
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(10),
+    flexDirection: 'row',
   },
   pinnedAvatarContainer: {
     alignItems: 'center',

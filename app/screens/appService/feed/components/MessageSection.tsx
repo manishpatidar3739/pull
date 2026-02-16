@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
@@ -230,15 +230,17 @@ const MessageSection: React.FC<MessageSectionProps> = ({
               <Image source={PIN_ICON} style={styles.pinnedIcon} resizeMode="contain" />
               <Text style={styles.pinnedLabel}>Pinned</Text>
             </View>
-            <FlatList
-              data={filteredPinned}
-              renderItem={renderPinnedItem}
-              keyExtractor={(item) => item.id}
+            <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.pinnedList}
-              ListEmptyComponent={null}
-            />
+            >
+              {filteredPinned.map((item) => (
+                <React.Fragment key={item.id}>
+                  {renderPinnedItem({ item })}
+                </React.Fragment>
+              ))}
+            </ScrollView>
           </View>
           <View style={{
             height: 1,
