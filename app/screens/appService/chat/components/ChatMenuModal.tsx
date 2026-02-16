@@ -25,6 +25,7 @@ interface ChatMenuModalProps {
   onLeaveGroup?: () => void;
   onViewProfile?: () => void;
   onBlockUser?: () => void;
+  isAdmin?: boolean;
 }
 
 interface MenuOption {
@@ -44,6 +45,7 @@ const ChatMenuModal: React.FC<ChatMenuModalProps> = ({
   onLeaveGroup,
   onViewProfile,
   onBlockUser,
+  isAdmin = false,
 }) => {
   if (!visible) return null;
 
@@ -63,7 +65,7 @@ const ChatMenuModal: React.FC<ChatMenuModalProps> = ({
       // if (onSearch) options.push({ label: 'Search', onPress: onSearch });
       if (onAddMembers) options.push({ label: 'Add Members', onPress: onAddMembers });
       if (onClearChat) options.push({ label: 'Clear Chat', onPress: onClearChat });
-      if (onLeaveGroup) options.push({ label: 'Leave Group', onPress: onLeaveGroup, isDanger: true });
+      if (onLeaveGroup && !isAdmin) options.push({ label: 'Leave Group', onPress: onLeaveGroup, isDanger: true });
     } else {
       if (onViewProfile) options.push({ label: 'View Profile', onPress: onViewProfile });
       if (onClearChat) options.push({ label: 'Clear Chat', onPress: onClearChat });

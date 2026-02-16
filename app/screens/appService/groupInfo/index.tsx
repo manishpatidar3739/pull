@@ -23,6 +23,7 @@ const GroupInfoScreen: React.FC = () => {
 
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
 
   const fetchGroupDetails = useCallback(async () => {
     if (!groupId || !accessToken) return;
@@ -44,6 +45,8 @@ const GroupInfoScreen: React.FC = () => {
 
         const apiAdmins = groupData.admins || [];
         const adminIds = new Set(apiAdmins.map((a: any) => String(a.id)));
+        const currentUserId = String(userData?.data?.user?.id);
+        setIsUserAdmin(adminIds.has(currentUserId));
 
         const apiMembers = groupData.members || [];
         const formattedMembers: GroupMember[] = apiMembers.map((m: any) => {
@@ -154,13 +157,19 @@ const GroupInfoScreen: React.FC = () => {
   }, [navigation, groupId]);
 
   const handleMenuPress = useCallback(() => {
-    Alert.alert('Group Options', 'Choose an action', [
+    const menuOptions: any[] = [
       { text: 'Add Members', onPress: handleAddMembers },
       { text: 'Clear Chat', onPress: handleClearChat },
-      { text: 'Leave Group', onPress: handleLeaveGroup, style: 'destructive' },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
-  }, [handleClearChat, handleLeaveGroup, handleAddMembers]);
+    ];
+
+    if (!isUserAdmin) {
+      menuOptions.push({ text: 'Leave Group', onPress: handleLeaveGroup, style: 'destructive' });
+    }
+
+    menuOptions.push({ text: 'Cancel', style: 'cancel' });
+
+    Alert.alert('Group Options', 'Choose an action', menuOptions);
+  }, [handleClearChat, handleLeaveGroup, handleAddMembers, isUserAdmin]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
     // @ts-ignore

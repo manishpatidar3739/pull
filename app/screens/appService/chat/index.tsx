@@ -65,6 +65,24 @@ const ChatScreen: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const fetchIsAdmin = useCallback(async () => {
+    if (!isGroupChat || !groupId || !accessToken) return;
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(groupId), null, headers);
+      if (response?.status === 200) {
+        const groupData = response.data?.data || response.data;
+        const apiAdmins = groupData.admins || [];
+        const currentUserId = String(userData?.data?.user?.id);
+        const isUserAdmin = apiAdmins.some((a: any) => String(a.id) === currentUserId);
+        setIsAdmin(isUserAdmin);
+      }
+    } catch (error) {
+      console.error('Fetch group details error in ChatScreen:', error);
+    }
+  }, [isGroupChat, groupId, accessToken, userData]);
 
   // Local state for contact details to support updates
   const [currentContactName, setCurrentContactName] = useState(contactName);
@@ -403,12 +421,21 @@ const ChatScreen: React.FC = () => {
     useCallback(() => {
       fetchMessageHistory();
       fetchOnlineUsers();
-    }, [fetchMessageHistory, fetchOnlineUsers])
+      fetchIsAdmin();
+    }, [fetchMessageHistory, fetchOnlineUsers, fetchIsAdmin])
   );
 
   const handleBack = useCallback(() => {
-    navigation.goBack();
-  }, [navigation]);
+    if (routeParams.fromCreation) {
+      // @ts-ignore
+      navigation.navigate('MainTabs', {
+        screen: 'Feed',
+        params: { initialTab: 'Message' }
+      });
+    } else {
+      navigation.goBack();
+    }
+  }, [navigation, routeParams.fromCreation]);
 
   const handleMenuPress = useCallback(() => {
     setMenuModalVisible(true);
@@ -765,6 +792,7 @@ const ChatScreen: React.FC = () => {
             onLeaveGroup={isGroupChat ? handleLeaveGroup : undefined}
             onViewProfile={!isGroupChat ? handleViewProfile : undefined}
             onBlockUser={!isGroupChat ? handleBlockUser : undefined}
+            isAdmin={isGroupChat ? isAdmin : false}
           />
         </View>
       </LinearGradient>

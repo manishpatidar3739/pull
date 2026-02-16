@@ -156,6 +156,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
           groupId: roomId,
           type: 'group',
           contactAvatar: chatRoom.image || groupImage,
+          fromCreation: true,
         });
       } else {
         const errorMessage = response?.data?.message || 'Failed to create group';
