@@ -100,29 +100,66 @@ const CreateGroupDetailsScreen: React.FC = () => {
 
     try {
       setIsLoading(true);
-      const headers = { Authorization: `Bearer ${accessToken}` };
-      const body = {
-        name: groupName.trim(),
-        member_ids: selectedMembers.map(m => Number(m.id)),
+      const formData = new FormData();
+      formData.append('name', groupName.trim());
+      formData.append('description', ''); // Optional, adding empty for now
+      formData.append('is_private', 'false'); // Defaulting to public for now or add toggle later
+
+      // Add member IDs as individual appends for array-like behavior in FormData
+      selectedMembers.forEach(member => {
+        formData.append('member_ids', member.id);
+      });
+
+      // Add group image if selected
+      if (groupImageData) {
+        let fileName = groupImageData.fileName || `group_${Date.now()}.jpg`;
+
+        // Extension fix for backend compatibility
+        if (
+          groupImageData.type === 'image/jpeg' &&
+          !fileName.toLowerCase().endsWith('.jpg') &&
+          !fileName.toLowerCase().endsWith('.jpeg')
+        ) {
+          fileName = fileName.replace(/\.[^/.]+$/, '') + '.jpg';
+        }
+
+        const photo = {
+          uri: Platform.OS === 'ios'
+            ? groupImageData.uri.replace('file://', '')
+            : groupImageData.uri,
+          type: groupImageData.type || 'image/jpeg',
+          name: fileName,
+        };
+        // @ts-ignore
+        formData.append('image', photo);
+      }
+
+      const headers = {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'multipart/form-data',
       };
 
-      const response = await apiCall('POST', apiEndPoints.GROUP_CREATE, body, headers);
+      const response = await apiCall('POST', apiEndPoints.GROUP_CREATE, formData, headers);
 
       if (response?.status === 201 || response?.status === 200) {
         showCustomAlertMessage('Success', 'Group created successfully!', 'success');
 
-        const chatRoom = response.data;
+        const chatRoom = response.data?.data || response.data;
+        const roomId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+
         // @ts-ignore
         navigation.navigate('Chat', {
           contactName: chatRoom.name || groupName,
-          roomId: chatRoom.id, // Use for socket
-          contactId: chatRoom.id, // Group ID is same as contact ID for groups
+          roomId: roomId,
+          contactId: roomId,
           isGroupChat: true,
-          groupId: chatRoom.id,
+          groupId: roomId,
           type: 'group',
+          contactAvatar: chatRoom.image || groupImage,
         });
       } else {
-        showCustomAlertMessage('Error', response?.data?.message || 'Failed to create group', 'danger');
+        const errorMessage = response?.data?.message || 'Failed to create group';
+        showCustomAlertMessage('Error', errorMessage, 'danger');
       }
     } catch (error) {
       console.error('Create group error:', error);
@@ -130,7 +167,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [groupName, selectedMembers, userData, navigation]);
+  }, [groupName, selectedMembers, userData, navigation, groupImage, groupImageData]);
 
   const memberCount = selectedMembers.length;
 

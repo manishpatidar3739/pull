@@ -14,13 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import GradientButton from '../../../../components/GradientButton';
 import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
 import { styles } from './styles';
-import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, USER_AVATAR_ICON } from '../../../../theme/constantImages';
-import { verticalScale } from '../../../../utils/scale';
+import { BACK_GREY_ICON, ADD_A_PHOTO_ICON } from '../../../../theme/constantImages';
+import { verticalScale, moderateScale } from '../../../../utils/scale';
 
 export interface SelectedMember {
   id: string;
   name: string;
-  avatar: string;
+  avatar: string | null;
 }
 
 interface CreateGroupDetailsViewProps {
@@ -50,6 +50,15 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
   insets,
   renderFileUri,
 }) => {
+  const safeGetInitials = (name: string) => {
+    if (!name) return 'U';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return parts[0][0]?.toUpperCase() || 'U';
+  };
+
   return (
     <View style={styles.container}>
       {/* Header with Gradient */}
@@ -99,85 +108,91 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-        {/* Group Image and Name Section */}
-        <View style={styles.groupImageSection}>
-          <View style={{ alignItems: 'center' }}>
-            <FormImagePicker
-              onImageChange={(source: any) => {
-                onImageChange(source);
-              }}
-              showPreview={true}
-              renderTrigger={(selectImg: any) => (
-                <>
-                  <TouchableOpacity
-                    style={styles.groupImageContainer}
-                    onPress={() => selectImg()}
-                    activeOpacity={0.7}
-                  >
-                    {renderFileUri()}
-                  </TouchableOpacity>
-                </>
-              )}
+          {/* Group Image and Name Section */}
+          <View style={styles.groupImageSection}>
+            <View style={{ alignItems: 'center' }}>
+              <FormImagePicker
+                onImageChange={(source: any) => {
+                  onImageChange(source);
+                }}
+                showPreview={true}
+                renderTrigger={(selectImg: any) => (
+                  <>
+                    <TouchableOpacity
+                      style={styles.groupImageContainer}
+                      onPress={() => selectImg()}
+                      activeOpacity={0.7}
+                    >
+                      {renderFileUri()}
+                    </TouchableOpacity>
+                  </>
+                )}
+              />
+            </View>
+
+            <TextInput
+              style={styles.groupNameInput}
+              placeholder="Name this group"
+              placeholderTextColor="#97A3B6"
+              value={groupName}
+              onChangeText={onGroupNameChange}
             />
           </View>
-
-          <TextInput
-            style={styles.groupNameInput}
-            placeholder="Name this group"
-            placeholderTextColor="#97A3B6"
-            value={groupName}
-            onChangeText={onGroupNameChange}
-          />
-        </View>
-      <View style={styles.headerBorder} />
+          <View style={styles.headerBorder} />
 
 
-        {/* Members Section */}
-        <View style={styles.membersSection}>
-          <Text style={styles.membersLabel}>Members {memberCount || 0}</Text>
-          <View style={styles.membersList}>
-            {selectedMembers && Array.isArray(selectedMembers) && selectedMembers.length > 0 ? (
-              selectedMembers.map((member, index) => {
-                const isLastInRow = (index + 1) % 4 === 0;
-                return (
-                  <View 
-                    key={member?.id || index} 
-                    style={[
-                      styles.memberItem,
-                      isLastInRow && styles.memberItemLastInRow
-                    ]}
-                  >
-                    <View style={styles.memberAvatar}>
-                      <Image
-                        source={USER_AVATAR_ICON}
-                        style={styles.memberAvatarImage}
-                        resizeMode="cover"
-                      />
+          {/* Members Section */}
+          <View style={styles.membersSection}>
+            <Text style={styles.membersLabel}>Members {memberCount || 0}</Text>
+            <View style={styles.membersList}>
+              {selectedMembers && Array.isArray(selectedMembers) && selectedMembers.length > 0 ? (
+                selectedMembers.map((member, index) => {
+                  const isLastInRow = (index + 1) % 4 === 0;
+                  return (
+                    <View
+                      key={member?.id || index}
+                      style={[
+                        styles.memberItem,
+                        isLastInRow && styles.memberItemLastInRow
+                      ]}
+                    >
+                      <View style={[styles.memberAvatar, !member.avatar && { justifyContent: 'center', alignItems: 'center', backgroundColor: '#364154' }]}>
+                        {member.avatar ? (
+                          <Image
+                            source={{ uri: member.avatar }}
+                            style={styles.memberAvatarImage}
+                            resizeMode="cover"
+                          />
+                        ) : (
+                          <Text style={{ color: '#ffffff', fontSize: moderateScale(14), fontWeight: 'bold' }}>
+                            {safeGetInitials(member.name)}
+                          </Text>
+                        )}
+                      </View>
+                      <Text style={styles.memberName} numberOfLines={1}>
+                        {member?.name || 'Unknown'}
+                      </Text>
                     </View>
-                    <Text style={styles.memberName} numberOfLines={1}>
-                      {member?.name || 'Unknown'}
-                    </Text>
-                  </View>
-                );
-              })
-            ) : (
-              <View style={styles.emptyMembersContainer}>
-                <Text style={styles.emptyMembersText}>No members selected</Text>
-              </View>
-            )}
+                  );
+                })
+              ) : (
+                <View style={styles.emptyMembersContainer}>
+                  <Text style={styles.emptyMembersText}>No members selected</Text>
+                </View>
+              )}
+            </View>
           </View>
-        </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
       {/* Create Group Button - Outside KeyboardAvoidingView to stay fixed */}
-      <View 
+      <View
         style={[
           styles.buttonContainerWrapper,
-          keyboardHeight > 0 && { 
+          keyboardHeight > 0 && {
             bottom: keyboardHeight + 10
           }
-        ]} 
+        ]}
         pointerEvents="box-none"
       >
         <LinearGradient

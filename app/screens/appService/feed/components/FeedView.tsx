@@ -1,10 +1,15 @@
-import React from 'react';
+import React, { useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
   Image,
+  Dimensions,
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Platform,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { MENU_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
@@ -17,6 +22,8 @@ import { PollCardItem } from './PollCard';
 // Re-export types from PollCard for backward compatibility
 export type { PollCardItem as FriendPullItem } from './PollCard';
 export type { PollOption } from './PollCard';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface FeedViewProps {
   activeTab: string;
@@ -98,6 +105,147 @@ const FeedView: React.FC<FeedViewProps> = ({
   onPinnedPress,
   onConversationLongPress,
 }) => {
+  const flatListRef = useRef<FlatList>(null);
+  const tabs = useMemo(() => ['Message', 'ForYou', 'Friends'], []);
+
+  // Effect to sync FlatList with activeTab from parent
+  useEffect(() => {
+    const index = tabs.indexOf(activeTab);
+    if (index !== -1) {
+      flatListRef.current?.scrollToIndex({ index, animated: true });
+    }
+  }, [activeTab, tabs]);
+
+  const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / SCREEN_WIDTH);
+    if (index >= 0 && index < tabs.length) {
+      const newTab = tabs[index];
+      if (newTab !== activeTab) {
+        onTabChange(newTab);
+      }
+    }
+  }, [activeTab, onTabChange, tabs]);
+
+  const renderSection = useCallback(({ item }: { item: string }) => {
+    switch (item) {
+      case 'Message':
+        return (
+          <View style={{ width: SCREEN_WIDTH }}>
+            <ScrollView
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled={true}
+            >
+              <MessageSection
+                pinnedMessages={pinnedMessages}
+                conversations={conversations}
+                searchQuery={messageSearchQuery}
+                onSearchChange={onMessageSearchChange || (() => { })}
+                onPlusPress={onMessagePlusPress}
+                onConversationPress={onConversationPress}
+                onPinnedPress={onPinnedPress}
+                onConversationLongPress={onConversationLongPress}
+                isLoading={isConversationsLoading}
+              />
+            </ScrollView>
+          </View>
+        );
+      case 'ForYou':
+        return (
+          <View style={{ width: SCREEN_WIDTH }}>
+            <ForYouSection
+              pulls={forYouPulls || []}
+              isLoading={isLoading}
+              initialIndex={forYouIndex}
+              onIndexChange={onForYouIndexChange}
+              onOptionSelect={onFriendPullOptionSelect}
+              onToggleFavorite={onFriendPullToggleFavorite}
+              onToggleLike={onFriendPullToggleLike}
+              onShare={onFriendPullShare}
+              onMenu={onFriendPullMenu}
+              onPress={onFriendPullPress}
+              onForwardToGroup={onFriendPullForwardToGroup}
+              onNotInterested={onFriendPullNotInterested}
+              onBlockUser={onFriendPullBlockUser}
+              onReport={onFriendPullReport}
+              onAvatarPress={onFriendPullAvatarPress}
+              onCopyLink={onFriendPullCopyLink}
+              onShareTo={onFriendPullShareTo}
+              onWhatsApp={onFriendPullWhatsApp}
+              onInstagram={onFriendPullInstagram}
+              onCopy={onFriendPullCopy}
+            />
+          </View>
+        );
+      case 'Friends':
+        return (
+          <View style={{ width: SCREEN_WIDTH }}>
+            <FriendsSection
+              friendPulls={friendPulls || []}
+              isLoading={isLoading}
+              initialIndex={friendsIndex}
+              onIndexChange={onFriendsIndexChange}
+              onOptionSelect={onFriendPullOptionSelect}
+              onToggleFavorite={onFriendPullToggleFavorite}
+              onToggleLike={onFriendPullToggleLike}
+              onShare={onFriendPullShare}
+              onMenu={onFriendPullMenu}
+              onPress={onFriendPullPress}
+              onFindFriendsPress={onFindFriendsPress}
+              onForwardToGroup={onFriendPullForwardToGroup}
+              onNotInterested={onFriendPullNotInterested}
+              onBlockUser={onFriendPullBlockUser}
+              onReport={onFriendPullReport}
+              onAvatarPress={onFriendPullAvatarPress}
+              onCopyLink={onFriendPullCopyLink}
+              onShareTo={onFriendPullShareTo}
+              onWhatsApp={onFriendPullWhatsApp}
+              onInstagram={onFriendPullInstagram}
+              onCopy={onFriendPullCopy}
+            />
+          </View>
+        );
+      default:
+        return null;
+    }
+  }, [
+    pinnedMessages,
+    conversations,
+    messageSearchQuery,
+    onMessageSearchChange,
+    onMessagePlusPress,
+    onConversationPress,
+    onPinnedPress,
+    onConversationLongPress,
+    isConversationsLoading,
+    forYouPulls,
+    isLoading,
+    forYouIndex,
+    onForYouIndexChange,
+    onFriendPullOptionSelect,
+    onFriendPullToggleFavorite,
+    onFriendPullToggleLike,
+    onFriendPullShare,
+    onFriendPullMenu,
+    onFriendPullPress,
+    onFriendPullForwardToGroup,
+    onFriendPullNotInterested,
+    onFriendPullBlockUser,
+    onFriendPullReport,
+    onFriendPullAvatarPress,
+    onFriendPullCopyLink,
+    onFriendPullShareTo,
+    onFriendPullWhatsApp,
+    onFriendPullInstagram,
+    onFriendPullCopy,
+    friendPulls,
+    friendsIndex,
+    onFriendsIndexChange,
+    onFindFriendsPress,
+  ]);
+
   return (
     <View style={styles.container}>
       {/* Header with Gradient */}
@@ -166,77 +314,25 @@ const FeedView: React.FC<FeedViewProps> = ({
       {/* Header Border */}
       <View style={styles.headerBorder} />
 
-      {/* Content Area */}
-      {activeTab === 'ForYou' ? (
-        // ForYou tab uses ReelsFeed which handles its own scrolling
-        <ForYouSection
-          pulls={forYouPulls || []}
-          isLoading={isLoading}
-          initialIndex={forYouIndex}
-          onIndexChange={onForYouIndexChange}
-          onOptionSelect={onFriendPullOptionSelect}
-          onToggleFavorite={onFriendPullToggleFavorite}
-          onToggleLike={onFriendPullToggleLike}
-          onShare={onFriendPullShare}
-          onMenu={onFriendPullMenu}
-          onPress={onFriendPullPress}
-          onForwardToGroup={onFriendPullForwardToGroup}
-          onNotInterested={onFriendPullNotInterested}
-          onBlockUser={onFriendPullBlockUser}
-          onReport={onFriendPullReport}
-          onAvatarPress={onFriendPullAvatarPress}
-          onCopyLink={onFriendPullCopyLink}
-          onShareTo={onFriendPullShareTo}
-          onWhatsApp={onFriendPullWhatsApp}
-          onInstagram={onFriendPullInstagram}
-          onCopy={onFriendPullCopy}
-        />
-      ) : activeTab === 'Friends' ? (
-        // Friends tab also uses ReelsFeed for same animation
-        <FriendsSection
-          friendPulls={friendPulls || []}
-          isLoading={isLoading}
-          initialIndex={friendsIndex}
-          onIndexChange={onFriendsIndexChange}
-          onOptionSelect={onFriendPullOptionSelect}
-          onToggleFavorite={onFriendPullToggleFavorite}
-          onToggleLike={onFriendPullToggleLike}
-          onShare={onFriendPullShare}
-          onMenu={onFriendPullMenu}
-          onPress={onFriendPullPress}
-          onFindFriendsPress={onFindFriendsPress}
-          onForwardToGroup={onFriendPullForwardToGroup}
-          onNotInterested={onFriendPullNotInterested}
-          onBlockUser={onFriendPullBlockUser}
-          onReport={onFriendPullReport}
-          onAvatarPress={onFriendPullAvatarPress}
-          onCopyLink={onFriendPullCopyLink}
-          onShareTo={onFriendPullShareTo}
-          onWhatsApp={onFriendPullWhatsApp}
-          onInstagram={onFriendPullInstagram}
-          onCopy={onFriendPullCopy}
-        />
-      ) : (
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {activeTab === 'Message' ? (
-            <MessageSection
-              pinnedMessages={pinnedMessages}
-              conversations={conversations}
-              searchQuery={messageSearchQuery}
-              onSearchChange={onMessageSearchChange || (() => { })}
-              onPlusPress={onMessagePlusPress}
-              onConversationPress={onConversationPress}
-              onPinnedPress={onPinnedPress}
-              onConversationLongPress={onConversationLongPress}
-              isLoading={isConversationsLoading}
-            />
-          ) : null}
-        </ScrollView>
-      )}
+      {/* Content Area with Horizontal FlatList for Paging */}
+      <FlatList
+        ref={flatListRef}
+        data={tabs}
+        renderItem={renderSection}
+        keyExtractor={(item) => item}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={handleMomentumScrollEnd}
+        onScrollToIndexFailed={() => { }}
+        initialScrollIndex={tabs.indexOf(activeTab) !== -1 ? tabs.indexOf(activeTab) : 0}
+        getItemLayout={(_, index) => ({
+          length: SCREEN_WIDTH,
+          offset: SCREEN_WIDTH * index,
+          index,
+        })}
+        removeClippedSubviews={Platform.OS === 'android'}
+      />
     </View>
   );
 };

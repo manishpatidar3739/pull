@@ -60,7 +60,7 @@ const ChatMenuModal: React.FC<ChatMenuModalProps> = ({
 
     if (isGroupChat) {
       if (onGroupInfo) options.push({ label: 'Group Info', onPress: onGroupInfo });
-      if (onSearch) options.push({ label: 'Search', onPress: onSearch });
+      // if (onSearch) options.push({ label: 'Search', onPress: onSearch });
       if (onAddMembers) options.push({ label: 'Add Members', onPress: onAddMembers });
       if (onClearChat) options.push({ label: 'Clear Chat', onPress: onClearChat });
       if (onLeaveGroup) options.push({ label: 'Leave Group', onPress: onLeaveGroup, isDanger: true });
