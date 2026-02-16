@@ -552,8 +552,9 @@ const ChatView: React.FC<ChatViewProps> = ({
         <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154' }}>
           <View style={styles.inputContainer}>
             <TouchableOpacity
+              disabled
               style={styles.plusButton}
-              onPress={onPlusPress}
+              // onPress={onPlusPress}
               activeOpacity={0.7}
             >
               <Text style={styles.plusIcon}>+</Text>
