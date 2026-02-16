@@ -21,6 +21,7 @@ import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { PollCardItem } from './components/PollCard';
 import { trackVotedPoll, getVotedPollsData, clearVotedPollsData } from '../../../utils/voteTracker';
+import { formatChatTimestamp } from '../../../utils/dateHelpers';
 
 const FeedScreen = () => {
   const navigation = useNavigation();
@@ -202,13 +203,27 @@ const FeedScreen = () => {
             ? (otherUser.profile_pic.startsWith('http') ? otherUser.profile_pic : `https://api.pullapp.net${otherUser.profile_pic}`)
             : null;
 
+          const lastMsg = item.last_message;
+          let displayMsg = lastMsg?.content || 'No messages';
+
+          // Special handling for different message types
+          if (lastMsg) {
+            if (lastMsg.message_type === 'system') {
+              // Show system content directly
+            } else if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
+              displayMsg = 'Poll';
+            } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
+              displayMsg = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+            }
+          }
+
           const msg: Message = {
             id: String(item.id),
             name: displayName,
             status: otherUser?.bio || '', // Using bio as status
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
-            message: item.last_message?.content || 'No messages',
-            timestamp: item.last_message?.created_at ? new Date(item.last_message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            message: displayMsg,
+            timestamp: formatChatTimestamp(item.last_message?.created_at),
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'user',
@@ -232,9 +247,22 @@ const FeedScreen = () => {
           const lastMsg = item.last_message;
           let lastMsgDisplay = lastMsg?.content || 'No messages';
 
-          // Prepend sender name for groups if last message exists
-          if (lastMsg && lastMsg.sender && lastMsg.sender.first_name) {
-            lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+          // Special handling for different message types
+          if (lastMsg) {
+            if (lastMsg.message_type === 'system') {
+              // No prefix for system messages
+            } else {
+              // Handle other types
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
+                lastMsgDisplay = 'Poll';
+              } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
+                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+              }
+              // Prepend sender name for non-system messages in groups
+              if (lastMsg.sender && lastMsg.sender.first_name) {
+                lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+              }
+            }
           }
 
           const msg: Message = {
@@ -243,7 +271,7 @@ const FeedScreen = () => {
             status: '',
             avatar: (item.name || 'G')[0].toUpperCase(),
             message: lastMsgDisplay,
-            timestamp: lastMsg?.created_at ? new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            timestamp: formatChatTimestamp(lastMsg?.created_at),
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'group',
@@ -295,9 +323,22 @@ const FeedScreen = () => {
             ? item.type
             : (item.group_pic || !item.other_user ? 'group' : 'user');
 
-          // Prepend sender name for groups if last message exists
-          if (roomType === 'group' && lastMsg && lastMsg.sender && lastMsg.sender.first_name) {
-            lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+          // Handle summaries and prefixes
+          if (lastMsg) {
+            if (lastMsg.message_type === 'system') {
+              // No prefix
+            } else {
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
+                lastMsgDisplay = 'Poll';
+              } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
+                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+              }
+
+              // Prepend sender name for groups
+              if (roomType === 'group' && lastMsg.sender && lastMsg.sender.first_name) {
+                lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+              }
+            }
           }
 
           const msg: Message = {
@@ -306,7 +347,7 @@ const FeedScreen = () => {
             status: otherUser?.bio || '',
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
             message: lastMsgDisplay,
-            timestamp: lastMsg?.created_at ? new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : '',
+            timestamp: formatChatTimestamp(lastMsg?.created_at),
             isRead: lastMsg?.is_read === true || (item.unread_count === 0 && lastMsg?.is_read !== false),
             unreadCount: item.unread_count,
             type: roomType,
