@@ -145,7 +145,6 @@ const FeedView: React.FC<FeedViewProps> = ({
                 onSearchChange={onMessageSearchChange || (() => { })}
                 onPlusPress={onMessagePlusPress}
                 onConversationPress={onConversationPress}
-                onPinnedPress={onPinnedPress}
                 onConversationLongPress={onConversationLongPress}
                 isLoading={isConversationsLoading}
               />

@@ -26,7 +26,6 @@ interface MessageSectionProps {
   onSearchChange: (query: string) => void;
   onPlusPress?: () => void;
   onConversationPress?: (item: Message) => void;
-  onPinnedPress?: (item: Message) => void;
   onConversationLongPress?: (item: Message) => void;
   isLoading?: boolean;
 }
@@ -38,7 +37,6 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onSearchChange,
   onPlusPress,
   onConversationPress,
-  onPinnedPress,
   onConversationLongPress,
   isLoading = false,
 }) => {
@@ -54,46 +52,66 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       .substring(0, 2);
   };
 
-  const renderPinnedItem = ({ item }: { item: Message }) => (
-    <TouchableOpacity
-      onPress={() => onPinnedPress?.(item)}
-      onLongPress={() => onConversationLongPress?.(item)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.pinnedAvatarContainer}>
-        <View style={styles.pinnedAvatarWrapper}>
-          <LinearGradient
-            colors={['#4CAF50', '#2196F3']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.pinnedAvatarGradient}
-          >
-            <View style={styles.pinnedAvatar}>
-              {item.type === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
-                <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+  const renderPinnedItem = ({ item }: { item: Message }) => {
+    const isGroup = item.type === 'group' || item.type === 'community';
+
+    const renderPinnedAvatar = () => {
+      const gradientStyle = isGroup
+        ? styles.pinnedAvatarGradientSquare
+        : styles.pinnedAvatarGradient;
+
+      const avatarStyle = isGroup
+        ? styles.pinnedAvatarSquare
+        : styles.pinnedAvatar;
+
+      const borderRadiusValue = isGroup ? 8 : 999;
+
+      return (
+        <LinearGradient
+          colors={['#4CAF50', '#2196F3']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={gradientStyle}
+        >
+          <View style={avatarStyle}>
+            {item.type === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
+              <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+            ) : (
+              item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+                <Image
+                  source={{ uri: item.avatar }}
+                  style={{ width: '100%', height: '100%', borderRadius: borderRadiusValue }}
+                  resizeMode="cover"
+                />
               ) : (
-                item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
-                  <Image
-                    source={{ uri: item.avatar }}
-                    style={{ width: '100%', height: '100%', borderRadius: 999 }}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
-                )
-              )}
-            </View>
-          </LinearGradient>
-          {item.unreadCount && item.unreadCount > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
-            </View>
-          )}
+                <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
+              )
+            )}
+          </View>
+        </LinearGradient>
+      );
+    };
+
+    return (
+      <TouchableOpacity
+        onPress={() => onConversationPress?.(item)}
+        onLongPress={() => onConversationLongPress?.(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.pinnedAvatarContainer}>
+          <View style={styles.pinnedAvatarWrapper}>
+            {renderPinnedAvatar()}
+            {item.unreadCount && item.unreadCount > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
+              </View>
+            )}
+          </View>
+          <Text style={styles.pinnedName} numberOfLines={1}>{item.name}</Text>
         </View>
-        <Text style={styles.pinnedName} numberOfLines={1}>{item.name}</Text>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
     const isSharedPoll = item.message === 'Shared a poll';

@@ -263,7 +263,7 @@ const FeedScreen = () => {
 
           const currentUserId = userDataRef.current?.data?.user?.id;
           let otherUser = item.other_user;
-          const isGroup = item.type === 'group' || !!item.group_pic;
+          const isGroup = item.type === 'group' || item.type === 'community' || !!item.group_pic || !item.other_user;
 
           if (!isGroup) {
             if (!otherUser && item.members && Array.isArray(item.members)) {
@@ -289,7 +289,11 @@ const FeedScreen = () => {
 
           const lastMsg = item.last_message;
           let lastMsgDisplay = lastMsg?.content || 'No messages';
-          const roomType = item.type === 'group' ? 'group' : 'user';
+
+          // Determine correct room type
+          const roomType = (item.type === 'group' || item.type === 'community')
+            ? item.type
+            : (item.group_pic || !item.other_user ? 'group' : 'user');
 
           // Prepend sender name for groups if last message exists
           if (roomType === 'group' && lastMsg && lastMsg.sender && lastMsg.sender.first_name) {
@@ -507,7 +511,8 @@ const FeedScreen = () => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
       const isCurrentlyPinned = !!item.isPinned;
-      const url = apiEndPoints.CHAT_PIN_TOGGLE(item.id);
+      const isGroupChat = item.type === 'group' || item.type === 'community';
+      const url = isGroupChat ? (apiEndPoints as any).GROUP_PIN_TOGGLE(item.id) : apiEndPoints.CHAT_PIN_TOGGLE(item.id);
 
       // Method post for pin, delete for unpin
       const method = isCurrentlyPinned ? 'DELETE' : 'POST';
@@ -525,26 +530,6 @@ const FeedScreen = () => {
     }
   };
 
-  const handlePinnedPress = (item: Message) => {
-    console.log('Pinned pressed:', item.id);
-    // Navigate to chat screen
-    const isGroupChat = item.type === 'group' || item.type === 'community';
-    // For direct chats: roomId is the chat room ID, contactId is the other user's ID
-    // For groups/communities: both IDs are the same (group/community ID)
-    const roomId = item.id; // Always the room ID
-    const contactId = item.type === 'user' && item.otherUserId ? item.otherUserId : item.id;
-    // @ts-ignore
-    navigation.navigate('Chat', {
-      contactName: item.name,
-      contactStatus: item.status || '',
-      contactAvatar: item.avatar || null,
-      roomId: roomId, // Add room ID for WebSocket
-      contactId: contactId, // User ID for profile fetching
-      isGroupChat: isGroupChat,
-      groupId: isGroupChat ? item.id : null,
-      type: item.type,
-    });
-  };
 
   const handleFriendPullPress = useCallback((item: FriendPullItem) => {
     console.log('Friend pull pressed:', item.id);
@@ -875,7 +860,6 @@ const FeedScreen = () => {
             onMessageSearchChange={handleMessageSearchChange}
             onMessagePlusPress={handleMessagePlusPress}
             onConversationPress={handleConversationPress}
-            onPinnedPress={handlePinnedPress}
             onConversationLongPress={handleConversationLongPress}
           />
         </View>
