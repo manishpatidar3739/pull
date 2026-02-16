@@ -194,6 +194,7 @@ const ChatScreen: React.FC = () => {
       case 'message':
       case 'file_message':
       case 'poll':
+      case 'system':
         if (data.message) {
           const currentUserId = String(userDataRef.current?.data?.user?.id);
           const senderId = String(data.message.sender?.id);
@@ -220,7 +221,7 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: data.type === 'file_message' ? 'file' : (data.type === 'poll' ? 'poll' : (data.type === 'system' ? 'system' : 'text')),
+            type: data.message.message_type === 'system' || data.type === 'system' ? 'system' : (data.type === 'file_message' ? 'file' : (data.type === 'poll' ? 'poll' : 'text')),
             fileUrl: data.message.file_url,
             fileType: data.message.file_type,
             pollData: data.message.poll_data,

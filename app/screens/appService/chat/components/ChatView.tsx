@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ListRenderItem,
+  Keyboard,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -223,6 +224,28 @@ const ChatView: React.FC<ChatViewProps> = ({
       closeMessageMenu();
     }
   }, [selectedMessage, onInfoMessage, closeMessageMenu]);
+
+  // Scroll to bottom when keyboard shows
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        if (messages && messages.length > 0 && !selectedMessage && !isMenuOpenRef.current) {
+          setTimeout(() => {
+            try {
+              listRef.current?.scrollToEnd({ animated: true });
+            } catch (error) {
+              // Ignore scroll errors
+            }
+          }, 100);
+        }
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+    };
+  }, [messages, selectedMessage, listRef]);
 
   // Helper to format date for headers: "Sun, 1 Feb"
   const formatDateHeader = (dateString?: string) => {
