@@ -180,7 +180,7 @@ const ExploreDetailScreen: React.FC = () => {
           <View style={pullStyles.cardContent}>
             {/* Question and Star */}
             <View style={pullStyles.questionRow}>
-              <Text style={pullStyles.questionText} numberOfLines={2}>
+              <Text style={pullStyles.questionText} numberOfLines={3}>
                 {item.question}
               </Text>
               <TouchableOpacity

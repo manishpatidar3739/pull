@@ -221,7 +221,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
           <View style={pullStyles.cardContent}>
             {/* Question and Star */}
             <View style={pullStyles.questionRow}>
-              <Text style={pullStyles.questionText} numberOfLines={2}>
+              <Text style={pullStyles.questionText} numberOfLines={3}>
                 {item.question}
               </Text>
               <TouchableOpacity
@@ -232,7 +232,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
                   console.log('Toggled favorite for:', item.id, 'New state:', !item.isFavorite);
                 }}
               >
-                <Image 
+                <Image
                   source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={pullStyles.starIcon}
                   onError={() => console.log('Error loading icon for item:', item.id)}
@@ -274,7 +274,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+
       <LinearGradient
         colors={['#022D5B', '#01050E', '#0A1A09']}
         start={{ x: 0, y: 0 }}

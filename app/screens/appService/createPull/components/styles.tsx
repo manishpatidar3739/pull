@@ -109,7 +109,7 @@ export const styles = StyleSheet.create({
   // Poll Options Styles
   optionRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: verticalScale(12),
   },
   optionNumber: {
@@ -127,6 +127,7 @@ export const styles = StyleSheet.create({
     borderRadius: scale(20),
     backgroundColor: '#364154',
     marginRight: scale(12),
+    marginTop: verticalScale(8),
   },
   optionInput: {
     flex: 1,
@@ -139,6 +140,9 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     borderWidth: 1,
     borderColor: '#2a3a4c',
+    minHeight: verticalScale(42),
+    maxHeight: verticalScale(100),
+    paddingTop: Platform.OS === 'ios' ? verticalScale(12) : verticalScale(8),
   },
   addOptionButton: {
     marginTop: verticalScale(8),

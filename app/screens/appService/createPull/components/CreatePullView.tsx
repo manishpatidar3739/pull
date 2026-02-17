@@ -205,11 +205,19 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
           placeholderTextColor="#6B7280"
           value={option}
           onChangeText={(value) => {
-            onOptionChange(index, value);
+            // Count newlines to limit to 3 lines
+            const lines = value.split('\n');
+            if (lines.length <= 3) {
+              onOptionChange(index, value);
+            }
             swipeableRef.current?.close();
           }}
           onBlur={onBlur}
           editable={!isLoading}
+          multiline
+          numberOfLines={3}
+          maxLength={100}
+          textAlignVertical="top"
         />
       </View>
     </Swipeable>
