@@ -348,4 +348,30 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: verticalScale(100),
   },
+  // Swipe Actions Styles
+  swipeActionsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginBottom: verticalScale(12),
+    paddingLeft: scale(10), // Space between card and delete button
+  },
+  swipeActionButton: {
+    width: scale(44),
+    height: '100%', // Match card height
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: moderateScale(8),
+  },
+  swipeActionDelete: {
+    backgroundColor: '#EF4444',
+    borderRadius: verticalScale(70),
+    width: verticalScale(40),
+    height: verticalScale(40),
+  },
+  swipeActionIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#ffffff',
+  },
 });

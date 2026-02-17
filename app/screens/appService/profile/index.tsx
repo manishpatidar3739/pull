@@ -17,7 +17,9 @@ import {
   STAR_UNFILLED_ICON,
   FILTER_ICON,
   PAGE_INFO,
+  DELETE_OPTION_ICON,
 } from '../../../theme/constantImages';
+import { Swipeable } from 'react-native-gesture-handler';
 import { shareModalStyles } from './components/shareModalStyles';
 import { styles as profileStyles } from './components/styles';
 import { Fonts } from '../../../theme/Fonts';
@@ -341,52 +343,107 @@ const ProfileScreen = ({ navigation }: any) => {
     // Navigate to poll details
   }, []);
 
+  const handleDeletePull = useCallback(async (id: string, swipeable: any) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('DELETE', (apiEndPoints as any).POLL_DELETE(id), null, headers);
+
+      if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
+        setUserPulls((prev) => prev.filter((item) => item.id !== id));
+        showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
+        swipeable?.close();
+      }
+    } catch (error) {
+      console.error('Delete pull error:', error);
+      showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
+      swipeable?.close();
+    }
+  }, [userData]);
+
   // Render Functions
   const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
+    let swipeableRef: Swipeable | null = null;
+
+    const renderRightActions = (progress: any) => {
+      // Use standard Animated if Reanimated is not configured/matching
+      // Re-checking CreatePullView.tsx: it uses Animated from 'react-native' for the interpolate
+      // and Swipeable from 'react-native-gesture-handler'.
+
+      return (
+        <View style={profileStyles.swipeActionsContainer}>
+          <TouchableOpacity
+            style={[profileStyles.swipeActionButton, profileStyles.swipeActionDelete]}
+            onPress={() => handleDeletePull(item.id, swipeableRef)}
+            activeOpacity={0.7}
+          >
+            <Image
+              source={DELETE_OPTION_ICON}
+              style={profileStyles.swipeActionIcon}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </View>
+      );
+    };
+
     return (
       <View style={profileStyles.cardWrapper}>
         {/* Timestamp - Outside the card */}
         <Text style={profileStyles.timestamp}>{item.timestamp}</Text>
 
-        {/* Card */}
-        <TouchableOpacity
-          style={profileStyles.card}
-          onPress={() => handleCardPress(item)}
-          activeOpacity={0.8}
+        {/* Swipeable Wrapper */}
+        <Swipeable
+          ref={(ref) => {
+            swipeableRef = ref;
+          }}
+          renderRightActions={renderRightActions}
+          overshootRight={false}
+          friction={2}
         >
-          <View style={profileStyles.cardContent}>
-            {/* Question and Star */}
-            <View style={profileStyles.questionRow}>
-              <Text style={profileStyles.questionText} numberOfLines={2}>
-                {item.question}
-              </Text>
-              <TouchableOpacity
-                style={profileStyles.starButton}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  handleToggleLike(item.id);
-                }}
-              >
-                <Image
-                  source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
-                  style={profileStyles.starIcon}
-                />
-              </TouchableOpacity>
-            </View>
+          {/* Card */}
+          <TouchableOpacity
+            style={profileStyles.card}
+            onPress={() => handleCardPress(item)}
+            activeOpacity={0.8}
+          >
+            <View style={profileStyles.cardContent}>
+              {/* Question and Star */}
+              <View style={profileStyles.questionRow}>
+                <Text style={profileStyles.questionText} numberOfLines={2}>
+                  {item.question}
+                </Text>
+                <TouchableOpacity
+                  style={profileStyles.starButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handleToggleLike(item.id);
+                  }}
+                >
+                  <Image
+                    source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                    style={profileStyles.starIcon}
+                  />
+                </TouchableOpacity>
+              </View>
 
-            {/* Footer */}
-            <View style={profileStyles.footer}>
-              <Text style={profileStyles.votesText}>{item.votes} <Text style={profileStyles.lightText}>Votes</Text></Text>
-              <Text style={profileStyles.commentsText}>{item.comments} <Text style={profileStyles.lightText}>Comments</Text></Text>
-              <View style={profileStyles.categoryBadge}>
-                <Text style={profileStyles.categoryText}>{item.category}</Text>
+              {/* Footer */}
+              <View style={profileStyles.footer}>
+                <Text style={profileStyles.votesText}>{item.votes} <Text style={profileStyles.lightText}>Votes</Text></Text>
+                <Text style={profileStyles.commentsText}>{item.comments} <Text style={profileStyles.lightText}>Comments</Text></Text>
+                <View style={profileStyles.categoryBadge}>
+                  <Text style={profileStyles.categoryText}>{item.category}</Text>
+                </View>
               </View>
             </View>
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        </Swipeable>
       </View>
     );
-  }, [handleCardPress, handleToggleLike]);
+  }, [handleCardPress, handleToggleLike, handleDeletePull]);
   // Filter pulls based on search query
   // Note: Backend filtering handles categories, but search is local for now or should be backend too?
   // If we rely on backend for everything, we should probably add search param to API.
