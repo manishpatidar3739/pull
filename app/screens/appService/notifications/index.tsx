@@ -357,7 +357,10 @@ const NotificationsScreen = ({ navigation }: any) => {
           </View>
 
           <Text style={styles.notificationMessage} numberOfLines={3}>
-            <Text style={styles.username}>{item.username}</Text> {item.message}
+            {item.type !== 'poll_activity' && (
+              <Text style={styles.username}>{item.username} </Text>
+            )}
+            {item.message}
           </Text>
 
           {/* Action Buttons for Friend Requests */}
