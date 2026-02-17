@@ -202,11 +202,11 @@ export const styles = StyleSheet.create({
     marginLeft: scale(8),
   },
   followButton: {
-    paddingHorizontal: scale(12),
+    // paddingHorizontal: scale(12),
     paddingVertical: verticalScale(6),
     backgroundColor: '#0081DF',
     borderRadius: moderateScale(6),
-    minWidth: scale(80),
+    minWidth: scale(75),
     alignItems: 'center',
   },
   followButtonText: {
@@ -220,7 +220,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(6),
     backgroundColor: '#1CA234',
     borderRadius: moderateScale(6),
-    minWidth: scale(80),
+    minWidth: scale(75),
     alignItems: 'center',
   },
   messageButtonText: {
