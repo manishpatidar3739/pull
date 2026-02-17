@@ -68,100 +68,108 @@ const CommentItem = memo<CommentItemProps>(({
   const showReplies = hasReplies && isExpanded;
   const isLiked = comment.isLiked || false;
   return (
-    <View style={[styles.commentContainer, level > 0 && styles.replyContainer]}>
-      {/* Avatar */}
-      <TouchableOpacity
-        style={styles.commentAvatar}
-        onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
-        activeOpacity={0.7}
-      >
-        {comment.userAvatar ? (
-          <Image
-            source={{ uri: comment.userAvatar }}
-            style={{ width: '100%', height: '100%', borderRadius: 100 }}
-            resizeMode="cover"
-          />
-        ) : (
-          <Text style={styles.commentAvatarText}>
-            {comment.userName.charAt(0).toUpperCase()}
-          </Text>
-        )}
-      </TouchableOpacity>
-
-      {/* Comment Content */}
-      <View style={styles.commentContent}>
-        {/* Name and Date */}
-        <TouchableOpacity
-          style={styles.commentHeader}
-          onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.commentName} numberOfLines={1} ellipsizeMode="tail">
-            {comment.userName}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Comment Text */}
-        <Text style={styles.commentText}>{comment.text}</Text>
-
-        {/* Reply Button */}
-        {/* Date and Reply Button */}
-        <View style={styles.commentFooter}>
-          <Text style={styles.commentDate}>{comment.date}</Text>
+    <View style={styles.commentItemWrapper}>
+      <View style={styles.commentContainer}>
+        {/* Indented content area */}
+        <View style={[
+          styles.commentMainContent,
+          level > 0 && { marginLeft: scale(32 * level), marginTop: verticalScale(12) }
+        ]}>
+          {/* Avatar */}
           <TouchableOpacity
-            style={styles.replyButton}
-            onPress={() => onReply(comment.id, comment.userName)}
+            style={[
+              styles.commentAvatar,
+              level > 0 && { width: scale(28), height: scale(28), borderRadius: scale(14) }
+            ]}
+            onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
             activeOpacity={0.7}
           >
-            <Text style={styles.replyButtonText}>Reply</Text>
+            {comment.userAvatar ? (
+              <Image
+                source={{ uri: comment.userAvatar }}
+                style={{ width: '100%', height: '100%', borderRadius: 100 }}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={[styles.commentAvatarText, level > 0 && { fontSize: moderateScale(12) }]}>
+                {comment.userName.charAt(0).toUpperCase()}
+              </Text>
+            )}
           </TouchableOpacity>
+
+          {/* Text content area */}
+          <View style={styles.commentContent}>
+            <View style={styles.commentHeader}>
+              <Text
+                style={styles.commentName}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+              >
+                {comment.userName}
+              </Text>
+            </View>
+
+            <Text style={styles.commentText}>{comment.text}</Text>
+
+            <View style={styles.commentFooter}>
+              <Text style={styles.commentDate}>{comment.date}</Text>
+              <TouchableOpacity
+                style={styles.replyButton}
+                onPress={() => onReply(comment.id, comment.userName)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.replyButtonText}>Reply</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* View/Hide Replies Link - Keep inside content for logical grouping */}
+            {hasReplies && (
+              <TouchableOpacity
+                style={styles.viewRepliesButton}
+                onPress={() => onToggleReplies(comment.id)}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.viewRepliesText}>
+                  {isExpanded ? '— Hide replies' : `— View ${comment.replies?.length} more replies`}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
 
-        {/* View/Hide Replies Link */}
-        {hasReplies && (
-          <TouchableOpacity
-            style={styles.viewRepliesButton}
-            onPress={() => onToggleReplies(comment.id)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.viewRepliesText}>
-              {isExpanded ? '— Hide replies' : `— View ${comment.replies?.length} more replies`}
-            </Text>
-          </TouchableOpacity>
-        )}
-
-        {/* Nested Replies */}
-        {showReplies && comment.replies && Array.isArray(comment.replies) && comment.replies.length > 0 && (
-          <View style={styles.repliesContainer}>
-            {comment.replies.map((reply) => (
-              <CommentItem
-                key={reply.id}
-                comment={reply}
-                level={level + 1}
-                isExpanded={false} // Nested replies usually don't have their own expansion logic here if it's flat but recursive
-                onToggleReplies={onToggleReplies}
-                onReply={onReply}
-                onLike={onLike}
-                onUserProfilePress={onUserProfilePress}
-              />
-            ))}
-          </View>
-        )}
+        {/* Heart Icon - Guaranteed alignment at the far right of the full-width container */}
+        <TouchableOpacity
+          style={styles.likeContainer}
+          onPress={() => onLike(comment.id)}
+          activeOpacity={0.7}
+        >
+          <Image
+            source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
+            style={[styles.likeIcon, { tintColor: isLiked ? '#FF3B30' : '#9ca3af' }]}
+            resizeMode="contain"
+          />
+          <Text style={styles.likeCount}>{comment.likes}</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Heart Icon */}
-      <TouchableOpacity
-        style={styles.likeContainer}
-        onPress={() => onLike(comment.id)}
-        activeOpacity={0.7}
-      >
-        <Image
-          source={isLiked ? HEART_COMMENT_ICON : UNHEART_COMMENT_ICON}
-          style={[styles.likeIcon, { tintColor: isLiked ? '#FF3B30' : '#9ca3af' }]}
-          resizeMode="contain"
-        />
-        <Text style={styles.likeCount}>{comment.likes}</Text>
-      </TouchableOpacity>
+      {/* Recursive Replies - Move outside commentContainer to preserve width for children */}
+      {showReplies && comment.replies && comment.replies.length > 0 && (
+        <View style={styles.repliesWrapper}>
+          {comment.replies.map((reply) => (
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              level={level + 1}
+              isExpanded={false}
+              onToggleReplies={onToggleReplies}
+              onReply={onReply}
+              onLike={onLike}
+              onUserProfilePress={onUserProfilePress}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 });
@@ -414,12 +422,23 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(16),
     paddingBottom: verticalScale(16),
   },
+  commentItemWrapper: {
+    width: '100%',
+  },
   commentContainer: {
     flexDirection: 'row',
     marginBottom: verticalScale(5),
+    paddingRight: scale(10),
+    width: '100%',
+  },
+  commentMainContent: {
+    flexDirection: 'row',
+    flex: 1,
+  },
+  repliesWrapper: {
+    width: '100%',
   },
   replyContainer: {
-    marginLeft: scale(40),
     marginTop: verticalScale(12),
   },
   commentAvatar: {
