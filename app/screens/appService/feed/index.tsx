@@ -35,6 +35,7 @@ const FeedScreen = () => {
 
   useEffect(() => {
     if (initialTab) {
+      console.log('DEBUG: Setting activeTab via useEffect to:', initialTab);
       setActiveTab(initialTab);
     }
   }, [initialTab]);
