@@ -138,7 +138,7 @@ const AppStackScreen = () => {
 // Main Navigation Route
 const Route = () => {
   const { authData, loading } = useAuth();
-  const { userData, setUnreadCount }: any = useContext(UserContext);
+  const { userData, fetchUnreadCount }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(true);
   const [isConnected, toggleConnection] = useState<boolean | null>(true);
   const [isInternetReachable, toggleIsInternetReachable] = useState<boolean | null>(true);
@@ -171,6 +171,9 @@ const Route = () => {
   };
 
   const _handleAppStateChange = async (nextAppState: any) => {
+    if (appState.match(/inactive|background/) && nextAppState === 'active') {
+      fetchUnreadCount();
+    }
     isNetworkAvailable();
     setAppState(nextAppState);
   };
@@ -400,24 +403,7 @@ const Route = () => {
       interval = setInterval(fetchUnreadCount, 30000); // Fetch every 30 seconds
     }
     return () => clearInterval(interval);
-  }, [authData]);
-
-  const fetchUnreadCount = async () => {
-    const accessToken = userData?.data?.tokens?.access;
-    if (!accessToken) return;
-
-    try {
-      const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.NOTIFICATIONS_LIST, null, headers);
-      if (response?.status === 200) {
-        const notifications = response.data?.results || (Array.isArray(response.data) ? response.data : []);
-        const count = notifications.filter((n: any) => !n.is_read).length;
-        setUnreadCount(count);
-      }
-    } catch (error) {
-      console.error('Fetch unread count error:', error);
-    }
-  };
+  }, [authData, fetchUnreadCount]);
 
   useEffect(() => {
     // Simulate splash screen delay
@@ -436,7 +422,15 @@ const Route = () => {
   };
 
   return (
-    <NavigationContainer ref={navigationRef} theme={MyTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={MyTheme}
+      onStateChange={() => {
+        if (authData) {
+          fetchUnreadCount();
+        }
+      }}
+    >
       <StatusBar
         translucent
         backgroundColor="transparent"

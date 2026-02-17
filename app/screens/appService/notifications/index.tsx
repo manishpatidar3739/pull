@@ -36,7 +36,7 @@ export interface Notification {
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
-  const { userData, setUnreadCount }: any = useContext(UserContext);
+  const { userData, fetchUnreadCount }: any = useContext(UserContext);
   const { signOut } = useAuth();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
@@ -83,8 +83,7 @@ const NotificationsScreen = ({ navigation }: any) => {
         setNotifications(prev => {
           const isDifferent = JSON.stringify(prev) !== JSON.stringify(transformed);
           if (isDifferent) {
-            const unreadCount = transformed.filter(n => !n.isRead).length;
-            setUnreadCount(unreadCount);
+            fetchUnreadCount();
             return transformed;
           }
           return prev;
@@ -172,20 +171,12 @@ const NotificationsScreen = ({ navigation }: any) => {
       if (response?.status === 200 || response?.status === 204) {
         if (id) {
           // Update single notification
-          setNotifications(prev => {
-            const updated = prev.map(n => n.id === id ? { ...n, isRead: true } : n);
-            const count = updated.filter(n => !n.isRead).length;
-            setUnreadCount(count);
-            return updated;
-          });
+          setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
         } else {
           // Update all
-          setNotifications(prev => {
-            const updated = prev.map(n => ({ ...n, isRead: true }));
-            setUnreadCount(0);
-            return updated;
-          });
+          setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
         }
+        fetchUnreadCount();
       }
     } catch (err: any) {
       console.log('Error marking as read:', err);
@@ -215,7 +206,7 @@ const NotificationsScreen = ({ navigation }: any) => {
 
       if (response?.status === 200 || response?.status === 204) {
         setNotifications([]);
-        setUnreadCount(0);
+        fetchUnreadCount();
         showCustomAlertMessage('Success', 'All notifications cleared', 'success');
       }
     } catch (err: any) {

@@ -6,7 +6,7 @@ import { Fonts } from '../theme/Fonts';
 import { FEED_ICON, EXPLORE_ICON, NOTIFICATIONS_ICON, ACCOUNT_ICON, BOTTOM_PLUS_ICON } from '../theme/constantImages';
 
 const MyTabBar = ({ state, descriptors, navigation }: any) => {
-  const { unreadCount }: any = useContext(UserContext);
+  const { unreadNotificationsCount, unreadMessagesCount }: any = useContext(UserContext);
 
   return (
     <View style={styles.tabBarWrapper}>
@@ -103,10 +103,10 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
                       style={[styles.icon, isFocused && styles.iconActive]}
                     />
                   )}
-                  {route.name === 'Notifications' && unreadCount > 0 && (
+                  {route.name === 'Notifications' && unreadNotificationsCount > 0 && (
                     <View style={styles.badgeContainer}>
                       <Text style={styles.badgeText}>
-                        {unreadCount > 99 ? '99+' : unreadCount}
+                        {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
                       </Text>
                     </View>
                   )}

@@ -27,7 +27,7 @@ const FeedScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { signOut } = useAuth();
-  const { userData, setUserData }: any = useContext(UserContext);
+  const { userData, setUserData, fetchUnreadCount }: any = useContext(UserContext);
 
   // @ts-ignore
   const { initialTab = 'ForYou' } = route.params || {};
@@ -360,6 +360,7 @@ const FeedScreen = () => {
 
       setPinnedMessages(pinned);
       setConversations(allConversations);
+      fetchUnreadCount();
     } catch (error) {
       console.error('Fetch conversations error:', error);
     } finally {
