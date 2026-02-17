@@ -20,6 +20,14 @@ interface PullItem {
   comments: number;
   category: string;
   isLiked: boolean;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
+  likes?: number;
 }
 
 interface UserStats {
@@ -428,6 +436,19 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           comments: poll.total_comments || poll.comments_count || 0,
           category: poll.category?.name || poll.category || 'General',
           isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          creatorId: userId,
+          friendName: displayPrimary,
+          friendAvatar: profilePic,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll?.is_voted || false,
+          selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
+          likes: poll?.total_likes || 0,
         }));
         setUserPulls(transformedPolls);
       }
@@ -482,9 +503,25 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
-    console.log('Card pressed:', item.id);
-    // Navigate to poll details
-  }, []);
+    const index = userPulls.findIndex(p => p.id === item.id);
+    // @ts-ignore
+    navigation.navigate('ReelsFeed', {
+      pulls: userPulls.map(p => ({
+        ...p,
+        friendName: p.friendName || userProfile.username || 'User',
+        options: p.options || [],
+        views: 0,
+        shares: 0,
+        isFavorite: false,
+        likes: p.likes || 0,
+        hasVoted: p.hasVoted || false,
+        totalVotes: p.totalVotes || 0,
+        selectedOptionId: p.selectedOptionId,
+      })),
+      initialIndex: index >= 0 ? index : 0,
+      title: userProfile.username || 'User Profile'
+    });
+  }, [navigation, userPulls, userProfile.username]);
 
   // Filter pulls based on search query and selected categories
   const filteredPulls = userPulls.filter((pull) => {

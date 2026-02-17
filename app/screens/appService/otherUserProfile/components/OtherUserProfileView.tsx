@@ -42,6 +42,14 @@ export interface PullItem {
   comments: number;
   category: string;
   isLiked: boolean;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
+  likes?: number;
 }
 
 export interface UserStats {

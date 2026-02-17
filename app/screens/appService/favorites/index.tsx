@@ -13,6 +13,16 @@ interface FavoriteItem {
   votes: number;
   comments: number;
   category: string;
+  isFavorite: boolean;
+  isLiked: boolean;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
+  likes?: number;
 }
 
 const FavoritesScreen = ({ navigation }: any) => {
@@ -79,6 +89,21 @@ const FavoritesScreen = ({ navigation }: any) => {
           votes: poll.total_votes || 0,
           comments: poll.total_comments || poll.comments_count || 0,
           category: poll.category?.name || poll.category || 'General',
+          isFavorite: true,
+          isLiked: poll.is_liked || true,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName: poll.created_by?.display_name || poll.created_by?.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? `https://api.pullapp.net${poll.created_by.profile_pic}` : undefined,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll?.is_voted || false,
+          selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
+          likes: poll?.total_likes || 0,
         }));
 
         if (isRefresh || pageNum === 1) {
@@ -131,13 +156,25 @@ const FavoritesScreen = ({ navigation }: any) => {
   }, [userData]);
 
   const handleCardPress = useCallback((item: FavoriteItem) => {
-    console.log('Card pressed:', item.id);
-    // Navigate to standalone PollDetail screen
+    const index = favorites.findIndex(p => p.id === item.id);
     // @ts-ignore
-    // navigation.navigate('PollDetail', {
-    //   pollId: item.id
-    // });
-  }, [navigation]);
+    navigation.navigate('ReelsFeed', {
+      pulls: favorites.map(p => ({
+        ...p,
+        friendName: p.friendName || 'User',
+        options: p.options || [],
+        views: 0,
+        shares: 0,
+        isFavorite: true,
+        likes: p.likes || 0,
+        hasVoted: p.hasVoted || false,
+        totalVotes: p.totalVotes || 0,
+        selectedOptionId: p.selectedOptionId,
+      })),
+      initialIndex: index >= 0 ? index : 0,
+      title: 'Favorites'
+    });
+  }, [navigation, favorites]);
 
   const renderListEmpty = useCallback(() => {
     if (isLoading) {

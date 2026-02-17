@@ -21,6 +21,16 @@ export interface FavoriteItem {
   votes: number;
   comments: number;
   category: string;
+  isFavorite: boolean;
+  isLiked: boolean;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
+  likes?: number;
 }
 
 interface FavoritesViewProps {

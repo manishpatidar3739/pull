@@ -1,0 +1,240 @@
+import React, { useState, useCallback, useContext, useRef, useEffect } from 'react';
+import { View, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity, Image, Text } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import ReelsFeed from '../feed/components/ReelsFeed';
+import { PollCardItem } from '../feed/components/PollCard';
+import { UserContext } from '../../../utils/UserContext';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import { BACK_GREY_ICON, BACK_WHITE_ICON } from '../../../theme/constantImages';
+import { moderateScale, scale, verticalScale } from '../../../utils/scale';
+import { trackVotedPoll } from '../../../utils/voteTracker';
+import { Fonts } from '../../../theme/Fonts';
+
+const ReelsFeedScreen = () => {
+    const navigation = useNavigation();
+    const route = useRoute();
+    const { userData, fetchUnreadCount }: any = useContext(UserContext);
+    const userDataRef = useRef(userData);
+
+    // @ts-ignore
+    const { pulls: initialPulls = [], initialIndex = 0, title = '' } = route.params || {};
+    const [pulls, setPulls] = useState<PollCardItem[]>(initialPulls);
+
+    useEffect(() => {
+        userDataRef.current = userData;
+    }, [userData]);
+
+    const handleBack = () => {
+        navigation.goBack();
+    };
+
+    // Interaction Handlers (Adapted from FeedScreen)
+    const handleOptionSelect = useCallback(async (pullId: string, optionId: string) => {
+        const accessToken = userDataRef.current?.data?.tokens?.access;
+        if (!accessToken) return;
+
+        try {
+            const headers = { Authorization: `Bearer ${accessToken} ` };
+            const payload = { choice_id: optionId };
+            const response = await apiCall('POST', (apiEndPoints as any).POLL_VOTE(pullId), payload, headers);
+
+            if (response?.status === 200 || response?.status === 201) {
+                const updatePulls = (prev: PollCardItem[]) =>
+                    prev.map((pull) => {
+                        if (pull.id === pullId) {
+                            if (response.data?.choices) {
+                                return {
+                                    ...pull,
+                                    selectedOptionId: optionId,
+                                    hasVoted: true,
+                                    options: response.data.choices.map((choice: any) => ({
+                                        id: String(choice.id),
+                                        text: choice.text,
+                                        percentage: choice.percentage || 0,
+                                        voteCount: choice.votes_count || 0,
+                                    })),
+                                    totalVotes: response.data.total_votes || (pull.totalVotes || 0) + 1,
+                                };
+                            }
+                            return { ...pull, selectedOptionId: optionId, hasVoted: true };
+                        }
+                        return pull;
+                    });
+
+                setPulls(updatePulls);
+                trackVotedPoll(pullId, optionId);
+            }
+        } catch (error) {
+            console.error('Vote error:', error);
+        }
+    }, []);
+
+    const handleToggleLike = useCallback(async (pullId: string) => {
+        const accessToken = userDataRef.current?.data?.tokens?.access;
+        if (!accessToken) return;
+
+        try {
+            // Optimistic update
+            setPulls((prev) =>
+                prev.map((item) =>
+                    item.id === pullId ? { ...item, isLiked: !item.isLiked, likes: item.likes + (item.isLiked ? -1 : 1) } : item
+                )
+            );
+
+            const headers = { Authorization: `Bearer ${accessToken} ` };
+            await apiCall('POST', (apiEndPoints as any).POLL_LIKE(pullId), null, headers);
+        } catch (error) {
+            console.error('Toggle like error:', error);
+        }
+    }, []);
+
+    const handleAvatarPress = useCallback((item: PollCardItem) => {
+        if (item.creatorId) {
+            if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
+                // @ts-ignore
+                navigation.navigate('Profile');
+            } else {
+                // @ts-ignore
+                navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+            }
+        }
+    }, [navigation]);
+
+    const handleReport = useCallback(async (item: PollCardItem, categories: string) => {
+        if (!userDataRef.current?.data?.tokens?.access || !item.id) return;
+
+        try {
+            const headers = { Authorization: `Bearer ${userDataRef.current.data.tokens.access} ` };
+            const reasonMap: Record<string, string> = {
+                'Spam': 'spam',
+                'Sexual content': 'sexual_content',
+                'Profanity': 'profanity',
+                'Harassment': 'harassment',
+                'Other': 'other',
+            };
+
+            const selectedReason = categories.split(', ')[0];
+            const apiReason = reasonMap[selectedReason] || 'other';
+
+            const payload = { reason: apiReason, detail: categories };
+            const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(item.id), payload, headers);
+
+            if (response?.status === 200 || response?.status === 201) {
+                showCustomAlertMessage('Success', 'Poll reported successfully', 'success');
+                setPulls((prev) => prev.filter((pull) => pull.id !== item.id));
+            }
+        } catch (error) {
+            console.error('Report poll error:', error);
+        }
+    }, []);
+
+    const handleNotInterested = useCallback(async (item: PollCardItem) => {
+        if (!userDataRef.current?.data?.tokens?.access || !item.id) return;
+
+        try {
+            const headers = { Authorization: `Bearer ${userDataRef.current.data.tokens.access} ` };
+            const response = await apiCall('POST', (apiEndPoints as any).POLL_NOT_INTERESTED(item.id), {}, headers);
+
+            if (response?.status === 200 || response?.status === 201) {
+                setPulls((prev) => prev.filter((pull) => pull.id !== item.id));
+            }
+        } catch (error) {
+            console.error('Not interested error:', error);
+        }
+    }, []);
+
+    const handleBlockUser = useCallback(async (item: PollCardItem) => {
+        if (!userDataRef.current?.data?.tokens?.access || !item.creatorId) return;
+
+        try {
+            const headers = { Authorization: `Bearer ${userDataRef.current.data.tokens.access} ` };
+            const response = await apiCall('POST', (apiEndPoints as any).USER_BLOCK(item.creatorId), null, headers);
+
+            if (response?.status === 200 || response?.status === 201) {
+                setPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
+            }
+        } catch (error) {
+            console.error('Block user error:', error);
+        }
+    }, []);
+
+    return (
+        <View style={styles.container}>
+            <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+            <LinearGradient
+                colors={['#022D5B', '#01050E', '#0A1A09']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.container}
+            >
+                <SafeAreaView style={styles.safeArea}>
+                    <View style={styles.header}>
+                        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+                            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+                        </TouchableOpacity>
+                        <Text style={styles.headerTitle}>{title}</Text>
+                        <View style={{ width: scale(34) }} />
+                    </View>
+
+                    <View style={styles.content}>
+                        <ReelsFeed
+                            pulls={pulls}
+                            initialIndex={initialIndex}
+                            onOptionSelect={handleOptionSelect}
+                            onToggleLike={handleToggleLike}
+                            onAvatarPress={handleAvatarPress}
+                            onReport={handleReport}
+                            onNotInterested={handleNotInterested}
+                            onBlockUser={handleBlockUser}
+                        // Add other handlers as needed
+                        />
+                    </View>
+                </SafeAreaView>
+            </LinearGradient>
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#022D5B',
+    },
+    safeArea: {
+        flex: 1,
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: scale(16),
+        paddingTop: verticalScale(10),
+        paddingBottom: verticalScale(10),
+        zIndex: 10,
+    },
+    backButton: {
+        padding: scale(5),
+    },
+    backIcon: {
+        width: scale(24),
+        height: scale(24),
+        resizeMode: 'contain',
+        tintColor: '#FFFFFF',
+    },
+    headerTitle: {
+        color: '#ffffff',
+        fontSize: moderateScale(16),
+        fontFamily: Fonts.semiBold,
+        fontWeight: '600',
+        flex: 1,
+        textAlign: 'center',
+        marginHorizontal: scale(16),
+    },
+    content: {
+        flex: 1,
+    },
+});
+
+export default ReelsFeedScreen;

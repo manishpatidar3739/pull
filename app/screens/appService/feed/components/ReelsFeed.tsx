@@ -196,7 +196,7 @@ function ReelsFeed({
   }), []);
 
   const hasScrolledToInitial = useRef(false);
-  const lastInitialIndex = useRef(initialIndex);
+  const lastInitialIndex = useRef(-1);
 
   // Calculate item height (full screen minus header)
   const statusBarHeight = Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || 0;
@@ -210,30 +210,28 @@ function ReelsFeed({
       initialIndex >= 0 &&
       pulls.length > 0 &&
       initialIndex < pulls.length &&
-      lastInitialIndex.current !== initialIndex
+      (lastInitialIndex.current !== initialIndex || !hasScrolledToInitial.current)
     ) {
       lastInitialIndex.current = initialIndex;
-      hasScrolledToInitial.current = false;
+      hasScrolledToInitial.current = true;
       setCurrentIndex(initialIndex);
 
       requestAnimationFrame(() => {
         setTimeout(() => {
-          if (flatListRef.current && !hasScrolledToInitial.current) {
+          if (flatListRef.current) {
             try {
               flatListRef.current.scrollToIndex({
                 index: initialIndex,
                 animated: false,
               });
-              hasScrolledToInitial.current = true;
             } catch (error) {
               flatListRef.current.scrollToOffset({
                 offset: initialIndex * ITEM_HEIGHT,
                 animated: false,
               });
-              hasScrolledToInitial.current = true;
             }
           }
-        }, 200);
+        }, 100);
       });
     }
   }, [initialIndex, pulls.length, ITEM_HEIGHT]);

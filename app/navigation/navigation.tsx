@@ -56,6 +56,7 @@ import CreateGroupDetailsScreen from '../screens/appService/createGroupDetails';
 import ChatScreen from '../screens/appService/chat';
 import GroupInfoScreen from '../screens/appService/groupInfo';
 import PollDetailScreen from '../screens/appService/pollDetail';
+import ReelsFeedScreen from '../screens/appService/reelsFeed';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -133,6 +134,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={CreateGroupDetailsScreen} name="CreateGroupDetails" />
       <AppStack.Screen component={ChatScreen} name="Chat" />
       <AppStack.Screen component={GroupInfoScreen} name="GroupInfo" />
+      <AppStack.Screen component={ReelsFeedScreen} name="ReelsFeed" />
     </AppStack.Navigator>
   );
 };

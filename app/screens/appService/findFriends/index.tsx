@@ -7,6 +7,7 @@ import { USER_AVATAR_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../..
 import { styles as findFriendsStyles } from './components/styles';
 import { styles as pullStyles } from '../exploreDetail/components/styles';
 import { UserContext } from '../../../utils/UserContext';
+import { trackVotedPoll } from '../../../utils/voteTracker';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
@@ -21,6 +22,13 @@ export interface PullItem {
   isFavorite: boolean;
   isLiked?: boolean;
   likesCount?: number;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
 }
 
 const FindFriendsScreen: React.FC = () => {
@@ -87,6 +95,18 @@ const FindFriendsScreen: React.FC = () => {
           isFavorite: poll.is_favorite || false,
           isLiked: poll.is_liked || false,
           likesCount: poll.total_likes || 0,
+          options: (poll.choices || []).map((choice: any) => ({
+            id: String(choice.id),
+            text: choice.text,
+            percentage: choice.percentage || 0,
+            voteCount: choice.votes_count || 0,
+          })),
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName: poll.created_by?.display_name || poll.created_by?.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? `https://api.pullapp.net${poll.created_by.profile_pic}` : undefined,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll.is_voted || false,
+          selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
         }));
 
         if (isRefresh || pageNum === 1) {
@@ -282,8 +302,24 @@ const FindFriendsScreen: React.FC = () => {
     <View style={pullStyles.cardWrapper}>
       <Text style={pullStyles.timestamp}>{item.timestamp}</Text>
       <TouchableOpacity style={pullStyles.card} activeOpacity={0.8} onPress={() => {
+        const index = filteredPulls.findIndex(p => p.id === item.id);
         // @ts-ignore
-        // navigation.navigate('PullResultDetail', { pollId: item.id });
+        navigation.navigate('ReelsFeed', {
+          pulls: filteredPulls.map(p => ({
+            ...p,
+            friendName: p.friendName || 'User',
+            options: p.options || [],
+            views: 0,
+            shares: 0,
+            isFavorite: p.isFavorite || false,
+            likes: p.likesCount || 0,
+            hasVoted: p.hasVoted || false,
+            totalVotes: p.totalVotes || 0,
+            selectedOptionId: p.selectedOptionId,
+          })),
+          initialIndex: index >= 0 ? index : 0,
+          title: searchQuery.trim() ? 'Search Results' : 'Trending Pulls'
+        });
       }}>
         <View style={pullStyles.cardContent}>
           <View style={pullStyles.questionRow}>
@@ -302,7 +338,7 @@ const FindFriendsScreen: React.FC = () => {
         </View>
       </TouchableOpacity>
     </View>
-  ), [handleToggleLike, navigation]);
+  ), [handleToggleLike, navigation, filteredPulls]);
 
   const renderUserItem = useCallback(({ item }: { item: User }) => (
     <View style={findFriendsStyles.userItem}>

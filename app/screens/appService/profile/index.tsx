@@ -176,6 +176,19 @@ const ProfileScreen = ({ navigation }: any) => {
           category: poll.category?.name || poll.category || 'General',
           isFavorite: false,
           isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          creatorId: userId,
+          friendName: calculatedFullName,
+          friendAvatar: profilePic,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll.is_voted || false,
+          selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
+          likes: poll.total_likes || 0,
         }));
         setUserPulls(transformedPolls);
       }
@@ -339,52 +352,62 @@ const ProfileScreen = ({ navigation }: any) => {
   }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
-    console.log('Card pressed:', item.id);
-    // Navigate to poll details
-  }, []);
+    const index = userPulls.findIndex(p => p.id === item.id);
+    // @ts-ignore
+    navigation.navigate('ReelsFeed', {
+      pulls: userPulls.map(p => ({
+        ...p,
+        friendName: p.friendName || userProfile.username || 'User',
+        options: p.options || [],
+        views: 0,
+        shares: 0,
+        isFavorite: false,
+        likes: p.likes || 0,
+        hasVoted: p.hasVoted || false,
+        totalVotes: p.totalVotes || 0,
+        selectedOptionId: p.selectedOptionId,
+      })),
+      initialIndex: index >= 0 ? index : 0,
+      title: 'My Pulls'
+    });
+  }, [navigation, userPulls, userProfile.username]);
 
-  const handleDeletePull = useCallback(async (id: string, swipeable: any) => {
+  const handleDeletePull = useCallback(async (id: string) => {
     if (!userData?.data?.tokens?.access) return;
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('DELETE', (apiEndPoints as any).POLL_DELETE(id), null, headers);
+      const response = await apiCall('POST', (apiEndPoints as any).POLL_DELETE(id), null, headers);
 
-      if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
-        setUserPulls((prev) => prev.filter((item) => item.id !== id));
+      if (response?.status === 200 || response?.status === 204) {
         showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');
+        // Update local state
+        setUserPulls((prev) => prev.filter((item) => item.id !== id));
       } else {
         showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
-        swipeable?.close();
       }
     } catch (error) {
       console.error('Delete pull error:', error);
-      showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
-      swipeable?.close();
+      showCustomAlertMessage('Error', 'An error occurred during deletion', 'danger');
     }
   }, [userData]);
 
   // Render Functions
   const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
     let swipeableRef: Swipeable | null = null;
+    const index = userPulls.findIndex((p) => p.id === item.id);
 
-    const renderRightActions = (progress: any) => {
-      // Use standard Animated if Reanimated is not configured/matching
-      // Re-checking CreatePullView.tsx: it uses Animated from 'react-native' for the interpolate
-      // and Swipeable from 'react-native-gesture-handler'.
-
+    const renderRightActions = () => {
       return (
         <View style={profileStyles.swipeActionsContainer}>
           <TouchableOpacity
             style={[profileStyles.swipeActionButton, profileStyles.swipeActionDelete]}
-            onPress={() => handleDeletePull(item.id, swipeableRef)}
-            activeOpacity={0.7}
+            onPress={() => {
+              swipeableRef?.close();
+              handleDeletePull(item.id);
+            }}
           >
-            <Image
-              source={DELETE_OPTION_ICON}
-              style={profileStyles.swipeActionIcon}
-              resizeMode="contain"
-            />
+            <Image source={DELETE_OPTION_ICON} style={profileStyles.swipeActionIcon} />
           </TouchableOpacity>
         </View>
       );
@@ -405,23 +428,19 @@ const ProfileScreen = ({ navigation }: any) => {
           friction={2}
         >
           {/* Card */}
-          <TouchableOpacity
-            style={profileStyles.card}
-            onPress={() => handleCardPress(item)}
-            activeOpacity={0.8}
-          >
-            <View style={profileStyles.cardContent}>
-              {/* Question and Star */}
+          <View style={profileStyles.card}>
+            <TouchableOpacity
+              style={profileStyles.cardContent}
+              onPress={() => handleCardPress(item)}
+              activeOpacity={0.8}
+            >
               <View style={profileStyles.questionRow}>
-                <Text style={profileStyles.questionText} numberOfLines={2}>
+                <Text style={profileStyles.questionText} numberOfLines={3}>
                   {item.question}
                 </Text>
                 <TouchableOpacity
                   style={profileStyles.starButton}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    handleToggleLike(item.id);
-                  }}
+                  onPress={() => handleToggleLike(item.id)}
                 >
                   <Image
                     source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
@@ -430,20 +449,25 @@ const ProfileScreen = ({ navigation }: any) => {
                 </TouchableOpacity>
               </View>
 
-              {/* Footer */}
               <View style={profileStyles.footer}>
-                <Text style={profileStyles.votesText}>{item.votes} <Text style={profileStyles.lightText}>Votes</Text></Text>
-                <Text style={profileStyles.commentsText}>{item.comments} <Text style={profileStyles.lightText}>Comments</Text></Text>
+                <Text style={profileStyles.votesText}>
+                  {item.votes} <Text style={profileStyles.lightText}>Votes</Text>
+                </Text>
+                <Text style={profileStyles.commentsText}>
+                  {item.comments} <Text style={profileStyles.lightText}>Comments</Text>
+                </Text>
                 <View style={profileStyles.categoryBadge}>
-                  <Text style={profileStyles.categoryText}>{item.category}</Text>
+                  <Text style={profileStyles.categoryText} numberOfLines={1} ellipsizeMode="tail">
+                    {item.category}
+                  </Text>
                 </View>
               </View>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
         </Swipeable>
       </View>
     );
-  }, [handleCardPress, handleToggleLike, handleDeletePull]);
+  }, [handleDeletePull, handleToggleLike, handleCardPress, userPulls]);
   // Filter pulls based on search query
   // Note: Backend filtering handles categories, but search is local for now or should be backend too?
   // If we rely on backend for everything, we should probably add search param to API.

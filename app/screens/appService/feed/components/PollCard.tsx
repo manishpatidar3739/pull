@@ -468,7 +468,7 @@ const PollCard = memo((props: PollCardProps) => {
       <View style={styles.friendPullFooter}>
         <TouchableOpacity
           style={styles.friendPullIconButton}
-          // onPress={handleStatesPress}
+          onPress={handleStatesPress}
           activeOpacity={0.7}
         >
           <Image

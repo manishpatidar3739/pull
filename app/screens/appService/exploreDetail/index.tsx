@@ -19,6 +19,14 @@ export interface PullItem {
   comments: number;
   category: string;
   isLiked: boolean;
+  options?: any[];
+  creatorId?: string;
+  friendName?: string;
+  friendAvatar?: string;
+  totalVotes?: number;
+  hasVoted?: boolean;
+  selectedOptionId?: string;
+  likes?: number;
 }
 
 const ExploreDetailScreen: React.FC = () => {
@@ -89,6 +97,19 @@ const ExploreDetailScreen: React.FC = () => {
           comments: p.total_comments || 0,
           category: p.category?.name || categoryName.replace(' Pull', ''),
           isLiked: p.is_liked || false,
+          options: (p.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          creatorId: p.created_by?.id ? String(p.created_by.id) : undefined,
+          friendName: p.created_by?.display_name || p.created_by?.username || 'User',
+          friendAvatar: p.created_by?.profile_pic ? `https://api.pullapp.net${p.created_by.profile_pic}` : undefined,
+          totalVotes: p.total_votes || 0,
+          hasVoted: p.is_voted || false,
+          selectedOptionId: (p.user_vote || p.user_choice || p.voted_choice || p.voted_choice_id) ? String((p.user_vote && typeof p.user_vote === 'object' ? p.user_vote.id : p.user_vote) || p.user_choice || p.voted_choice || p.voted_choice_id) : undefined,
+          likes: p.total_likes || 0,
         }));
         setPulls(mappedPulls);
       }
@@ -153,10 +174,25 @@ const ExploreDetailScreen: React.FC = () => {
   }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
-    // Navigate to poll details (PullResultDetail matches standard detail view)
+    const index = pulls.findIndex(p => p.id === item.id);
     // @ts-ignore
-    // navigation.navigate('PullResultDetail', { id: item.id, creatorId: userData?.data?.user?.id });
-  }, [navigation, userData]);
+    navigation.navigate('ReelsFeed', {
+      pulls: pulls.map(p => ({
+        ...p,
+        friendName: p.friendName || 'User', // Ensure required fields for PollCardItem
+        options: p.options || [],
+        views: 0, // Fallback
+        shares: 0, // Fallback
+        isFavorite: false, // Fallback
+        selectedOptionId: p.selectedOptionId,
+        likes: p.likes || 0,
+        hasVoted: p.hasVoted || false,
+        totalVotes: p.totalVotes || 0,
+      })),
+      initialIndex: index >= 0 ? index : 0,
+      title: categoryName
+    });
+  }, [navigation, pulls, categoryName]);
 
   const handleSearchPress = useCallback(() => {
     // Navigate to FindFriends (Screenshot 4 view)
