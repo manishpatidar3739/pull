@@ -104,8 +104,10 @@ const ExploreDetailScreen: React.FC = () => {
             voteCount: c.votes_count || 0,
           })),
           creatorId: p.created_by?.id ? String(p.created_by.id) : undefined,
-          friendName: p.created_by?.display_name || p.created_by?.username || 'User',
-          friendAvatar: p.created_by?.profile_pic ? `https://api.pullapp.net${p.created_by.profile_pic}` : undefined,
+          friendName: p.created_by?.display_name ||
+            (p.created_by?.first_name ? `${p.created_by.first_name}${p.created_by.last_name ? ' ' + p.created_by.last_name : ''}` : '') ||
+            p.created_by?.username || 'User',
+          friendAvatar: p.created_by?.profile_pic ? (p.created_by.profile_pic.startsWith('http') ? p.created_by.profile_pic : `https://api.pullapp.net${p.created_by.profile_pic}`) : undefined,
           totalVotes: p.total_votes || 0,
           hasVoted: p.is_voted || false,
           selectedOptionId: (p.user_vote || p.user_choice || p.voted_choice || p.voted_choice_id) ? String((p.user_vote && typeof p.user_vote === 'object' ? p.user_vote.id : p.user_vote) || p.user_choice || p.voted_choice || p.voted_choice_id) : undefined,

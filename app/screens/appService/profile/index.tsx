@@ -172,9 +172,11 @@ const ProfileScreen = ({ navigation }: any) => {
           timestamp: formatTimestamp(poll.created_at),
           question: poll.question,
           votes: poll.total_votes || 0,
-          comments: poll.total_comments || poll.comments_count || 0,
-          category: poll.category?.name || poll.category || 'General',
-          isFavorite: false,
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : (userId ? String(userId) : undefined),
+          friendName: poll.created_by?.display_name ||
+            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+            poll.created_by?.username || calculatedFullName || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : profilePic,
           isLiked: poll.is_liked || false,
           options: (poll.choices || []).map((c: any) => ({
             id: String(c.id),
@@ -182,9 +184,6 @@ const ProfileScreen = ({ navigation }: any) => {
             percentage: c.percentage || 0,
             voteCount: c.votes_count || 0,
           })),
-          creatorId: userId,
-          friendName: calculatedFullName,
-          friendAvatar: profilePic,
           totalVotes: poll.total_votes || 0,
           hasVoted: poll.is_voted || false,
           selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,

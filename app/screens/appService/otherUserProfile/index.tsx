@@ -442,9 +442,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             percentage: c.percentage || 0,
             voteCount: c.votes_count || 0,
           })),
-          creatorId: userId,
-          friendName: displayPrimary,
-          friendAvatar: profilePic,
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName: poll.created_by?.display_name ||
+            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+            poll.created_by?.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
           totalVotes: poll.total_votes || 0,
           hasVoted: poll?.is_voted || false,
           selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
