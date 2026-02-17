@@ -50,8 +50,21 @@ const FormImagePicker = ({
       setTimeout(() => {
         ImageCropPicker.openCamera({
           cropping: isBackgroundImage ? false : true,
-          cropperCircleOverlay: isBackgroundImage ? false : true,
+          cropperCircleOverlay: true,
           mediaType: "photo",
+          cropperToolbarColor: '#1A1A1A',
+          cropperToolbarWidgetColor: '#FFFFFF',
+          cropperStatusBarColor: '#1A1A1A',
+          cropperActiveWidgetColor: '#FFFFFF',
+          cropperToolbarTitle: 'Edit Photo',
+          freeStyleCropEnabled: false,
+          showCropGuidelines: true,
+          showCropFrame: true,
+          hideBottomControls: false,
+          cropperChooseText: 'Choose',
+          cropperCancelText: 'Cancel',
+          enableRotationGesture: true,
+          avoidEmptySpaceAroundImage: true,
         })
           .then((image: any) => {
             onImageChange({
@@ -74,8 +87,21 @@ const FormImagePicker = ({
       setTimeout(() => {
         ImageCropPicker.openPicker({
           cropping: isBackgroundImage ? false : true,
-          cropperCircleOverlay: isBackgroundImage ? false : true,
+          cropperCircleOverlay: true,
           mediaType: "photo",
+          cropperToolbarColor: '#1A1A1A',
+          cropperToolbarWidgetColor: '#FFFFFF',
+          cropperStatusBarColor: '#1A1A1A',
+          cropperActiveWidgetColor: '#FFFFFF',
+          cropperToolbarTitle: 'Edit Photo',
+          freeStyleCropEnabled: false,
+          showCropGuidelines: true,
+          showCropFrame: true,
+          hideBottomControls: false,
+          cropperChooseText: 'Choose',
+          cropperCancelText: 'Cancel',
+          enableRotationGesture: true,
+          avoidEmptySpaceAroundImage: true,
         })
           .then((image: any) => {
             onImageChange({
