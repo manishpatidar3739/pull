@@ -12,6 +12,9 @@ import { useAuth } from '../contexts/Auth';
 import { navigationRef, navigate } from '../../rootNavigation';
 import { colors } from '../theme/colors';
 import MyTabBar from './tabBar';
+import { apiCall } from '../utils/httpClient';
+import apiEndPoints from '../utils/apiEndPoints';
+import { UserContext } from '../utils/UserContext';
 
 // Auth Screens
 import WelcomeScreen from '../screens/authService/welcomeScreen';
@@ -135,6 +138,7 @@ const AppStackScreen = () => {
 // Main Navigation Route
 const Route = () => {
   const { authData, loading } = useAuth();
+  const { userData, setUnreadCount }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(true);
   const [isConnected, toggleConnection] = useState<boolean | null>(true);
   const [isInternetReachable, toggleIsInternetReachable] = useState<boolean | null>(true);
@@ -386,6 +390,32 @@ const Route = () => {
       });
     } catch (error) {
       console.log("error----------:", error)
+    }
+  };
+
+  useEffect(() => {
+    let interval: any;
+    if (authData) {
+      fetchUnreadCount();
+      interval = setInterval(fetchUnreadCount, 30000); // Fetch every 30 seconds
+    }
+    return () => clearInterval(interval);
+  }, [authData]);
+
+  const fetchUnreadCount = async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.NOTIFICATIONS_LIST, null, headers);
+      if (response?.status === 200) {
+        const notifications = response.data?.results || (Array.isArray(response.data) ? response.data : []);
+        const count = notifications.filter((n: any) => !n.is_read).length;
+        setUnreadCount(count);
+      }
+    } catch (error) {
+      console.error('Fetch unread count error:', error);
     }
   };
 

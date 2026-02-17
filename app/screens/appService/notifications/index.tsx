@@ -36,7 +36,7 @@ export interface Notification {
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
-  const { userData }: any = useContext(UserContext);
+  const { userData, setUnreadCount }: any = useContext(UserContext);
   const { signOut } = useAuth();
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
@@ -82,7 +82,12 @@ const NotificationsScreen = ({ navigation }: any) => {
 
         setNotifications(prev => {
           const isDifferent = JSON.stringify(prev) !== JSON.stringify(transformed);
-          return isDifferent ? transformed : prev;
+          if (isDifferent) {
+            const unreadCount = transformed.filter(n => !n.isRead).length;
+            setUnreadCount(unreadCount);
+            return transformed;
+          }
+          return prev;
         });
       }
     } catch (err: any) {
@@ -167,10 +172,19 @@ const NotificationsScreen = ({ navigation }: any) => {
       if (response?.status === 200 || response?.status === 204) {
         if (id) {
           // Update single notification
-          setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+          setNotifications(prev => {
+            const updated = prev.map(n => n.id === id ? { ...n, isRead: true } : n);
+            const count = updated.filter(n => !n.isRead).length;
+            setUnreadCount(count);
+            return updated;
+          });
         } else {
           // Update all
-          setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+          setNotifications(prev => {
+            const updated = prev.map(n => ({ ...n, isRead: true }));
+            setUnreadCount(0);
+            return updated;
+          });
         }
       }
     } catch (err: any) {
@@ -201,6 +215,7 @@ const NotificationsScreen = ({ navigation }: any) => {
 
       if (response?.status === 200 || response?.status === 204) {
         setNotifications([]);
+        setUnreadCount(0);
         showCustomAlertMessage('Success', 'All notifications cleared', 'success');
       }
     } catch (err: any) {

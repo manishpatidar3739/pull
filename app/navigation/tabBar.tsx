@@ -1,10 +1,13 @@
-import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Platform, Image } from 'react-native';
+import React, { useContext } from 'react';
+import { UserContext } from '../utils/UserContext';
 import LinearGradient from 'react-native-linear-gradient';
 import { Fonts } from '../theme/Fonts';
 import { FEED_ICON, EXPLORE_ICON, NOTIFICATIONS_ICON, ACCOUNT_ICON, BOTTOM_PLUS_ICON } from '../theme/constantImages';
 
 const MyTabBar = ({ state, descriptors, navigation }: any) => {
+  const { unreadCount }: any = useContext(UserContext);
+
   return (
     <View style={styles.tabBarWrapper}>
       {/* Center Plus Button - Positioned Above */}
@@ -93,12 +96,21 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
                 onPress={onPress}
                 style={styles.tabButton}
               >
-                {iconSource && (
-                  <Image
-                    source={iconSource}
-                    style={[styles.icon, isFocused && styles.iconActive]}
-                  />
-                )}
+                <View>
+                  {iconSource && (
+                    <Image
+                      source={iconSource}
+                      style={[styles.icon, isFocused && styles.iconActive]}
+                    />
+                  )}
+                  {route.name === 'Notifications' && unreadCount > 0 && (
+                    <View style={styles.badgeContainer}>
+                      <Text style={styles.badgeText}>
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </Text>
+                    </View>
+                  )}
+                </View>
                 <Text
                   style={[styles.label, isFocused && styles.labelActive]}
                   numberOfLines={1}
@@ -175,6 +187,28 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.medium,
     fontWeight: '600',
     fontSize: 12,
+  },
+  badgeContainer: {
+    position: 'absolute',
+    right: -6,
+    top: -4,
+    backgroundColor: '#ff3b30',
+    borderRadius: 10,
+    minWidth: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 1,
+    borderColor: '#111111',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 'bold',
+    fontFamily: Fonts.bold,
+    textAlign: 'center',
+    lineHeight: 14,
   },
 });
 
