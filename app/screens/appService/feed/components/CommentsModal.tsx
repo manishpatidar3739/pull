@@ -14,6 +14,10 @@ import {
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Dimensions } from 'react-native';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON, COMMENT_ICON } from '../../../../theme/constantImages';
 
 export interface Comment {
@@ -174,6 +178,7 @@ const CommentsModal = ({
   onLike,
   onUserProfilePress,
 }: CommentsModalProps) => {
+  const insets = useSafeAreaInsets();
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
@@ -308,7 +313,10 @@ const CommentsModal = ({
             )}
 
             {/* Input Field */}
-            <View style={styles.inputContainer}>
+            <View style={[
+              styles.inputContainer,
+              { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, verticalScale(20)) : verticalScale(20) }
+            ]}>
               <View style={styles.inputAvatar}>
                 {currentUserAvatar ? (
                   <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
@@ -352,7 +360,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    height: '70%',
+    maxHeight: SCREEN_HEIGHT * 0.9,
+    minHeight: SCREEN_HEIGHT * 0.5,
     flexDirection: 'column',
   },
   header: {
@@ -510,8 +519,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: scale(20),
-    paddingTop: verticalScale(16),
-    paddingBottom: verticalScale(20),
+    paddingTop: verticalScale(12),
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.1)',
     backgroundColor: '#121826',
