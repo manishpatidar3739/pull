@@ -132,8 +132,12 @@ const FavoritesScreen = ({ navigation }: any) => {
 
   const handleCardPress = useCallback((item: FavoriteItem) => {
     console.log('Card pressed:', item.id);
-    // Navigate to poll details
-  }, []);
+    // Navigate to standalone PollDetail screen
+    // @ts-ignore
+    // navigation.navigate('PollDetail', {
+    //   pollId: item.id
+    // });
+  }, [navigation]);
 
   const renderListEmpty = useCallback(() => {
     if (isLoading) {

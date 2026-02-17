@@ -155,7 +155,7 @@ const ExploreDetailScreen: React.FC = () => {
   const handleCardPress = useCallback((item: PullItem) => {
     // Navigate to poll details (PullResultDetail matches standard detail view)
     // @ts-ignore
-    navigation.navigate('PullResultDetail', { id: item.id, creatorId: userData?.data?.user?.id });
+    // navigation.navigate('PullResultDetail', { id: item.id, creatorId: userData?.data?.user?.id });
   }, [navigation, userData]);
 
   const handleSearchPress = useCallback(() => {

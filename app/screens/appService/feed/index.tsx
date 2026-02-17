@@ -51,7 +51,6 @@ const FeedScreen = () => {
   const votedChoicesRef = React.useRef<Record<string, string>>({});
   const userDataRef = React.useRef(userData);
 
-  // Keep refs in sync with state for mapping and API logic
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
   }, [votedPollIds]);

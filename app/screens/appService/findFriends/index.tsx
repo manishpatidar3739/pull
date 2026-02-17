@@ -283,7 +283,7 @@ const FindFriendsScreen: React.FC = () => {
       <Text style={pullStyles.timestamp}>{item.timestamp}</Text>
       <TouchableOpacity style={pullStyles.card} activeOpacity={0.8} onPress={() => {
         // @ts-ignore
-        navigation.navigate('PullResultDetail', { pollId: item.id });
+        // navigation.navigate('PullResultDetail', { pollId: item.id });
       }}>
         <View style={pullStyles.cardContent}>
           <View style={pullStyles.questionRow}>
