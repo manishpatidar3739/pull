@@ -140,7 +140,10 @@ const CommentItem = memo<CommentItemProps>(({
 
         {/* Heart Icon - Guaranteed alignment at the far right of the full-width container */}
         <TouchableOpacity
-          style={styles.likeContainer}
+          style={[
+            styles.likeContainer,
+            level > 0 && { marginTop: verticalScale(12) }
+          ]}
           onPress={() => onLike(comment.id)}
           activeOpacity={0.7}
         >
@@ -434,6 +437,7 @@ const styles = StyleSheet.create({
   commentMainContent: {
     flexDirection: 'row',
     flex: 1,
+    paddingVertical: verticalScale(5)
   },
   repliesWrapper: {
     width: '100%',
