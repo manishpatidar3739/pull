@@ -632,7 +632,8 @@ const ChatView: React.FC<ChatViewProps> = ({
           <View style={styles.inputContainer}>
             <TouchableOpacity
               style={styles.plusButton}
-              onPress={onPlusPress}
+              // onPress={onPlusPress}
+              disabled
               activeOpacity={0.7}
             >
               <Text style={styles.plusIcon}>+</Text>
