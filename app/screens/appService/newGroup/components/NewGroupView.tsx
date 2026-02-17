@@ -67,49 +67,49 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
         <View style={styles.statusBarSpacer} />
 
         <View style={styles.header}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={onBack}
-              activeOpacity={0.7}
-            >
-              <Image source={BACK_GREY_ICON} style={styles.backIcon} />
-            </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={onBack}
+            activeOpacity={0.7}
+          >
+            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+          </TouchableOpacity>
 
-            <View style={styles.headerContent}>
-              {isSearchActive && !isNewChat ? (
-                <TextInput
-                  key="search-input-field"
-                  ref={inputRef}
-                  style={[styles.headerTitle, { width: 200, padding: 0 }]}
-                  placeholder="Search members..."
-                  placeholderTextColor="#9ca3af"
-                  value={searchQuery}
-                  onChangeText={onSearchChange}
-                />
-              ) : (
-                <View key="header-title-container">
-                  <Text style={styles.headerTitle}>{isNewChat ? 'New Chat' : 'New Group'}</Text>
-                  {!isNewChat && <Text style={styles.headerSubtitle}>Add members</Text>}
-                </View>
-              )}
-            </View>
+          <View style={styles.headerContent}>
+            <Text style={styles.headerTitle}>{isNewChat ? 'New Chat' : 'New Group'}</Text>
+            {!isNewChat && <Text style={styles.headerSubtitle}>Add members</Text>}
           </View>
-
-          {!isNewChat && (
-            <TouchableOpacity
-              style={styles.searchButton}
-              // onPress={onSearchPress}
-              activeOpacity={0.7}
-            >
-              {/* <Image source={SEARCH_ICON} style={styles.searchIcon} /> */}
-            </TouchableOpacity>
-          )}
         </View>
       </LinearGradient>
 
       {/* Header Border */}
       <View style={styles.headerBorder} />
+
+      {/* Search Bar Outside Header */}
+      <View style={styles.searchBarContainer}>
+        <View style={styles.searchBar}>
+          <Image source={SEARCH_ICON} style={styles.searchIcon} />
+          <TextInput
+            ref={inputRef}
+            style={styles.searchInput}
+            placeholder="Search"
+            placeholderTextColor="#9ca3af"
+            value={searchQuery}
+            onChangeText={onSearchChange}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearButton}
+              onPress={() => onSearchChange('')}
+              activeOpacity={0.7}
+            >
+              <View style={styles.clearButtonCircle}>
+                <Text style={styles.clearButtonText}>✕</Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
+      </View>
 
       {/* Contacts List */}
       {isLoading ? (

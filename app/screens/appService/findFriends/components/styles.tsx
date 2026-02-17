@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#202A3A',
     borderRadius: moderateScale(25),
     paddingHorizontal: scale(16),
-    height: verticalScale(45),
+    height: verticalScale(42),
   },
   searchIcon: {
     width: scale(18),

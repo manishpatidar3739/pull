@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     backgroundColor: 'transparent',
-    justifyContent: 'space-between'
+    gap: scale(12),
   },
   backButton: {
     padding: scale(8),
@@ -33,8 +33,8 @@ export const styles = StyleSheet.create({
     tintColor: '#B7C1CC',
   },
   headerContent: {
-    alignItems: 'center',
-    marginHorizontal: scale(16),
+    alignItems: 'flex-start',
+    justifyContent: 'center',
   },
   headerTitle: {
     color: '#ffffff',
@@ -49,17 +49,50 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
-  searchButton: {
-    padding: scale(8),
-    width: scale(40),
-    height: scale(40),
-    justifyContent: 'center',
-    alignItems: 'flex-end',
+  searchBarContainer: {
+    paddingHorizontal: scale(16),
+    paddingTop: verticalScale(16),
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#202A3A',
+    borderRadius: moderateScale(25),
+    paddingHorizontal: scale(16),
+    height: verticalScale(42),
   },
   searchIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#B7C1CC',
+    width: scale(18),
+    height: scale(18),
+    tintColor: '#9ca3af',
+    marginRight: scale(10),
+    resizeMode: 'contain',
+  },
+  searchInput: {
+    flex: 1,
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    padding: 0,
+    marginRight: scale(8),
+  },
+  clearButton: {
+    padding: scale(4),
+  },
+  clearButtonCircle: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    backgroundColor: '#677489',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontWeight: '600',
+    lineHeight: moderateScale(14),
   },
   headerBorder: {
     height: 1,
