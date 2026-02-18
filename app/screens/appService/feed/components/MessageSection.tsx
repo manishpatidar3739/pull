@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
-import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON } from '../../../../theme/constantImages';
-import { verticalScale } from '../../../../utils/scale';
+import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON, COMMUNITY_ICON, CHAT_TAB_GROUP_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
+import { moderateScale, scale, verticalScale } from '../../../../utils/scale';
 
 export interface Message {
   id: string;
@@ -17,6 +17,7 @@ export interface Message {
   unreadCount?: number;
   type?: 'user' | 'group' | 'community'; // Conversation type
   otherUserId?: string; // For direct chats, the ID of the other user
+  subGroups?: string[]; // For communities, names of groups within it
 }
 
 interface MessageSectionProps {
@@ -56,15 +57,35 @@ const MessageSection: React.FC<MessageSectionProps> = ({
     const isGroup = item.type === 'group' || item.type === 'community';
 
     const renderPinnedAvatar = () => {
-      const gradientStyle = isGroup
+      const isSquare = item.type === 'group'; // Only groups use the square gradient now
+
+      if (item.type === 'community') {
+        const size = scale(50);
+        return (
+          <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+            <Image
+              source={NEW_COMMUNITY_ICON}
+              style={{ width: size, height: size }}
+              resizeMode="contain"
+            />
+            <View style={{ position: 'absolute', top: '30%', justifyContent: 'center', alignItems: 'center', width: '100%', height: '70%' }}>
+              <Text style={[styles.pinnedAvatarText, { fontSize: moderateScale(16), fontWeight: '700' }]}>
+                {getInitials(item.name)[0]}
+              </Text>
+            </View>
+          </View>
+        );
+      }
+
+      const gradientStyle = isSquare
         ? styles.pinnedAvatarGradientSquare
         : styles.pinnedAvatarGradient;
 
-      const avatarStyle = isGroup
+      const avatarStyle = isSquare
         ? styles.pinnedAvatarSquare
         : styles.pinnedAvatar;
 
-      const borderRadiusValue = isGroup ? 8 : 999;
+      const borderRadiusValue = isSquare ? 8 : 999;
 
       return (
         <LinearGradient
@@ -119,22 +140,31 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
     // Render different avatar shapes based on type
     const renderAvatar = () => {
-      if (conversationType === 'community') {
-        // House shape only with gradient border
-        return (
+      const isSquare = conversationType === 'group';
 
-          <View style={styles.houseShapeContainer}>
-            <View style={styles.houseRoof} />
-            <View style={styles.houseBody} />
+      if (conversationType === 'community') {
+        const size = scale(40);
+        return (
+          <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+            <Image
+              source={COMMUNITY_ICON}
+              style={{ width: size, height: size }}
+              resizeMode="contain"
+            />
+            <View style={{ position: 'absolute', top: '30%', justifyContent: 'center', alignItems: 'center', width: '100%', height: '70%' }}>
+              <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(15), }]}>
+                {getInitials(item.name)[0]}
+              </Text>
+            </View>
           </View>
         );
       }
 
-      const gradientStyle = conversationType === 'group'
+      const gradientStyle = isSquare
         ? styles.conversationAvatarGradientSquare
         : styles.conversationAvatarGradient;
 
-      const avatarStyle = conversationType === 'group'
+      const avatarStyle = isSquare
         ? styles.conversationAvatarSquare
         : styles.conversationAvatar;
 
@@ -191,7 +221,9 @@ const MessageSection: React.FC<MessageSectionProps> = ({
                 <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
               </>
             ) : (
-              <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
+              <Text style={styles.conversationMessage} numberOfLines={3}>
+                {item.message}
+              </Text>
             )}
             {!item.isRead && (
               <View style={[styles.statusDot, styles.statusDotUnread]} />

@@ -6,12 +6,12 @@ import { DimensionsScale } from '../../../../theme/Dimensions';
 const { width } = Dimensions.get('window');
 
 export const styles = StyleSheet.create({
-      container: {
-        flex: 1,
-      },
-      keyboardView: {
-        flex: 1,
-      },
+  container: {
+    flex: 1,
+  },
+  keyboardView: {
+    flex: 1,
+  },
   headerGradient: {
     backgroundColor: 'transparent',
   },
@@ -60,16 +60,16 @@ export const styles = StyleSheet.create({
   headerBorder: {
     height: 1,
     backgroundColor: '#3a4a5c',
-    width:DimensionsScale.width,
-    alignSelf:'center'
+    width: DimensionsScale.width,
+    alignSelf: 'center'
   },
-      scrollView: {
-        flex: 1,
-      },
-      scrollContent: {
-        paddingHorizontal: scale(20),
-        paddingTop: verticalScale(24),
-      },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(24),
+  },
   // Calculate grid item width for 4 items per row
   // Available width = screen width - left padding - right padding
   // Gap between items = 12px, so 3 gaps for 4 items
@@ -83,9 +83,9 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(24),
   },
   groupImageContainer: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: scale(20),
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
     backgroundColor: '#1B2438',
     justifyContent: 'center',
     alignItems: 'center',
@@ -93,6 +93,22 @@ export const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#3a4a5c',
     overflow: 'hidden',
+  },
+  descriptionSection: {
+    marginBottom: verticalScale(20),
+  },
+  descriptionInput: {
+    backgroundColor: '#1B2438',
+    borderRadius: moderateScale(12),
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.regular,
+    borderWidth: 1,
+    borderColor: '#3a4a5c',
+    minHeight: verticalScale(80),
+    textAlignVertical: 'top',
   },
   groupImage: {
     width: '100%',
@@ -116,7 +132,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     color: '#ffffff',
-    fontWeight:'500',
+    fontWeight: '500',
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     borderWidth: 1,
@@ -133,8 +149,8 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '400',
-    paddingVertical:verticalScale(10),
-    paddingBottom:verticalScale(16)
+    paddingVertical: verticalScale(10),
+    paddingBottom: verticalScale(16)
   },
   membersList: {
     flexDirection: 'row',

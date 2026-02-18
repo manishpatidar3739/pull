@@ -15,6 +15,7 @@ import {
   SEARCH_FRNDS_ICON,
   COMMUNITY_ICON,
   FRIENDS_ONLY_ICON,
+  NEW_COMMUNITY_ICON,
 } from '../../../../theme/constantImages';
 
 interface NewMessageModalProps {
@@ -118,7 +119,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
             )}
 
             {/* New Community */}
-            {/* {onNewCommunity && (
+            {onNewCommunity && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -127,14 +128,14 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 }}
                 activeOpacity={0.7}
               >
-                <Image 
-                  source={COMMUNITY_ICON} 
+                <Image
+                  source={NEW_COMMUNITY_ICON}
                   style={styles.menuIcon}
                   resizeMode="contain"
                 />
                 <Text style={styles.menuText}>New Community</Text>
               </TouchableOpacity>
-            )} */}
+            )}
           </View>
         </TouchableOpacity>
       </TouchableOpacity>

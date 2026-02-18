@@ -57,6 +57,8 @@ import ChatScreen from '../screens/appService/chat';
 import GroupInfoScreen from '../screens/appService/groupInfo';
 import PollDetailScreen from '../screens/appService/pollDetail';
 import ReelsFeedScreen from '../screens/appService/reelsFeed';
+import CommunityHomeScreen from '../screens/appService/communityHome';
+import ManageGroupsScreen from '../screens/appService/manageGroups';
 
 const Tab: any = createBottomTabNavigator();
 const AuthStack: any = createStackNavigator();
@@ -135,6 +137,8 @@ const AppStackScreen = () => {
       <AppStack.Screen component={ChatScreen} name="Chat" />
       <AppStack.Screen component={GroupInfoScreen} name="GroupInfo" />
       <AppStack.Screen component={ReelsFeedScreen} name="ReelsFeed" />
+      <AppStack.Screen component={CommunityHomeScreen} name="CommunityHome" />
+      <AppStack.Screen component={ManageGroupsScreen} name="ManageGroups" />
     </AppStack.Navigator>
   );
 };

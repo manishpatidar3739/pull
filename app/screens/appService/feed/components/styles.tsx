@@ -331,14 +331,62 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // House shape for communities - only house shape with gradient border
-  conversationAvatarGradientHouse: {
+  communityIconContainer: {
     width: scale(45),
     height: scale(45),
-    borderRadius: scale(24),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#364154',
+  },
+  communityIcon: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+  },
+  communityAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    backgroundColor: 'transparent',
+    marginTop: verticalScale(4),
+  },
+  // Stacked avatar for communities (WhatsApp style)
+  conversationAvatarStacked: {
+    width: scale(45),
+    height: scale(45),
+    borderRadius: verticalScale(12),
+    backgroundColor: '#1E293B',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  stackedIcon: {
+    width: scale(24),
+    height: scale(24),
+    tintColor: '#94A3B8',
+  },
+  stackedBadge: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    backgroundColor: '#0F172A',
+    borderRadius: scale(10),
+    padding: 2,
+  },
+  pinnedCommunityIconContainer: {
+    width: scale(50),
+    height: scale(50),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pinnedCommunityAvatarText: {
+    color: '#ffffff',
+    fontSize: moderateScale(16),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    backgroundColor: 'transparent',
+    marginTop: verticalScale(5),
   },
   houseShapeContainer: {
     justifyContent: 'center',

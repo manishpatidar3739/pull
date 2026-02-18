@@ -14,8 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import GradientButton from '../../../../components/GradientButton';
 import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
 import { styles } from './styles';
-import { BACK_GREY_ICON, ADD_A_PHOTO_ICON } from '../../../../theme/constantImages';
-import { verticalScale, moderateScale } from '../../../../utils/scale';
+import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
+import { verticalScale, moderateScale, scale } from '../../../../utils/scale';
 
 export interface SelectedMember {
   id: string;
@@ -35,6 +35,9 @@ interface CreateGroupDetailsViewProps {
   keyboardHeight: number;
   insets: { bottom: number };
   renderFileUri: () => React.ReactNode;
+  isCommunity?: boolean;
+  groupDescription: string;
+  onGroupDescriptionChange: (text: string) => void;
 }
 
 const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
@@ -49,6 +52,9 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
   keyboardHeight,
   insets,
   renderFileUri,
+  isCommunity = false,
+  groupDescription,
+  onGroupDescriptionChange,
 }) => {
   const safeGetInitials = (name: string) => {
     if (!name) return 'U';
@@ -82,7 +88,7 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
           </TouchableOpacity>
 
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>New Group</Text>
+            <Text style={styles.headerTitle}>{isCommunity ? 'New Community' : 'New Group'}</Text>
             <Text style={styles.headerSubtitle}>{memberCount} members</Text>
           </View>
 
@@ -123,7 +129,17 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
                       onPress={() => selectImg()}
                       activeOpacity={0.7}
                     >
-                      {renderFileUri()}
+                      {groupImage ? renderFileUri() : (
+                        isCommunity ? (
+                          <View style={styles.cameraIconContainer}>
+                            <Image
+                              source={NEW_COMMUNITY_ICON}
+                              style={[styles.cameraIcon, { width: scale(20), height: scale(20) }]}
+                              resizeMode="contain"
+                            />
+                          </View>
+                        ) : renderFileUri()
+                      )}
                     </TouchableOpacity>
                   </>
                 )}
@@ -132,12 +148,24 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
 
             <TextInput
               style={styles.groupNameInput}
-              placeholder="Name this group"
+              placeholder={isCommunity ? "Name this community" : "Name this group"}
               placeholderTextColor="#97A3B6"
               value={groupName}
               onChangeText={onGroupNameChange}
             />
           </View>
+          {isCommunity && (
+            <View style={styles.descriptionSection}>
+              <TextInput
+                style={styles.descriptionInput}
+                placeholder="Community description"
+                placeholderTextColor="#97A3B6"
+                value={groupDescription}
+                onChangeText={onGroupDescriptionChange}
+                multiline
+              />
+            </View>
+          )}
           <View style={styles.headerBorder} />
 
 
@@ -206,7 +234,7 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
           {keyboardHeight > 0 ? (
             <View style={[styles.buttonWrapper, { paddingBottom: verticalScale(16) }]}>
               <GradientButton
-                title="Create Group"
+                title={isCommunity ? "Create Community" : "Create Group"}
                 onPress={onCreateGroup}
                 disabled={!groupName.trim()}
               />
@@ -215,7 +243,7 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
             <SafeAreaView edges={['bottom']} style={[styles.buttonSafeArea, { paddingBottom: insets.bottom + verticalScale(16) }]}>
               <View style={styles.buttonWrapper}>
                 <GradientButton
-                  title="Create Group"
+                  title={isCommunity ? "Create Community" : "Create Group"}
                   onPress={onCreateGroup}
                   disabled={!groupName.trim()}
                 />

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, FlatList, Image, ListRenderItem, ActivityIndicator, TextInput } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
-import { BACK_GREY_ICON, SEARCH_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, SEARCH_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
 
 export interface Contact {
   id: string;
@@ -25,6 +25,7 @@ interface NewGroupViewProps {
   isLoading?: boolean;
   isSearchActive?: boolean;
   isNewChat?: boolean;
+  isCommunity?: boolean;
 }
 
 const NewGroupView: React.FC<NewGroupViewProps> = ({
@@ -40,6 +41,7 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
   isLoading = false,
   isSearchActive = false,
   isNewChat = false,
+  isCommunity = false,
 }) => {
   const inputRef = React.useRef<TextInput>(null);
 
@@ -76,7 +78,9 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
           </TouchableOpacity>
 
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>{isNewChat ? 'New Chat' : 'New Group'}</Text>
+            <Text style={styles.headerTitle}>
+              {isCommunity ? 'New Community' : (isNewChat ? 'New Chat' : 'New Group')}
+            </Text>
             {!isNewChat && <Text style={styles.headerSubtitle}>Add members</Text>}
           </View>
         </View>

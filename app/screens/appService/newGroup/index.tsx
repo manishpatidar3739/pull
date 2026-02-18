@@ -16,7 +16,7 @@ const NewGroupScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
   // @ts-ignore
-  const { isNewChat = false, isAddingMembers = false, existingGroupId = null } = route.params || {};
+  const { isNewChat = false, isAddingMembers = false, existingGroupId = null, isCommunity = false } = route.params || {};
   const insets = useSafeAreaInsets();
   const { userData }: any = useContext(UserContext);
 
@@ -166,9 +166,9 @@ const NewGroupScreen: React.FC = () => {
       }));
 
       // @ts-ignore
-      navigation.navigate('CreateGroupDetails', { selectedMembers });
+      navigation.navigate('CreateGroupDetails', { selectedMembers, isCommunity });
     }
-  }, [contacts, navigation, isAddingMembers, existingGroupId, userData]);
+  }, [contacts, navigation, isAddingMembers, existingGroupId, userData, isCommunity]);
 
   const handleMessage = useCallback(async (item: Contact) => {
     const accessToken = userData?.data?.tokens?.access;
@@ -299,6 +299,7 @@ const NewGroupScreen: React.FC = () => {
             selectedCount={contacts.filter(c => c.isSelected).length}
             isLoading={isLoadingUsers}
             isNewChat={isNewChat}
+            isCommunity={isCommunity}
           />
         </View>
       </LinearGradient>
@@ -315,7 +316,7 @@ const NewGroupScreen: React.FC = () => {
             <SafeAreaView edges={['bottom']} style={styles.buttonSafeArea}>
               <View style={styles.buttonWrapper}>
                 <GradientButton
-                  title="Select Members"
+                  title={isCommunity ? "Next" : "Select Members"}
                   onPress={handleSelectMembers}
                 />
               </View>

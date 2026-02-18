@@ -158,10 +158,11 @@ const FeedScreen = () => {
       setIsConversationsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      const [directRes, groupsRes, pinnedRes] = await Promise.allSettled([
+      const [directRes, groupsRes, pinnedRes, communitiesRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
         apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
-        apiCall('GET', apiEndPoints.PINNED_CHATS_LIST, null, headers)
+        apiCall('GET', apiEndPoints.PINNED_CHATS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.COMMUNITIES_LIST, null, headers)
       ]);
 
       const allConversations: Message[] = [];
@@ -276,6 +277,45 @@ const FeedScreen = () => {
             unreadCount: item.unread_count,
             type: 'group',
             isPinned: !!item.is_pinned,
+          };
+          if (item.is_pinned) pinned.push(msg);
+          else allConversations.push(msg);
+        });
+      }
+
+      if (communitiesRes.status === 'fulfilled' && communitiesRes.value?.status === 200) {
+        const communities = communitiesRes.value.data?.results || (Array.isArray(communitiesRes.value.data) ? communitiesRes.value.data : []);
+        communities.forEach((item: any) => {
+          const lastMsg = item.last_message;
+          let lastMsgDisplay = lastMsg?.content || 'No messages';
+
+          if (lastMsg) {
+            if (lastMsg.message_type === 'system') {
+              // No prefix
+            } else {
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
+                lastMsgDisplay = 'Poll';
+              } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
+                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+              }
+              if (lastMsg.sender && lastMsg.sender.first_name) {
+                lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+              }
+            }
+          }
+
+          const msg: Message = {
+            id: String(item.id),
+            name: item.name || 'Community',
+            status: '',
+            avatar: (item.name || 'C')[0].toUpperCase(),
+            message: lastMsgDisplay,
+            timestamp: formatChatTimestamp(lastMsg?.created_at),
+            isRead: item?.last_message?.is_read,
+            unreadCount: item.unread_count,
+            type: 'community',
+            isPinned: !!item.is_pinned,
+            subGroups: ['General', 'Announcements'] // Mocking sub-groups for now
           };
           if (item.is_pinned) pinned.push(msg);
           else allConversations.push(msg);
@@ -503,11 +543,8 @@ const FeedScreen = () => {
   };
 
   const handleNewCommunity = () => {
-    console.log('New Community pressed');
-    showCustomAlertMessage('Info', 'New Community feature coming soon', 'info');
-    // Navigate to new community screen
     // @ts-ignore
-    // navigation.navigate('NewCommunity');
+    navigation.navigate('NewGroup', { isCommunity: true });
   };
 
   const handleConversationPress = (item: Message) => {
