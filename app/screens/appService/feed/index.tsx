@@ -224,7 +224,7 @@ const FeedScreen = () => {
             status: otherUser?.bio || '', // Using bio as status
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
             message: displayMsg,
-            timestamp: formatChatTimestamp(item.last_message?.created_at),
+            timestamp: formatChatTimestamp(item.last_message?.created_at || item.created_at || item.updated_at),
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'user',

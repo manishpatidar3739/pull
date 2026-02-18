@@ -78,8 +78,18 @@ export const formatChatTimestamp = (dateString: string) => {
         date.getFullYear() === now.getFullYear();
 
     if (isToday) {
-        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
-    } else {
-        return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
     }
+
+    const diffMs = now.getTime() - date.getTime();
+    if (diffMs < 0) return 'Just now';
+
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 7) {
+        return `${diffDays === 0 ? 1 : diffDays}d ago`;
+    }
+
+    const diffWeeks = Math.floor(diffDays / 7);
+    return `${diffWeeks}w ago`;
 };
