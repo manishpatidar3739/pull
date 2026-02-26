@@ -187,6 +187,7 @@ const ProfileScreen = ({ navigation }: any) => {
           totalVotes: poll.total_votes || 0,
           hasVoted: poll.is_voted || false,
           selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
+          category: poll.category?.name || 'Uncategorized',
           likes: poll.total_likes || 0,
         }));
         setUserPulls(transformedPolls);
@@ -376,7 +377,7 @@ const ProfileScreen = ({ navigation }: any) => {
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      const response = await apiCall('POST', (apiEndPoints as any).POLL_DELETE(id), null, headers);
+      const response = await apiCall('DELETE', (apiEndPoints as any).POLL_DELETE(id), null, headers);
 
       if (response?.status === 200 || response?.status === 204) {
         showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');

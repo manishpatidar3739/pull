@@ -50,6 +50,7 @@ const FeedScreen = () => {
   const votedPollIdsRef = React.useRef<Set<string>>(new Set());
   const votedChoicesRef = React.useRef<Record<string, string>>({});
   const userDataRef = React.useRef(userData);
+  const shouldResetIndex = React.useRef(true);
 
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
@@ -475,9 +476,11 @@ const FeedScreen = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // Reset indices to show first card when screen is focused
-      setForYouIndex(0);
-      setFriendsIndex(0);
+      if (shouldResetIndex.current) {
+        setForYouIndex(0);
+        setFriendsIndex(0);
+      }
+      shouldResetIndex.current = true;
 
       loadVotedPolls();
       fetchFeed();
@@ -717,6 +720,7 @@ const FeedScreen = () => {
     console.log("'''itemm", item)
 
     if (item.creatorId) {
+      shouldResetIndex.current = false;
       // @ts-ignore
       navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
     }

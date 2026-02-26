@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -97,6 +97,15 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   pullsSearchQuery,
   onPullsSearchChange,
 }) => {
+  const flatListRef = useRef<FlatList>(null);
+
+  // Scroll to top when user profile changes
+  useEffect(() => {
+    if (flatListRef.current && userProfile.username) {
+      flatListRef.current.scrollToOffset({ offset: 0, animated: false });
+    }
+  }, [userProfile.username]);
+
   const renderPullCard: ListRenderItem<PullItem> = ({ item }) => {
     return (
       <View style={styles.cardWrapper}>
@@ -262,6 +271,7 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
       <View style={styles.headerBorder} />
 
       <FlatList
+        ref={flatListRef}
         data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}
         keyExtractor={keyExtractor}
