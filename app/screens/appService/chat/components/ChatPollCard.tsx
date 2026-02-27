@@ -44,24 +44,29 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
 
             <View style={styles.headerRow}>
 
-                <Text
-                    style={styles.questionText}
-                // onLongPress={onLongPress}
-                >
-                    {question}
-                </Text>
+                <View style={{ width: '90%' }}>
+                    <Text
+                        style={styles.questionText}
+                    // onLongPress={onLongPress}
+                    >
+                        {question}
+                    </Text>
+                </View>
 
-                <TouchableOpacity
-                    style={styles.menuIconButton}
-                    onPress={onShowResults}
-                    activeOpacity={0.7}
-                >
-                    <Image
-                        source={THREE_DOT_ICON}
-                        style={styles.menuIcon}
-                        resizeMode="contain"
-                    />
-                </TouchableOpacity>
+                <View style={styles.menuIconButton}>
+                    <TouchableOpacity
+
+                        onPress={onShowResults}
+                        activeOpacity={0.7}
+                    >
+                        <Image
+                            source={THREE_DOT_ICON}
+                            style={styles.menuIcon}
+                            resizeMode="contain"
+                        />
+                    </TouchableOpacity>
+                </View>
+
 
             </View>
 
@@ -138,7 +143,8 @@ const styles = StyleSheet.create({
         // height: verticalScale(30),
     },
     menuIconButton: {
-        // padding: scale(5),
+        width: '10%',
+        alignItems: 'flex-end'
     },
     menuIcon: {
         width: scale(20),
