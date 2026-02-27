@@ -27,9 +27,10 @@ interface ChatPollCardProps {
     onVote?: (pollId: string | number, choiceId: string | number) => void;
     onLongPress?: () => void;
     onShowResults?: () => void;
+    isMe?: boolean;
 }
 
-const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults }) => {
+const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, isMe }) => {
     const { question, options, hasVoted, selectedOptionId } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
@@ -40,7 +41,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
     };
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { marginRight: isMe ? scale(25) : 0 }]}>
 
             <View style={styles.headerRow}>
 
@@ -129,12 +130,11 @@ const styles = StyleSheet.create({
     container: {
         backgroundColor: '#364154', // Match chat input background
         borderRadius: moderateScale(8),
-        // padding: scale(15),
         paddingVertical: scale(20),
         paddingHorizontal: scale(15),
         width: width * 0.85,
         marginVertical: verticalScale(12),
-        alignSelf: 'center',
+        // alignSelf: 'center',
     },
     headerRow: {
         flexDirection: 'row',
@@ -150,7 +150,6 @@ const styles = StyleSheet.create({
         width: scale(20),
         height: scale(20),
         tintColor: '#ffffff',
-        bottom: scale(0)
     },
     questionText: {
         color: '#ffffff',

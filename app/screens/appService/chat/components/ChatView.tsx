@@ -341,6 +341,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}
                 onShowResults={() => onShowResults?.(item)}
+                isMe={isMe}
               />
             </View>
           </View>
