@@ -51,6 +51,10 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
                 canPreventDefault: true,
               });
 
+              if (isFocused && route.name === 'Feed') {
+                navigation.navigate('Feed', { refresh: Date.now() });
+              }
+
               if (!isFocused && !event.defaultPrevented) {
                 navigation.navigate(route.name);
               }

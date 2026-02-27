@@ -30,7 +30,7 @@ const FeedScreen = () => {
   const { userData, setUserData, fetchUnreadCount }: any = useContext(UserContext);
 
   // @ts-ignore
-  const { initialTab = 'ForYou' } = route.params || {};
+  const { initialTab = 'ForYou', refresh } = route.params || {};
   const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
@@ -488,6 +488,18 @@ const FeedScreen = () => {
       fetchUserProfile();
     }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile])
   );
+
+  useEffect(() => {
+    if (refresh) {
+      console.log('DEBUG: Refreshing feed via tab click');
+      setForYouIndex(0);
+      setFriendsIndex(0);
+      setActiveTab('ForYou');
+      fetchFeed();
+      fetchConversations();
+      fetchUserProfile();
+    }
+  }, [refresh, fetchFeed, fetchConversations, fetchUserProfile]);
 
   // No mock comments needed
 
