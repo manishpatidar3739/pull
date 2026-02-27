@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, memo, useRef } from 'react';
+import React, { useState, useCallback, useMemo, memo, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,8 @@ import {
   ScrollView,
   Platform,
   KeyboardAvoidingView,
+  Keyboard,
+  Animated,
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -189,11 +191,38 @@ const CommentsModal = ({
   onLike,
   onUserProfilePress,
 }: CommentsModalProps) => {
+  const modalHeight = useRef(new Animated.Value(SCREEN_HEIGHT * 0.75)).current;
   const insets = useSafeAreaInsets();
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToName, setReplyingToName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSubscription = Keyboard.addListener(showEvent, (e) => {
+      Animated.timing(modalHeight, {
+        toValue: SCREEN_HEIGHT * 0.45,
+        duration: e.duration || 250,
+        useNativeDriver: false,
+      }).start();
+    });
+
+    const hideSubscription = Keyboard.addListener(hideEvent, (e) => {
+      Animated.timing(modalHeight, {
+        toValue: SCREEN_HEIGHT * 0.75,
+        duration: e.duration || 250,
+        useNativeDriver: false,
+      }).start();
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, [modalHeight]);
 
   const handleToggleReplies = useCallback((commentId: string) => {
     setExpandedReplies((prev) => {
@@ -263,10 +292,10 @@ const CommentsModal = ({
           activeOpacity={1}
           onPress={onClose}
         >
-          <TouchableOpacity
-            style={styles.modalContainer}
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
+          <Animated.View
+            style={[styles.modalContainer, { height: modalHeight }]}
+            onStartShouldSetResponder={() => true}
+            onTouchEnd={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <View style={styles.header}>
@@ -353,7 +382,7 @@ const CommentsModal = ({
                 <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
               </TouchableOpacity>
             </View>
-          </TouchableOpacity>
+          </Animated.View>
         </TouchableOpacity>
       </KeyboardAvoidingView>
     </Modal>
@@ -371,9 +400,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#121826',
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
-    maxHeight: SCREEN_HEIGHT * 0.9,
-    minHeight: SCREEN_HEIGHT * 0.5,
     flexDirection: 'column',
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
