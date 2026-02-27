@@ -300,11 +300,9 @@ const PollCard = memo((props: PollCardProps) => {
   const handleOptionPress = (optionId: string, e?: any) => {
     e?.stopPropagation();
 
-    // Prevent voting if user has already voted
-    if (item.selectedOptionId !== undefined) {
-      return; // User has already voted, do nothing
-    }
-
+    // In a feed context, we might want to prevent double voting
+    // but in a chat context, the server might handle it.
+    // Let's allow the call to onOptionSelect and let the handler decide.
     onOptionSelect?.(item.id, optionId);
   };
 

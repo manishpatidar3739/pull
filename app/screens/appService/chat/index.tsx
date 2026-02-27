@@ -194,10 +194,39 @@ const ChatScreen: React.FC = () => {
       case 'message':
       case 'file_message':
       case 'poll':
+      case 'poll_update':
       case 'system':
-        if (data.message) {
+        if (data.message || data.poll) {
           const currentUserId = String(userDataRef.current?.data?.user?.id);
-          const senderId = String(data.message.sender?.id);
+
+          if (data.type === 'poll_update') {
+            const pollData = data.poll;
+            const messageId = String(data.message_id);
+
+            setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
+              if (m.id === messageId || (m.type === 'poll' && m.pollData?.id === pollData.id)) {
+                return {
+                  ...m,
+                  pollData: {
+                    ...m.pollData,
+                    ...pollData,
+                    options: pollData.choices.map((c: any) => ({
+                      id: String(c.id),
+                      text: c.text,
+                      percentage: c.percentage,
+                      voteCount: c.votes_count
+                    })),
+                    totalVotes: pollData.choices.reduce((acc: number, c: any) => acc + (c.votes_count || 0), 0)
+                  }
+                };
+              }
+              return m;
+            }));
+            return;
+          }
+
+          const msgData = data.message;
+          const senderId = String(msgData.sender?.id);
           const isMe = senderId === currentUserId;
 
           let senderName = 'User';
@@ -221,10 +250,24 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: data.message.message_type === 'system' || data.type === 'system' ? 'system' : (data.type === 'file_message' ? 'file' : (data.type === 'poll' ? 'poll' : 'text')),
+            type: (data.message.message_type === 'system' || data.type === 'system') ? 'system' :
+              (data.type === 'poll' || data.message.poll_data || (data.message.content && String(data.message.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
+                (data.type === 'file_message' ? 'file' : 'text'),
             fileUrl: data.message.file_url,
             fileType: data.message.file_type,
-            pollData: data.message.poll_data,
+            pollData: (data.message.poll_data || data.poll) ? {
+              id: (data.message.poll_data || data.poll).id || data.message_id || data.message.id,
+              question: (data.message.poll_data || data.poll).question || data.question || data.message.content,
+              options: ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || data.choices || [])?.map((c: any, index: number) => ({
+                id: c.id || index,
+                text: typeof c === 'string' ? c : (c.text || c.choice_text || c.label || ''),
+                percentage: c.percentage || 0,
+                voteCount: c.votes_count || c.vote_count || 0,
+                isVoted: c.is_voted || false
+              })) || [],
+              has_voted: (data.message.poll_data || data.poll).has_voted || (data.message.poll_data || data.poll).is_voted || ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || []).some((c: any) => c.is_voted),
+              selected_option_id: (data.message.poll_data || data.poll).selected_option_id || (data.message.poll_data || data.poll).voted_choice_id || ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id
+            } : null,
             isRead: isMe,
             is_edited: data.message.is_edited || false,
             createdAt: data.message.created_at,
@@ -380,10 +423,24 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: msg.message_type === 'system' || msg.type === 'system' ? 'system' : (msg.poll_data || msg.type === 'poll' ? 'poll' : (msg.file_url ? 'file' : 'text')),
+            type: (msg.message_type === 'system' || msg.type === 'system') ? 'system' :
+              (msg.poll_data || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
+                (msg.file_url ? 'file' : 'text'),
             fileUrl: msg.file_url,
             fileType: msg.file_type,
-            pollData: msg.poll_data,
+            pollData: (msg.poll_data || msg.poll) ? {
+              id: (msg.poll_data || msg.poll).id || msg.id,
+              question: (msg.poll_data || msg.poll).question || msg.content,
+              options: ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || msg.choices || [])?.map((c: any, index: number) => ({
+                id: c.id || index,
+                text: typeof c === 'string' ? c : (c.text || c.choice_text || c.label || ''),
+                percentage: c.percentage || 0,
+                voteCount: c.votes_count || c.vote_count || 0,
+                isVoted: c.is_voted || false
+              })) || [],
+              has_voted: (msg.poll_data || msg.poll).has_voted || (msg.poll_data || msg.poll).is_voted || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).some((c: any) => c.is_voted),
+              selected_option_id: (msg.poll_data || msg.poll).selected_option_id || (msg.poll_data || msg.poll).voted_choice_id || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).find((c: any) => c.is_voted)?.id
+            } : null,
             reactions: msg.reactions || [],
             is_pinned: msg.is_pinned || false,
             isRead: msg.is_read || false,
@@ -756,6 +813,31 @@ const ChatScreen: React.FC = () => {
     showCustomAlertMessage('Message Info', info, 'info');
   }, []);
 
+  const handleVote = useCallback((pollId: string | number, choiceId: string | number) => {
+    if (!isConnected) return;
+
+    // Optimistically update the UI
+    setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
+      if (m.type === 'poll' && m.pollData?.id === pollId) {
+        return {
+          ...m,
+          pollData: {
+            ...m.pollData,
+            has_voted: true,
+            selected_option_id: choiceId
+          }
+        };
+      }
+      return m;
+    }));
+
+    sendMessage({
+      type: 'vote_poll',
+      poll_id: pollId,
+      choice_id: choiceId
+    });
+  }, [isConnected, sendMessage]);
+
   const getDisplayStatus = () => {
     if (isGroupChat) return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
     const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
@@ -794,6 +876,7 @@ const ChatScreen: React.FC = () => {
             isLoadingMore={isLoading}
             isInitialLoading={isInitialLoading}
             pinnedMessages={messages.filter(m => m.is_pinned)}
+            onVote={handleVote}
           />
           <ChatMenuModal
             visible={menuModalVisible}

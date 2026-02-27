@@ -6,6 +6,7 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
+import { useChatSocket } from '../../../utils/useChatSocket';
 
 export interface Category {
   id: number;
@@ -38,6 +39,12 @@ const CreatePullScreen = ({ navigation, route }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [apiCategories, setApiCategories] = useState<Category[]>([]);
+
+  const { isConnected, sendMessage } = useChatSocket(
+    roomId,
+    userData?.data?.tokens?.access,
+    roomType
+  );
 
   const fetchCategories = useCallback(async () => {
     if (!userData?.data?.tokens?.access) return;
@@ -78,44 +85,63 @@ const CreatePullScreen = ({ navigation, route }: any) => {
         'Content-Type': 'application/json',
       };
 
-      // Filter out empty options and map to API structure
+      // Filter out empty options
       const choices = values.options
         .filter((opt) => opt && opt.trim().length > 0)
-        .map((text) => ({ text: text.trim() }));
+        .map((text) => text.trim());
 
-      // Map categories to IDs
-      const category_ids = values.categories.map((cat) => cat.id);
+      let response: any;
+      if (fromChat) {
+        // Create poll from WebSocket as requested
+        if (isConnected) {
+          sendMessage({
+            type: 'create_poll',
+            question: values.question.trim(),
+            choices: choices
+          });
+          showCustomAlertMessage('Success', 'Poll sent to chat!', 'success');
 
-      const payload: any = {
-        question: values.question.trim(),
-        choices: choices,
-        visibility: values.visibility,
-        poll_of_the_day: values.poll_of_the_day || false,
-      };
+          setFormData({
+            question: '',
+            options: ['', ''],
+            categories: [],
+            visibility: '',
+            poll_of_the_day: false,
+          });
 
-      if (category_ids.length > 0) {
-        payload.category_id = category_ids[0];
-        payload.category_ids = category_ids;
+          navigation.goBack();
+          return;
+        } else {
+          showCustomAlertMessage('Error', 'WebSocket not connected. Please try again.', 'danger');
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        // Original logic for creating a general poll
+        const choicesPayload = choices.map((text) => ({ text: text }));
+        const category_ids = values.categories.map((cat) => cat.id);
+
+        const payload: any = {
+          question: values.question.trim(),
+          choices: choicesPayload,
+          visibility: values.visibility,
+          poll_of_the_day: values.poll_of_the_day || false,
+        };
+
+        if (category_ids.length > 0) {
+          payload.category_id = category_ids[0];
+          payload.category_ids = category_ids;
+        }
+
+        response = await apiCall('POST', apiEndPoints.CREATE_POLL, payload, headers);
       }
 
-      const response = await apiCall('POST', apiEndPoints.CREATE_POLL, payload, headers);
-
       if (response?.status === 201 || response?.status === 200) {
-        showCustomAlertMessage('Success', 'Your Pull has been posted!', 'success');
-        const newPollId = response.data?.poll_id || response.data?.id;
+        showCustomAlertMessage('Success', fromChat ? 'Poll sent to chat!' : 'Your Pull has been posted!', 'success');
 
-        if (fromChat && newPollId) {
-          try {
-            // Share poll to the room
-            await apiCall('POST', apiEndPoints.SHARE_POLL, {
-              poll_id: newPollId,
-              platform: 'in_app_chat',
-              room_id: roomId,
-              room_type: roomType
-            }, headers);
-          } catch (shareError) {
-            console.error('Error sharing poll to chat:', shareError);
-          }
+        if (!fromChat) {
+          // General poll creation might need to share if it was being shared elsewhere
+          // but based on current logic, if not fromChat, just go back.
         }
 
         setFormData({

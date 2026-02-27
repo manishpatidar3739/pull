@@ -30,6 +30,7 @@ import {
   CHAT_TAB_GROUP_ICON,
 } from '../../../../theme/constantImages';
 import PollCard from '../../feed/components/PollCard';
+import ChatPollCard from './ChatPollCard';
 import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -77,6 +78,7 @@ interface ChatViewProps {
   isLoadingMore?: boolean;
   isInitialLoading?: boolean;
   pinnedMessages?: ChatMessage[];
+  onVote?: (pollId: string | number, choiceId: string | number) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -106,6 +108,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   isLoadingMore,
   isInitialLoading,
   pinnedMessages,
+  onVote,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -304,6 +307,40 @@ const ChatView: React.FC<ChatViewProps> = ({
               <Text style={styles.systemMessageText}>{item.message}</Text>
             </View>
           </View>
+        ) : item.type === 'poll' ? (
+          <View style={[
+            styles.messageItem,
+            isMe ? styles.messageRight : styles.messageLeft,
+            isSelected && styles.messageItemSelected
+          ]}>
+            <View style={styles.messageHeader}>
+              <Text style={[
+                styles.senderName,
+                isMe ? styles.senderNameRight : styles.senderNameLeft
+              ]}>
+                {item.senderName}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                {item.is_pinned && (
+                  <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+                )}
+              </View>
+            </View>
+            <View style={{ marginBottom: verticalScale(10) }}>
+              <ChatPollCard
+                data={{
+                  id: item.pollData?.id || item.id,
+                  question: item.pollData?.question || item.message.replace(/^Poll: /i, ''),
+                  options: item.pollData?.options || [],
+                  hasVoted: item.pollData?.has_voted || item.pollData?.selected_option_id !== undefined,
+                  selectedOptionId: item.pollData?.selected_option_id
+                }}
+                onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
+                onLongPress={() => onMessageLongPress?.(item)}
+              />
+            </View>
+          </View>
         ) : (
           <TouchableOpacity
             style={[
@@ -350,16 +387,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                   )}
                 </View>
               ) : null}
-              {item.type === 'poll' && item.pollData ? (
-                <View style={{ marginBottom: verticalScale(10) }}>
-                  <PollCard
-                    item={item.pollData}
-                  // Options/Votes handling can be added here if needed
-                  />
-                </View>
-              ) : (
-                <Text style={styles.messageText}>{item.message}</Text>
-              )}
+              <Text style={styles.messageText}>{item.message}</Text>
 
               {item.reactions && item.reactions.length > 0 && (
                 <View style={styles.reactionsContainer}>
@@ -378,7 +406,7 @@ const ChatView: React.FC<ChatViewProps> = ({
     );
 
     return messageContent;
-  }, [selectedMessage, messages]);
+  }, [selectedMessage, messages, onVote, onMessageLongPress]);
 
   return (
     <View style={styles.container}>
@@ -632,8 +660,7 @@ const ChatView: React.FC<ChatViewProps> = ({
           <View style={styles.inputContainer}>
             <TouchableOpacity
               style={styles.plusButton}
-              // onPress={onPlusPress}
-              disabled
+              onPress={onPlusPress}
               activeOpacity={0.7}
             >
               <Text style={styles.plusIcon}>+</Text>
