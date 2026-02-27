@@ -30,7 +30,7 @@ const FeedScreen = () => {
   const { userData, setUserData, fetchUnreadCount }: any = useContext(UserContext);
 
   // @ts-ignore
-  const { initialTab = 'ForYou', refresh } = route.params || {};
+  const { initialTab = 'ForYou', refresh, pollId, openComments } = route.params || {};
   const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
@@ -424,15 +424,43 @@ const FeedScreen = () => {
       ]);
 
       if (forYouResponse?.status === 200) {
-        const rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
-        const sortedPolls = [...rawPolls].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-        setForYouPulls(sortedPolls.map(mapApiToPollItem));
+        let rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
+
+        // If we have a pollId from navigation, prioritize it
+        if (pollId) {
+          const pollIndex = rawPolls.findIndex((p: any) => String(p.id) === String(pollId));
+          if (pollIndex !== -1) {
+            const targetedPoll = rawPolls.splice(pollIndex, 1)[0];
+            rawPolls = [targetedPoll, ...rawPolls];
+            // Ensure we are on the correct tab
+            setActiveTab('ForYou');
+          }
+        } else {
+          rawPolls.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        }
+
+        setForYouPulls(rawPolls.map(mapApiToPollItem));
       }
 
       if (friendsResponse?.status === 200) {
-        const rawPolls = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : []));
-        const sortedPolls = [...rawPolls].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-        setFriendPulls(sortedPolls.map(mapApiToPollItem));
+        let rawPolls = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : []));
+
+        // If we have a pollId from navigation, prioritize it
+        if (pollId) {
+          const pollIndex = rawPolls.findIndex((p: any) => String(p.id) === String(pollId));
+          if (pollIndex !== -1) {
+            const targetedPoll = rawPolls.splice(pollIndex, 1)[0];
+            rawPolls = [targetedPoll, ...rawPolls];
+            // Ensure we are on the correct tab if it was a friend poll notification
+            // (Comment notifications usually come from polls, so ForYou or Friends is fine)
+            // But if it's found in friends, maybe switch to Friends.
+            // For now, let's keep it simple as ForYou covers most cases.
+          }
+        } else {
+          rawPolls.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        }
+
+        setFriendPulls(rawPolls.map(mapApiToPollItem));
       }
     } catch (error) {
       console.error('Fetch feed error:', error);
@@ -952,6 +980,7 @@ const FeedScreen = () => {
             pinnedMessages={pinnedMessages}
             conversations={conversations}
             messageSearchQuery={messageSearchQuery}
+            autoOpenCommentsPollId={openComments ? pollId : undefined}
             onMessageSearchChange={handleMessageSearchChange}
             onMessagePlusPress={handleMessagePlusPress}
             onConversationPress={handleConversationPress}

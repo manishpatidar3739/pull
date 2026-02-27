@@ -41,6 +41,7 @@ interface ReelsFeedProps {
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
+  autoOpenCommentsPollId?: string;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -66,7 +67,8 @@ const ReelsItem = React.memo(({
   onShareTo,
   onWhatsApp,
   onInstagram,
-  onCopy
+  onCopy,
+  autoOpenComments
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -156,6 +158,7 @@ const ReelsItem = React.memo(({
             onWhatsApp={onWhatsApp}
             onInstagram={onInstagram}
             onCopy={onCopy}
+            autoOpenComments={autoOpenComments}
           />
         </View>
       </Animated.View>
@@ -185,6 +188,7 @@ function ReelsFeed({
   onInstagram,
   onCopy,
   isLoading = false,
+  autoOpenCommentsPollId,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -283,6 +287,7 @@ function ReelsFeed({
           onWhatsApp={onWhatsApp}
           onInstagram={onInstagram}
           onCopy={onCopy}
+          autoOpenComments={autoOpenCommentsPollId === item.id}
         />
       );
     },

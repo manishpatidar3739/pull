@@ -33,6 +33,9 @@ export interface Notification {
   isRead: boolean;
   tag?: string;
   actorId?: string;
+  pollId?: string;
+  relatedObjectId?: string;
+  relatedObjectType?: string;
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
@@ -78,6 +81,9 @@ const NotificationsScreen = ({ navigation }: any) => {
           avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
           isRead: notif.is_read || false,
           actorId: notif.actor_id, // Capture actor_id for follow/friends actions
+          pollId: notif.poll_id ? String(notif.poll_id) : undefined,
+          relatedObjectId: notif.related_object_id ? String(notif.related_object_id) : undefined,
+          relatedObjectType: notif.related_object_type,
         }));
 
         setNotifications(prev => {
@@ -311,6 +317,18 @@ const NotificationsScreen = ({ navigation }: any) => {
     }
     // Navigate to relevant screen based on type
     if (notification.type === 'friend_request' || notification.tag === 'friend_request') {
+      if (notification.actorId) {
+        navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+      }
+    } else if (notification.type === 'comment' || notification.type === 'like' || notification.tag === 'poll') {
+      const pollId = notification.pollId || notification.relatedObjectId;
+      if (pollId) {
+        navigation.navigate('Feed', {
+          pollId: pollId,
+          openComments: notification.type === 'comment'
+        });
+      }
+    } else if (notification.type === 'follow') {
       if (notification.actorId) {
         navigation.navigate('OtherUserPofile', { userId: notification.actorId });
       }

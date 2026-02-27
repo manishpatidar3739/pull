@@ -24,6 +24,7 @@ interface ForYouSectionProps {
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
+  autoOpenCommentsPollId?: string;
 }
 
 function ForYouSection({
@@ -47,6 +48,7 @@ function ForYouSection({
   onInstagram,
   onCopy,
   isLoading = false,
+  autoOpenCommentsPollId,
 }: ForYouSectionProps) {
   return (
     <ReelsFeed
@@ -70,6 +72,7 @@ function ForYouSection({
       onWhatsApp={onWhatsApp}
       onInstagram={onInstagram}
       onCopy={onCopy}
+      autoOpenCommentsPollId={autoOpenCommentsPollId}
     />
   );
 }

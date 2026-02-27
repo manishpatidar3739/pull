@@ -84,6 +84,7 @@ interface PollCardProps {
   onSendComment?: (text: string) => void;
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
+  autoOpenComments?: boolean;
 }
 
 /**
@@ -145,6 +146,7 @@ const PollCard = memo((props: PollCardProps) => {
     onWhatsApp,
     onInstagram,
     onCopy,
+    autoOpenComments,
   } = props;
 
   const navigation = useNavigation();
@@ -215,6 +217,12 @@ const PollCard = memo((props: PollCardProps) => {
       fetchComments();
     }
   }, [commentsModalVisible, fetchComments]);
+
+  useEffect(() => {
+    if (autoOpenComments) {
+      setCommentsModalVisible(true);
+    }
+  }, [autoOpenComments]);
 
   const handleSendComment = async (text: string) => {
     if (!userData?.data?.tokens?.access) return;

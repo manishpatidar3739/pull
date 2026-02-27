@@ -59,6 +59,7 @@ interface FeedViewProps {
   pinnedMessages?: Message[];
   conversations?: Message[];
   messageSearchQuery?: string;
+  autoOpenCommentsPollId?: string;
   onMessageSearchChange?: (query: string) => void;
   onMessagePlusPress?: () => void;
   onConversationPress?: (item: Message) => void;
@@ -99,6 +100,7 @@ const FeedView: React.FC<FeedViewProps> = ({
   pinnedMessages = [],
   conversations = [],
   messageSearchQuery = '',
+  autoOpenCommentsPollId,
   onMessageSearchChange,
   onMessagePlusPress,
   onConversationPress,

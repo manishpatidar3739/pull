@@ -30,6 +30,7 @@ interface FriendsSectionProps {
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
+  autoOpenCommentsPollId?: string;
 }
 
 function FriendsSection({
@@ -54,6 +55,7 @@ function FriendsSection({
   onInstagram,
   onCopy,
   isLoading = false,
+  autoOpenCommentsPollId,
 }: FriendsSectionProps) {
   // Manage friendPulls state separately
   const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
@@ -169,6 +171,7 @@ function FriendsSection({
       onWhatsApp={onWhatsApp}
       onInstagram={onInstagram}
       onCopy={onCopy}
+      autoOpenCommentsPollId={autoOpenCommentsPollId}
     />
   );
 }
