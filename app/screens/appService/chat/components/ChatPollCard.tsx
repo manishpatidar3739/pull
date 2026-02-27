@@ -41,7 +41,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
     };
 
     return (
-        <View style={[styles.container, { marginRight: isMe ? scale(25) : 0 }]}>
+        <View style={[styles.container, { marginRight: isMe ? scale(25) : 0, borderLeftWidth: 1, borderLeftColor: isMe ? '#098DE8' : '#85CC15' }]}>
 
             <View style={styles.headerRow}>
 
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
         width: scale(22),
         height: scale(22),
         marginRight: scale(12),
-        tintColor: '#94A3B8',
+        // tintColor: '#94A3B8',
     },
     optionContent: {
         flex: 1,
