@@ -71,7 +71,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
       onClose();
       // @ts-ignore
       navigation.navigate('MyStats');
-    } else if (item === 'Favourites') {
+    } else if (item === 'Favorites') {
       onClose();
       // @ts-ignore
       navigation.navigate('Favorites');
@@ -163,10 +163,10 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
 
                   <TouchableOpacity
                     style={styles.menuItem}
-                    onPress={() => handleMenuPress('Favourites')}
+                    onPress={() => handleMenuPress('Favorites')}
                   >
                     <Image source={SIDEBAR_FAVOURITES_ICON} style={styles.menuIconImage} />
-                    <Text style={styles.menuText}>Favourites</Text>
+                    <Text style={styles.menuText}>Favorites</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
