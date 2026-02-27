@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -26,9 +26,10 @@ interface ChatPollCardProps {
     data: ChatPollData;
     onVote?: (pollId: string | number, choiceId: string | number) => void;
     onLongPress?: () => void;
+    onShowResults?: () => void;
 }
 
-const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress }) => {
+const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults }) => {
     const { question, options, hasVoted, selectedOptionId } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
@@ -40,12 +41,32 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress }
 
     return (
         <View style={styles.container}>
-            <Text
-                style={styles.questionText}
-            // onLongPress={onLongPress}
-            >
-                {question}
-            </Text>
+
+            <View style={styles.headerRow}>
+
+                <Text
+                    style={styles.questionText}
+                // onLongPress={onLongPress}
+                >
+                    {question}
+                </Text>
+
+                <TouchableOpacity
+                    style={styles.menuIconButton}
+                    onPress={onShowResults}
+                    activeOpacity={0.7}
+                >
+                    <Image
+                        source={THREE_DOT_ICON}
+                        style={styles.menuIcon}
+                        resizeMode="contain"
+                    />
+                </TouchableOpacity>
+
+            </View>
+
+
+
             <View style={styles.optionsContainer}>
                 {options.map((option) => {
                     const isSelected = String(selectedOptionId) === String(option.id);
@@ -103,10 +124,27 @@ const styles = StyleSheet.create({
     container: {
         backgroundColor: '#364154', // Match chat input background
         borderRadius: moderateScale(8),
-        padding: scale(15),
+        // padding: scale(15),
+        paddingVertical: scale(20),
+        paddingHorizontal: scale(15),
         width: width * 0.85,
         marginVertical: verticalScale(12),
         alignSelf: 'center',
+    },
+    headerRow: {
+        flexDirection: 'row',
+        // justifyContent: 'flex-end',
+        // alignItems: 'center',
+        // height: verticalScale(30),
+    },
+    menuIconButton: {
+        // padding: scale(5),
+    },
+    menuIcon: {
+        width: scale(20),
+        height: scale(20),
+        tintColor: '#ffffff',
+        bottom: scale(0)
     },
     questionText: {
         color: '#ffffff',
@@ -123,7 +161,7 @@ const styles = StyleSheet.create({
     optionButton: {
         borderWidth: 1,
         borderColor: '#677489',
-        borderRadius: moderateScale(12),
+        borderRadius: moderateScale(8),
         paddingHorizontal: scale(16),
         paddingVertical: verticalScale(10),
         minHeight: verticalScale(40),

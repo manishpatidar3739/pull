@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   },
   percentageText: {
     color: '#ffffff',
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(14),
     fontFamily: Fonts.bold,
     fontWeight: '700',
   },

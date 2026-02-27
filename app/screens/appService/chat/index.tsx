@@ -11,6 +11,8 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { useChatSocket, SocketMessage } from '../../../utils/useChatSocket';
+import PullResultModal from '../feed/components/PullResultModal';
+import { PollCardItem } from '../feed/components/PollCard';
 
 const ChatScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -60,6 +62,8 @@ const ChatScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [selectedPollForResults, setSelectedPollForResults] = useState<PollCardItem | null>(null);
+  const [isPullResultModalVisible, setIsPullResultModalVisible] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
@@ -838,6 +842,30 @@ const ChatScreen: React.FC = () => {
     });
   }, [isConnected, sendMessage]);
 
+  const handleShowResults = useCallback((message: ChatMessage) => {
+    if (!message.pollData) return;
+
+    const modalPollData: PollCardItem = {
+      id: String(message.pollData.id),
+      friendName: message.senderName,
+      question: message.pollData.question,
+      options: message.pollData.options.map((opt: any) => ({
+        id: String(opt.id),
+        text: opt.text,
+        percentage: opt.percentage,
+        voteCount: opt.voteCount
+      })),
+      views: 0,
+      comments: 0,
+      likes: 0,
+      hasVoted: message.pollData.has_voted,
+      selectedOptionId: String(message.pollData.selected_option_id)
+    };
+
+    setSelectedPollForResults(modalPollData);
+    setIsPullResultModalVisible(true);
+  }, []);
+
   const getDisplayStatus = () => {
     if (isGroupChat) return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
     const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
@@ -877,6 +905,12 @@ const ChatScreen: React.FC = () => {
             isInitialLoading={isInitialLoading}
             pinnedMessages={messages.filter(m => m.is_pinned)}
             onVote={handleVote}
+            onShowResults={handleShowResults}
+          />
+          <PullResultModal
+            visible={isPullResultModalVisible}
+            onClose={() => setIsPullResultModalVisible(false)}
+            pollData={selectedPollForResults}
           />
           <ChatMenuModal
             visible={menuModalVisible}

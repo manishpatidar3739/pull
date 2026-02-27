@@ -79,6 +79,7 @@ interface ChatViewProps {
   isInitialLoading?: boolean;
   pinnedMessages?: ChatMessage[];
   onVote?: (pollId: string | number, choiceId: string | number) => void;
+  onShowResults?: (message: ChatMessage) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -109,6 +110,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   isInitialLoading,
   pinnedMessages,
   onVote,
+  onShowResults
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -338,6 +340,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                 }}
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}
+                onShowResults={() => onShowResults?.(item)}
               />
             </View>
           </View>
@@ -406,7 +409,7 @@ const ChatView: React.FC<ChatViewProps> = ({
     );
 
     return messageContent;
-  }, [selectedMessage, messages, onVote, onMessageLongPress]);
+  }, [selectedMessage, messages, onVote, onMessageLongPress, onShowResults]);
 
   return (
     <View style={styles.container}>
