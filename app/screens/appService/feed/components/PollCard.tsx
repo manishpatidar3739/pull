@@ -169,7 +169,7 @@ const PollCard = memo((props: PollCardProps) => {
     setCommentsModalVisible(false);
     if (String(userId) === String(userData?.data?.user?.id)) {
       // @ts-ignore
-      navigation.navigate('Profile');
+      navigation.navigate('MainTabs', { screen: 'Profile' });
     } else {
       // @ts-ignore
       navigation.navigate('OtherUserPofile', { userId, userName });

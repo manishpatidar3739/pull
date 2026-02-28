@@ -780,9 +780,13 @@ const FeedScreen = () => {
     console.log("'''itemm", item)
 
     if (item.creatorId) {
-      shouldResetIndex.current = false;
-      // @ts-ignore
-      navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+      if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
+        // @ts-ignore
+        navigation.navigate('MainTabs', { screen: 'Profile' });
+      } else {
+        // @ts-ignore
+        navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+      }
     }
   }, [navigation]);
 

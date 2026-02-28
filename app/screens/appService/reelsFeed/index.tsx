@@ -96,9 +96,10 @@ const ReelsFeedScreen = () => {
 
     const handleAvatarPress = useCallback((item: PollCardItem) => {
         if (item.creatorId) {
-            if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
+            const currentId = userDataRef.current?.data?.user?.id;
+            if (item.creatorId && currentId && String(item.creatorId) === String(currentId)) {
                 // @ts-ignore
-                navigation.navigate('Profile');
+                navigation.navigate('MainTabs', { screen: 'Profile' });
             } else {
                 // @ts-ignore
                 navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
