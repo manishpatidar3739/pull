@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useContext } from 'react';
+import React, { useState, useCallback, useContext, useRef, useEffect } from 'react';
 import { View, StyleSheet, StatusBar, TouchableOpacity, Text, Image, ActivityIndicator, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Sidebar from '../../../components/Sidebar';
@@ -48,6 +48,12 @@ const NotificationsScreen = ({ navigation }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const notificationsRef = useRef<Notification[]>([]);
+
+  // Keep ref in sync with state
+  useEffect(() => {
+    notificationsRef.current = notifications;
+  }, [notifications]);
 
   // API call to fetch notifications
   const fetchNotifications = useCallback(async () => {
@@ -130,6 +136,15 @@ const NotificationsScreen = ({ navigation }: any) => {
       // Cleanup interval on blur
       return () => {
         clearInterval(intervalId);
+
+        // Mark as read when leaving the screen if there are unread notifications
+        const currentNotifications = notificationsRef.current;
+        const hasUnread = currentNotifications.some((n: Notification) => !n.isRead);
+
+        if (hasUnread) {
+          console.log('DEBUG: Marking all as read on screen exit');
+          markAsRead();
+        }
       };
     }, [fetchNotifications])
   );
@@ -165,7 +180,7 @@ const NotificationsScreen = ({ navigation }: any) => {
     setOptionsModalVisible(false);
   };
 
-  const markAsRead = async (id?: string) => {
+  const markAsRead = useCallback(async (id?: string) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
@@ -187,7 +202,7 @@ const NotificationsScreen = ({ navigation }: any) => {
     } catch (err: any) {
       console.log('Error marking as read:', err);
     }
-  };
+  }, [userData, fetchUnreadCount]);
 
   const handleMarkAllAsRead = () => {
     setOptionsModalVisible(false);
