@@ -85,6 +85,9 @@ interface PollCardProps {
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
   autoOpenComments?: boolean;
+  isMyPulls?: boolean;
+  hidePullResult?: boolean;
+  onDeletePull?: (pullId: string) => void;
 }
 
 /**
@@ -147,6 +150,9 @@ const PollCard = memo((props: PollCardProps) => {
     onInstagram,
     onCopy,
     autoOpenComments,
+    isMyPulls,
+    hidePullResult = true, // Hide by default
+    onDeletePull,
   } = props;
 
   const navigation = useNavigation();
@@ -336,7 +342,7 @@ const PollCard = memo((props: PollCardProps) => {
 
   const handleStatesPress = (e?: any) => {
     e?.stopPropagation();
-    setPullResultModalVisible(true);
+    // setPullResultModalVisible(true);
   };
 
   const handleClosePullResultModal = () => {
@@ -537,6 +543,8 @@ const PollCard = memo((props: PollCardProps) => {
           handleCloseModal();
         }}
         isFavorite={item.isLiked}
+        isMyPulls={isMyPulls || (!!item.creatorId && !!userData?.data?.user?.id && String(item.creatorId) === String(userData?.data?.user?.id))}
+        onDelete={onDeletePull ? () => onDeletePull(item.id) : undefined}
       />
 
       {/* Report Poll Modal */}

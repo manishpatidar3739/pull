@@ -13,6 +13,7 @@ import {
   SIDEBAR_FAVOURITES_ICON,
   USER_BLOCK_ICON,
   USER_REPORT_ICON,
+  BIN_ICON,
 } from '../../../../theme/constantImages';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -26,6 +27,8 @@ interface PollActionsModalProps {
   onReport?: () => void;
   onFavorite?: () => void;
   isFavorite?: boolean;
+  onDelete?: () => void;
+  isMyPulls?: boolean;
 }
 
 /**
@@ -55,6 +58,8 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
   onReport,
   onFavorite,
   isFavorite,
+  onDelete,
+  isMyPulls,
 }) => {
   return (
     <Modal
@@ -79,7 +84,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
           {/* Menu Options */}
           <View style={styles.menuContainer}>
             {/* Forward To Group */}
-            {onForwardToGroup && (
+            {!isMyPulls && onForwardToGroup && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -94,7 +99,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
             )}
 
             {/* Not Interested */}
-            {onNotInterested && (
+            {!isMyPulls && onNotInterested && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -109,7 +114,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
             )}
 
             {/* Block User */}
-            {onBlockUser && (
+            {!isMyPulls && onBlockUser && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -124,7 +129,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
             )}
 
             {/* Report */}
-            {onReport && (
+            {!isMyPulls && onReport && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -135,6 +140,21 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
               >
                 <Image source={USER_REPORT_ICON} style={styles.reportIcon} />
                 <Text style={styles.reportText}>Report...</Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Delete Pull */}
+            {isMyPulls && onDelete && (
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => {
+                  onDelete();
+                  onClose();
+                }}
+                activeOpacity={0.7}
+              >
+                <Image source={BIN_ICON} style={[styles.reportIcon, { tintColor: '#EF4444' }]} />
+                <Text style={styles.reportText}>Delete Pull</Text>
               </TouchableOpacity>
             )}
 

@@ -31,6 +31,7 @@ interface FriendsSectionProps {
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
   autoOpenCommentsPollId?: string;
+  onDeletePull?: (pullId: string) => void;
 }
 
 function FriendsSection({
@@ -56,6 +57,7 @@ function FriendsSection({
   onCopy,
   isLoading = false,
   autoOpenCommentsPollId,
+  onDeletePull,
 }: FriendsSectionProps) {
   // Manage friendPulls state separately
   const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
@@ -104,6 +106,14 @@ function FriendsSection({
       onToggleLike?.(pullId);
     },
     [onToggleLike]
+  );
+
+  const handleDeletePull = useCallback(
+    (pullId: string) => {
+      setFriendPulls((prev) => prev.filter((pull) => pull.id !== pullId));
+      onDeletePull?.(pullId);
+    },
+    [onDeletePull]
   );
 
   if (!isLoading && (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0)) {
@@ -172,6 +182,7 @@ function FriendsSection({
       onInstagram={onInstagram}
       onCopy={onCopy}
       autoOpenCommentsPollId={autoOpenCommentsPollId}
+      onDeletePull={handleDeletePull}
     />
   );
 }

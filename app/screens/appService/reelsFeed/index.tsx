@@ -12,6 +12,7 @@ import { BACK_GREY_ICON, BACK_WHITE_ICON } from '../../../theme/constantImages';
 import { moderateScale, scale, verticalScale } from '../../../utils/scale';
 import { trackVotedPoll } from '../../../utils/voteTracker';
 import { Fonts } from '../../../theme/Fonts';
+import MyTabBar from '../../../navigation/tabBar';
 
 const ReelsFeedScreen = () => {
     const navigation = useNavigation();
@@ -22,6 +23,8 @@ const ReelsFeedScreen = () => {
     // @ts-ignore
     const { pulls: initialPulls = [], initialIndex = 0, title = '' } = route.params || {};
     const [pulls, setPulls] = useState<PollCardItem[]>(initialPulls);
+
+    const isMyPulls = title === 'My Pulls';
 
     useEffect(() => {
         userDataRef.current = userData;
@@ -161,6 +164,30 @@ const ReelsFeedScreen = () => {
         }
     }, []);
 
+    const handleDeletePull = useCallback(async (pullId: string) => {
+        if (!userDataRef.current?.data?.tokens?.access) return;
+
+        try {
+            const headers = { Authorization: `Bearer ${userDataRef.current.data.tokens.access}` };
+            const response = await apiCall('DELETE', (apiEndPoints as any).POLL_DELETE(pullId), null, headers);
+
+            if (response?.status === 200 || response?.status === 204) {
+                showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');
+                setPulls((prev) => prev.filter((item) => item.id !== pullId));
+
+                // If it's the last pull or we're at the end, navigation might need handling
+                if (pulls.length <= 1) {
+                    navigation.goBack();
+                }
+            } else {
+                showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
+            }
+        } catch (error) {
+            console.error('Delete pull error:', error);
+            showCustomAlertMessage('Error', 'An error occurred during deletion', 'danger');
+        }
+    }, [pulls.length, navigation]);
+
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -189,6 +216,9 @@ const ReelsFeedScreen = () => {
                             onReport={handleReport}
                             onNotInterested={handleNotInterested}
                             onBlockUser={handleBlockUser}
+                            isMyPulls={isMyPulls}
+                            hidePullResult={true}
+                            onDeletePull={handleDeletePull}
                         // Add other handlers as needed
                         />
                     </View>
@@ -231,6 +261,7 @@ const styles = StyleSheet.create({
         flex: 1,
         textAlign: 'center',
         marginHorizontal: scale(16),
+        textTransform: 'capitalize'
     },
     content: {
         flex: 1,

@@ -658,6 +658,26 @@ const FeedScreen = () => {
     // Navigate to pull detail screen
   }, []);
 
+  const handleDeletePull = useCallback(async (pullId: string) => {
+    if (!userDataRef.current?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userDataRef.current.data.tokens.access}` };
+      const response = await apiCall('DELETE', (apiEndPoints as any).POLL_DELETE(pullId), null, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');
+        setForYouPulls((prev) => prev.filter((item) => item.id !== pullId));
+        setFriendPulls((prev) => prev.filter((item) => item.id !== pullId));
+      } else {
+        showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
+      }
+    } catch (error) {
+      console.error('Delete pull error:', error);
+      showCustomAlertMessage('Error', 'An error occurred during deletion', 'danger');
+    }
+  }, []);
+
   const handleFriendPullShare = useCallback((item: FriendPullItem) => {
     console.log('Share friend pull:', item.id);
     // Handle share action
@@ -977,6 +997,7 @@ const FeedScreen = () => {
             onFriendPullWhatsApp={handleWhatsApp}
             onFriendPullInstagram={handleInstagram}
             onFriendPullCopy={handleCopy}
+            onFriendPullDelete={handleDeletePull}
             pinnedMessages={pinnedMessages}
             conversations={conversations}
             messageSearchQuery={messageSearchQuery}

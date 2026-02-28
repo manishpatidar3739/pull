@@ -20,8 +20,8 @@ export const RIGHT_ARROW_ICON = require('../assets/login/rightarrow.png');
 export const SHOW_PASSWORD_ICON = require('../assets/login/show.png');
 export const HIDE_PASSWORD_ICON = require('../assets/login/hide.png');
 
-// Feed Icons
 export const FEED_ICON = require('../assets/feed/feed.png');
+export const HOME_ICON = FEED_ICON; // Fallback since no home icon was provided in assets
 export const EXPLORE_ICON = require('../assets/feed/explore.png');
 export const NOTIFICATIONS_ICON = require('../assets/feed/notifications.png');
 export const ACCOUNT_ICON = require('../assets/feed/account.png');
@@ -110,6 +110,7 @@ export const PROFILE_INSTAGRAM_ICON = require('../assets/profile/instagram.png')
 export const PROFILE_CAMERA_ICON = require('../assets/profile/camera.png');
 export const PROFILE_DISTANCE_ICON = require('../assets/profile/distance.png');
 export const USER_AVATAR_ICON = require('../assets/profile/user.png');
+export const BIN_ICON = require('../assets/profile/bin.png');
 
 // User Profile Action Icons
 export const USER_SHARE_ICON = require('../assets/user/share.png');

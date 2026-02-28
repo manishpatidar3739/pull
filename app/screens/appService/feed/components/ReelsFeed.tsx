@@ -42,6 +42,9 @@ interface ReelsFeedProps {
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
   autoOpenCommentsPollId?: string;
+  isMyPulls?: boolean;
+  hidePullResult?: boolean;
+  onDeletePull?: (pullId: string) => void;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -68,7 +71,10 @@ const ReelsItem = React.memo(({
   onWhatsApp,
   onInstagram,
   onCopy,
-  autoOpenComments
+  autoOpenComments,
+  isMyPulls,
+  hidePullResult,
+  onDeletePull
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -159,6 +165,9 @@ const ReelsItem = React.memo(({
             onInstagram={onInstagram}
             onCopy={onCopy}
             autoOpenComments={autoOpenComments}
+            isMyPulls={isMyPulls}
+            hidePullResult={hidePullResult}
+            onDeletePull={onDeletePull}
           />
         </View>
       </Animated.View>
@@ -189,6 +198,9 @@ function ReelsFeed({
   onCopy,
   isLoading = false,
   autoOpenCommentsPollId,
+  isMyPulls,
+  hidePullResult,
+  onDeletePull,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -288,6 +300,9 @@ function ReelsFeed({
           onInstagram={onInstagram}
           onCopy={onCopy}
           autoOpenComments={autoOpenCommentsPollId === item.id}
+          isMyPulls={isMyPulls}
+          hidePullResult={hidePullResult}
+          onDeletePull={onDeletePull}
         />
       );
     },
@@ -311,6 +326,9 @@ function ReelsFeed({
       onWhatsApp,
       onInstagram,
       onCopy,
+      isMyPulls,
+      hidePullResult,
+      onDeletePull,
     ]
   );
 

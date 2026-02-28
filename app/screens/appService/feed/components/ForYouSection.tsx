@@ -25,6 +25,7 @@ interface ForYouSectionProps {
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
   autoOpenCommentsPollId?: string;
+  onDeletePull?: (pullId: string) => void;
 }
 
 function ForYouSection({
@@ -49,6 +50,7 @@ function ForYouSection({
   onCopy,
   isLoading = false,
   autoOpenCommentsPollId,
+  onDeletePull,
 }: ForYouSectionProps) {
   return (
     <ReelsFeed
@@ -73,6 +75,7 @@ function ForYouSection({
       onInstagram={onInstagram}
       onCopy={onCopy}
       autoOpenCommentsPollId={autoOpenCommentsPollId}
+      onDeletePull={onDeletePull}
     />
   );
 }

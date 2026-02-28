@@ -45,11 +45,11 @@ const MyTabBar = ({ state, descriptors, navigation }: any) => {
             }
 
             const onPress = () => {
-              const event = navigation.emit({
+              const event = navigation.emit?.({
                 type: 'tabPress',
                 target: route.key,
                 canPreventDefault: true,
-              });
+              }) || { defaultPrevented: false };
 
               if (isFocused && route.name === 'Feed') {
                 navigation.navigate('Feed', { refresh: Date.now() });

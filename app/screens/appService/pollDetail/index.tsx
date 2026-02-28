@@ -169,7 +169,7 @@ const PollDetailScreen = () => {
             const payload = { category };
             // @ts-ignore
             await apiCall('POST', apiEndPoints.POLL_REPORT(item.id), payload, headers);
-            showCustomAlertMessage('Report submitted successfully', 'success');
+            showCustomAlertMessage('Success', 'Report submitted successfully', 'success');
         } catch (error) {
             console.error('Report error:', error);
         }

@@ -189,6 +189,7 @@ const ProfileScreen = ({ navigation }: any) => {
           selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
           category: poll.category?.name || 'Uncategorized',
           likes: poll.total_likes || 0,
+          comments: poll.total_comments || 0,
         }));
         setUserPulls(transformedPolls);
       }
