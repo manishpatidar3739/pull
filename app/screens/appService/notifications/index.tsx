@@ -333,7 +333,13 @@ const NotificationsScreen = ({ navigation }: any) => {
     // Navigate to relevant screen based on type
     if (notification.type === 'friend_request' || notification.tag === 'friend_request') {
       if (notification.actorId) {
-        navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+        if (String(notification.actorId) === String(userData?.data?.user?.id)) {
+          // @ts-ignore
+          navigation.navigate('MainTabs', { screen: 'Profile' });
+        } else {
+          // @ts-ignore
+          navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+        }
       }
     } else if (notification.type === 'comment' || notification.type === 'like' || notification.tag === 'poll') {
       const pollId = notification.pollId || notification.relatedObjectId;
@@ -345,7 +351,13 @@ const NotificationsScreen = ({ navigation }: any) => {
       }
     } else if (notification.type === 'follow') {
       if (notification.actorId) {
-        navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+        if (String(notification.actorId) === String(userData?.data?.user?.id)) {
+          // @ts-ignore
+          navigation.navigate('MainTabs', { screen: 'Profile' });
+        } else {
+          // @ts-ignore
+          navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+        }
       }
     }
   };

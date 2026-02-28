@@ -621,11 +621,16 @@ const ChatScreen: React.FC = () => {
 
   // Menu action handlers for 1-1 Chat
   const handleViewProfile = useCallback(() => {
-    // @ts-ignore
-    navigation.navigate('OtherUserPofile', {
-      userId: contactId,
-      userName: contactName,
-    });
+    if (String(contactId) === String(userDataRef.current?.data?.user?.id)) {
+      // @ts-ignore
+      navigation.navigate('MainTabs', { screen: 'Profile' });
+    } else {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', {
+        userId: contactId,
+        userName: contactName,
+      });
+    }
   }, [navigation, contactId, contactName]);
 
   const handleBlockUser = useCallback(() => {

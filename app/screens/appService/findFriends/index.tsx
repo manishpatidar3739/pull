@@ -242,10 +242,15 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [navigation, users, userData]);
 
-  const handleUserPress = useCallback((userId: string) => {
-    // @ts-ignore
-    navigation.navigate('OtherUserPofile', { userId });
-  }, [navigation]);
+  const handleUserPress = useCallback((userId: string, userName?: string) => {
+    if (String(userId) === String(userData?.data?.user?.id)) {
+      // @ts-ignore
+      navigation.navigate('MainTabs', { screen: 'Profile' });
+    } else {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', { userId, userName });
+    }
+  }, [navigation, userData]);
 
   const handleToggleLike = useCallback(async (id: string, e: any) => {
     e.stopPropagation();
@@ -344,7 +349,7 @@ const FindFriendsScreen: React.FC = () => {
 
   const renderUserItem = useCallback(({ item }: { item: User }) => (
     <View style={findFriendsStyles.userItem}>
-      <TouchableOpacity style={findFriendsStyles.userInfo} onPress={() => handleUserPress(item.id)} activeOpacity={0.7}>
+      <TouchableOpacity style={findFriendsStyles.userInfo} onPress={() => handleUserPress(item.id, item.name)} activeOpacity={0.7}>
         <View style={[findFriendsStyles.avatarContainer, item.hasGreenBorder && findFriendsStyles.avatarContainerGreen]}>
           {item.avatar ? (
             <Image source={{ uri: item.avatar }} style={findFriendsStyles.avatar} resizeMode="cover" />

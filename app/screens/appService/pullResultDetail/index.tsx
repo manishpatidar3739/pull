@@ -102,10 +102,14 @@ const PullResultDetailScreen: React.FC = () => {
     setActiveFilter(filter);
   }, []);
 
-  const handleUserPress = useCallback((userId: string) => {
-    // Navigate to other user profile
-    // @ts-ignore
-    navigation.navigate('OtherUserPofile', { userId });
+  const handleUserPress = useCallback((userId: string, userName: string) => {
+    if (String(userId) === String(userDataRef.current?.data?.user?.id)) {
+      // @ts-ignore
+      navigation.navigate('MainTabs', { screen: 'Profile' });
+    } else {
+      // @ts-ignore
+      navigation.navigate('OtherUserPofile', { userId, userName });
+    }
   }, [navigation]);
 
   const handleRefresh = useCallback(async () => {
@@ -120,7 +124,7 @@ const PullResultDetailScreen: React.FC = () => {
       <View style={detailStyles.userItem}>
         <TouchableOpacity
           style={detailStyles.userInfo}
-          onPress={() => handleUserPress(item.id)}
+          onPress={() => handleUserPress(item.id, item.name)}
           activeOpacity={0.7}
         >
           <View style={[detailStyles.avatarContainer, !item.avatar && { backgroundColor: '#3a4a5c', justifyContent: 'center', alignItems: 'center' }]}>
