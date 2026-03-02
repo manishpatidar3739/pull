@@ -10,7 +10,7 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
-import { getDateRangeParams } from '../../../utils/dateHelpers';
+import { getDateRangeParams, formatRelativeTimestamp } from '../../../utils/dateHelpers';
 
 interface PullItem {
   id: string;
@@ -48,28 +48,7 @@ interface UserProfile {
 }
 
 // Format timestamp helper function
-const formatTimestamp = (dateString: string) => {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) {
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `Today | ${hours}:${minutes} ${ampm}`;
-  } else {
-    const day = date.getDate();
-    const month = date.toLocaleDateString('en-US', { month: 'short' });
-    const year = date.getFullYear().toString();
-    const hours = date.getHours() % 12 || 12;
-    const hoursStr = hours.toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
-  }
-};
 
 const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const { userData }: any = useContext(UserContext);
@@ -430,7 +409,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         // Update polls
         const transformedPolls: PullItem[] = polls.map((poll: any) => ({
           id: String(poll.id),
-          timestamp: formatTimestamp(poll.created_at),
+          timestamp: formatRelativeTimestamp(poll.created_at),
           question: poll.question,
           votes: poll.total_votes || 0,
           comments: poll.total_comments || poll.comments_count || 0,

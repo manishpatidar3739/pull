@@ -10,6 +10,7 @@ import { UserContext } from '../../../utils/UserContext';
 import { trackVotedPoll } from '../../../utils/voteTracker';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
+import { formatRelativeTimestamp } from '../../../utils/dateHelpers';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 
 export interface PullItem {
@@ -48,18 +49,7 @@ const FindFriendsScreen: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
 
   // Format Helper
-  const formatTimestamp = (dateString: string) => {
-    if (!dateString) return 'Today | 10:00 am';
-    const date = new Date(dateString);
-    const day = date.getDate();
-    const month = date.toLocaleDateString('en-US', { month: 'short' });
-    const year = date.getFullYear().toString();
-    const hours = date.getHours() % 12 || 12;
-    const hoursStr = hours.toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
-  };
+
 
   // Callbacks
   const fetchTrendingPulls = useCallback(async (pageNum: number, isRefresh = false) => {
@@ -87,7 +77,7 @@ const FindFriendsScreen: React.FC = () => {
 
         const transformed: PullItem[] = results.map((poll: any) => ({
           id: String(poll.id),
-          timestamp: formatTimestamp(poll.created_at),
+          timestamp: formatRelativeTimestamp(poll.created_at),
           question: poll.question,
           votes: poll.total_votes || 0,
           comments: poll.total_comments || 0,

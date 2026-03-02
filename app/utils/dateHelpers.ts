@@ -93,3 +93,28 @@ export const formatChatTimestamp = (dateString: string) => {
     const diffWeeks = Math.floor(diffDays / 7);
     return `${diffWeeks}w ago`;
 };
+
+export const formatRelativeTimestamp = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+
+    // Check if it's today
+    const isToday = date.getDate() === now.getDate() &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+
+    const hours = date.getHours() % 12 || 12;
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
+    const timeStr = `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+
+    if (isToday) {
+        return `Today | ${timeStr}`;
+    } else {
+        const day = date.getDate();
+        const month = date.toLocaleDateString('en-US', { month: 'short' });
+        const year = date.getFullYear();
+        return `${day} ${month}, ${year} | ${timeStr}`;
+    }
+};

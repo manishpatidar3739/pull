@@ -27,33 +27,12 @@ import { moderateScale, verticalScale, scale } from '../../../utils/scale';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
-import { getDateRangeParams } from '../../../utils/dateHelpers';
+import { getDateRangeParams, formatRelativeTimestamp } from '../../../utils/dateHelpers';
 import SharePollModal from '../feed/components/SharePollModal';
 
 
 // Format timestamp helper function
-const formatTimestamp = (dateString: string) => {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) {
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `Today | ${hours}:${minutes} ${ampm}`;
-  } else {
-    const day = date.getDate();
-    const month = date.toLocaleDateString('en-US', { month: 'short' });
-    const year = date.getFullYear().toString();
-    const hours = date.getHours() % 12 || 12;
-    const hoursStr = hours.toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const ampm = date.getHours() >= 12 ? 'pm' : 'am';
-    return `${day} ${month}, ${year} | ${hoursStr}:${minutes} ${ampm}`;
-  }
-};
 
 const ProfileScreen = ({ navigation }: any) => {
   const { signOut } = useAuth();
@@ -169,7 +148,7 @@ const ProfileScreen = ({ navigation }: any) => {
         // Update polls
         const transformedPolls: PullItem[] = polls.map((poll: any) => ({
           id: String(poll.id),
-          timestamp: formatTimestamp(poll.created_at),
+          timestamp: formatRelativeTimestamp(poll.created_at),
           question: poll.question,
           votes: poll.total_votes || 0,
           creatorId: poll.created_by?.id ? String(poll.created_by.id) : (userId ? String(userId) : undefined),

@@ -27,7 +27,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'sep2',
-          timestamp: '23 Sep, 25 | 10:00 am',
+          timestamp: '23 Sep, 2025 | 10:00 am',
           question: 'Is it ethical to have children, knowing they will inherit a world...',
           votes: 1088,
           comments: 345,
@@ -36,7 +36,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'sep3',
-          timestamp: '22 Sep, 25 | 10:00 am',
+          timestamp: '22 Sep, 2025 | 10:00 am',
           question: 'Is it ethical to have children, knowing they will inherit a world...',
           votes: 1088,
           comments: 345,
@@ -45,7 +45,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'sep4',
-          timestamp: '21 Sep, 25 | 10:00 am',
+          timestamp: '21 Sep, 2025 | 10:00 am',
           question: 'Is it ethical to have children, knowing they will inherit a world...',
           votes: 1088,
           comments: 345,
@@ -54,7 +54,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'sep5',
-          timestamp: '20 Sep, 25 | 10:00 am',
+          timestamp: '20 Sep, 2025 | 10:00 am',
           question: 'Is it ethical to have children, knowing they will inherit a world...',
           votes: 1088,
           comments: 345,
@@ -68,7 +68,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       data: [
         {
           id: 'aug1',
-          timestamp: '31 Aug, 25 | 10:00 am',
+          timestamp: '31 Aug, 2025 | 10:00 am',
           question: 'Should social media companies be held responsible for mental health...',
           votes: 2156,
           comments: 489,
@@ -77,7 +77,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'aug2',
-          timestamp: '30 Aug, 25 | 10:00 am',
+          timestamp: '30 Aug, 2025 | 10:00 am',
           question: 'Is remote work better for work-life balance?',
           votes: 1842,
           comments: 523,
@@ -86,7 +86,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'aug3',
-          timestamp: '29 Aug, 25 | 10:00 am',
+          timestamp: '29 Aug, 2025 | 10:00 am',
           question: 'Should AI replace human customer service representatives?',
           votes: 1567,
           comments: 412,
@@ -95,7 +95,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'aug4',
-          timestamp: '28 Aug, 25 | 10:00 am',
+          timestamp: '28 Aug, 2025 | 10:00 am',
           question: 'Is college education still worth the cost?',
           votes: 1923,
           comments: 678,
@@ -109,7 +109,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       data: [
         {
           id: 'jul1',
-          timestamp: '31 Jul, 25 | 10:00 am',
+          timestamp: '31 Jul, 2025 | 10:00 am',
           question: 'Should governments ban single-use plastics?',
           votes: 2341,
           comments: 721,
@@ -118,7 +118,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'jul2',
-          timestamp: '30 Jul, 25 | 10:00 am',
+          timestamp: '30 Jul, 2025 | 10:00 am',
           question: 'Is privacy more important than security?',
           votes: 1987,
           comments: 564,
@@ -127,7 +127,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         },
         {
           id: 'jul3',
-          timestamp: '29 Jul, 25 | 10:00 am',
+          timestamp: '29 Jul, 2025 | 10:00 am',
           question: 'Should athletes be allowed to use performance-enhancing drugs?',
           votes: 1654,
           comments: 445,

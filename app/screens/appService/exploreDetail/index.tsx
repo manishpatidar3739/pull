@@ -7,6 +7,7 @@ import { STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantIma
 import { styles as pullStyles } from './components/styles';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
+import { formatRelativeTimestamp } from '../../../utils/dateHelpers';
 import { useAuth } from '../../../contexts/Auth';
 import { UserContext } from '../../../utils/UserContext';
 import { useContext } from 'react';
@@ -42,33 +43,7 @@ const ExploreDetailScreen: React.FC = () => {
     navigation.goBack();
   }, [navigation]);
 
-  // Format timestamp helper function
-  const formatTimestamp = (dateString: string) => {
-    if (!dateString) return 'Just now';
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    // Convert hours to 12-hour format
-    const getFormattedTime = (dateObj: Date) => {
-      let hours = dateObj.getHours();
-      const minutes = dateObj.getMinutes().toString().padStart(2, '0');
-      const ampm = hours >= 12 ? 'pm' : 'am';
-      hours = hours % 12;
-      hours = hours ? hours : 12; // the hour '0' should be '12'
-      return `${hours}:${minutes} ${ampm}`;
-    };
-
-    if (diffDays === 0) {
-      return `Today | ${getFormattedTime(date)}`;
-    } else {
-      const day = date.getDate();
-      const month = date.toLocaleDateString('en-US', { month: 'short' });
-      const year = date.getFullYear().toString();
-      return `${day} ${month}, ${year} | ${getFormattedTime(date)}`;
-    }
-  };
 
   const { userData } = useContext(UserContext);
 
@@ -91,7 +66,7 @@ const ExploreDetailScreen: React.FC = () => {
         const rawPulls = response.data.polls || (Array.isArray(response.data.results) ? response.data.results : response.data);
         const mappedPulls: PullItem[] = (Array.isArray(rawPulls) ? rawPulls : []).map((p: any) => ({
           id: String(p.id),
-          timestamp: formatTimestamp(p.created_at),
+          timestamp: formatRelativeTimestamp(p.created_at),
           question: p.question,
           votes: p.total_votes || 0,
           comments: p.total_comments || 0,
