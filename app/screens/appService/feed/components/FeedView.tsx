@@ -68,68 +68,78 @@ interface FeedViewProps {
   onConversationLongPress?: (item: Message) => void;
 }
 
-const FeedView: React.FC<FeedViewProps> = ({
-  activeTab,
-  isLoading = false,
-  isConversationsLoading = false,
-  onTabChange,
-  onMenuPress,
-  onSearchPress,
-  onFindFriendsPress,
-  friendPulls = [],
-  forYouPulls = [],
-  forYouIndex = 0,
-  friendsIndex = 0,
-  onForYouIndexChange,
-  onFriendsIndexChange,
-  onFriendPullPress,
-  onFriendPullShare,
-  onFriendPullMenu,
-  onFriendPullOptionSelect,
-  onFriendPullToggleFavorite,
-  onFriendPullToggleLike,
-  onFriendPullForwardToGroup,
-  onFriendPullNotInterested,
-  onFriendPullBlockUser,
-  onFriendPullReport,
-  onFriendPullAvatarPress,
-  onFriendPullCopyLink,
-  onFriendPullShareTo,
-  onFriendPullWhatsApp,
-  onFriendPullInstagram,
-  onFriendPullCopy,
-  onFriendPullDelete,
-  pinnedMessages = [],
-  conversations = [],
-  messageSearchQuery = '',
-  autoOpenCommentsPollId,
-  onMessageSearchChange,
-  onMessagePlusPress,
-  onConversationPress,
-  onPinnedPress,
-  onConversationLongPress,
-}) => {
-  const flatListRef = useRef<FlatList>(null);
-  const tabs = useMemo(() => ['Message', 'ForYou', 'Friends'], []);
+const TABS = ['Message', 'ForYou', 'Friends'] as const;
+type TabType = (typeof TABS)[number];
 
-  // Effect to sync FlatList with activeTab from parent
+const FeedView: React.FC<FeedViewProps> = (props) => {
+  const {
+    activeTab,
+    isLoading = false,
+    isConversationsLoading = false,
+    onTabChange,
+    onMenuPress,
+    onSearchPress,
+    onFindFriendsPress,
+    friendPulls = [],
+    forYouPulls = [],
+    forYouIndex = 0,
+    friendsIndex = 0,
+    onForYouIndexChange,
+    onFriendsIndexChange,
+    onFriendPullPress,
+    onFriendPullShare,
+    onFriendPullMenu,
+    onFriendPullOptionSelect,
+    onFriendPullToggleFavorite,
+    onFriendPullToggleLike,
+    onFriendPullForwardToGroup,
+    onFriendPullNotInterested,
+    onFriendPullBlockUser,
+    onFriendPullReport,
+    onFriendPullAvatarPress,
+    onFriendPullCopyLink,
+    onFriendPullShareTo,
+    onFriendPullWhatsApp,
+    onFriendPullInstagram,
+    onFriendPullCopy,
+    onFriendPullDelete,
+    pinnedMessages = [],
+    conversations = [],
+    messageSearchQuery = '',
+    autoOpenCommentsPollId,
+    onMessageSearchChange,
+    onMessagePlusPress,
+    onConversationPress,
+    onPinnedPress,
+    onConversationLongPress,
+  } = props;
+
+  const flatListRef = useRef<FlatList>(null);
+  const isFirstRender = useRef(true);
+
+  // Sync scroll position when activeTab changes
   useEffect(() => {
-    const index = tabs.indexOf(activeTab);
+    const index = TABS.indexOf(activeTab as any);
     if (index !== -1) {
+      if (isFirstRender.current) {
+        isFirstRender.current = false;
+        return;
+      }
       flatListRef.current?.scrollToIndex({ index, animated: true });
     }
-  }, [activeTab, tabs]);
+  }, [activeTab]);
 
   const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / SCREEN_WIDTH);
-    if (index >= 0 && index < tabs.length) {
-      const newTab = tabs[index];
+
+    if (index >= 0 && index < TABS.length) {
+      const newTab = TABS[index];
       if (newTab !== activeTab) {
         onTabChange(newTab);
       }
     }
-  }, [activeTab, onTabChange, tabs]);
+  }, [activeTab, onTabChange]);
 
   const renderSection = useCallback(({ item }: { item: string }) => {
     switch (item) {
@@ -151,6 +161,7 @@ const FeedView: React.FC<FeedViewProps> = ({
                 onConversationPress={onConversationPress}
                 onConversationLongPress={onConversationLongPress}
                 isLoading={isConversationsLoading}
+                onPinnedPress={onPinnedPress}
               />
             </ScrollView>
           </View>
@@ -180,6 +191,7 @@ const FeedView: React.FC<FeedViewProps> = ({
               onInstagram={onFriendPullInstagram}
               onCopy={onFriendPullCopy}
               onDeletePull={onFriendPullDelete}
+              autoOpenCommentsPollId={autoOpenCommentsPollId}
             />
           </View>
         );
@@ -252,9 +264,13 @@ const FeedView: React.FC<FeedViewProps> = ({
     onFindFriendsPress,
   ]);
 
+  const initialIdx = useMemo(() => {
+    const idx = TABS.indexOf(activeTab as any);
+    return idx === -1 ? 1 : idx;
+  }, []); // Only on mount
+
   return (
     <View style={styles.container}>
-      {/* Header with Gradient */}
       <LinearGradient
         colors={['#0E2A42', '#0E1928', '#0E1015']}
         start={{ x: 0, y: 0 }}
@@ -262,9 +278,7 @@ const FeedView: React.FC<FeedViewProps> = ({
         locations={[0, 0.5, 1]}
         style={styles.headerGradient}
       >
-        {/* Status Bar Spacer */}
         <View style={styles.statusBarSpacer} />
-
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={onMenuPress}>
             <Image source={MENU_ICON} style={styles.menuIcon} />
@@ -317,21 +331,22 @@ const FeedView: React.FC<FeedViewProps> = ({
         </View>
       </LinearGradient>
 
-      {/* Header Border */}
       <View style={styles.headerBorder} />
 
-      {/* Content Area with Horizontal FlatList for Paging */}
       <FlatList
         ref={flatListRef}
-        data={tabs}
+        data={TABS as any}
         renderItem={renderSection}
         keyExtractor={(item) => item}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleMomentumScrollEnd}
-        onScrollToIndexFailed={() => { }}
-        initialScrollIndex={tabs.indexOf(activeTab) !== -1 ? tabs.indexOf(activeTab) : 0}
+        onScrollToIndexFailed={(info) => {
+          console.log('Scroll to index failed:', info);
+          flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+        }}
+        initialScrollIndex={initialIdx}
         getItemLayout={(_, index) => ({
           length: SCREEN_WIDTH,
           offset: SCREEN_WIDTH * index,
@@ -342,5 +357,6 @@ const FeedView: React.FC<FeedViewProps> = ({
     </View>
   );
 };
+
 
 export default FeedView;

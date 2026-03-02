@@ -557,12 +557,14 @@ const FeedScreen = () => {
 
   const handleSearchPress = () => {
     console.log('Search pressed');
+    shouldResetIndex.current = false;
     // @ts-ignore
     navigation.navigate('FindFriends');
     // Add navigation to search screen here
   };
 
   const handleFindFriendsPress = () => {
+    shouldResetIndex.current = false;
     // @ts-ignore
     navigation.navigate('FindFriends', { initialTab: 'User' });
   };
@@ -572,6 +574,7 @@ const FeedScreen = () => {
   };
 
   const handleMessagePlusPress = () => {
+    shouldResetIndex.current = false;
     setNewMessageModalVisible(true);
   };
 
@@ -590,7 +593,8 @@ const FeedScreen = () => {
     navigation.navigate('NewGroup', { isCommunity: true });
   };
 
-  const handleConversationPress = (item: Message) => {
+  const handleConversationPress = useCallback((item: Message) => {
+    shouldResetIndex.current = false;
     console.log('Conversation pressed:', item.id);
     // Navigate to chat screen
     const isGroupChat = item.type === 'group' || item.type === 'community';
@@ -609,7 +613,12 @@ const FeedScreen = () => {
       groupId: isGroupChat ? item.id : null,
       type: item.type,
     });
-  };
+  }, [navigation]);
+
+  const handlePinnedPress = useCallback((item: Message) => {
+    shouldResetIndex.current = false;
+    handleConversationPress(item);
+  }, [handleConversationPress]);
 
   const handleConversationLongPress = useCallback((item: Message) => {
     const isPinned = !!item.isPinned;
@@ -780,6 +789,7 @@ const FeedScreen = () => {
     console.log("'''itemm", item)
 
     if (item.creatorId) {
+      shouldResetIndex.current = false;
       if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
         // @ts-ignore
         navigation.navigate('MainTabs', { screen: 'Profile' });
@@ -1010,6 +1020,7 @@ const FeedScreen = () => {
             onMessagePlusPress={handleMessagePlusPress}
             onConversationPress={handleConversationPress}
             onConversationLongPress={handleConversationLongPress}
+            onPinnedPress={handlePinnedPress}
           />
         </View>
       </LinearGradient>

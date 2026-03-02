@@ -25,15 +25,38 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
       enabled: true,
     },
     {
-      id: 'poll_activity',
-      title: 'Poll Activity',
-      subtitle: 'Votes, comments, share',
+      id: 'votes',
+      title: 'Votes',
       enabled: true,
     },
     {
-      id: 'friend_activity',
-      title: 'Friend Activity',
-      subtitle: 'News polls, mentions, requests',
+      id: 'comments',
+      title: 'Comments',
+      enabled: true,
+    },
+    {
+      id: 'shares',
+      title: 'Shares',
+      enabled: true,
+    },
+    {
+      id: 'favorites',
+      title: 'Favorites',
+      enabled: true,
+    },
+    {
+      id: 'new_polls',
+      title: 'New Polls',
+      enabled: true,
+    },
+    {
+      id: 'mentions',
+      title: 'Mentions',
+      enabled: true,
+    },
+    {
+      id: 'friend_follows',
+      title: 'Friend Follows',
       enabled: true,
     },
     {
@@ -65,9 +88,14 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
 
     // We wait for the state update or use the computed values
     const body = {
-      poll_activity: updatedSettings.find(s => s.id === 'poll_activity')?.enabled ?? true,
-      friend_activity: updatedSettings.find(s => s.id === 'friend_activity')?.enabled ?? true,
       push: updatedSettings.find(s => s.id === 'push_notification')?.enabled ?? true,
+      votes: updatedSettings.find(s => s.id === 'votes')?.enabled ?? true,
+      comments: updatedSettings.find(s => s.id === 'comments')?.enabled ?? true,
+      shares: updatedSettings.find(s => s.id === 'shares')?.enabled ?? true,
+      favorites: updatedSettings.find(s => s.id === 'favorites')?.enabled ?? true,
+      new_polls: updatedSettings.find(s => s.id === 'new_polls')?.enabled ?? true,
+      mentions: updatedSettings.find(s => s.id === 'mentions')?.enabled ?? true,
+      friend_follows: updatedSettings.find(s => s.id === 'friend_follows')?.enabled ?? true,
       app_updates: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
       announcements: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
     };

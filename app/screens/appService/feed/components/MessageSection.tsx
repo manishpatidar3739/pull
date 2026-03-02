@@ -27,6 +27,7 @@ interface MessageSectionProps {
   onSearchChange: (query: string) => void;
   onPlusPress?: () => void;
   onConversationPress?: (item: Message) => void;
+  onPinnedPress?: (item: Message) => void;
   onConversationLongPress?: (item: Message) => void;
   isLoading?: boolean;
 }
@@ -38,6 +39,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onSearchChange,
   onPlusPress,
   onConversationPress,
+  onPinnedPress,
   onConversationLongPress,
   isLoading = false,
 }) => {
@@ -115,7 +117,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
     return (
       <TouchableOpacity
-        onPress={() => onConversationPress?.(item)}
+        onPress={() => onPinnedPress?.(item) || onConversationPress?.(item)}
         onLongPress={() => onConversationLongPress?.(item)}
         activeOpacity={0.7}
       >
