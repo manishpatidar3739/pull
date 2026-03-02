@@ -96,8 +96,7 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
       new_polls: updatedSettings.find(s => s.id === 'new_polls')?.enabled ?? true,
       mentions: updatedSettings.find(s => s.id === 'mentions')?.enabled ?? true,
       friend_follows: updatedSettings.find(s => s.id === 'friend_follows')?.enabled ?? true,
-      app_updates: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
-      announcements: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
+      app_updates_and_announcements: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
     };
 
     try {
