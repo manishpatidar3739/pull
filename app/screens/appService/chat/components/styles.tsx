@@ -144,6 +144,19 @@ export const styles = StyleSheet.create({
     backgroundColor: "#364154", // Light blue highlight
     width: '100%'
   },
+  // Snapchat-style: grouped message (consecutive from same sender) — no top gap, stripe continues
+  messageItemGrouped: {
+    marginBottom: verticalScale(12), // Gap after the last message in a group
+    marginTop: 0,
+    paddingTop: 0,
+  },
+  messageBubbleGrouped: {
+    marginTop: 0,
+  },
+  messageItemFollowedByGroup: {
+    marginBottom: 0,
+    paddingBottom: 0,
+  },
   messageLeft: {
     alignItems: 'flex-start',
   },

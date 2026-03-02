@@ -293,6 +293,39 @@ const ChatView: React.FC<ChatViewProps> = ({
       }
     }
 
+    // Snapchat-style grouping: only combine consecutive TEXT messages from same sender (never combine with polls)
+    let isGrouped = false;
+    const isTextMessage = !isSystem && item.type !== 'poll';
+    if (isTextMessage && index > 0) {
+      const prevMessage = messages[index - 1];
+      if (
+        prevMessage &&
+        prevMessage.type !== 'system' &&
+        prevMessage.type !== 'poll' &&
+        prevMessage.sender === item.sender &&
+        !showDateHeader
+      ) {
+        isGrouped = true;
+      }
+    }
+
+    // Detect if the NEXT message will be grouped with this one (to collapse bottom margin)
+    let isNextGrouped = false;
+    if (isTextMessage && index < messages.length - 1) {
+      const nextMsg = messages[index + 1];
+      const curDate = item.createdAt ? new Date(item.createdAt).toDateString() : '';
+      const nextDate = nextMsg?.createdAt ? new Date(nextMsg.createdAt).toDateString() : '';
+      if (
+        nextMsg &&
+        nextMsg.type !== 'system' &&
+        nextMsg.type !== 'poll' &&
+        nextMsg.sender === item.sender &&
+        curDate === nextDate
+      ) {
+        isNextGrouped = true;
+      }
+    }
+
     const messageContent = (
       <>
         {showDateHeader && (
@@ -313,7 +346,7 @@ const ChatView: React.FC<ChatViewProps> = ({
           <View style={[
             styles.messageItem,
             isMe ? styles.messageRight : styles.messageLeft,
-            isSelected && styles.messageItemSelected
+            isSelected && styles.messageItemSelected,
           ]}>
             <View style={styles.messageHeader}>
               <Text style={[
@@ -350,7 +383,9 @@ const ChatView: React.FC<ChatViewProps> = ({
             style={[
               styles.messageItem,
               isMe ? styles.messageRight : styles.messageLeft,
-              isSelected && styles.messageItemSelected
+              isSelected && styles.messageItemSelected,
+              isGrouped && styles.messageItemGrouped,
+              isNextGrouped && styles.messageItemFollowedByGroup,
             ]}
             onLongPress={() => {
               if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
@@ -360,24 +395,38 @@ const ChatView: React.FC<ChatViewProps> = ({
             activeOpacity={0.7}
             delayLongPress={500}
           >
-            <View style={styles.messageHeader}>
-              <Text style={[
-                styles.senderName,
-                isMe ? styles.senderNameRight : styles.senderNameLeft
-              ]}>
-                {item.senderName}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
-                {item.is_pinned && (
-                  <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
-                )}
+            {!isGrouped ? (
+              // First in group: show sender name + timestamp
+              <View style={styles.messageHeader}>
+                <Text style={[
+                  styles.senderName,
+                  isMe ? styles.senderNameRight : styles.senderNameLeft
+                ]}>
+                  {item.senderName}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                  {item.is_pinned && (
+                    <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+                  )}
+                </View>
               </View>
-            </View>
+            ) : (
+              // Grouped: absolutely position the timestamp so it doesn't push the bubble down
+              <View style={{ position: 'absolute', right: scale(20), top: verticalScale(4), zIndex: 1, backgroundColor: 'transparent' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                  {item.is_pinned && (
+                    <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+                  )}
+                </View>
+              </View>
+            )}
             <View style={[
               styles.messageBubble,
               isMe ? styles.messageBubbleRight : styles.messageBubbleLeft,
-              isSelected && styles.messageBubbleSelected
+              isSelected && styles.messageBubbleSelected,
+              isGrouped && styles.messageBubbleGrouped,
             ]}>
               {item.type === 'file' && item.fileUrl ? (
                 <View style={styles.fileContainer}>
