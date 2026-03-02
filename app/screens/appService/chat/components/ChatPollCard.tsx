@@ -41,7 +41,10 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
     };
 
     return (
-        <View style={[styles.container, { marginRight: isMe ? scale(25) : 0, borderLeftWidth: 1, borderLeftColor: isMe ? '#098DE8' : '#85CC15' }]}>
+        <View style={[styles.container, {
+            // marginRight: isMe ? scale(12) : 0, marginLeft: isMe ? 0 : scale(12), 
+            borderLeftWidth: 1, borderLeftColor: isMe ? '#098DE8' : '#85CC15'
+        }]}>
 
             <View style={styles.headerRow}>
 
@@ -132,8 +135,8 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(8),
         paddingVertical: scale(20),
         paddingHorizontal: scale(15),
-        width: width * 0.85,
-        marginVertical: verticalScale(12),
+        width: width / 1.1,
+        marginVertical: verticalScale(5),
         // alignSelf: 'center',
     },
     headerRow: {

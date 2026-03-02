@@ -19,8 +19,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(12),
+    // paddingVertical: verticalScale(12),
     backgroundColor: 'transparent',
+    height: scale(64),
   },
   headerActionsMode: {
     justifyContent: 'flex-start',
