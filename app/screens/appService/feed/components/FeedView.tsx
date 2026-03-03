@@ -56,6 +56,7 @@ interface FeedViewProps {
   onFriendPullInstagram?: () => void;
   onFriendPullCopy?: () => void;
   onFriendPullDelete?: (pullId: string) => void;
+  onShareSuccess?: () => void;
   // Message Section Props
   pinnedMessages?: Message[];
   conversations?: Message[];
@@ -103,6 +104,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onFriendPullInstagram,
     onFriendPullCopy,
     onFriendPullDelete,
+    onShareSuccess,
     pinnedMessages = [],
     conversations = [],
     messageSearchQuery = '',
@@ -191,6 +193,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onInstagram={onFriendPullInstagram}
               onCopy={onFriendPullCopy}
               onDeletePull={onFriendPullDelete}
+              onShareSuccess={onShareSuccess}
               autoOpenCommentsPollId={autoOpenCommentsPollId}
             />
           </View>
@@ -221,6 +224,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onInstagram={onFriendPullInstagram}
               onCopy={onFriendPullCopy}
               onDeletePull={onFriendPullDelete}
+              onShareSuccess={onShareSuccess}
             />
           </View>
         );

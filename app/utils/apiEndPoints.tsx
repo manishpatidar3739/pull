@@ -106,4 +106,5 @@ export default {
   MESSAGE_PIN: (message_id: string | number) => `chat/messages/${message_id}/pin/`,
   CHAT_MESSAGES_DELETE: 'chat/messages/delete/',
   MARK_MESSAGES_READ: 'chat/messages/mark-read/',
+  CHAT_SHARE_POLL: 'chat/share/poll/',
 };

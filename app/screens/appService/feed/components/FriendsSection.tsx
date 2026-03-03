@@ -32,6 +32,7 @@ interface FriendsSectionProps {
   isLoading?: boolean;
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
+  onShareSuccess?: () => void;
 }
 
 function FriendsSection({
@@ -58,6 +59,7 @@ function FriendsSection({
   isLoading = false,
   autoOpenCommentsPollId,
   onDeletePull,
+  onShareSuccess,
 }: FriendsSectionProps) {
   // Manage friendPulls state separately
   const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
@@ -183,6 +185,7 @@ function FriendsSection({
       onCopy={onCopy}
       autoOpenCommentsPollId={autoOpenCommentsPollId}
       onDeletePull={handleDeletePull}
+      onShareSuccess={onShareSuccess}
     />
   );
 }

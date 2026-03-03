@@ -84,6 +84,7 @@ interface PollCardProps {
   onSendComment?: (text: string) => void;
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
+  onShareSuccess?: () => void;
   autoOpenComments?: boolean;
   isMyPulls?: boolean;
   hidePullResult?: boolean;
@@ -149,6 +150,7 @@ const PollCard = memo((props: PollCardProps) => {
     onWhatsApp,
     onInstagram,
     onCopy,
+    onShareSuccess,
     autoOpenComments,
     isMyPulls,
     hidePullResult = true, // Hide by default
@@ -565,6 +567,7 @@ const PollCard = memo((props: PollCardProps) => {
         onWhatsApp={onWhatsApp}
         onInstagram={onInstagram}
         onCopy={onCopy}
+        onShareSuccess={onShareSuccess}
       />
 
       {/* Pull Result Modal */}

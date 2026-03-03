@@ -45,6 +45,7 @@ interface ReelsFeedProps {
   isMyPulls?: boolean;
   hidePullResult?: boolean;
   onDeletePull?: (pullId: string) => void;
+  onShareSuccess?: () => void;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -74,7 +75,8 @@ const ReelsItem = React.memo(({
   autoOpenComments,
   isMyPulls,
   hidePullResult,
-  onDeletePull
+  onDeletePull,
+  onShareSuccess
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -168,6 +170,7 @@ const ReelsItem = React.memo(({
             isMyPulls={isMyPulls}
             hidePullResult={hidePullResult}
             onDeletePull={onDeletePull}
+            onShareSuccess={onShareSuccess}
           />
         </View>
       </Animated.View>
@@ -201,6 +204,7 @@ function ReelsFeed({
   isMyPulls,
   hidePullResult,
   onDeletePull,
+  onShareSuccess,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -303,6 +307,7 @@ function ReelsFeed({
           isMyPulls={isMyPulls}
           hidePullResult={hidePullResult}
           onDeletePull={onDeletePull}
+          onShareSuccess={onShareSuccess}
         />
       );
     },
@@ -329,6 +334,7 @@ function ReelsFeed({
       isMyPulls,
       hidePullResult,
       onDeletePull,
+      onShareSuccess,
     ]
   );
 

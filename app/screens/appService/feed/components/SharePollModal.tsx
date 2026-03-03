@@ -49,6 +49,7 @@ interface SharePollModalProps {
   onWhatsApp?: () => void;
   onInstagram?: () => void;
   onCopy?: () => void;
+  onShareSuccess?: () => void;
   contacts?: Contact[];
 }
 
@@ -67,6 +68,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
   onWhatsApp,
   onInstagram,
   onCopy,
+  onShareSuccess,
   contacts = [],
 }) => {
   const { userData } = useContext(UserContext);
@@ -258,19 +260,39 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     });
   };
 
+  const handleDirectSharePoll = async (receiverId: string) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!contentId || !accessToken) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const payload = {
+        poll_id: contentId,
+        receiver_id: receiverId,
+        room_type: 'direct',
+      };
+      const response = await apiCall('POST', apiEndPoints.CHAT_SHARE_POLL, payload, headers);
+      if (response?.status === 200 || response?.status === 201) {
+        console.log(`Poll shared with user ${receiverId} successfully`);
+      }
+    } catch (error) {
+      console.error(`Direct share poll error for user ${receiverId}:`, error);
+    }
+  };
+
   const handleSendToUsers = async () => {
     if (selectedContacts.length === 0) return;
 
-    // For each selected user, we call the share API
-    // Note: The API provided by user shows sharing to a platform.
-    // Usually "Send" to users in-app might be different, but I will use the platforms provided if that's what's intended,
-    // or just log it for now if there's no specific "in-app send" API.
-    // The user said "hit the api as per requirement".
-
     for (const userId of selectedContacts) {
-      await handleShareContent('in_app_send');
+      if (shareType === 'poll') {
+        await handleDirectSharePoll(userId);
+      } else {
+        // Fallback or existing behavior for profile sharing if applicable
+        await handleShareContent('in_app_send');
+      }
     }
 
+    onShareSuccess?.();
     showCustomAlertMessage('Success', `Shared successfully with ${selectedContacts.length} user(s)`, 'success');
     handleClose();
   };

@@ -26,6 +26,7 @@ interface ForYouSectionProps {
   isLoading?: boolean;
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
+  onShareSuccess?: () => void;
 }
 
 function ForYouSection({
@@ -51,6 +52,7 @@ function ForYouSection({
   isLoading = false,
   autoOpenCommentsPollId,
   onDeletePull,
+  onShareSuccess,
 }: ForYouSectionProps) {
   return (
     <ReelsFeed
@@ -76,6 +78,7 @@ function ForYouSection({
       onCopy={onCopy}
       autoOpenCommentsPollId={autoOpenCommentsPollId}
       onDeletePull={onDeletePull}
+      onShareSuccess={onShareSuccess}
     />
   );
 }

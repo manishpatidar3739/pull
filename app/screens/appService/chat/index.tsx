@@ -254,23 +254,23 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: (data.message.message_type === 'system' || data.type === 'system') ? 'system' :
-              (data.type === 'poll' || data.message.poll_data || (data.message.content && String(data.message.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
+            type: (msgData.message_type === 'system' || data.type === 'system') ? 'system' :
+              (data.type === 'poll' || msgData.message_type === 'poll' || msgData.poll_data || (msgData.content && String(msgData.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
                 (data.type === 'file_message' ? 'file' : 'text'),
-            fileUrl: data.message.file_url,
-            fileType: data.message.file_type,
-            pollData: (data.message.poll_data || data.poll) ? {
-              id: (data.message.poll_data || data.poll).id || data.message_id || data.message.id,
-              question: (data.message.poll_data || data.poll).question || data.question || data.message.content,
-              options: ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || data.choices || [])?.map((c: any, index: number) => ({
+            fileUrl: msgData.file_url,
+            fileType: msgData.file_type,
+            pollData: (msgData.poll_data || data.poll) ? {
+              id: (msgData.poll_data || data.poll).id || data.message_id || msgData.id,
+              question: (msgData.poll_data || data.poll).question || data.question || msgData.content?.replace(/^Poll: /i, ''),
+              options: ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || data.choices || [])?.map((c: any, index: number) => ({
                 id: c.id || index,
                 text: typeof c === 'string' ? c : (c.text || c.choice_text || c.label || ''),
                 percentage: c.percentage || 0,
                 voteCount: c.votes_count || c.vote_count || 0,
                 isVoted: c.is_voted || false
               })) || [],
-              has_voted: (data.message.poll_data || data.poll).has_voted || (data.message.poll_data || data.poll).is_voted || ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || []).some((c: any) => c.is_voted),
-              selected_option_id: (data.message.poll_data || data.poll).selected_option_id || (data.message.poll_data || data.poll).voted_choice_id || ((data.message.poll_data || data.poll).choices || (data.message.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id
+              has_voted: (msgData.poll_data || data.poll).has_voted || (msgData.poll_data || data.poll).is_voted || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).some((c: any) => c.is_voted),
+              selected_option_id: (msgData.poll_data || data.poll).selected_option_id || (msgData.poll_data || data.poll).voted_choice_id || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id
             } : null,
             isRead: isMe,
             is_edited: data.message.is_edited || false,
@@ -428,13 +428,13 @@ const ChatScreen: React.FC = () => {
               hour12: true,
             }),
             type: (msg.message_type === 'system' || msg.type === 'system') ? 'system' :
-              (msg.poll_data || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
+              (msg.poll_data || msg.poll || msg.message_type === 'poll' || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
                 (msg.file_url ? 'file' : 'text'),
             fileUrl: msg.file_url,
             fileType: msg.file_type,
             pollData: (msg.poll_data || msg.poll) ? {
               id: (msg.poll_data || msg.poll).id || msg.id,
-              question: (msg.poll_data || msg.poll).question || msg.content,
+              question: (msg.poll_data || msg.poll).question || msg.content?.replace(/^Poll: /i, ''),
               options: ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || msg.choices || [])?.map((c: any, index: number) => ({
                 id: c.id || index,
                 text: typeof c === 'string' ? c : (c.text || c.choice_text || c.label || ''),

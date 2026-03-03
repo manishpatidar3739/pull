@@ -212,8 +212,9 @@ const FeedScreen = () => {
           if (lastMsg) {
             if (lastMsg.message_type === 'system') {
               // Show system content directly
-            } else if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
-              displayMsg = 'Poll';
+            } else if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
+              const pollObj = lastMsg.poll_data || lastMsg.poll;
+              displayMsg = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
             } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
               displayMsg = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
             }
@@ -256,8 +257,9 @@ const FeedScreen = () => {
               // No prefix for system messages
             } else {
               // Handle other types
-              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
-                lastMsgDisplay = 'Poll';
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
+                const pollObj = lastMsg.poll_data || lastMsg.poll;
+                lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
                 lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
               }
@@ -296,8 +298,9 @@ const FeedScreen = () => {
             if (lastMsg.message_type === 'system') {
               // No prefix
             } else {
-              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
-                lastMsgDisplay = 'Poll';
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
+                const pollObj = lastMsg.poll_data || lastMsg.poll;
+                lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
                 lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
               }
@@ -372,8 +375,9 @@ const FeedScreen = () => {
             if (lastMsg.message_type === 'system') {
               // No prefix
             } else {
-              if (lastMsg.message_type === 'poll' || lastMsg.poll_data) {
-                lastMsgDisplay = 'Poll';
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
+                const pollObj = lastMsg.poll_data || lastMsg.poll;
+                lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
                 lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
               }
@@ -1037,6 +1041,7 @@ const FeedScreen = () => {
             onConversationPress={handleConversationPress}
             onConversationLongPress={handleConversationLongPress}
             onPinnedPress={handlePinnedPress}
+            onShareSuccess={fetchConversations}
           />
         </View>
       </LinearGradient>

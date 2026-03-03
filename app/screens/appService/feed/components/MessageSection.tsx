@@ -138,7 +138,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   };
 
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
-    const isSharedPoll = item.message === 'Shared a poll';
+    const isSharedPoll = item.message === 'Shared a poll' || item.message?.startsWith('Poll: ');
     const conversationType = item.type || 'user';
 
     // Render different avatar shapes based on type
