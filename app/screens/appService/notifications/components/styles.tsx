@@ -71,7 +71,7 @@ export const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   headerBorder: {
-    height: 1,
+    // height: 0.8,
     backgroundColor: '#3a4a5c',
   },
 
