@@ -270,7 +270,8 @@ const ChatScreen: React.FC = () => {
                 isVoted: c.is_voted || false
               })) || [],
               has_voted: (msgData.poll_data || data.poll).has_voted || (msgData.poll_data || data.poll).is_voted || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).some((c: any) => c.is_voted),
-              selected_option_id: (msgData.poll_data || data.poll).selected_option_id || (msgData.poll_data || data.poll).voted_choice_id || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id
+              selected_option_id: (msgData.poll_data || data.poll).selected_option_id || (msgData.poll_data || data.poll).voted_choice_id || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id,
+              totalVotes: (msgData.poll_data || data.poll).total_votes || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0)
             } : null,
             isRead: isMe,
             is_edited: data.message.is_edited || false,
@@ -443,7 +444,8 @@ const ChatScreen: React.FC = () => {
                 isVoted: c.is_voted || false
               })) || [],
               has_voted: (msg.poll_data || msg.poll).has_voted || (msg.poll_data || msg.poll).is_voted || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).some((c: any) => c.is_voted),
-              selected_option_id: (msg.poll_data || msg.poll).selected_option_id || (msg.poll_data || msg.poll).voted_choice_id || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).find((c: any) => c.is_voted)?.id
+              selected_option_id: (msg.poll_data || msg.poll).selected_option_id || (msg.poll_data || msg.poll).voted_choice_id || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).find((c: any) => c.is_voted)?.id,
+              totalVotes: (msg.poll_data || msg.poll).total_votes || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0)
             } : null,
             reactions: msg.reactions || [],
             is_pinned: msg.is_pinned || false,
@@ -827,13 +829,26 @@ const ChatScreen: React.FC = () => {
 
     // Optimistically update the UI
     setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
-      if (m.type === 'poll' && m.pollData?.id === pollId) {
+      if (m.type === 'poll' && m.pollData?.id === pollId && !m.pollData.has_voted) {
+        const totalVotes = (m.pollData.totalVotes || m.pollData.options.reduce((acc: number, opt: any) => acc + (opt.voteCount || 0), 0) || 0) + 1;
+        const updatedOptions = m.pollData.options.map((opt: any) => {
+          const isThisOptionVoted = String(opt.id) === String(choiceId);
+          const newVoteCount = (opt.voteCount || 0) + (isThisOptionVoted ? 1 : 0);
+          return {
+            ...opt,
+            voteCount: newVoteCount,
+            percentage: totalVotes > 0 ? Math.round((newVoteCount / totalVotes) * 100) : 0
+          };
+        });
+
         return {
           ...m,
           pollData: {
             ...m.pollData,
             has_voted: true,
-            selected_option_id: choiceId
+            selected_option_id: choiceId,
+            totalVotes: totalVotes,
+            options: updatedOptions
           }
         };
       }
