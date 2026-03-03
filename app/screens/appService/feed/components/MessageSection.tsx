@@ -18,6 +18,7 @@ export interface Message {
   type?: 'user' | 'group' | 'community'; // Conversation type
   otherUserId?: string; // For direct chats, the ID of the other user
   subGroups?: string[]; // For communities, names of groups within it
+  rawTimestamp?: string | number;
 }
 
 interface MessageSectionProps {

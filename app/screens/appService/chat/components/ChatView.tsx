@@ -305,7 +305,17 @@ const ChatView: React.FC<ChatViewProps> = ({
         prevMessage.sender === item.sender &&
         !showDateHeader
       ) {
-        isGrouped = true;
+        const prevTime = prevMessage.createdAt ? new Date(prevMessage.createdAt).getTime() : 0;
+        const currTime = item.createdAt ? new Date(item.createdAt).getTime() : 0;
+
+        if (prevTime && currTime) {
+          const diffMinutes = (currTime - prevTime) / (1000 * 60);
+          if (diffMinutes < 2) {
+            isGrouped = true;
+          }
+        } else {
+          isGrouped = true; // Fallback
+        }
       }
     }
 
@@ -322,7 +332,17 @@ const ChatView: React.FC<ChatViewProps> = ({
         nextMsg.sender === item.sender &&
         curDate === nextDate
       ) {
-        isNextGrouped = true;
+        const currTime = item.createdAt ? new Date(item.createdAt).getTime() : 0;
+        const nextTime = nextMsg.createdAt ? new Date(nextMsg.createdAt).getTime() : 0;
+
+        if (currTime && nextTime) {
+          const diffMinutes = (nextTime - currTime) / (1000 * 60);
+          if (diffMinutes < 2) {
+            isNextGrouped = true;
+          }
+        } else {
+          isNextGrouped = true; // Fallback
+        }
       }
     }
 
@@ -415,7 +435,8 @@ const ChatView: React.FC<ChatViewProps> = ({
               // Grouped: absolutely position the timestamp so it doesn't push the bubble down
               <View style={{ position: 'absolute', right: scale(20), top: verticalScale(4), zIndex: 1, backgroundColor: 'transparent' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                  {/* DO NOT SHOW TIMESTAMP FOR GROUPED MESSAGES */}
+                  {/* <Text style={styles.messageTimestamp}>{item.timestamp}</Text> */}
                   {item.is_pinned && (
                     <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
                   )}

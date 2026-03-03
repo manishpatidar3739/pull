@@ -226,6 +226,7 @@ const FeedScreen = () => {
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
             message: displayMsg,
             timestamp: formatChatTimestamp(item.last_message?.created_at || item.created_at || item.updated_at),
+            rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'user',
@@ -273,7 +274,8 @@ const FeedScreen = () => {
             status: '',
             avatar: (item.name || 'G')[0].toUpperCase(),
             message: lastMsgDisplay,
-            timestamp: formatChatTimestamp(lastMsg?.created_at),
+            timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
+            rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'group',
@@ -311,7 +313,8 @@ const FeedScreen = () => {
             status: '',
             avatar: (item.name || 'C')[0].toUpperCase(),
             message: lastMsgDisplay,
-            timestamp: formatChatTimestamp(lastMsg?.created_at),
+            timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
+            rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
             isRead: item?.last_message?.is_read,
             unreadCount: item.unread_count,
             type: 'community',
@@ -388,7 +391,8 @@ const FeedScreen = () => {
             status: otherUser?.bio || '',
             avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
             message: lastMsgDisplay,
-            timestamp: formatChatTimestamp(lastMsg?.created_at),
+            timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
+            rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
             isRead: lastMsg?.is_read === true || (item.unread_count === 0 && lastMsg?.is_read !== false),
             unreadCount: item.unread_count,
             type: roomType,
@@ -398,6 +402,18 @@ const FeedScreen = () => {
           pinned.push(msg);
         });
       }
+
+      allConversations.sort((a, b) => {
+        const timeA = a.rawTimestamp ? new Date(a.rawTimestamp).getTime() : 0;
+        const timeB = b.rawTimestamp ? new Date(b.rawTimestamp).getTime() : 0;
+        return timeB - timeA;
+      });
+
+      pinned.sort((a, b) => {
+        const timeA = a.rawTimestamp ? new Date(a.rawTimestamp).getTime() : 0;
+        const timeB = b.rawTimestamp ? new Date(b.rawTimestamp).getTime() : 0;
+        return timeB - timeA;
+      });
 
       setPinnedMessages(pinned);
       setConversations(allConversations);
