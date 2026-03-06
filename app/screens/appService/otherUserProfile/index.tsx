@@ -327,8 +327,6 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
     fetchFilters();
 
-    fetchFilters();
-
     try {
       if (!userData?.data?.tokens?.access || !userId) {
         setIsLoading(false);

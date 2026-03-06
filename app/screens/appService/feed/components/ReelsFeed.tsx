@@ -119,7 +119,7 @@ const ReelsItem = React.memo(({
             justifyContent: 'center',
           }}
         >
-          {isFirstItem && showPullOfTheDay && (
+          {/* {isFirstItem && showPullOfTheDay && (
             <Animated.View
               style={[
                 styles.pullOfTheDayHeader,
@@ -155,7 +155,7 @@ const ReelsItem = React.memo(({
 
               </View>
             </Animated.View>
-          )}
+          )} */}
 
           <PollCard
             item={item}

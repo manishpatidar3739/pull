@@ -338,5 +338,12 @@ export const styles = StyleSheet.create({
     fontWeight: '400',
     textAlign: 'center',
   },
+  loaderOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999,
+  },
 });
 

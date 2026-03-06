@@ -10,6 +10,7 @@ import {
   ListRenderItem,
   RefreshControl,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -295,6 +296,11 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
         windowSize={5}
         removeClippedSubviews={Platform.OS === 'android'}
       />
+      {isLoading && (
+        <View style={styles.loaderOverlay}>
+          <ActivityIndicator size="large" color="#4CAF50" />
+        </View>
+      )}
     </>
   );
 };
