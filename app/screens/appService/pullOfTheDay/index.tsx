@@ -1,142 +1,94 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext } from 'react';
 import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import PullOfTheDayView, { PullItem, PullSection } from './components/PullOfTheDayView';
 import FilterModal from '../../../components/FilterModal';
 import { STAR_FILLED_ICON, STAR_UNFILLED_ICON } from '../../../theme/constantImages';
 import { styles as pullStyles } from './components/styles';
+import { apiCall } from '../../../utils/httpClient';
+import apiEndPoints from '../../../utils/apiEndPoints';
+import { UserContext } from '../../../utils/UserContext';
+import { formatRelativeTimestamp } from '../../../utils/dateHelpers';
 
 const PullOfTheDayScreen = ({ navigation }: any) => {
+  const { userData } = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
-  const [pullSections, setPullSections] = useState<PullSection[]>([
-    {
-      title: 'SEPTEMBER 2025',
-      data: [
-        {
-          id: 'sep1',
-          timestamp: 'Today | 10:00 am',
-          question: 'Is it ethical to have children, knowing they will inherit a world...',
-          votes: 1088,
-          comments: 345,
-          category: 'Sports',
-          isFavorite: false,
-        },
-        {
-          id: 'sep2',
-          timestamp: '23 Sep, 2025 | 10:00 am',
-          question: 'Is it ethical to have children, knowing they will inherit a world...',
-          votes: 1088,
-          comments: 345,
-          category: 'Sports',
-          isFavorite: false,
-        },
-        {
-          id: 'sep3',
-          timestamp: '22 Sep, 2025 | 10:00 am',
-          question: 'Is it ethical to have children, knowing they will inherit a world...',
-          votes: 1088,
-          comments: 345,
-          category: 'Sports',
-          isFavorite: false,
-        },
-        {
-          id: 'sep4',
-          timestamp: '21 Sep, 2025 | 10:00 am',
-          question: 'Is it ethical to have children, knowing they will inherit a world...',
-          votes: 1088,
-          comments: 345,
-          category: 'Sports',
-          isFavorite: false,
-        },
-        {
-          id: 'sep5',
-          timestamp: '20 Sep, 2025 | 10:00 am',
-          question: 'Is it ethical to have children, knowing they will inherit a world...',
-          votes: 1088,
-          comments: 345,
-          category: 'Sports',
-          isFavorite: true,
-        },
-      ],
-    },
-    {
-      title: 'AUGUST 2025',
-      data: [
-        {
-          id: 'aug1',
-          timestamp: '31 Aug, 2025 | 10:00 am',
-          question: 'Should social media companies be held responsible for mental health...',
-          votes: 2156,
-          comments: 489,
-          category: 'Technology',
-          isFavorite: false,
-        },
-        {
-          id: 'aug2',
-          timestamp: '30 Aug, 2025 | 10:00 am',
-          question: 'Is remote work better for work-life balance?',
-          votes: 1842,
-          comments: 523,
-          category: 'Career',
-          isFavorite: true,
-        },
-        {
-          id: 'aug3',
-          timestamp: '29 Aug, 2025 | 10:00 am',
-          question: 'Should AI replace human customer service representatives?',
-          votes: 1567,
-          comments: 412,
-          category: 'Technology',
-          isFavorite: false,
-        },
-        {
-          id: 'aug4',
-          timestamp: '28 Aug, 2025 | 10:00 am',
-          question: 'Is college education still worth the cost?',
-          votes: 1923,
-          comments: 678,
-          category: 'Education',
-          isFavorite: false,
-        },
-      ],
-    },
-    {
-      title: 'JULY 2025',
-      data: [
-        {
-          id: 'jul1',
-          timestamp: '31 Jul, 2025 | 10:00 am',
-          question: 'Should governments ban single-use plastics?',
-          votes: 2341,
-          comments: 721,
-          category: 'Environment',
-          isFavorite: true,
-        },
-        {
-          id: 'jul2',
-          timestamp: '30 Jul, 2025 | 10:00 am',
-          question: 'Is privacy more important than security?',
-          votes: 1987,
-          comments: 564,
-          category: 'Politics',
-          isFavorite: false,
-        },
-        {
-          id: 'jul3',
-          timestamp: '29 Jul, 2025 | 10:00 am',
-          question: 'Should athletes be allowed to use performance-enhancing drugs?',
-          votes: 1654,
-          comments: 445,
-          category: 'Sports',
-          isFavorite: false,
-        },
-      ],
-    },
-  ]);
+  const [pullSections, setPullSections] = useState<PullSection[]>([]);
+
+  const fetchPOTD = useCallback(async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.POLL_OF_THE_DAY, null, headers);
+
+      if (response?.status === 200 && response.data) {
+        const potdData = response.data;
+        const poll = potdData.poll || potdData;
+
+        // Map API participation flags
+        let selectedOptionId = (poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) ||
+          poll.user_choice || poll.voted_choice || poll.voted_choice_id;
+
+        if (selectedOptionId) {
+          selectedOptionId = String(selectedOptionId);
+        }
+
+        const mappedItem: PullItem = {
+          id: poll.id.toString(),
+          timestamp: formatRelativeTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
+          isFavorite: poll.is_liked || false,
+          isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll.is_voted || !!selectedOptionId,
+          selectedOptionId: selectedOptionId,
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName: poll.created_by?.display_name ||
+            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+            poll.created_by?.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+        };
+
+        const today = new Date();
+        const monthYear = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+
+        setPullSections([
+          {
+            title: monthYear,
+            data: [mappedItem],
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Fetch POTD error:', error);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [userData]);
+
+  const onFocusFetch = useCallback(() => {
+    fetchPOTD();
+  }, [fetchPOTD]);
+
+  useFocusEffect(onFocusFetch);
 
   const handleBack = () => {
     navigation.goBack();
@@ -176,34 +128,47 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    try {
-      // Simulate API call
-      await new Promise<void>((resolve) => {
-        setTimeout(() => resolve(), 1500);
-      });
-    } catch (error) {
-      console.error('Refresh error:', error);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, []);
+    fetchPOTD();
+  }, [fetchPOTD]);
 
-  const handleToggleFavorite = useCallback((id: string) => {
+  const handleToggleLike = useCallback(async (id: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    // Optimistic update
     setPullSections((prev) => {
-      if (!prev || !Array.isArray(prev)) return [];
+      if (!prev) return [];
       return prev.map((section) => ({
         ...section,
-        data: Array.isArray(section.data) ? section.data.map((item) =>
-          item.id === id ? { ...item, isFavorite: !item.isFavorite } : item
-        ) : [],
+        data: section.data.map((item) =>
+          item.id === id ? { ...item, isLiked: !item.isLiked, isFavorite: !item.isLiked } : item
+        ),
       }));
     });
-  }, []);
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      await apiCall('POST', (apiEndPoints as any).POLL_LIKE(id), null, headers);
+    } catch (error) {
+      console.error('Toggle like error:', error);
+      // Revert if error? For now, just logging.
+    }
+  }, [userData]);
 
   const handleCardPress = useCallback((item: PullItem) => {
-    console.log('Card pressed:', item.id);
-    // Navigate to poll details
-  }, []);
+    const allPulls = pullSections.flatMap(s => s.data);
+    const index = allPulls.findIndex(p => p.id === item.id);
+
+    navigation.navigate('ReelsFeed', {
+      pulls: allPulls.map(p => ({
+        ...p,
+        views: 0,
+        shares: 0,
+        likes: p.isLiked ? 1 : 0, // Simplified for this view
+      })),
+      initialIndex: index >= 0 ? index : 0,
+      title: 'Pull of the Day'
+    });
+  }, [navigation, pullSections]);
 
   // Render Functions
   const renderPullCard = useCallback(({ item }: { item: PullItem }) => {
@@ -228,12 +193,12 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
                 style={pullStyles.starButton}
                 onPress={(e) => {
                   e.stopPropagation();
-                  handleToggleFavorite(item.id);
-                  console.log('Toggled favorite for:', item.id, 'New state:', !item.isFavorite);
+                  handleToggleLike(item.id);
+                  console.log('Toggled like for:', item.id, 'New state:', !item.isLiked);
                 }}
               >
                 <Image
-                  source={item.isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                  source={item.isLiked ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
                   style={pullStyles.starIcon}
                   onError={() => console.log('Error loading icon for item:', item.id)}
                 />
@@ -252,7 +217,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         </TouchableOpacity>
       </View>
     );
-  }, [handleCardPress, handleToggleFavorite]);
+  }, [handleCardPress, handleToggleLike]);
 
   const renderSectionHeader = useCallback(({ section }: { section: PullSection }) => {
     return (
@@ -326,4 +291,3 @@ const styles = StyleSheet.create({
 });
 
 export default PullOfTheDayScreen;
-

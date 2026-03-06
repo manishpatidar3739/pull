@@ -67,6 +67,8 @@ interface FeedViewProps {
   onConversationPress?: (item: Message) => void;
   onPinnedPress?: (item: Message) => void;
   onConversationLongPress?: (item: Message) => void;
+  potdExpiresAt?: string | null;
+  potdIsExpired?: boolean;
 }
 
 const TABS = ['Message', 'ForYou', 'Friends'] as const;
@@ -114,6 +116,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onConversationPress,
     onPinnedPress,
     onConversationLongPress,
+    potdExpiresAt,
+    potdIsExpired,
   } = props;
 
   const flatListRef = useRef<FlatList>(null);
@@ -195,6 +199,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onDeletePull={onFriendPullDelete}
               onShareSuccess={onShareSuccess}
               autoOpenCommentsPollId={autoOpenCommentsPollId}
+              potdExpiresAt={potdExpiresAt}
+              potdIsExpired={potdIsExpired}
             />
           </View>
         );

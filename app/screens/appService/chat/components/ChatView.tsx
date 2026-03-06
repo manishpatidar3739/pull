@@ -678,6 +678,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               (!messages || messages.length === 0) && styles.emptyMessagesList,
             ]}
             showsVerticalScrollIndicator={false}
+            keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={false}
             extraData={selectedMessage?.id}

@@ -27,6 +27,8 @@ interface ForYouSectionProps {
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
   onShareSuccess?: () => void;
+  potdExpiresAt?: string | null;
+  potdIsExpired?: boolean;
 }
 
 function ForYouSection({
@@ -53,6 +55,8 @@ function ForYouSection({
   autoOpenCommentsPollId,
   onDeletePull,
   onShareSuccess,
+  potdExpiresAt,
+  potdIsExpired,
 }: ForYouSectionProps) {
   return (
     <ReelsFeed
@@ -79,6 +83,8 @@ function ForYouSection({
       autoOpenCommentsPollId={autoOpenCommentsPollId}
       onDeletePull={onDeletePull}
       onShareSuccess={onShareSuccess}
+      potdExpiresAt={potdExpiresAt}
+      potdIsExpired={potdIsExpired}
     />
   );
 }

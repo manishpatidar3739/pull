@@ -22,6 +22,14 @@ export interface PullItem {
   comments: number;
   category: string;
   isFavorite: boolean;
+  isLiked: boolean;
+  options: any[];
+  totalVotes: number;
+  hasVoted: boolean;
+  selectedOptionId?: string;
+  creatorId?: string;
+  friendName: string;
+  friendAvatar?: string;
 }
 
 export interface PullSection {
@@ -88,18 +96,20 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
         style={styles.headerGradient}
       >
         <View style={styles.statusBarSpacer} />
-        
+
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Pull of the day</Text>
-          <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
-            <Image source={FILTER_ICON} style={styles.filterIcon} />
+          <TouchableOpacity style={styles.filterButton}
+          // onPress={onFilterPress}
+          >
+            {/* <Image source={FILTER_ICON} style={styles.filterIcon} /> */}
           </TouchableOpacity>
         </View>
       </LinearGradient>
-      
+
       <View style={styles.headerBorder} />
 
       {/* Content with SectionList */}

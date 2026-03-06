@@ -89,6 +89,8 @@ interface PollCardProps {
   isMyPulls?: boolean;
   hidePullResult?: boolean;
   onDeletePull?: (pullId: string) => void;
+  isPotd?: boolean;
+  isExpired?: boolean;
 }
 
 /**
@@ -155,6 +157,8 @@ const PollCard = memo((props: PollCardProps) => {
     isMyPulls,
     hidePullResult = true, // Hide by default
     onDeletePull,
+    isPotd,
+    isExpired,
   } = props;
 
   const navigation = useNavigation();
@@ -316,6 +320,11 @@ const PollCard = memo((props: PollCardProps) => {
   const handleOptionPress = (optionId: string, e?: any) => {
     e?.stopPropagation();
 
+    if (isExpired) {
+      showCustomAlertMessage('Results are locked. Voting is closed for this poll.');
+      return;
+    }
+
     // In a feed context, we might want to prevent double voting
     // but in a chat context, the server might handle it.
     // Let's allow the call to onOptionSelect and let the handler decide.
@@ -431,8 +440,8 @@ const PollCard = memo((props: PollCardProps) => {
             item.selectedOptionId !== null &&
             item.options.some(opt => opt.id === item.selectedOptionId);
 
-          // Show results if user has voted (either specifically or generally) or if it's their own poll (optional logic, keeping to voted for now)
-          const showPercentageAndBar = (item.hasVoted || isSelectionValid) &&
+          // Show results if user has voted (either specifically or generally) or if it's expired
+          const showPercentageAndBar = (item.hasVoted || isSelectionValid || isExpired) &&
             option.percentage !== undefined &&
             option.percentage !== null;
 
@@ -507,7 +516,7 @@ const PollCard = memo((props: PollCardProps) => {
         >
           <Image source={COMMENT_ICON} style={styles.friendPullIcon} />
           <Text style={styles.friendPullIconText}>{item.comments}</Text>
-          {!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id) && (
+          {!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id || isExpired) && (
             <Image source={LOCK_ICON} style={styles.friendPullLockIcon} />
           )}
         </TouchableOpacity>

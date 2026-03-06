@@ -74,6 +74,9 @@ const FeedScreen = () => {
 
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([]);
   const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([]);
+  const [potd, setPotd] = useState<FriendPullItem | null>(null);
+  const [potdExpiresAt, setPotdExpiresAt] = useState<string | null>(null);
+  const [potdIsExpired, setPotdIsExpired] = useState<boolean>(false);
 
   const mapApiToPollItem = (apiPoll: any): FriendPullItem => {
     // Check multiple possible fields for user participation at poll level
@@ -437,11 +440,24 @@ const FeedScreen = () => {
       setIsFeedLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      // Fetch Feed and Conversations
-      const [forYouResponse, friendsResponse] = await Promise.all([
+      // Fetch POTD, Feed and Conversations
+      const [potdResponse, forYouResponse, friendsResponse] = await Promise.all([
+        apiCall('GET', apiEndPoints.POLL_OF_THE_DAY, null, headers),
         apiCall('GET', apiEndPoints.POLLS_LIST, null, headers),
         apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers)
       ]);
+
+      if (potdResponse?.status === 200 && potdResponse.data) {
+        const potdData = potdResponse.data;
+        const mappedPotd = mapApiToPollItem(potdData.poll || potdData);
+        setPotd(mappedPotd);
+        setPotdExpiresAt(potdData.expires_at || null);
+        setPotdIsExpired(potdData.is_expired || false);
+      } else {
+        setPotd(null);
+        setPotdExpiresAt(null);
+        setPotdIsExpired(false);
+      }
 
       if (forYouResponse?.status === 200) {
         let rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
@@ -459,7 +475,16 @@ const FeedScreen = () => {
           rawPolls.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         }
 
-        setForYouPulls(rawPolls.map(mapApiToPollItem));
+        let mappedForYou = rawPolls.map(mapApiToPollItem);
+
+        // Prepend POTD if it exists and we're not filtering by a specific pollId
+        if (potdResponse?.status === 200 && potdResponse.data && !pollId) {
+          const potdItem = mapApiToPollItem(potdResponse.data.poll || potdResponse.data);
+          // Avoid duplicating if POTD is already in the list
+          mappedForYou = [potdItem, ...mappedForYou.filter(p => p.id !== potdItem.id)];
+        }
+
+        setForYouPulls(mappedForYou);
       }
 
       if (friendsResponse?.status === 200) {
@@ -1042,6 +1067,8 @@ const FeedScreen = () => {
             onConversationLongPress={handleConversationLongPress}
             onPinnedPress={handlePinnedPress}
             onShareSuccess={fetchConversations}
+            potdExpiresAt={potdExpiresAt}
+            potdIsExpired={potdIsExpired}
           />
         </View>
       </LinearGradient>

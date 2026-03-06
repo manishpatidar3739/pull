@@ -46,6 +46,8 @@ interface ReelsFeedProps {
   hidePullResult?: boolean;
   onDeletePull?: (pullId: string) => void;
   onShareSuccess?: () => void;
+  potdExpiresAt?: string | null;
+  potdIsExpired?: boolean;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -76,7 +78,10 @@ const ReelsItem = React.memo(({
   isMyPulls,
   hidePullResult,
   onDeletePull,
-  onShareSuccess
+  onShareSuccess,
+  timeLeft,
+  isPotd,
+  isExpired
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -114,7 +119,7 @@ const ReelsItem = React.memo(({
             justifyContent: 'center',
           }}
         >
-          {/* {isFirstItem && showPullOfTheDay && (
+          {isFirstItem && showPullOfTheDay && (
             <Animated.View
               style={[
                 styles.pullOfTheDayHeader,
@@ -137,16 +142,20 @@ const ReelsItem = React.memo(({
               ]}
             >
               <View style={{ alignItems: 'center' }}>
-                
-                  <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
-                  <Image source={FRAME_ICON} style={styles.frameImage} />
-                  <Text style={styles.timeLeftText}>
-                    TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>12:34</Text>
-                  </Text> 
-               
+
+                <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
+                <Image source={FRAME_ICON} style={styles.frameImage} />
+                <Text style={styles.timeLeftText}>
+                  {isExpired ? (
+                    <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800', color: '#FF4B4B' }]}>VOTING CLOSED</Text>
+                  ) : (
+                    <>TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>{timeLeft || '--:--:--'}</Text></>
+                  )}
+                </Text>
+
               </View>
             </Animated.View>
-          )} */}
+          )}
 
           <PollCard
             item={item}
@@ -171,6 +180,8 @@ const ReelsItem = React.memo(({
             hidePullResult={hidePullResult}
             onDeletePull={onDeletePull}
             onShareSuccess={onShareSuccess}
+            isPotd={isPotd}
+            isExpired={isExpired}
           />
         </View>
       </Animated.View>
@@ -205,11 +216,39 @@ function ReelsFeed({
   hidePullResult,
   onDeletePull,
   onShareSuccess,
+  potdExpiresAt,
+  potdIsExpired,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const [timeLeft, setTimeLeft] = useState('--:--:--');
+
+  useEffect(() => {
+    if (!potdExpiresAt) return;
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const expiry = new Date(potdExpiresAt).getTime();
+      const diff = expiry - now;
+
+      if (diff <= 0) {
+        setTimeLeft('00:00:00');
+        clearInterval(timer);
+        return;
+      }
+
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      const display = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      setTimeLeft(display);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [potdExpiresAt]);
 
   const viewabilityConfig = useMemo(() => ({
     itemVisiblePercentThreshold: 50,
@@ -287,6 +326,9 @@ function ReelsFeed({
           itemHeight={ITEM_HEIGHT}
           isFirstItem={index === 0}
           showPullOfTheDay={showPullOfTheDay}
+          timeLeft={timeLeft}
+          isPotd={index === 0 && showPullOfTheDay}
+          isExpired={index === 0 && (potdIsExpired || (timeLeft === '00:00:00'))}
           onOptionSelect={onOptionSelect}
           onToggleFavorite={onToggleFavorite}
           onToggleLike={onToggleLike}
@@ -331,10 +373,13 @@ function ReelsFeed({
       onWhatsApp,
       onInstagram,
       onCopy,
+      autoOpenCommentsPollId,
       isMyPulls,
       hidePullResult,
       onDeletePull,
       onShareSuccess,
+      timeLeft,
+      potdIsExpired,
     ]
   );
 
@@ -386,7 +431,7 @@ function ReelsFeed({
         ref={flatListRef}
         data={pulls}
         // extraData is crucial for FlatList to re-render when external props change
-        extraData={[pulls, isLoading, currentIndex]}
+        extraData={[pulls, isLoading, currentIndex, timeLeft, potdIsExpired]}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}

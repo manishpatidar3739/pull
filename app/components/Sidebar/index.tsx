@@ -78,7 +78,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
     } else if (item === 'Pull of the Day') {
       onClose();
       // @ts-ignore
-      // navigation.navigate('PullOfTheDay');
+      navigation.navigate('PullOfTheDay');
     } else if (item === 'Contact Us') {
       onClose();
       // @ts-ignore
