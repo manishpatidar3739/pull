@@ -1,10 +1,28 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, FlatList, Image, TextInput, ListRenderItem, Platform, StatusBar, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useRef, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  Image,
+  TextInput,
+  ListRenderItem,
+  Platform,
+  StatusBar,
+  RefreshControl,
+  ActivityIndicator,
+  Dimensions,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { styles as exploreDetailStyles } from '../../exploreDetail/components/styles';
 import { BACK_GREY_ICON, SEARCH_ICON, TRENDING_ICON, ACCOUNT_ICON, CHART_ICON, SEARCH_FRNDS_ICON } from '../../../../theme/constantImages';
 import { PullItem } from '../index';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const TABS = ['Pull', 'User'] as const;
 
 export interface User {
   id: string;
@@ -51,6 +69,33 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   onRefresh,
   onLoadMore,
 }) => {
+  const flatListRef = useRef<FlatList>(null);
+  const isFirstRender = useRef(true);
+
+  // Sync scroll position when activeTab changes
+  useEffect(() => {
+    const index = TABS.indexOf(activeTab);
+    if (index !== -1) {
+      if (isFirstRender.current) {
+        isFirstRender.current = false;
+        return;
+      }
+      flatListRef.current?.scrollToIndex({ index, animated: true });
+    }
+  }, [activeTab]);
+
+  const handleMomentumScrollEnd = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / SCREEN_WIDTH);
+
+    if (index >= 0 && index < TABS.length) {
+      const newTab = TABS[index];
+      if (newTab !== activeTab) {
+        onTabChange(newTab);
+      }
+    }
+  }, [activeTab, onTabChange]);
+
   const keyExtractor = (item: User) => item.id;
   const pullKeyExtractor = (item: PullItem) => item.id;
 
@@ -93,6 +138,85 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       </View>
     );
   };
+
+  const renderSection = useCallback(({ item }: { item: typeof TABS[number] }) => {
+    if (item === 'User') {
+      return (
+        <View style={{ width: SCREEN_WIDTH }}>
+          <FlatList
+            data={safeUsers}
+            renderItem={renderUserItem}
+            keyExtractor={keyExtractor}
+            contentContainerStyle={[
+              styles.listContent,
+              hasNoUsers && styles.emptyListContent
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={
+              <View style={styles.trendingHeader}>
+                {isSearching ? (
+                  <>
+                    <Image source={SEARCH_FRNDS_ICON} style={styles.resultIcon} />
+                    <Text style={styles.trendingText}>Users</Text>
+                  </>
+                ) : (
+                  <>
+                    <Image source={TRENDING_ICON} style={styles.trendingIcon} />
+                    <Text style={styles.trendingText}>Trending Users</Text>
+                  </>
+                )}
+              </View>
+            }
+            ListEmptyComponent={renderEmptyState}
+            nestedScrollEnabled={true}
+          />
+        </View>
+      );
+    } else {
+      return (
+        <View style={{ width: SCREEN_WIDTH }}>
+          <FlatList
+            data={safePulls}
+            renderItem={renderPullCard}
+            keyExtractor={pullKeyExtractor}
+            contentContainerStyle={[
+              hasNoPulls && styles.emptyListContent
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={
+              <View style={styles.trendingHeader}>
+                {isSearching ? (
+                  <>
+                    <Image source={CHART_ICON} style={styles.resultIcon} />
+                    <Text style={styles.trendingText}>Result</Text>
+                  </>
+                ) : (
+                  <>
+                    <Image source={TRENDING_ICON} style={styles.trendingIcon} />
+                    <Text style={styles.trendingText}>Trending Pulls</Text>
+                  </>
+                )}
+              </View>
+            }
+            ListEmptyComponent={renderEmptyState}
+            ListFooterComponent={renderFooter}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={onRefresh}
+                tintColor="#84CC16"
+              />
+            }
+            onEndReached={onLoadMore}
+            onEndReachedThreshold={0.5}
+            nestedScrollEnabled={true}
+          />
+        </View>
+      );
+    }
+  }, [safeUsers, safePulls, isSearching, isLoading, isRefreshing, isLoadingMore, onRefresh, onLoadMore]);
 
   return (
     <View style={styles.container}>
@@ -179,75 +303,31 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       <View style={styles.tabBorder} />
 
       {/* Content */}
-      {activeTab === 'User' ? (
-        <FlatList
-          data={safeUsers}
-          renderItem={renderUserItem}
-          keyExtractor={keyExtractor}
-          contentContainerStyle={[
-            styles.listContent,
-            hasNoUsers && styles.emptyListContent
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={
-            <View style={styles.trendingHeader}>
-              {isSearching ? (
-                <>
-                  <Image source={SEARCH_FRNDS_ICON} style={styles.resultIcon} />
-                  <Text style={styles.trendingText}>Users</Text>
-                </>
-              ) : (
-                <>
-                  <Image source={TRENDING_ICON} style={styles.trendingIcon} />
-                  <Text style={styles.trendingText}>Trending Users</Text>
-                </>
-              )}
-            </View>
-          }
-          ListEmptyComponent={renderEmptyState}
-        />
-      ) : (
-        <FlatList
-          data={safePulls}
-          renderItem={renderPullCard}
-          keyExtractor={pullKeyExtractor}
-          contentContainerStyle={[
-            hasNoPulls && styles.emptyListContent
-          ]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={
-            <View style={styles.trendingHeader}>
-              {isSearching ? (
-                <>
-                  <Image source={CHART_ICON} style={styles.resultIcon} />
-                  <Text style={styles.trendingText}>Result</Text>
-                </>
-              ) : (
-                <>
-                  <Image source={TRENDING_ICON} style={styles.trendingIcon} />
-                  <Text style={styles.trendingText}>Trending Pulls</Text>
-                </>
-              )}
-            </View>
-          }
-          ListEmptyComponent={renderEmptyState}
-          ListFooterComponent={renderFooter}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={onRefresh}
-              tintColor="#84CC16"
-            />
-          }
-          onEndReached={onLoadMore}
-          onEndReachedThreshold={0.5}
-        />
-      )}
+      <FlatList
+        ref={flatListRef}
+        data={TABS}
+        renderItem={renderSection}
+        keyExtractor={(item) => item}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={handleMomentumScrollEnd}
+        initialScrollIndex={TABS.indexOf(activeTab)}
+        getItemLayout={(_, index) => ({
+          length: SCREEN_WIDTH,
+          offset: SCREEN_WIDTH * index,
+          index,
+        })}
+        onScrollToIndexFailed={(info) => {
+          console.log('Scroll to index failed:', info);
+          flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+        }}
+        removeClippedSubviews={Platform.OS === 'android'}
+      />
     </View>
   );
 };
 
 export default FindFriendsView;
+
 
