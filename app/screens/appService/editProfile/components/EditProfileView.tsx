@@ -8,6 +8,7 @@ import {
   ScrollView,
   Modal,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import GradientButton from '../../../../components/GradientButton';
@@ -46,6 +47,7 @@ interface EditProfileViewProps {
   onSave: () => void;
   profileImage: string | null;
   onImageChange: (source: any) => void;
+  isTogglingPrivacy?: boolean;
 }
 
 const EditProfileView: React.FC<EditProfileViewProps> = ({
@@ -77,6 +79,7 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
   onSave,
   profileImage,
   onImageChange,
+  isTogglingPrivacy,
 }) => {
   // Get initials from first and last name
   const getInitials = () => {
@@ -266,7 +269,12 @@ const EditProfileView: React.FC<EditProfileViewProps> = ({
                 in your feeds
               </Text>
             </View>
-            <CustomToggle value={isPrivateAccount} onToggle={onPrivacyToggle} />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {isTogglingPrivacy && (
+                <ActivityIndicator size="small" color="#4CAF50" style={{ marginRight: 10 }} />
+              )}
+              <CustomToggle value={isPrivateAccount} onToggle={onPrivacyToggle} />
+            </View>
           </View>
         </View>
 

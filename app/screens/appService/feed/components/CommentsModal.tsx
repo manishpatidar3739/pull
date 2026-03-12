@@ -153,41 +153,55 @@ const CommentItem = memo<CommentItemProps>(({
 
           {/* Text content area */}
           <View style={styles.commentContent}>
-            <View style={styles.commentHeader}>
-              {comment.isGhost || comment.userName === 'Ghost User' ? (
-                <TouchableOpacity 
-                   onPress={() => {
-                    if (String(comment.userId) !== String(currentUserId)) {
-                      onSafetyPress?.(comment.userId, "Ghost User", comment.isBlocked);
-                    }
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <BlurredText 
-                    text="Ghost User" 
-                    style={[styles.commentName, { flex: 0 }]} 
-                  />
-                </TouchableOpacity>
-              ) : (
-                <Text
-                  style={styles.commentName}
-                  numberOfLines={1}
-                  ellipsizeMode="tail"
-                  onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
-                >
-                  {comment.userName}
-                </Text>
-              )}
-            </View>
+            {(() => {
+              // Robust check for ghost or blocked status
+              const normalizedName = (comment.userName || '').toLowerCase().replace(/[\s\u00A0]/g, ' ');
+              const isGhostOrBlocked = comment.isGhost || 
+                comment.isBlocked || 
+                normalizedName.includes('ghost');
+              
+              const displayText = comment.isBlocked ? "Blocked User" : "Ghost User";
 
-            {comment.isGhost || comment.userName === 'Ghost User' ? (
-              <BlurredText 
-                text={comment.text} 
-                style={styles.commentText} 
-              />
-            ) : (
-              <Text style={styles.commentText}>{comment.text}</Text>
-            )}
+              return (
+                <>
+                  <View style={styles.commentHeader}>
+                    {isGhostOrBlocked ? (
+                      <TouchableOpacity 
+                        onPress={() => {
+                          if (String(comment.userId) !== String(currentUserId)) {
+                            onSafetyPress?.(comment.userId, displayText, comment.isBlocked);
+                          }
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <BlurredText 
+                          text={displayText} 
+                          style={[styles.commentName, { flex: 0 }]} 
+                        />
+                      </TouchableOpacity>
+                    ) : (
+                      <Text
+                        style={styles.commentName}
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+                      >
+                        {comment.userName}
+                      </Text>
+                    )}
+                  </View>
+
+                  {isGhostOrBlocked ? (
+                    <BlurredText 
+                      text={comment.text} 
+                      style={styles.commentText} 
+                    />
+                  ) : (
+                    <Text style={styles.commentText}>{comment.text}</Text>
+                  )}
+                </>
+              );
+            })()}
 
             <View style={styles.commentFooter}>
               <Text style={styles.commentDate}>{comment.date}</Text>

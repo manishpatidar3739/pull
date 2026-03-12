@@ -221,7 +221,10 @@ const PollCardComponent = (props: PollCardProps) => {
           date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
           likes: c.likes_count || 0,
           isLiked: c.is_liked || false,
-          isGhost: c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost || (c.user?.display_name || '').includes('Ghost User') || (c.user?.username || '').includes('Ghost User') || false,
+          isGhost: !!(c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost || 
+            (c.user?.display_name || '').toLowerCase().includes('ghost') || 
+            (c.user?.username || '').toLowerCase().includes('ghost') ||
+            (c.user?.first_name || '').toLowerCase().includes('ghost')),
           isBlocked: c.user?.is_blocked || c.user?.profile?.is_blocked || c.user?.blocked || c.user?.profile?.blocked || false,
           replies: (c.replies || []).map((r: any) => ({
             id: r.id.toString(),
@@ -232,7 +235,10 @@ const PollCardComponent = (props: PollCardProps) => {
             date: new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
             likes: r.likes_count || 0,
             isLiked: r.is_liked || false,
-            isGhost: r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost || (r.user?.display_name || '').includes('Ghost User') || (r.user?.username || '').includes('Ghost User') || false,
+            isGhost: !!(r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost || 
+              (r.user?.display_name || '').toLowerCase().includes('ghost') || 
+              (r.user?.username || '').toLowerCase().includes('ghost') ||
+              (r.user?.first_name || '').toLowerCase().includes('ghost')),
             isBlocked: r.user?.is_blocked || r.user?.profile?.is_blocked || r.user?.blocked || r.user?.profile?.blocked || false,
           }))
         }));
@@ -247,6 +253,7 @@ const PollCardComponent = (props: PollCardProps) => {
 
   useEffect(() => {
     if (commentsModalVisible) {
+      setPollComments([]); // Clear stale comments to avoid visual flashing/mapping issues
       fetchComments();
     }
   }, [commentsModalVisible, fetchComments]);

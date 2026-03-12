@@ -44,6 +44,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
   const [profileImageData, setProfileImageData] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [isTogglingGhost, setIsTogglingGhost] = useState(false);
 
   const genderOptions = ['Male', 'Female', 'Other', 'Prefer not to say'];
 
@@ -63,7 +64,11 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         return;
       }
       try {
-        setIsLoadingProfile(true);
+        // Only show full-screen loader if we don't have initial values yet
+        if (!initialValues.firstName) {
+          setIsLoadingProfile(true);
+        }
+
         const headers = {
           Authorization: `Bearer ${userData?.data?.tokens?.access}`,
         };
@@ -125,30 +130,31 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
   }, []);
 
   const handleGhostModeToggle = async () => {
-    if (!userData?.data?.tokens?.access) return;
+    if (!userData?.data?.tokens?.access || isTogglingGhost) return;
 
     try {
+      setIsTogglingGhost(true);
       const headers = {
         Authorization: `Bearer ${userData?.data?.tokens?.access}`,
       };
-      
+
       const response = await apiCall('POST', apiEndPoints.TOGGLE_GHOST_MODE, { is_ghost_mode: !isGhostMode }, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         const updatedStatus = !isGhostMode;
         setIsGhostMode(updatedStatus);
-        
+
         // Update global user data if necessary
         if (userData) {
-           const newUserData = { ...userData };
-           if (newUserData.data && newUserData.data.user) {
-             newUserData.data.user.is_ghost_mode = updatedStatus;
-           } else if (newUserData.user) {
-             newUserData.user.is_ghost_mode = updatedStatus;
-           }
-           setUserData(newUserData);
+          const newUserData = { ...userData };
+          if (newUserData.data && newUserData.data.user) {
+            newUserData.data.user.is_ghost_mode = updatedStatus;
+          } else if (newUserData.user) {
+            newUserData.user.is_ghost_mode = updatedStatus;
+          }
+          setUserData(newUserData);
         }
-        
+
         showCustomAlertMessage('Success', `Ghost Mode ${updatedStatus ? 'enabled' : 'disabled'}`, 'success');
       } else {
         showCustomAlertMessage('Error', 'Failed to toggle Ghost Mode', 'danger');
@@ -156,6 +162,8 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
     } catch (error) {
       console.error('Toggle Ghost Mode error:', error);
       showCustomAlertMessage('Error', 'An error occurred while toggling Ghost Mode', 'danger');
+    } finally {
+      setIsTogglingGhost(false);
     }
   };
 
@@ -319,7 +327,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                   selectedGender={values.gender}
                   bio={values.bio}
                   location={values.location}
-                  isPrivateAccount={isGhostMode} 
+                  isPrivateAccount={isGhostMode}
                   showDatePicker={showDatePicker}
                   showGenderPicker={showGenderPicker}
                   selectedDate={selectedDate}
@@ -338,6 +346,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                   onBioChange={handleChange('bio')}
                   onSetLocation={handleLocationPermission}
                   onPrivacyToggle={handleGhostModeToggle}
+                  isTogglingPrivacy={isTogglingGhost}
                   onSave={formikSubmit}
                   profileImage={profileImage}
                   onImageChange={handleImageChange}
