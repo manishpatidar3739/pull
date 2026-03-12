@@ -65,6 +65,7 @@ export interface PollCardItem {
   totalVotes?: number;
   creatorId?: string;
   isGhost?: boolean;
+  isAnonymous?: boolean;
 }
 
 interface PollCardProps {
@@ -447,25 +448,27 @@ const PollCardComponent = (props: PollCardProps) => {
       {/* Header with Avatar and Star */}
       <View style={styles.friendPullHeader}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TouchableOpacity
-            style={styles.friendPullAvatarContainer}
-            onPress={(e) => handleAvatarPress(e)}
-            activeOpacity={0.7}
-          >
-            {item.isGhost ? (
-              <GhostUserIcon size={moderateScale(32)} />
-            ) : item.friendAvatar ? (
-              <Image
-                source={{ uri: item.friendAvatar }}
-                style={styles.friendPullAvatarImage}
-                resizeMode="cover"
-              />
-            ) : (
-              <Text style={styles.friendPullAvatarText}>
-                {item.friendName.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.friendName.charAt(0).toUpperCase()}
-              </Text>
-            )}
-          </TouchableOpacity>
+          {!item.isAnonymous && (
+            <TouchableOpacity
+              style={styles.friendPullAvatarContainer}
+              onPress={(e) => handleAvatarPress(e)}
+              activeOpacity={0.7}
+            >
+              {item.isGhost ? (
+                <GhostUserIcon size={moderateScale(32)} />
+              ) : item.friendAvatar ? (
+                <Image
+                  source={{ uri: item.friendAvatar }}
+                  style={styles.friendPullAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.friendPullAvatarText}>
+                  {item.friendName.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.friendName.charAt(0).toUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
         </View>
         <TouchableOpacity
           style={styles.friendPullStarButton}

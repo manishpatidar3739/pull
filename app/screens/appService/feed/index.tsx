@@ -152,6 +152,7 @@ const FeedScreen = () => {
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
       isGhost: apiPoll.created_by?.is_ghost_mode || apiPoll.created_by?.is_ghost || apiPoll.created_by?.profile?.is_ghost_mode || apiPoll.created_by?.profile?.is_ghost || (apiPoll.created_by?.display_name || '').includes('Ghost User') || (apiPoll.created_by?.username || '').includes('Ghost User') || false,
+      isAnonymous: apiPoll.is_anonymous || apiPoll.created_by?.is_anonymous_poll || false,
     };
   };
 
