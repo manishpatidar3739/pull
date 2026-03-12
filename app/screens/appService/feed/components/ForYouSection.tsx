@@ -15,6 +15,7 @@ interface ForYouSectionProps {
   onForwardToGroup?: (item: PollCardItem) => void;
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
+  onUnblockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
   onAvatarPress?: (item: PollCardItem) => void;
   onCopyLink?: () => void;
@@ -44,6 +45,7 @@ function ForYouSection({
   onForwardToGroup,
   onNotInterested,
   onBlockUser,
+  onUnblockUser,
   onReport,
   onAvatarPress,
   onCopyLink,

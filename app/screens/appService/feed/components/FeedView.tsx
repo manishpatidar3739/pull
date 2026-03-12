@@ -47,6 +47,7 @@ interface FeedViewProps {
   onFriendPullForwardToGroup?: (item: PollCardItem) => void;
   onFriendPullNotInterested?: (item: PollCardItem) => void;
   onFriendPullBlockUser?: (item: PollCardItem) => void;
+  onFriendPullUnblockUser?: (item: PollCardItem) => void;
   onFriendPullReport?: (item: PollCardItem, category: string) => void;
   onFriendPullAvatarPress?: (item: PollCardItem) => void;
   onFriendPullToggleLike?: (pullId: string) => void;

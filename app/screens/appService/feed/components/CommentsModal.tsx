@@ -37,6 +37,7 @@ export interface Comment {
   replies?: Comment[];
   isLiked?: boolean;
   isGhost?: boolean;
+  isBlocked?: boolean;
 }
 
 interface CommentsModalProps {
@@ -51,6 +52,7 @@ interface CommentsModalProps {
   onLike?: (commentId: string) => void;
   onUserProfilePress?: (userId: string, userName: string) => void;
   onBlockUser?: (userId: string) => void;
+  onUnblockUser?: (userId: string) => void;
   onReportUser?: (userId: string, reason: string) => void;
   currentUserIsGhost?: boolean;
   currentUserId?: string;
@@ -64,7 +66,7 @@ interface CommentItemProps {
   onReply: (id: string, name: string) => void;
   onLike: (id: string) => void;
   onUserProfilePress?: (userId: string, userName: string) => void;
-  onSafetyPress?: (userId: string, userName: string) => void;
+  onSafetyPress?: (userId: string, userName: string, isBlocked?: boolean) => void;
   currentUserId?: string;
   currentUserName?: string;
 }
@@ -100,7 +102,9 @@ const CommentItem = memo<CommentItemProps>(({
             ]}
             onPress={() => {
               if (comment.isGhost) {
-                onSafetyPress?.(comment.userId, "Ghost User");
+                if (String(comment.userId) !== String(currentUserId)) {
+                  onSafetyPress?.(comment.userId, "Ghost User", comment.isBlocked);
+                }
               } else {
                 onUserProfilePress?.(comment.userId, comment.userName);
               }
@@ -152,7 +156,11 @@ const CommentItem = memo<CommentItemProps>(({
             <View style={styles.commentHeader}>
               {comment.isGhost || comment.userName === 'Ghost User' ? (
                 <TouchableOpacity 
-                  onPress={() => onSafetyPress?.(comment.userId, "Ghost User")}
+                   onPress={() => {
+                    if (String(comment.userId) !== String(currentUserId)) {
+                      onSafetyPress?.(comment.userId, "Ghost User", comment.isBlocked);
+                    }
+                  }}
                   activeOpacity={0.7}
                 >
                   <BlurredText 
@@ -261,6 +269,7 @@ const CommentsModal = ({
   onLike,
   onUserProfilePress,
   onBlockUser,
+  onUnblockUser,
   onReportUser,
   currentUserIsGhost,
   currentUserId,
@@ -271,7 +280,7 @@ const CommentsModal = ({
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToName, setReplyingToName] = useState<string | null>(null);
-  const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string, isBlocked?: boolean } | null>(null);
   const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
 
   useEffect(() => {
@@ -339,21 +348,36 @@ const CommentsModal = ({
     onLike?.(commentId);
   }, [onLike]);
 
-  const handleSafetyPress = useCallback((userId: string, userName: string) => {
-    setSafetyTarget({ userId, userName });
+  const handleSafetyPress = useCallback((userId: string, userName: string, isBlocked?: boolean) => {
+    setSafetyTarget({ userId, userName, isBlocked });
   }, []);
 
   const handleBlockAction = useCallback(() => {
     if (safetyTarget) {
-      onBlockUser?.(safetyTarget.userId);
+      const { userId, isBlocked } = safetyTarget;
+      // 1. Close the internal SafetyModal first
       setSafetyTarget(null);
+      
+      // 2. Wait for dismissal animation before triggering parent callbacks
+      setTimeout(() => {
+        if (isBlocked) {
+          onUnblockUser?.(userId);
+        } else {
+          onBlockUser?.(userId);
+        }
+      }, 500);
     }
-  }, [safetyTarget, onBlockUser]);
+  }, [safetyTarget, onBlockUser, onUnblockUser]);
 
   const handleReportAction = useCallback(() => {
     if (safetyTarget) {
-      setReportTarget(safetyTarget);
+      const target = safetyTarget;
       setSafetyTarget(null);
+      // Wait for safety modal to dismiss fully before triggering report target
+      // This prevents the screen from hanging due to modal conflict
+      setTimeout(() => {
+        setReportTarget(target);
+      }, 500);
     }
   }, [safetyTarget]);
 
@@ -498,6 +522,7 @@ const CommentsModal = ({
         onBlock={handleBlockAction}
         onReport={handleReportAction}
         userName={safetyTarget?.userName}
+        isBlocked={safetyTarget?.isBlocked}
       />
 
       <ReportPollModal

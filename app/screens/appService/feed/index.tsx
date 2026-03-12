@@ -153,6 +153,7 @@ const FeedScreen = () => {
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
       isGhost: apiPoll.created_by?.is_ghost_mode || apiPoll.created_by?.is_ghost || apiPoll.created_by?.profile?.is_ghost_mode || apiPoll.created_by?.profile?.is_ghost || (apiPoll.created_by?.display_name || '').includes('Ghost User') || (apiPoll.created_by?.username || '').includes('Ghost User') || false,
       isAnonymous: apiPoll.is_anonymous || apiPoll.created_by?.is_anonymous_poll || false,
+      isBlocked: apiPoll.created_by?.is_blocked || apiPoll.created_by?.profile?.is_blocked || false,
     };
   };
 
@@ -779,11 +780,11 @@ const FeedScreen = () => {
       const response = await apiCall('POST', (apiEndPoints as any).USER_BLOCK(item.creatorId), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        // Remove all polls from this user from both feeds
+        // Remove all polls from this user from both feeds if blocked
         setFriendPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
         setForYouPulls((prev) => prev.filter((pull) => pull.creatorId !== item.creatorId));
 
-        // showCustomAlertMessage('Success', 'User blocked successfully', 'success');
+        showCustomAlertMessage('Success', 'User blocked successfully', 'success');
       } else {
         showCustomAlertMessage('Error', 'Failed to block user', 'danger');
       }
@@ -792,6 +793,27 @@ const FeedScreen = () => {
       showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
     }
   }, [userData]);
+
+  const handleFriendPullUnblockUser = useCallback(async (item: FriendPullItem) => {
+    if (!userData?.data?.tokens?.access || !item.creatorId) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('POST', (apiEndPoints as any).USER_UNBLOCK(item.creatorId), null, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', 'User unblocked successfully', 'success');
+        // We don't necessarily need to refresh the feed immediately, 
+        // but it might be good to fetch if we want to see their polls again.
+        fetchFeed();
+      } else {
+        showCustomAlertMessage('Error', 'Failed to unblock user', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Unblock user error:', error);
+      showCustomAlertMessage('Error', error.message || 'An error occurred', 'danger');
+    }
+  }, [userData, fetchFeed]);
 
   const handleFriendPullReport = useCallback(async (item: FriendPullItem, categories: string) => {
     if (!userData?.data?.tokens?.access || !item.id) return;
@@ -1057,6 +1079,7 @@ const FeedScreen = () => {
             onFriendPullForwardToGroup={handleFriendPullForwardToGroup}
             onFriendPullNotInterested={handleFriendPullNotInterested}
             onFriendPullBlockUser={handleFriendPullBlockUser}
+            onFriendPullUnblockUser={handleFriendPullUnblockUser}
             onFriendPullReport={handleFriendPullReport}
             onFriendPullAvatarPress={handleFriendPullAvatarPress}
             onFriendPullCopyLink={handleCopyLink}

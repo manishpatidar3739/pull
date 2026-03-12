@@ -66,6 +66,7 @@ export interface PollCardItem {
   creatorId?: string;
   isGhost?: boolean;
   isAnonymous?: boolean;
+  isBlocked?: boolean;
 }
 
 interface PollCardProps {
@@ -78,6 +79,7 @@ interface PollCardProps {
   onForwardToGroup?: (item: PollCardItem) => void;
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
+  onUnblockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
   onAvatarPress?: (item: PollCardItem) => void;
   onToggleLike?: (pullId: string) => void;
@@ -154,6 +156,7 @@ const PollCardComponent = (props: PollCardProps) => {
     onForwardToGroup,
     onNotInterested,
     onBlockUser,
+    onUnblockUser,
     onReport,
     onAvatarPress,
     onToggleLike,
@@ -216,8 +219,10 @@ const PollCardComponent = (props: PollCardProps) => {
           userAvatar: c.user?.profile_pic ? `https://api.pullapp.net${c.user.profile_pic}` : undefined,
           text: c.content,
           date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          likes: c.likes_count || 0,
           isLiked: c.is_liked || false,
           isGhost: c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost || (c.user?.display_name || '').includes('Ghost User') || (c.user?.username || '').includes('Ghost User') || false,
+          isBlocked: c.user?.is_blocked || c.user?.profile?.is_blocked || c.user?.blocked || c.user?.profile?.blocked || false,
           replies: (c.replies || []).map((r: any) => ({
             id: r.id.toString(),
             userId: r.user?.id?.toString() || '',
@@ -228,6 +233,7 @@ const PollCardComponent = (props: PollCardProps) => {
             likes: r.likes_count || 0,
             isLiked: r.is_liked || false,
             isGhost: r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost || (r.user?.display_name || '').includes('Ghost User') || (r.user?.username || '').includes('Ghost User') || false,
+            isBlocked: r.user?.is_blocked || r.user?.profile?.is_blocked || r.user?.blocked || r.user?.profile?.blocked || false,
           }))
         }));
         setPollComments(mappedComments);
@@ -299,7 +305,7 @@ const PollCardComponent = (props: PollCardProps) => {
               return {
                 ...c,
                 isLiked: newIsLiked,
-                likes: c.likes + (newIsLiked ? 1 : -1)
+                likes: (c.likes || 0) + (newIsLiked ? 1 : -1)
               };
             }
             if (c.replies) {
@@ -311,7 +317,7 @@ const PollCardComponent = (props: PollCardProps) => {
                     return {
                       ...r,
                       isLiked: newIsLiked,
-                      likes: r.likes + (newIsLiked ? 1 : -1)
+                      likes: (r.likes || 0) + (newIsLiked ? 1 : -1)
                     };
                   }
                   return r;
@@ -371,18 +377,23 @@ const PollCardComponent = (props: PollCardProps) => {
 
   const handleBlockAction = useCallback(() => {
     if (safetyTarget) {
-      const { userId, userName } = safetyTarget;
+      const { userId, userName, isBlocked } = safetyTarget as any;
       // 1. Close Safety Modal and Comments Modal immediately
       setSafetyTarget(null);
       setCommentsModalVisible(false);
 
-      // 2. Trigger the block for the SPECIFIC user (could be commenter or poller)
-      onBlockUser?.({ ...item, creatorId: userId });
+      // 2. Trigger the block/unblock for the SPECIFIC user
+      if (isBlocked) {
+        onUnblockUser?.({ ...item, creatorId: userId });
+      } else {
+        onBlockUser?.({ ...item, creatorId: userId });
+      }
 
-      // 3. Show success message
-      showCustomAlertMessage('Success', `You have blocked ${userName}.`, 'success');
+      // 3. Show success message (handled in parent or here for consistency)
+      // The parent already shows success messages in index.tsx, but let's keep it consistent
+      // showCustomAlertMessage('Success', `You have ${isBlocked ? 'unblocked' : 'blocked'} ${userName}.`, 'success');
     }
-  }, [safetyTarget, onBlockUser, item]);
+  }, [safetyTarget, onBlockUser, onUnblockUser, item]);
 
   const handleReportAction = useCallback(() => {
     if (safetyTarget) {
@@ -658,7 +669,22 @@ const PollCardComponent = (props: PollCardProps) => {
         onLike={handleLikeComment}
         onUserProfilePress={handleUserProfilePress}
         onBlockUser={(userId) => {
-          setSafetyTarget({ userId, userName: 'Ghost User' });
+          if (userId) {
+            onBlockUser?.({ ...item, creatorId: userId });
+            // Wait for internal SafetyModal in CommentsModal to finish closing
+            setTimeout(() => {
+              setCommentsModalVisible(false);
+            }, 600);
+          }
+        }}
+        onUnblockUser={(userId) => {
+          if (userId) {
+            onUnblockUser?.({ ...item, creatorId: userId });
+            // Wait for internal SafetyModal in CommentsModal to finish closing
+            setTimeout(() => {
+              setCommentsModalVisible(false);
+            }, 600);
+          }
         }}
         onReportUser={(userId, reason) => {
           onReport?.(item, reason);

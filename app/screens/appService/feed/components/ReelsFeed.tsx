@@ -32,6 +32,7 @@ interface ReelsFeedProps {
   onForwardToGroup?: (item: PollCardItem) => void;
   onNotInterested?: (item: PollCardItem) => void;
   onBlockUser?: (item: PollCardItem) => void;
+  onUnblockUser?: (item: PollCardItem) => void;
   onReport?: (item: PollCardItem, category: string) => void;
   onAvatarPress?: (item: PollCardItem) => void;
   onCopyLink?: () => void;
@@ -67,6 +68,7 @@ const ReelsItem = React.memo(({
   onForwardToGroup,
   onNotInterested,
   onBlockUser,
+  onUnblockUser,
   onReport,
   onAvatarPress,
   onCopyLink,
@@ -168,6 +170,7 @@ const ReelsItem = React.memo(({
             onForwardToGroup={onForwardToGroup}
             onNotInterested={onNotInterested}
             onBlockUser={onBlockUser}
+            onUnblockUser={onUnblockUser}
             onReport={onReport}
             onAvatarPress={onAvatarPress}
             onCopyLink={onCopyLink}
@@ -203,6 +206,7 @@ function ReelsFeed({
   onForwardToGroup,
   onNotInterested,
   onBlockUser,
+  onUnblockUser,
   onReport,
   onAvatarPress,
   onCopyLink,
@@ -338,6 +342,7 @@ function ReelsFeed({
           onForwardToGroup={onForwardToGroup}
           onNotInterested={onNotInterested}
           onBlockUser={onBlockUser}
+          onUnblockUser={onUnblockUser}
           onReport={onReport}
           onAvatarPress={onAvatarPress}
           onCopyLink={onCopyLink}

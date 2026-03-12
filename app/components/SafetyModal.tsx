@@ -20,6 +20,7 @@ interface SafetyModalProps {
   onBlock: () => void;
   onReport: () => void;
   userName?: string;
+  isBlocked?: boolean;
 }
 
 /**
@@ -34,6 +35,7 @@ const SafetyModal: React.FC<SafetyModalProps> = ({
   onBlock,
   onReport,
   userName = 'User',
+  isBlocked = false,
 }) => {
   return (
     <Modal
@@ -52,6 +54,7 @@ const SafetyModal: React.FC<SafetyModalProps> = ({
       <View style={styles.container}>
         {/* Grab Handle */}
         <View style={styles.handle} />
+        <Text style={{ textAlign: 'center', color: '#677489', fontSize: moderateScale(12), marginTop: -verticalScale(10), marginBottom: verticalScale(10) }}>{userName}</Text>
 
         {/* Options */}
         <View style={styles.optionsContainer}>
@@ -63,7 +66,7 @@ const SafetyModal: React.FC<SafetyModalProps> = ({
             }}
           >
             <Image source={USER_BLOCK_ICON} style={styles.icon} resizeMode="contain" />
-            <Text style={styles.optionText}>Block User</Text>
+            <Text style={styles.optionText}>{isBlocked ? 'Unblock User' : 'Block User'}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
