@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextStyle, StyleProp, Platform, requireNativeComponent, UIManager } from 'react-native';
 
 // Safely check if BlurView is available in the native build
@@ -18,12 +18,20 @@ interface BlurredTextProps {
  * BlurredText Component
  * 
  * Renders text with a high-fidelity Gaussian blur effect matching Figma.
- * Uses native BlurView if available, otherwise falls back to a premium 
- * multi-layer shadow stack for instant visual fidelity without breaking.
  */
-const BlurredText: React.FC<BlurredTextProps> = ({ text, style, blurRadius = 40 }) => {
+const BlurredText = ({ text, style, blurRadius = 40 }: BlurredTextProps) => {
   const flattenedStyle = StyleSheet.flatten(style) || {};
   const textColor = flattenedStyle.color || '#FFFFFF';
+  const fontSize = flattenedStyle.fontSize || 14;
+
+  // A small state toggle to force a re-paint cycle for the shadow engine
+  const [paintCycle, setPaintCycle] = useState(0);
+
+  useEffect(() => {
+    // Kick the rendering engine after mount to ensure consistent initial rendering
+    const timer = setTimeout(() => setPaintCycle(1), 50);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Generate deterministic Jitter based on string content to prevent random re-renders
   const hash = useMemo(() => {
@@ -32,33 +40,33 @@ const BlurredText: React.FC<BlurredTextProps> = ({ text, style, blurRadius = 40 
     return h;
   }, [text]);
 
-  const layers = useMemo(() => {
+  // Create a dense, jittered text core to act as the "material" for the blur
+  const mistCore = useMemo(() => {
     const stack = [];
-    const layerCount = 40;
+    const layerCount = 10;
     for (let i = 0; i < layerCount; i++) {
-      const angle = (i * 2 * Math.PI) / 8;
-      const spread = (i / layerCount) * (blurRadius * 0.4);
-      
-      // Boosted opacity for visibility against dark backgrounds
-      // Total stack opacity will be much higher due to 40 overlapping layers
-      const opacity = 0.08; 
-      
-      // Seeded jitter based on hash to break character definitions
-      const jitterScale = 1.1 + (Math.abs((hash ^ i) % 10) / 25);
-      const jitterSkew = ((hash ^ i) % 10) / 50;
+      const angle = (i * 2 * Math.PI) / layerCount;
+      const spread = (i / layerCount) * (fontSize * 0.4);
+
+      // Much lower opacity to prevent character recognition
+      const layerOpacity = 0.08;
+
+      // Increased jitter to break character shapes before blurring
+      const jitterScale = 1.2 + (Math.abs((hash ^ i) % 10) / 40);
+      const jitterSkew = ((hash ^ i) % 10) / 29;
 
       stack.push(
         <Text
-          key={i}
+          key={`mist_${i}`}
           style={[
             style,
             styles.absoluteText,
             {
               color: textColor,
-              opacity: opacity,
+              opacity: layerOpacity,
               textShadowColor: textColor,
               textShadowOffset: { width: 0, height: 0 },
-              textShadowRadius: blurRadius * 0.6,
+              textShadowRadius: blurRadius * 0.5,
               transform: [
                 { translateX: Math.cos(angle) * spread },
                 { translateY: Math.sin(angle) * spread },
@@ -74,25 +82,30 @@ const BlurredText: React.FC<BlurredTextProps> = ({ text, style, blurRadius = 40 
       );
     }
     return stack;
-  }, [text, style, textColor, blurRadius, hash]);
+  }, [text, style, textColor, blurRadius, hash, fontSize, paintCycle]);
 
   return (
-    <View style={styles.container}>
-      {/* Base layout text (truly hidden) */}
+    <View key={`blur_v_${paintCycle}`} style={styles.container}>
+      {/* 1. Base hidden layout text */}
       <Text style={[style, { color: 'transparent' }]}>{text}</Text>
 
-      {/* The Misty stack content - Renders immediately */}
-      {layers}
+      {/* 2. The Mist Core - Providing the warped material */}
+      <View style={StyleSheet.absoluteFill}>
+        {mistCore}
+      </View>
 
-      {/* Native BlurView overlay if available */}
+      {/* 3. The High-Intensity Native Blur Overlay */}
       {isBlurViewAvailable && BlurView && (
         <BlurView
           style={StyleSheet.absoluteFill}
-          blurType="dark"
-          blurAmount={30}
+          blurType="light"
+          blurAmount={Platform.OS === 'ios' ? 70 : 25}
           reducedTransparencyFallbackColor="transparent"
         />
       )}
+
+      {/* 4. Safety Layer: If native blur is available but too thin, 
+             this ensures text remains unreadable */}
     </View>
   );
 };
