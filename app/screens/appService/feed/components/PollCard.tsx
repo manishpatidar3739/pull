@@ -221,8 +221,8 @@ const PollCardComponent = (props: PollCardProps) => {
           date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
           likes: c.likes_count || 0,
           isLiked: c.is_liked || false,
-          isGhost: !!(c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost || 
-            (c.user?.display_name || '').toLowerCase().includes('ghost') || 
+          isGhost: !!(c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost ||
+            (c.user?.display_name || '').toLowerCase().includes('ghost') ||
             (c.user?.username || '').toLowerCase().includes('ghost') ||
             (c.user?.first_name || '').toLowerCase().includes('ghost')),
           isBlocked: c.user?.is_blocked || c.user?.profile?.is_blocked || c.user?.blocked || c.user?.profile?.blocked || false,
@@ -235,8 +235,8 @@ const PollCardComponent = (props: PollCardProps) => {
             date: new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
             likes: r.likes_count || 0,
             isLiked: r.is_liked || false,
-            isGhost: !!(r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost || 
-              (r.user?.display_name || '').toLowerCase().includes('ghost') || 
+            isGhost: !!(r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost ||
+              (r.user?.display_name || '').toLowerCase().includes('ghost') ||
               (r.user?.username || '').toLowerCase().includes('ghost') ||
               (r.user?.first_name || '').toLowerCase().includes('ghost')),
             isBlocked: r.user?.is_blocked || r.user?.profile?.is_blocked || r.user?.blocked || r.user?.profile?.blocked || false,
@@ -597,7 +597,7 @@ const PollCardComponent = (props: PollCardProps) => {
         </TouchableOpacity>
         <View style={{ flexDirection: 'row' }}>
           <TouchableOpacity
-            style={[styles.friendPullIconButton, { paddingRight: 10 }]}
+            style={[styles.friendPullIconButton, { paddingRight: verticalScale(20) }]}
             onPress={handleSharePress}
             activeOpacity={0.7}
           >
@@ -614,6 +614,7 @@ const PollCardComponent = (props: PollCardProps) => {
             <Image source={THREE_DOT_ICON} style={styles.friendPullIcon} />
           </TouchableOpacity>
         </View>
+
       </View>
 
       {/* Poll Actions Modal */}
