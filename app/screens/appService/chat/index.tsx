@@ -379,8 +379,10 @@ const ChatScreen: React.FC = () => {
       );
 
       if (response?.status === 200) {
-        setOnlineUsers(response.data?.online_users || response.data || []);
+        const users = response.data?.online_users || response.data || [];
+        setOnlineUsers(users.filter((u: any) => !u.is_ghost_mode));
       }
+
     } catch (error) {
       console.error('Fetch online users error:', error);
     }

@@ -11,6 +11,7 @@ export interface BlockedUser {
   avatar?: string;
   profilePic?: string;
   initials?: string;
+  isGhost?: boolean;
 }
 
 interface BlockedUsersViewProps {
@@ -61,7 +62,7 @@ const BlockedUsersView: React.FC<BlockedUsersViewProps> = ({
 
       {/* Blocked User Count */}
       <View style={styles.countContainer}>
-        <Text style={styles.countText}>Blocked User ({blockedUserCount})</Text>
+        <Text style={styles.countText}>{blockedUserCount} list</Text>
       </View>
 
       {/* Blocked Users List */}

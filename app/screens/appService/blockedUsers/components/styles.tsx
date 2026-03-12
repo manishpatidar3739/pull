@@ -82,6 +82,8 @@ export const styles = StyleSheet.create({
     borderRadius: scale(22.5),
     overflow: 'hidden',
     backgroundColor: '#364154',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   avatar: {
     width: '100%',

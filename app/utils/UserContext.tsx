@@ -76,4 +76,3 @@ export const UserProvider = (props: any) => {
 
   return <UserContext.Provider value={configData}>{props.children}</UserContext.Provider>;
 };
-

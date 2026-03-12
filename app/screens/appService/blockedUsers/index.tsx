@@ -8,6 +8,10 @@ import { UserContext } from '../../../utils/UserContext';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
+import BlurredText from '../../../components/BlurredText';
+import SafetyModal from '../../../components/SafetyModal';
+import ReportPollModal from '../../../components/ReportPollModal';
+import GhostUserIcon from '../../../components/GhostUserIcon';
 
 const BlockedUsersListingScreen = () => {
   console.log('--- BlockedUsersListingScreen Rendering ---');
@@ -16,6 +20,8 @@ const BlockedUsersListingScreen = () => {
 
   const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
 
   const fetchBlockedUsers = useCallback(async () => {
     if (!userData?.data?.tokens?.access) return;
@@ -41,6 +47,7 @@ const BlockedUsersListingScreen = () => {
             bio: user.bio || `@${user.email}`,
             profilePic: user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined,
             initials: initials,
+            isGhost: user.is_ghost_mode || user.is_ghost || user.profile?.is_ghost_mode || user.profile?.is_ghost || fullName.includes('Ghost User') || user.username?.includes('Ghost User') || false,
           };
         });
         setBlockedUsers(mappedUsers);
@@ -77,10 +84,39 @@ const BlockedUsersListingScreen = () => {
     }
   }, [userData]);
 
-  const handleUserPress = useCallback((userId: string) => {
-    // @ts-ignore
-    navigation.navigate('OtherUserProfile', { userId });
-  }, [navigation]);
+
+  const handleBlockAction = useCallback(() => {
+    // If they are in this list, they are already blocked.
+    // However, if the user wants to "Re-block" or just close, we handle it.
+    // For now, let's just close as they are already blocked.
+    setSafetyTarget(null);
+    showCustomAlertMessage('Info', 'User is already blocked', 'info');
+  }, [safetyTarget]);
+
+  const handleReportAction = useCallback(() => {
+    if (safetyTarget) {
+      setReportTarget(safetyTarget);
+      setSafetyTarget(null);
+    }
+  }, [safetyTarget]);
+
+  const handleReportSubmit = useCallback(async (reason: string) => {
+    if (reportTarget && userData?.data?.tokens?.access) {
+      try {
+        const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+        const payload = { reason, detail: `Reported from block list: ${reason}` };
+        // Assuming there is a generic user report endpoint or reuse POLL_REPORT if it works for users
+        // For now, consistent with CommentsModal implementation:
+        const response = await apiCall('POST', (apiEndPoints as any).POLL_REPORT(reportTarget.userId), payload, headers);
+        if (response?.status === 200 || response?.status === 201) {
+          showCustomAlertMessage('Success', 'User reported successfully', 'success');
+        }
+      } catch (error) {
+        console.error('Report user error:', error);
+      }
+      setReportTarget(null);
+    }
+  }, [reportTarget, userData]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -91,13 +127,14 @@ const BlockedUsersListingScreen = () => {
   const renderBlockedUserItem = useCallback(({ item }: { item: BlockedUser }) => {
     return (
       <View style={blockedUserStyles.blockedUserItem}>
-        <TouchableOpacity
-          style={blockedUserStyles.blockedUserInfo}
-          onPress={() => handleUserPress(item.id)}
-          activeOpacity={0.7}
-        >
-          <View style={blockedUserStyles.avatarContainer}>
-            {item.profilePic ? (
+        <View style={blockedUserStyles.blockedUserInfo}>
+          <View style={[
+            blockedUserStyles.avatarContainer,
+            !item.isGhost && !item.profilePic && { borderWidth: 1.5, borderColor: '#0081DF' }
+          ]}>
+            {item.isGhost ? (
+              <GhostUserIcon size={45} variant="blue" />
+            ) : item.profilePic ? (
               <Image
                 source={{ uri: item.profilePic }}
                 style={blockedUserStyles.avatar}
@@ -110,10 +147,19 @@ const BlockedUsersListingScreen = () => {
             )}
           </View>
           <View style={blockedUserStyles.textContainer}>
-            <Text style={blockedUserStyles.name}>{item.name}</Text>
-            <Text style={blockedUserStyles.bio} numberOfLines={2}>{item.bio}</Text>
+            {item.isGhost ? (
+              <>
+                <BlurredText text={item.name} style={blockedUserStyles.name} />
+                <BlurredText text={item.bio} style={blockedUserStyles.bio} />
+              </>
+            ) : (
+              <>
+                <Text style={blockedUserStyles.name}>{item.name}</Text>
+                <Text style={blockedUserStyles.bio} numberOfLines={2}>{item.bio}</Text>
+              </>
+            )}
           </View>
-        </TouchableOpacity>
+        </View>
 
         <View style={blockedUserStyles.buttonsContainer}>
           <TouchableOpacity
@@ -126,7 +172,7 @@ const BlockedUsersListingScreen = () => {
         </View>
       </View>
     );
-  }, [handleUnblock, handleUserPress]);
+  }, [handleUnblock]);
 
   return (
     <View style={styles.container}>
@@ -149,6 +195,22 @@ const BlockedUsersListingScreen = () => {
           />
         </View>
       </LinearGradient>
+
+      <SafetyModal
+        isVisible={!!safetyTarget}
+        onClose={() => setSafetyTarget(null)}
+        onBlock={handleBlockAction}
+        onReport={handleReportAction}
+        userName={safetyTarget?.userName}
+      />
+
+      <ReportPollModal
+        visible={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleReportSubmit}
+        type="user"
+        userName={reportTarget?.userName}
+      />
     </View>
   );
 };

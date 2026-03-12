@@ -151,6 +151,7 @@ const FeedScreen = () => {
       hasVoted: hasVotedLocally || selectedOptionId !== undefined || apiPoll.is_voted === true,
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
+      isGhost: apiPoll.created_by?.is_ghost_mode || apiPoll.created_by?.is_ghost || apiPoll.created_by?.profile?.is_ghost_mode || apiPoll.created_by?.profile?.is_ghost || (apiPoll.created_by?.display_name || '').includes('Ghost User') || (apiPoll.created_by?.username || '').includes('Ghost User') || false,
     };
   };
 
@@ -481,7 +482,7 @@ const FeedScreen = () => {
         if (potdResponse?.status === 200 && potdResponse.data && !pollId) {
           const potdItem = mapApiToPollItem(potdResponse.data.poll || potdResponse.data);
           // Avoid duplicating if POTD is already in the list
-          mappedForYou = [potdItem, ...mappedForYou.filter(p => p.id !== potdItem.id)];
+          mappedForYou = [potdItem, ...mappedForYou.filter((p: FriendPullItem) => p.id !== potdItem.id)];
         }
 
         setForYouPulls(mappedForYou);
@@ -829,9 +830,15 @@ const FeedScreen = () => {
     }
   }, [userData]);
 
-  const handleFriendPullAvatarPress = useCallback((item: FriendPullItem) => {
+  const handleFriendPullAvatarPress = useCallback((item: PollCardItem | FriendPullItem) => {
     console.log('Avatar pressed:', item.friendName, 'Creator ID:', item.creatorId);
     console.log("'''itemm", item)
+
+    if (item.isGhost) {
+      // In PollCard, we already show the safety modal. 
+      // If this is called from FeedView directly, we should ensure logic is consistent.
+      return; 
+    }
 
     if (item.creatorId) {
       shouldResetIndex.current = false;

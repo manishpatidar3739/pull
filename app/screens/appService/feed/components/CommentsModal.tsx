@@ -20,7 +20,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dimensions } from 'react-native';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON, COMMENT_ICON } from '../../../../theme/constantImages';
+import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON, COMMENT_ICON, ACCOUNT_CIRCLE_ICON } from '../../../../theme/constantImages';
+import GhostUserIcon from '../../../../components/GhostUserIcon';
+import BlurredText from '../../../../components/BlurredText';
+import SafetyModal from '../../../../components/SafetyModal';
+import ReportPollModal from '../../../../components/ReportPollModal';
 
 export interface Comment {
   id: string;
@@ -32,6 +36,7 @@ export interface Comment {
   likes: number;
   replies?: Comment[];
   isLiked?: boolean;
+  isGhost?: boolean;
 }
 
 interface CommentsModalProps {
@@ -45,6 +50,10 @@ interface CommentsModalProps {
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
   onUserProfilePress?: (userId: string, userName: string) => void;
+  onBlockUser?: (userId: string) => void;
+  onReportUser?: (userId: string, reason: string) => void;
+  currentUserIsGhost?: boolean;
+  currentUserId?: string;
 }
 
 interface CommentItemProps {
@@ -55,6 +64,9 @@ interface CommentItemProps {
   onReply: (id: string, name: string) => void;
   onLike: (id: string) => void;
   onUserProfilePress?: (userId: string, userName: string) => void;
+  onSafetyPress?: (userId: string, userName: string) => void;
+  currentUserId?: string;
+  currentUserName?: string;
 }
 
 const CommentItem = memo<CommentItemProps>(({
@@ -65,6 +77,9 @@ const CommentItem = memo<CommentItemProps>(({
   onReply,
   onLike,
   onUserProfilePress,
+  onSafetyPress,
+  currentUserId,
+  currentUserName,
 }) => {
   const hasReplies = comment.replies && comment.replies.length > 0;
   const showReplies = hasReplies && isExpanded;
@@ -83,36 +98,88 @@ const CommentItem = memo<CommentItemProps>(({
               styles.commentAvatar,
               level > 0 && { width: scale(28), height: scale(28), borderRadius: scale(14) }
             ]}
-            onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+            onPress={() => {
+              if (comment.isGhost) {
+                onSafetyPress?.(comment.userId, "Ghost User");
+              } else {
+                onUserProfilePress?.(comment.userId, comment.userName);
+              }
+            }}
             activeOpacity={0.7}
           >
-            {comment.userAvatar ? (
+            {comment.isGhost ? (
+              <GhostUserIcon size={level > 0 ? scale(28) : scale(32)} />
+            ) : comment.userAvatar ? (
               <Image
                 source={{ uri: comment.userAvatar }}
                 style={{ width: '100%', height: '100%', borderRadius: 100 }}
                 resizeMode="cover"
               />
             ) : (
-              <Text style={[styles.commentAvatarText, level > 0 && { fontSize: moderateScale(12) }]}>
-                {comment.userName.charAt(0).toUpperCase()}
-              </Text>
+              <View style={{ 
+                width: '100%', 
+                height: '100%', 
+                borderRadius: 100, 
+                backgroundColor: '#3a4a5c', 
+                justifyContent: 'center', 
+                alignItems: 'center' 
+              }}>
+                <Text style={{ 
+                  color: '#ffffff', 
+                  fontSize: moderateScale(level > 0 ? 10 : 12), 
+                  fontFamily: Fonts.semiBold,
+                  fontWeight: '600'
+                }}>
+                  {(() => {
+                    // If it's the current user, prioritize currentUserName to ensure "EE" shows if that's what's in their profile
+                    const nameToUse = (String(comment.userId) === String(currentUserId) && currentUserName) 
+                      ? currentUserName 
+                      : comment.userName;
+                    
+                    if (!nameToUse) return 'U';
+                    const trimmedName = nameToUse.trim();
+                    return trimmedName.includes(' ')
+                      ? trimmedName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+                      : trimmedName.slice(0, 2).toUpperCase();
+                  })()}
+                </Text>
+              </View>
             )}
           </TouchableOpacity>
 
           {/* Text content area */}
           <View style={styles.commentContent}>
             <View style={styles.commentHeader}>
-              <Text
-                style={styles.commentName}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
-              >
-                {comment.userName}
-              </Text>
+              {comment.isGhost || comment.userName === 'Ghost User' ? (
+                <TouchableOpacity 
+                  onPress={() => onSafetyPress?.(comment.userId, "Ghost User")}
+                  activeOpacity={0.7}
+                >
+                  <BlurredText 
+                    text="Ghost User" 
+                    style={[styles.commentName, { flex: 0 }]} 
+                  />
+                </TouchableOpacity>
+              ) : (
+                <Text
+                  style={styles.commentName}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  onPress={() => onUserProfilePress?.(comment.userId, comment.userName)}
+                >
+                  {comment.userName}
+                </Text>
+              )}
             </View>
 
-            <Text style={styles.commentText}>{comment.text}</Text>
+            {comment.isGhost || comment.userName === 'Ghost User' ? (
+              <BlurredText 
+                text={comment.text} 
+                style={styles.commentText} 
+              />
+            ) : (
+              <Text style={styles.commentText}>{comment.text}</Text>
+            )}
 
             <View style={styles.commentFooter}>
               <Text style={styles.commentDate}>{comment.date}</Text>
@@ -171,6 +238,9 @@ const CommentItem = memo<CommentItemProps>(({
               onReply={onReply}
               onLike={onLike}
               onUserProfilePress={onUserProfilePress}
+              onSafetyPress={onSafetyPress}
+              currentUserId={currentUserId}
+              currentUserName={currentUserName}
             />
           ))}
         </View>
@@ -190,6 +260,10 @@ const CommentsModal = ({
   onReply,
   onLike,
   onUserProfilePress,
+  onBlockUser,
+  onReportUser,
+  currentUserIsGhost,
+  currentUserId,
 }: CommentsModalProps) => {
   const modalHeight = useRef(new Animated.Value(SCREEN_HEIGHT * 0.75)).current;
   const insets = useSafeAreaInsets();
@@ -197,6 +271,8 @@ const CommentsModal = ({
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToName, setReplyingToName] = useState<string | null>(null);
+  const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -263,6 +339,31 @@ const CommentsModal = ({
     onLike?.(commentId);
   }, [onLike]);
 
+  const handleSafetyPress = useCallback((userId: string, userName: string) => {
+    setSafetyTarget({ userId, userName });
+  }, []);
+
+  const handleBlockAction = useCallback(() => {
+    if (safetyTarget) {
+      onBlockUser?.(safetyTarget.userId);
+      setSafetyTarget(null);
+    }
+  }, [safetyTarget, onBlockUser]);
+
+  const handleReportAction = useCallback(() => {
+    if (safetyTarget) {
+      setReportTarget(safetyTarget);
+      setSafetyTarget(null);
+    }
+  }, [safetyTarget]);
+
+  const handleReportSubmit = useCallback((reason: string) => {
+    if (reportTarget) {
+      onReportUser?.(reportTarget.userId, reason);
+      setReportTarget(null);
+    }
+  }, [reportTarget, onReportUser]);
+
   const renderItem = useCallback(({ item }: { item: Comment }) => (
     <CommentItem
       comment={item}
@@ -271,8 +372,11 @@ const CommentsModal = ({
       onReply={handleReply}
       onLike={handleLike}
       onUserProfilePress={onUserProfilePress}
+      onSafetyPress={handleSafetyPress}
+      currentUserId={currentUserId}
+      currentUserName={currentUserName}
     />
-  ), [expandedReplies, handleToggleReplies, handleReply, handleLike, onUserProfilePress]);
+  ), [expandedReplies, handleToggleReplies, handleReply, handleLike, onUserProfilePress, handleSafetyPress, currentUserId, currentUserName]);
 
   const keyExtractor = useCallback((item: Comment) => item.id, []);
 
@@ -358,7 +462,9 @@ const CommentsModal = ({
               { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, verticalScale(20)) : verticalScale(20) }
             ]}>
               <View style={styles.inputAvatar}>
-                {currentUserAvatar ? (
+            {currentUserIsGhost ? (
+                <GhostUserIcon size={scale(32)} />
+              ) : currentUserAvatar ? (
                   <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
                 ) : (
                   <Text style={styles.inputAvatarText}>
@@ -385,6 +491,22 @@ const CommentsModal = ({
           </Animated.View>
         </TouchableOpacity>
       </KeyboardAvoidingView>
+
+      <SafetyModal
+        isVisible={!!safetyTarget}
+        onClose={() => setSafetyTarget(null)}
+        onBlock={handleBlockAction}
+        onReport={handleReportAction}
+        userName={safetyTarget?.userName}
+      />
+
+      <ReportPollModal
+        visible={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleReportSubmit}
+        type="user"
+        userName={reportTarget?.userName}
+      />
     </Modal>
   );
 };

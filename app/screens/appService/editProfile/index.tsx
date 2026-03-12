@@ -35,11 +35,11 @@ const validationSchema = Yup.object().shape({
 });
 
 const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => {
-  const { userData }: any = useContext(UserContext);
+  const { userData, setUserData }: any = useContext(UserContext);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showGenderPicker, setShowGenderPicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date(2000, 0, 1));
-  const [isPrivateAccount, setIsPrivateAccount] = useState(true);
+  const [isGhostMode, setIsGhostMode] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [profileImageData, setProfileImageData] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -99,7 +99,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
             location: profile?.location || '',
           });
 
-          setIsPrivateAccount(profile?.private_account ?? true);
+          setIsGhostMode(profile?.is_ghost_mode ?? false);
           if (profile?.profile_pic) {
             setProfileImage(`https://api.pullapp.net${profile.profile_pic}`);
           }
@@ -122,8 +122,42 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
   const handleImageChange = useCallback((source: any) => {
     setProfileImage(source.uri);
     setProfileImageData(source);
-    console.log('Profile image selected:', source);
   }, []);
+
+  const handleGhostModeToggle = async () => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = {
+        Authorization: `Bearer ${userData?.data?.tokens?.access}`,
+      };
+      
+      const response = await apiCall('POST', apiEndPoints.TOGGLE_GHOST_MODE, { is_ghost_mode: !isGhostMode }, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        const updatedStatus = !isGhostMode;
+        setIsGhostMode(updatedStatus);
+        
+        // Update global user data if necessary
+        if (userData) {
+           const newUserData = { ...userData };
+           if (newUserData.data && newUserData.data.user) {
+             newUserData.data.user.is_ghost_mode = updatedStatus;
+           } else if (newUserData.user) {
+             newUserData.user.is_ghost_mode = updatedStatus;
+           }
+           setUserData(newUserData);
+        }
+        
+        showCustomAlertMessage('Success', `Ghost Mode ${updatedStatus ? 'enabled' : 'disabled'}`, 'success');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to toggle Ghost Mode', 'danger');
+      }
+    } catch (error) {
+      console.error('Toggle Ghost Mode error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while toggling Ghost Mode', 'danger');
+    }
+  };
 
   const handleSubmit = useCallback(
     async (values: typeof initialValues) => {
@@ -141,7 +175,6 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         formData.append('display_name_input', `${values.firstName} ${values.lastName}`.trim());
         formData.append('bio', values.bio || '');
         formData.append('location', values.location || '');
-        formData.append('private_account', String(isPrivateAccount));
         formData.append('gender', values.gender);
 
         // Format birthday to ISO
@@ -156,22 +189,16 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         if (profileImageData) {
           let fileName = profileImageData.fileName || `profile_${Date.now()}.jpg`;
 
-          // Ensure extension matches mime type (backend compatibility)
-          // Often react-native-image-crop-picker provides a .jpg URI but keeps the original .HEIC filename
           if (
             profileImageData.type === 'image/jpeg' &&
             !fileName.toLowerCase().endsWith('.jpg') &&
             !fileName.toLowerCase().endsWith('.jpeg')
           ) {
-            // Replace extension with .jpg
             fileName = fileName.replace(/\.[^/.]+$/, '') + '.jpg';
           }
 
           const photo = {
-            uri:
-              Platform.OS === 'ios'
-                ? profileImageData.uri.replace('file://', '')
-                : profileImageData.uri,
+            uri: Platform.OS === 'ios' ? profileImageData.uri.replace('file://', '') : profileImageData.uri,
             type: profileImageData.type || 'image/jpeg',
             name: fileName,
           };
@@ -188,7 +215,6 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
 
         if (response?.status === 200 || response?.status === 201) {
           showCustomAlertMessage('Success', 'Profile updated successfully!', 'success');
-          // navigation.goBack();
         } else {
           const errorMessage = response?.data?.message || 'Failed to update profile.';
           showCustomAlertMessage('Error', errorMessage, 'danger');
@@ -201,7 +227,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
         setIsSaving(false);
       }
     },
-    [userData, isPrivateAccount, navigation, profileImageData, selectedDate],
+    [userData, navigation, profileImageData, selectedDate],
   );
 
   return (
@@ -250,13 +276,10 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                 try {
                   await requestLocationPermission(
                     () => {
-                      // Permission granted - get actual location
                       Geolocation.getCurrentPosition(
                         async (position) => {
                           const { latitude, longitude } = position.coords;
-
                           try {
-                            // Use reverse geocoding to get location name
                             const response = await fetch(
                               `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1`,
                               {
@@ -266,36 +289,20 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                               }
                             );
                             const data = await response.json();
-
-                            // Extract city and country from response
-                            const city = data.address?.city ||
-                              data.address?.town ||
-                              data.address?.village ||
-                              data.address?.state ||
-                              'Unknown';
+                            const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || 'Unknown';
                             const country = data.address?.country || 'Unknown';
-
                             setFieldValue('location', `${city}, ${country}`);
                           } catch (geocodeError) {
-                            console.error('Geocoding error:', geocodeError);
-                            // Fallback to coordinates if geocoding fails
                             setFieldValue('location', `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
                           }
                         },
                         (error) => {
-                          console.error('Location error:', error);
                           showCustomAlertMessage('Error', 'Failed to get your location', 'danger');
                         },
-                        {
-                          enableHighAccuracy: true,
-                          timeout: 15000,
-                          maximumAge: 10000
-                        }
+                        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
                       );
                     },
                     () => {
-                      // Permission denied
-                      console.log('Location permission denied');
                       showCustomAlertMessage('Permission Denied', 'Location permission is required to set your location', 'warning');
                     }
                   );
@@ -312,7 +319,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                   selectedGender={values.gender}
                   bio={values.bio}
                   location={values.location}
-                  isPrivateAccount={isPrivateAccount}
+                  isPrivateAccount={isGhostMode} 
                   showDatePicker={showDatePicker}
                   showGenderPicker={showGenderPicker}
                   selectedDate={selectedDate}
@@ -330,7 +337,7 @@ const EditProfileScreen: React.FC<EditProfileScreenProps> = ({ navigation }) => 
                   onGenderPickerClose={() => setShowGenderPicker(false)}
                   onBioChange={handleChange('bio')}
                   onSetLocation={handleLocationPermission}
-                  onPrivacyToggle={() => setIsPrivateAccount(!isPrivateAccount)}
+                  onPrivacyToggle={handleGhostModeToggle}
                   onSave={formikSubmit}
                   profileImage={profileImage}
                   onImageChange={handleImageChange}

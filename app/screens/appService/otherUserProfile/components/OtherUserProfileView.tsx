@@ -77,6 +77,8 @@ interface OtherUserProfileViewProps {
   onCardPress: (item: PullItem) => void;
   pullsSearchQuery: string;
   onPullsSearchChange: (query: string) => void;
+  onBlockUser: () => void;
+  onReportUser: () => void;
 }
 
 const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
@@ -97,6 +99,8 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   onCardPress,
   pullsSearchQuery,
   onPullsSearchChange,
+  onBlockUser,
+  onReportUser,
 }) => {
   const flatListRef = useRef<FlatList>(null);
 

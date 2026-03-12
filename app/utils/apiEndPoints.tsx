@@ -11,6 +11,7 @@ export default {
   CHANGE_PASSWORD: 'users/change-password/',
 
   USER_PROFILE: 'users/profile/',
+  TOGGLE_GHOST_MODE: 'users/profile/ghost-mode/',
   USER_POLLS: 'users/', // Complete with user_id/polls/
   OTHER_USER_PROFILE: (user_id: string | number) => `users/${user_id}/profile-with-polls/`,
   USER_SOCIAL_LOGIN: 'users/auth/social-login/',

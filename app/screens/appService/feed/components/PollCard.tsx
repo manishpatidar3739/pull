@@ -13,6 +13,10 @@ import apiEndPoints from '../../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../../components/showAlertMessage';
 import { verticalScale } from '../../../../utils/scale';
 import { useNavigation } from '@react-navigation/native';
+import GhostUserIcon from '../../../../components/GhostUserIcon';
+import BlurredText from '../../../../components/BlurredText';
+import SafetyModal from '../../../../components/SafetyModal';
+import { moderateScale, scale } from '../../../../utils/scale';
 
 /**
  * PollOption interface - represents a single poll option
@@ -60,6 +64,7 @@ export interface PollCardItem {
   likes: number;
   totalVotes?: number;
   creatorId?: string;
+  isGhost?: boolean;
 }
 
 interface PollCardProps {
@@ -133,7 +138,11 @@ interface PollCardProps {
  * };
  * ```
  */
-const PollCard = memo((props: PollCardProps) => {
+const PollCardComponent = (props: PollCardProps) => {
+  const navigation = useNavigation();
+  const userContext = useContext(UserContext);
+  const userData = userContext?.userData;
+
   const {
     item,
     onOptionSelect,
@@ -155,14 +164,12 @@ const PollCard = memo((props: PollCardProps) => {
     onShareSuccess,
     autoOpenComments,
     isMyPulls,
-    hidePullResult = true, // Hide by default
+    hidePullResult = true,
     onDeletePull,
     isPotd,
     isExpired,
   } = props;
 
-  const navigation = useNavigation();
-  const { userData } = useContext(UserContext);
   const [modalVisible, setModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [shareModalVisible, setShareModalVisible] = useState(false);
@@ -170,6 +177,12 @@ const PollCard = memo((props: PollCardProps) => {
   const [commentsModalVisible, setCommentsModalVisible] = useState(false);
   const [pollComments, setPollComments] = useState<Comment[]>([]);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
+  const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [hasAutoOpened, setHasAutoOpened] = useState(false);
+
+  // Safety early return AFTER hooks
+  if (!item) return null;
 
   const handleUserProfilePress = useCallback((userId: string, userName: string) => {
     setCommentsModalVisible(false);
@@ -202,8 +215,8 @@ const PollCard = memo((props: PollCardProps) => {
           userAvatar: c.user?.profile_pic ? `https://api.pullapp.net${c.user.profile_pic}` : undefined,
           text: c.content,
           date: new Date(c.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-          likes: c.likes_count || 0,
           isLiked: c.is_liked || false,
+          isGhost: c.is_ghost_mode || c.user?.is_ghost_mode || c.user?.is_ghost || c.user?.profile?.is_ghost_mode || c.user?.profile?.is_ghost || (c.user?.display_name || '').includes('Ghost User') || (c.user?.username || '').includes('Ghost User') || false,
           replies: (c.replies || []).map((r: any) => ({
             id: r.id.toString(),
             userId: r.user?.id?.toString() || '',
@@ -213,6 +226,7 @@ const PollCard = memo((props: PollCardProps) => {
             date: new Date(r.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
             likes: r.likes_count || 0,
             isLiked: r.is_liked || false,
+            isGhost: r.is_ghost_mode || r.user?.is_ghost_mode || r.user?.is_ghost || r.user?.profile?.is_ghost_mode || r.user?.profile?.is_ghost || (r.user?.display_name || '').includes('Ghost User') || (r.user?.username || '').includes('Ghost User') || false,
           }))
         }));
         setPollComments(mappedComments);
@@ -231,10 +245,11 @@ const PollCard = memo((props: PollCardProps) => {
   }, [commentsModalVisible, fetchComments]);
 
   useEffect(() => {
-    if (autoOpenComments) {
+    if (autoOpenComments && !hasAutoOpened) {
       setCommentsModalVisible(true);
+      setHasAutoOpened(true);
     }
-  }, [autoOpenComments]);
+  }, [autoOpenComments, hasAutoOpened]);
 
   const handleSendComment = async (text: string) => {
     if (!userData?.data?.tokens?.access) return;
@@ -321,9 +336,11 @@ const PollCard = memo((props: PollCardProps) => {
     e?.stopPropagation();
 
     if (isExpired) {
-      showCustomAlertMessage('Results are locked. Voting is closed for this poll.');
+      showCustomAlertMessage('Results Locked', 'Results are locked. Voting is closed for this poll.', 'info');
       return;
     }
+
+
 
     // In a feed context, we might want to prevent double voting
     // but in a chat context, the server might handle it.
@@ -344,8 +361,41 @@ const PollCard = memo((props: PollCardProps) => {
 
   const handleAvatarPress = (e?: any) => {
     e?.stopPropagation();
-    onAvatarPress?.(item);
+    if (item.isGhost) {
+      setSafetyTarget({ userId: item.creatorId || '', userName: 'Ghost User' });
+    } else {
+      onAvatarPress?.(item);
+    }
   };
+
+  const handleBlockAction = useCallback(() => {
+    if (safetyTarget) {
+      const { userId, userName } = safetyTarget;
+      // 1. Close Safety Modal and Comments Modal immediately
+      setSafetyTarget(null);
+      setCommentsModalVisible(false);
+
+      // 2. Trigger the block for the SPECIFIC user (could be commenter or poller)
+      onBlockUser?.({ ...item, creatorId: userId });
+
+      // 3. Show success message
+      showCustomAlertMessage('Success', `You have blocked ${userName}.`, 'success');
+    }
+  }, [safetyTarget, onBlockUser, item]);
+
+  const handleReportAction = useCallback(() => {
+    if (safetyTarget) {
+      setReportTarget(safetyTarget);
+      setSafetyTarget(null);
+    }
+  }, [safetyTarget]);
+
+  const handleUserReportSubmit = useCallback((reason: string) => {
+    if (reportTarget) {
+      onReport?.(item, reason);
+      setReportTarget(null);
+    }
+  }, [reportTarget, onReport, item]);
 
   const handleCloseShareModal = () => {
     setShareModalVisible(false);
@@ -379,7 +429,7 @@ const PollCard = memo((props: PollCardProps) => {
     setReportModalVisible(true);
   };
 
-  const handleReportSubmit = (category: string) => {
+  const handlePollReportSubmit = (category: string) => {
     onReport?.(item, category);
     setReportModalVisible(false);
   };
@@ -396,23 +446,27 @@ const PollCard = memo((props: PollCardProps) => {
     >
       {/* Header with Avatar and Star */}
       <View style={styles.friendPullHeader}>
-        <TouchableOpacity
-          style={styles.friendPullAvatarContainer}
-          onPress={handleAvatarPress}
-          activeOpacity={0.7}
-        >
-          {item.friendAvatar ? (
-            <Image
-              source={{ uri: item.friendAvatar }}
-              style={styles.friendPullAvatarImage}
-              resizeMode="cover"
-            />
-          ) : (
-            <Text style={styles.friendPullAvatarText}>
-              {item.friendName.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.friendName.charAt(0).toUpperCase()}
-            </Text>
-          )}
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <TouchableOpacity
+            style={styles.friendPullAvatarContainer}
+            onPress={(e) => handleAvatarPress(e)}
+            activeOpacity={0.7}
+          >
+            {item.isGhost ? (
+              <GhostUserIcon size={moderateScale(32)} />
+            ) : item.friendAvatar ? (
+              <Image
+                source={{ uri: item.friendAvatar }}
+                style={styles.friendPullAvatarImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={styles.friendPullAvatarText}>
+                {item.friendName.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.friendName.charAt(0).toUpperCase()}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </View>
         <TouchableOpacity
           style={styles.friendPullStarButton}
           onPress={handleLikePress}
@@ -562,7 +616,7 @@ const PollCard = memo((props: PollCardProps) => {
       <ReportPollModal
         visible={reportModalVisible}
         onClose={handleCloseReportModal}
-        onSubmit={handleReportSubmit}
+        onSubmit={handlePollReportSubmit}
       />
 
       {/* Share Poll Modal */}
@@ -594,13 +648,39 @@ const PollCard = memo((props: PollCardProps) => {
         totalComments={item.comments}
         currentUserName={userData?.data?.user?.display_name || userData?.data?.user?.full_name || userData?.data?.user?.username || 'J'}
         currentUserAvatar={userData?.data?.user?.profile_pic ? `https://api.pullapp.net${userData.data.user.profile_pic}` : undefined}
+        currentUserIsGhost={userData?.data?.user?.is_ghost_mode || false}
+        currentUserId={userData?.data?.user?.id ? String(userData.data.user.id) : undefined}
         onSendComment={handleSendComment}
         onReply={handleReplyComment}
         onLike={handleLikeComment}
         onUserProfilePress={handleUserProfilePress}
+        onBlockUser={(userId) => {
+          setSafetyTarget({ userId, userName: 'Ghost User' });
+        }}
+        onReportUser={(userId, reason) => {
+          onReport?.(item, reason);
+        }}
+      />
+
+      <SafetyModal
+        isVisible={!!safetyTarget}
+        onClose={() => setSafetyTarget(null)}
+        onBlock={handleBlockAction}
+        onReport={handleReportAction}
+        userName={safetyTarget?.userName}
+      />
+
+      <ReportPollModal
+        visible={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        onSubmit={handleUserReportSubmit}
+        type="user"
+        userName={reportTarget?.userName}
       />
     </TouchableOpacity>
   );
-});
+};
+
+const PollCard = memo(PollCardComponent);
 
 export default PollCard;

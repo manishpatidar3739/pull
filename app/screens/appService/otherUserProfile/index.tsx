@@ -540,6 +540,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             onRefresh={handleRefresh}
             onToggleLike={handleToggleLike}
             onCardPress={handleCardPress}
+            onBlockUser={handleBlockUser}
+            onReportUser={handleReportUser}
             pullsSearchQuery={pullsSearchQuery}
             onPullsSearchChange={setPullsSearchQuery}
           />
