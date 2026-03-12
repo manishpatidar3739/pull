@@ -9,7 +9,7 @@ interface GhostUserIconProps {
 
 const GhostUserIcon: React.FC<GhostUserIconProps> = ({ size = 40, variant = 'blue' }) => {
   const isGray = variant === 'gray';
-  const colors = isGray ? ['#4B5563', '#374151'] : ['#1E3A8A', '#3B82F6'];
+  const colors = isGray ? ['#4B5563', '#374151'] : ['#364154', '#364154'];
   const backgroundColor = isGray ? '#374151' : '#1E3A8A';
 
   return (
