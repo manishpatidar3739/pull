@@ -12,6 +12,7 @@ export interface BlockedUser {
   profilePic?: string;
   initials?: string;
   isGhost?: boolean;
+  username?: string;
 }
 
 interface BlockedUsersViewProps {

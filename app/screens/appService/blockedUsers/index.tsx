@@ -44,6 +44,7 @@ const BlockedUsersListingScreen = () => {
           return {
             id: String(user.id),
             name: fullName,
+            username: user?.username,
             bio: user.bio || `@${user.email}`,
             profilePic: user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined,
             initials: initials,
@@ -150,12 +151,12 @@ const BlockedUsersListingScreen = () => {
             {item.isGhost ? (
               <>
                 <BlurredText text={item.name} style={blockedUserStyles.name} />
-                <BlurredText text={item.bio} style={blockedUserStyles.bio} />
+                <BlurredText text={item.username || ''} style={blockedUserStyles.bio} />
               </>
             ) : (
               <>
                 <Text style={blockedUserStyles.name}>{item.name}</Text>
-                <Text style={blockedUserStyles.bio} numberOfLines={2}>{item.bio}</Text>
+                <Text style={blockedUserStyles.bio} numberOfLines={2}>{item.username}</Text>
               </>
             )}
           </View>
