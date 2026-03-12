@@ -25,6 +25,7 @@ import GhostUserIcon from '../../../../components/GhostUserIcon';
 import BlurredText from '../../../../components/BlurredText';
 import SafetyModal from '../../../../components/SafetyModal';
 import ReportPollModal from '../../../../components/ReportPollModal';
+import { DimensionsScale } from '../../../../theme/Dimensions';
 
 export interface Comment {
   id: string;
@@ -120,26 +121,26 @@ const CommentItem = memo<CommentItemProps>(({
                 resizeMode="cover"
               />
             ) : (
-              <View style={{ 
-                width: '100%', 
-                height: '100%', 
-                borderRadius: 100, 
-                backgroundColor: '#3a4a5c', 
-                justifyContent: 'center', 
-                alignItems: 'center' 
+              <View style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 100,
+                backgroundColor: '#3a4a5c',
+                justifyContent: 'center',
+                alignItems: 'center'
               }}>
-                <Text style={{ 
-                  color: '#ffffff', 
-                  fontSize: moderateScale(level > 0 ? 10 : 12), 
+                <Text style={{
+                  color: '#ffffff',
+                  fontSize: moderateScale(level > 0 ? 10 : 12),
                   fontFamily: Fonts.semiBold,
                   fontWeight: '600'
                 }}>
                   {(() => {
                     // If it's the current user, prioritize currentUserName to ensure "EE" shows if that's what's in their profile
-                    const nameToUse = (String(comment.userId) === String(currentUserId) && currentUserName) 
-                      ? currentUserName 
+                    const nameToUse = (String(comment.userId) === String(currentUserId) && currentUserName)
+                      ? currentUserName
                       : comment.userName;
-                    
+
                     if (!nameToUse) return 'U';
                     const trimmedName = nameToUse.trim();
                     return trimmedName.includes(' ')
@@ -156,17 +157,17 @@ const CommentItem = memo<CommentItemProps>(({
             {(() => {
               // Robust check for ghost or blocked status
               const normalizedName = (comment.userName || '').toLowerCase().replace(/[\s\u00A0]/g, ' ');
-              const isGhostOrBlocked = comment.isGhost || 
-                comment.isBlocked || 
+              const isGhostOrBlocked = comment.isGhost ||
+                comment.isBlocked ||
                 normalizedName.includes('ghost');
-              
+
               const displayText = comment.isBlocked ? "Blocked User" : "Ghost User";
 
               return (
                 <>
                   <View style={styles.commentHeader}>
                     {isGhostOrBlocked ? (
-                      <TouchableOpacity 
+                      <TouchableOpacity
                         onPress={() => {
                           if (String(comment.userId) !== String(currentUserId)) {
                             onSafetyPress?.(comment.userId, displayText, comment.isBlocked);
@@ -174,9 +175,9 @@ const CommentItem = memo<CommentItemProps>(({
                         }}
                         activeOpacity={0.7}
                       >
-                        <BlurredText 
-                          text={displayText} 
-                          style={[styles.commentName, { flex: 0 }]} 
+                        <BlurredText
+                          text={displayText}
+                          style={[styles.commentName, { flex: 0 }]}
                         />
                       </TouchableOpacity>
                     ) : (
@@ -190,15 +191,7 @@ const CommentItem = memo<CommentItemProps>(({
                       </Text>
                     )}
                   </View>
-
-                  {isGhostOrBlocked ? (
-                    <BlurredText 
-                      text={comment.text} 
-                      style={styles.commentText} 
-                    />
-                  ) : (
-                    <Text style={styles.commentText}>{comment.text}</Text>
-                  )}
+                  <Text style={styles.commentText}>{comment.text}</Text>
                 </>
               );
             })()}
@@ -371,7 +364,7 @@ const CommentsModal = ({
       const { userId, isBlocked } = safetyTarget;
       // 1. Close the internal SafetyModal first
       setSafetyTarget(null);
-      
+
       // 2. Wait for dismissal animation before triggering parent callbacks
       setTimeout(() => {
         if (isBlocked) {
@@ -458,29 +451,31 @@ const CommentsModal = ({
             </View>
 
             {/* Comments List */}
-            <View style={{ flex: 1 }}>
-              <FlatList
-                data={comments}
-                renderItem={renderItem}
-                keyExtractor={keyExtractor}
-                style={styles.commentsList}
-                contentContainerStyle={[
-                  styles.commentsListContent,
-                  { paddingBottom: verticalScale(20) }
-                ]}
-                showsVerticalScrollIndicator={true}
-                keyboardShouldPersistTaps="handled"
-                initialNumToRender={10}
-                maxToRenderPerBatch={10}
-                windowSize={5}
-                removeClippedSubviews={Platform.OS === 'android'}
-                ListEmptyComponent={
-                  <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>No comments yet</Text>
-                  </View>
-                }
-              />
-            </View>
+            <ScrollView style={{ height: DimensionsScale.height, paddingTop: 10 }}>
+              <View style={{ flex: 1 }} onStartShouldSetResponder={() => true}>
+                <FlatList
+                  data={comments}
+                  renderItem={renderItem}
+                  keyExtractor={keyExtractor}
+                  style={styles.commentsList}
+                  contentContainerStyle={[
+                    styles.commentsListContent,
+                    { paddingBottom: verticalScale(20) }
+                  ]}
+                  showsVerticalScrollIndicator={true}
+                  keyboardShouldPersistTaps="handled"
+                  initialNumToRender={10}
+                  maxToRenderPerBatch={10}
+                  windowSize={5}
+                  removeClippedSubviews={Platform.OS === 'android'}
+                  ListEmptyComponent={
+                    <View style={styles.emptyContainer}>
+                      <Text style={styles.emptyText}>No comments yet</Text>
+                    </View>
+                  }
+                />
+              </View>
+            </ScrollView>
 
             {/* Replying to Indicator */}
             {replyingToName && (
@@ -500,9 +495,9 @@ const CommentsModal = ({
               { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, verticalScale(20)) : verticalScale(20) }
             ]}>
               <View style={styles.inputAvatar}>
-            {currentUserIsGhost ? (
-                <GhostUserIcon size={scale(32)} />
-              ) : currentUserAvatar ? (
+                {currentUserIsGhost ? (
+                  <GhostUserIcon size={scale(32)} />
+                ) : currentUserAvatar ? (
                   <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
                 ) : (
                   <Text style={styles.inputAvatarText}>
@@ -546,7 +541,7 @@ const CommentsModal = ({
         type="user"
         userName={reportTarget?.userName}
       />
-    </Modal>
+    </Modal >
   );
 };
 
