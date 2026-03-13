@@ -23,6 +23,7 @@ import {
   PROFILE_INSTAGRAM_ICON,
   CHART_ICON,
 } from '../../../../theme/constantImages';
+import GradientButton from '../../../../components/GradientButton';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { UserContext } from '../../../../utils/UserContext';
@@ -364,26 +365,27 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
           <View style={styles.divider} />
 
           {/* Contacts List */}
-          <View style={{ minHeight: verticalScale(200), maxHeight: verticalScale(400) }}>
+          <View style={{ height: DimensionsScale.height * 0.45 }}>
             {isLoadingUsers ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color="#ffffff" />
               </View>
             ) : (
-              <>
+              <View style={{ flex: 1, paddingBottom: verticalScale(10) }}>
                 <ScrollView
-                  style={[
-                    styles.contactsContainer,
-                    { height: selectedContacts.length > 0 ? DimensionsScale.height / 2.8 : DimensionsScale.height / 2.5 }
+                  style={{ flex: 1 }}
+                  contentContainerStyle={[
+                    styles.contactsContainer, 
+                    styles.contactsList, 
+                    { paddingBottom: verticalScale(80) }
                   ]}
-                  contentContainerStyle={styles.contactsList}
                   showsVerticalScrollIndicator={false}
                 >
                   {filteredContacts.length > 0 ? (
                     filteredContacts.map((item) => (
-                      <>
+                      <React.Fragment key={item.id}>
                         {renderContactItem({ item })}
-                      </>
+                      </React.Fragment>
                     ))
                   ) : (
                     <View style={styles.emptyContainer}>
@@ -392,15 +394,20 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
                   )}
                 </ScrollView>
                 {selectedContacts.length > 0 && (
-                  <TouchableOpacity
-                    style={styles.sendButton}
-                    activeOpacity={0.8}
-                    onPress={handleSendToUsers}
-                  >
-                    <Text style={styles.sendButtonText}>Send</Text>
-                  </TouchableOpacity>
+                  <View style={{ 
+                    position: 'absolute', 
+                    bottom: verticalScale(16), 
+                    left: scale(20), 
+                    right: scale(20),
+                    zIndex: 10,
+                  }}>
+                    <GradientButton
+                      title="Send"
+                      onPress={handleSendToUsers}
+                    />
+                  </View>
                 )}
-              </>
+              </View>
             )}
           </View>
 
