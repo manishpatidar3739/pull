@@ -797,7 +797,7 @@ const ChatScreen: React.FC = () => {
       const response = await apiCall(method, apiEndPoints.MESSAGE_PIN(message.id), null, headers);
       if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
         setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => m.id === message.id ? { ...m, is_pinned: !m.is_pinned } : m));
-        showCustomAlertMessage('Success', message.is_pinned ? 'Unpinned' : 'Pinned', 'success');
+        // showCustomAlertMessage('Success', message.is_pinned ? 'Unpinned' : 'Pinned', 'success');
       }
     } catch (error) { console.error('Pin error:', error); }
   }, []);
@@ -928,6 +928,7 @@ const ChatScreen: React.FC = () => {
             pinnedMessages={messages.filter(m => m.is_pinned)}
             onVote={handleVote}
             onShowResults={handleShowResults}
+            onUnpinMessage={handlePinMessage}
           />
           <PullResultModal
             visible={isPullResultModalVisible}

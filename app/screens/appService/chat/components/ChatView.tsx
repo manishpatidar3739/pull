@@ -81,6 +81,7 @@ interface ChatViewProps {
   pinnedMessages?: ChatMessage[];
   onVote?: (pollId: string | number, choiceId: string | number) => void;
   onShowResults?: (message: ChatMessage) => void;
+  onUnpinMessage?: (message: ChatMessage) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -111,7 +112,8 @@ const ChatView: React.FC<ChatViewProps> = ({
   isInitialLoading,
   pinnedMessages,
   onVote,
-  onShowResults
+  onShowResults,
+  onUnpinMessage
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -550,7 +552,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                   onPress={handlePin}
                   activeOpacity={0.7}
                 >
-                  <Image source={CHAT_FRAME_ICON} style={styles.headerActionIcon} />
+                  <Image source={PIN_ICON} style={[styles.headerActionIcon, selectedMessage?.is_pinned && styles.headerActionIconUnpin]} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -656,7 +658,12 @@ const ChatView: React.FC<ChatViewProps> = ({
                   {msg.message}
                 </Text>
               </View>
-              <Image source={PIN_ICON} style={styles.pinnedHeaderPinIcon} resizeMode="contain" />
+              <TouchableOpacity
+                onPress={() => onUnpinMessage?.(msg)}
+                activeOpacity={0.7}
+              >
+                <Image source={PIN_ICON} style={styles.pinnedHeaderPinIcon} resizeMode="contain" />
+              </TouchableOpacity>
             </View>
           ))}
         </View>

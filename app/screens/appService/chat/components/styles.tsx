@@ -290,6 +290,9 @@ export const styles = StyleSheet.create({
     height: scale(24),
     tintColor: "#97A3B6"
   },
+  headerActionIconUnpin: {
+    transform: [{ rotate: '45deg' }],
+  },
   messageMenuOverlay: {
     position: 'absolute',
     top: 0,
@@ -396,6 +399,7 @@ export const styles = StyleSheet.create({
     width: scale(20),
     height: scale(20),
     tintColor: '#84CC16', // Green color from the image
+    transform: [{ rotate: '45deg' }], // Rotate to make it look like an "unpin" icon
   },
   systemMessageContainer: {
     alignItems: 'center',
