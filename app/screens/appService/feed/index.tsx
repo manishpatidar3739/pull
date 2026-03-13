@@ -572,11 +572,10 @@ const FeedScreen = () => {
       setForYouIndex(0);
       setFriendsIndex(0);
       setActiveTab('ForYou');
-      fetchFeed();
-      fetchConversations();
-      fetchUserProfile();
+      handleRefresh();
     }
-  }, [refresh, fetchFeed, fetchConversations, fetchUserProfile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refresh]);
 
   const handleRefresh = useCallback(async () => {
     if (isRefreshing) return;
