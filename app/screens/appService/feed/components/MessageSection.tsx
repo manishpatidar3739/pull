@@ -211,7 +211,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         <View style={styles.conversationContent}>
           <View style={styles.conversationHeader}>
             <View style={styles.conversationNameContainer}>
-              <Text style={styles.conversationName}>{item.name}</Text>
+              <Text style={[styles.conversationName, !item.isRead && styles.conversationNameUnread]}>{item.name}</Text>
               {item.status && <Text style={styles.conversationStatus}>{item.status}</Text>}
             </View>
             <Text style={styles.conversationTimestamp}>{item.timestamp}</Text>
@@ -224,7 +224,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
                 <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
               </>
             ) : (
-              <Text style={styles.conversationMessage} numberOfLines={3}>
+              <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={3}>
                 {item.message}
               </Text>
             )}

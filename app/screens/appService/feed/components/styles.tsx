@@ -433,6 +433,10 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
     marginRight: scale(4),
   },
+  conversationNameUnread: {
+    fontFamily: Fonts.bold,
+    fontWeight: '700',
+  },
   conversationStatus: {
     fontSize: moderateScale(12),
   },
@@ -459,10 +463,15 @@ export const styles = StyleSheet.create({
     fontWeight: '400',
     flex: 1,
   },
+  conversationMessageUnread: {
+    color: '#ffffff',
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
   statusDot: {
-    width: scale(8),
-    height: scale(8),
-    borderRadius: scale(4),
+    width: scale(12),
+    height: scale(12),
+    borderRadius: scale(6),
     marginLeft: scale(8),
   },
   statusDotUnread: {

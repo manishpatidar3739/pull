@@ -165,6 +165,7 @@ const FeedScreen = () => {
     try {
       setIsConversationsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
+      const currentUserId = userDataRef.current?.data?.user?.id;
 
       const [directRes, groupsRes, pinnedRes, communitiesRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
@@ -179,7 +180,6 @@ const FeedScreen = () => {
       if (directRes.status === 'fulfilled' && directRes.value?.status === 200) {
         const direct = directRes.value.data?.results || (Array.isArray(directRes.value.data) ? directRes.value.data : []);
         direct.forEach((item: any) => {
-          const currentUserId = userDataRef.current?.data?.user?.id;
           let otherUser = item.other_user;
 
           // If other_user is not provided, find it in members
@@ -227,6 +227,8 @@ const FeedScreen = () => {
             }
           }
 
+          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+          
           const msg: Message = {
             id: String(item.id),
             name: displayName,
@@ -235,7 +237,7 @@ const FeedScreen = () => {
             message: displayMsg,
             timestamp: formatChatTimestamp(item.last_message?.created_at || item.created_at || item.updated_at),
             rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
-            isRead: item?.last_message?.is_read,
+            isRead: item.unread_count === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'user',
             isPinned: !!item.is_pinned,
@@ -277,6 +279,9 @@ const FeedScreen = () => {
             }
           }
 
+          
+          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+
           const msg: Message = {
             id: String(item.id),
             name: item.name || 'Group',
@@ -285,7 +290,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: item?.last_message?.is_read,
+            isRead: item.unread_count === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'group',
             isPinned: !!item.is_pinned,
@@ -317,6 +322,9 @@ const FeedScreen = () => {
             }
           }
 
+          
+          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+
           const msg: Message = {
             id: String(item.id),
             name: item.name || 'Community',
@@ -325,7 +333,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: item?.last_message?.is_read,
+            isRead: item.unread_count === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'community',
             isPinned: !!item.is_pinned,
@@ -343,7 +351,6 @@ const FeedScreen = () => {
           // Check if already in pinned (to avoid duplicates if directRes also had it)
           if (pinned.some(p => p.id === String(item.id))) return;
 
-          const currentUserId = userDataRef.current?.data?.user?.id;
           let otherUser = item.other_user;
           const isGroup = item.type === 'group' || item.type === 'community' || !!item.group_pic || !item.other_user;
 
@@ -396,6 +403,9 @@ const FeedScreen = () => {
             }
           }
 
+          
+          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+
           const msg: Message = {
             id: String(item.id),
             name: displayName,
@@ -404,7 +414,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: lastMsg?.is_read === true || (item.unread_count === 0 && lastMsg?.is_read !== false),
+            isRead: item.unread_count === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: roomType,
             isPinned: true,
