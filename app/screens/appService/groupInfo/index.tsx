@@ -60,17 +60,18 @@ const GroupInfoScreen: React.FC = () => {
 
         const formattedMembers: GroupMember[] = apiMembers.map((m: any) => {
           const user = m.user || m;
+          const username = m.username;
           const profile = user.profile || {};
           const avatarPic = profile.profile_pic || user.profile_pic;
           const userId = String(user.id);
           const isUserAdmin = adminIds.has(userId) || m.is_admin || m.role === 'admin' || m.role === 'owner';
-          console.log("=====user===", user)
           return {
             id: userId,
             name: user.display_name || (user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : '') || user.username || 'User',
             email: user.email,
             avatar: avatarPic ? (avatarPic.startsWith('http') ? avatarPic : `https://api.pullapp.net${avatarPic}`) : null,
             isAdmin: isUserAdmin,
+            username: username,
             postsDisabled: m.posts_disabled || false,
           };
         });

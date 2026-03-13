@@ -73,7 +73,7 @@ const MemberActionModal: React.FC<MemberActionModalProps> = ({
               )}
             </View>
             <Text style={styles.memberName}>{member.name}</Text>
-            <Text style={styles.memberEmail}>{member.email || member.status || ''}</Text>
+            <Text style={styles.memberEmail}>{member.username || member.status || ''}</Text>
           </View>
 
           <View style={styles.divider} />

@@ -22,6 +22,7 @@ export interface GroupMember {
   avatar: string | null;
   isAdmin?: boolean;
   postsDisabled?: boolean;
+  username: string
 }
 
 interface GroupInfoViewProps {
@@ -97,7 +98,7 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
               {item.name}
             </Text>
             <Text style={styles.memberStatus} numberOfLines={1}>
-              {item.email || ''}
+              {item.username || ''}
             </Text>
           </View>
         </View>
