@@ -227,7 +227,9 @@ const FeedScreen = () => {
             }
           }
 
-          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
+          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
+          const isSystem = lastMsg?.message_type === 'system';
           
           const msg: Message = {
             id: String(item.id),
@@ -237,7 +239,7 @@ const FeedScreen = () => {
             message: displayMsg,
             timestamp: formatChatTimestamp(item.last_message?.created_at || item.created_at || item.updated_at),
             rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
-            isRead: item.unread_count === 0 || isSentByMe,
+            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'user',
             isPinned: !!item.is_pinned,
@@ -280,7 +282,9 @@ const FeedScreen = () => {
           }
 
           
-          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
+          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
+          const isSystem = lastMsg?.message_type === 'system';
 
           const msg: Message = {
             id: String(item.id),
@@ -290,7 +294,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: item.unread_count === 0 || isSentByMe,
+            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'group',
             isPinned: !!item.is_pinned,
@@ -323,7 +327,9 @@ const FeedScreen = () => {
           }
 
           
-          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
+          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
+          const isSystem = lastMsg?.message_type === 'system';
 
           const msg: Message = {
             id: String(item.id),
@@ -333,7 +339,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: item.unread_count === 0 || isSentByMe,
+            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'community',
             isPinned: !!item.is_pinned,
@@ -404,7 +410,9 @@ const FeedScreen = () => {
           }
 
           
-          const isSentByMe = String(lastMsg?.sender_id) === String(currentUserId) || String(lastMsg?.sender?.id) === String(currentUserId);
+          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
+          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
+          const isSystem = lastMsg?.message_type === 'system';
 
           const msg: Message = {
             id: String(item.id),
@@ -414,7 +422,7 @@ const FeedScreen = () => {
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: item.unread_count === 0 || isSentByMe,
+            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: roomType,
             isPinned: true,
