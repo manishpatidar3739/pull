@@ -5,13 +5,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  Switch,
   Platform,
 } from 'react-native';
 import Modal from 'react-native-modal';
 import { moderateScale, scale, verticalScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 import { GroupMember } from './GroupInfoView';
+import CustomToggleGroup from './CustomToggleGroup';
 
 interface MemberActionModalProps {
   isVisible: boolean;
@@ -94,21 +94,17 @@ const MemberActionModal: React.FC<MemberActionModalProps> = ({
               <>
                 <View style={styles.actionItemRow}>
                   <Text style={styles.actionText}>Make Group Admin</Text>
-                  <Switch
-                    value={member.isAdmin}
-                    onValueChange={(value) => onToggleAdmin(member, value)}
-                    trackColor={{ false: '#3e4e5e', true: '#4CAF50' }}
-                    thumbColor={Platform.OS === 'ios' ? '#ffffff' : member.isAdmin ? '#ffffff' : '#f4f3f4'}
+                  <CustomToggleGroup
+                    value={member.isAdmin ?? false}
+                    onToggle={() => onToggleAdmin(member, !member.isAdmin)}
                   />
                 </View>
 
                 <View style={styles.actionItemRow}>
                   <Text style={styles.actionText}>Disable Posting</Text>
-                  <Switch
-                    value={member.postsDisabled}
-                    onValueChange={(value) => onToggleDisablePosting(member, value)}
-                    trackColor={{ false: '#3e4e5e', true: '#FF5252' }}
-                    thumbColor={Platform.OS === 'ios' ? '#ffffff' : member.postsDisabled ? '#ffffff' : '#f4f3f4'}
+                  <CustomToggleGroup
+                    value={member.postsDisabled ?? false}
+                    onToggle={() => onToggleDisablePosting(member, !member.postsDisabled)}
                   />
                 </View>
 
@@ -139,6 +135,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#0F1525',
     padding: scale(25),
+    height: '60%',
     paddingTop: scale(30),
     borderTopLeftRadius: verticalScale(20),
     borderTopRightRadius: verticalScale(20)

@@ -163,7 +163,7 @@ export const styles = StyleSheet.create({
   },
   memberAvatarText: {
     color: '#ffffff',
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(18),
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
     textAlign: 'center',
