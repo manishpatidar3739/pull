@@ -33,6 +33,7 @@ export const TRENDING_ICON = require('../assets/feed/trending.png');
 export const COMMENT_ICON = require('../assets/feed/comment.png');
 export const COMMENT_NOTIFY_ICON = require('../assets/notification/comments.png');
 export const SHARE_ICON = require('../assets/feed/share.png');
+export const SEND_ICON = require('../assets/feed/send.png');
 export const THREE_DOT_ICON = require('../assets/feed/threedot.png');
 export const STATES_ICON = require('../assets/feed/states.png');
 export const CHART_ICON = require('../assets/feed/chart.png');

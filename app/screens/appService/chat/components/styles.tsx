@@ -272,7 +272,7 @@ export const styles = StyleSheet.create({
   sendIcon: {
     width: scale(20),
     height: scale(20),
-    tintColor: '#97A3B6',
+    tintColor: '#0A8DE9',
   },
   keyboardView: {
     flex: 1,

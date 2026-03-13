@@ -28,6 +28,7 @@ import {
   CHAT_ALERT_ICON,
   CHAT_FRAME_ICON,
   CHAT_TAB_GROUP_ICON,
+  SEND_ICON,
 } from '../../../../theme/constantImages';
 import PollCard from '../../feed/components/PollCard';
 import ChatPollCard from './ChatPollCard';
@@ -758,8 +759,8 @@ const ChatView: React.FC<ChatViewProps> = ({
               disabled={!messageText.trim()}
             >
               <Image
-                source={SHARE_ICON}
-                style={[styles.sendIcon, !messageText.trim() && { opacity: 0.5 }]}
+                source={messageText.trim() ? SEND_ICON : SHARE_ICON}
+                style={[styles.sendIcon, !messageText.trim() && { opacity: 0.5, tintColor: '#97A4B6' }]}
                 resizeMode="contain"
               />
             </TouchableOpacity>
