@@ -145,6 +145,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    paddingRight: scale(8),
   },
   memberAvatar: {
     width: scale(45),
@@ -215,6 +216,13 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(14),
     fontFamily: Fonts.regular,
     fontWeight: '400',
+  },
+  rowMenuIcon: {
+    width: scale(16),
+    height: scale(16),
+    tintColor: '#9ca3af',
+    resizeMode: 'contain',
+    marginLeft: scale(8),
   },
 });
 

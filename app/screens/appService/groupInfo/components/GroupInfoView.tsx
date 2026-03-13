@@ -75,10 +75,8 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
     };
 
     return (
-      <TouchableOpacity
+      <View
         style={styles.memberItem}
-        onPress={() => onMemberPress?.(item)}
-        activeOpacity={0.7}
       >
         <View style={styles.memberInfo}>
           <View style={styles.memberAvatar}>
@@ -113,7 +111,10 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             <Text style={styles.postsDisabledText}>Posts Disabled</Text>
           )}
         </View>
-      </TouchableOpacity>
+        {!item.isAdmin && <TouchableOpacity onPress={() => onMemberPress?.(item)}>
+          <Image source={THREE_DOT_ICON} style={styles.rowMenuIcon} />
+        </TouchableOpacity>}
+      </View>
     );
   };
 
@@ -140,7 +141,6 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
           >
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Group Info</Text>
           <TouchableOpacity
             style={styles.menuButton}
             // onPress={onMenuPress}
@@ -149,6 +149,30 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             {/* <Image source={THREE_DOT_ICON} style={styles.menuIcon} /> */}
           </TouchableOpacity>
         </View>
+
+        {/* Group Profile Section */}
+        <View style={styles.profileSection}>
+          <View style={styles.groupAvatar}>
+            {isValidImageUri(groupAvatar) ? (
+              <Image
+                source={{ uri: groupAvatar! }}
+                style={styles.groupAvatarImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={styles.groupAvatarText}>
+                {groupName
+                  .split(' ')
+                  .map(word => word[0])
+                  .join('')
+                  .toUpperCase()
+                  .substring(0, 2)}
+              </Text>
+            )}
+          </View>
+          <Text style={styles.groupName}>{groupName}</Text>
+        </View>
+
       </LinearGradient>
 
       {/* Header Border */}
@@ -166,28 +190,7 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
           </View>
         ) : (
           <>
-            {/* Group Profile Section */}
-            <View style={styles.profileSection}>
-              <View style={styles.groupAvatar}>
-                {isValidImageUri(groupAvatar) ? (
-                  <Image
-                    source={{ uri: groupAvatar! }}
-                    style={styles.groupAvatarImage}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text style={styles.groupAvatarText}>
-                    {groupName
-                      .split(' ')
-                      .map(word => word[0])
-                      .join('')
-                      .toUpperCase()
-                      .substring(0, 2)}
-                  </Text>
-                )}
-              </View>
-              <Text style={styles.groupName}>{groupName}</Text>
-            </View>
+
 
             {/* Bio Section */}
             {groupStatus && (

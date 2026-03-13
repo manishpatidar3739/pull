@@ -3,6 +3,7 @@ import { View, StyleSheet, StatusBar, Alert } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import GroupInfoView, { GroupMember } from './components/GroupInfoView';
+import MemberActionModal from './components/MemberActionModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
@@ -24,6 +25,8 @@ const GroupInfoScreen: React.FC = () => {
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUserAdmin, setIsUserAdmin] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<GroupMember | null>(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchGroupDetails = useCallback(async () => {
     if (!groupId || !accessToken) return;
@@ -46,9 +49,15 @@ const GroupInfoScreen: React.FC = () => {
         const apiAdmins = groupData.admins || [];
         const adminIds = new Set(apiAdmins.map((a: any) => String(a.id)));
         const currentUserId = String(userData?.data?.user?.id);
-        setIsUserAdmin(adminIds.has(currentUserId));
-
         const apiMembers = groupData.members || [];
+        const currentMember = apiMembers.find((m: any) => String(m.user?.id || m.user_id || m.id) === currentUserId);
+
+        const isActuallyAdmin = adminIds.has(currentUserId) ||
+          currentMember?.is_admin ||
+          currentMember?.role === 'admin' ||
+          currentMember?.role === 'owner';
+        setIsUserAdmin(isActuallyAdmin);
+
         const formattedMembers: GroupMember[] = apiMembers.map((m: any) => {
           const user = m.user || m;
           const profile = user.profile || {};
@@ -175,12 +184,102 @@ const GroupInfoScreen: React.FC = () => {
   }, [handleClearChat, handleLeaveGroup, handleAddMembers, isUserAdmin]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
+    const currentUserId = String(userData?.data?.user?.id);
+    if (member.id === currentUserId) {
+      // Don't show modal for self, just go to profile
+      // @ts-ignore
+      navigation.navigate('Profile');
+      return;
+    }
+
+    // Open modal for other members
+    setSelectedMember(member);
+    setIsModalVisible(true);
+  }, [navigation, userData]);
+
+  const handleMessageMember = useCallback((member: GroupMember) => {
     // @ts-ignore
-    navigation.navigate('OtherUserProfile', {
-      userId: member.id,
-      userName: member.name,
+    navigation.navigate('Chat', {
+      contactName: member.name,
+      contactId: member.id,
+      isGroupChat: false,
+      type: 'direct',
     });
   }, [navigation]);
+
+  const handleToggleAdmin = useCallback(async (member: GroupMember, value: boolean) => {
+    try {
+      if (!accessToken) return;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const body = { role: value ? 'admin' : 'member' };
+      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ROLE_UPDATE(groupId, member.id), body, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', `${member.name} is now ${value ? 'an admin' : 'a member'}`, 'success');
+        fetchGroupDetails();
+        // Update local modal state if needed
+        setSelectedMember(prev => prev ? { ...prev, isAdmin: value } : null);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to update member role', 'danger');
+      }
+    } catch (error) {
+      console.error('Toggle admin error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while updating role', 'danger');
+    }
+  }, [groupId, accessToken, fetchGroupDetails]);
+
+  const handleTogglePosting = useCallback(async (member: GroupMember, value: boolean) => {
+    try {
+      if (!accessToken) return;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const body = { posts_disabled: value };
+      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_POSTING_UPDATE(groupId, member.id), body, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', `Posting ${value ? 'disabled' : 'enabled'} for ${member.name}`, 'success');
+        fetchGroupDetails();
+        // Update local modal state
+        setSelectedMember(prev => prev ? { ...prev, postsDisabled: value } : null);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to update posting permission', 'danger');
+      }
+    } catch (error) {
+      console.error('Toggle posting error:', error);
+      showCustomAlertMessage('Error', 'An error occurred while updating permissions', 'danger');
+    }
+  }, [groupId, accessToken, fetchGroupDetails]);
+
+  const handleKickMember = useCallback(async (member: GroupMember) => {
+    Alert.alert(
+      'Kick Member',
+      `Are you sure you want to remove ${member.name} from the group?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Kick',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (!accessToken) return;
+              const headers = { Authorization: `Bearer ${accessToken}` };
+              const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_REMOVE(groupId, member.id), null, headers);
+
+              if (response?.status === 200 || response?.status === 201) {
+                showCustomAlertMessage('Success', `${member.name} removed from group`, 'success');
+                setIsModalVisible(false);
+                fetchGroupDetails();
+              } else {
+                showCustomAlertMessage('Error', 'Failed to remove member', 'danger');
+              }
+            } catch (error) {
+              console.error('Kick member error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while removing member', 'danger');
+            }
+          },
+        },
+      ]
+    );
+  }, [groupId, accessToken, fetchGroupDetails]);
 
   return (
     <View style={styles.container}>
@@ -202,6 +301,17 @@ const GroupInfoScreen: React.FC = () => {
             onMenuPress={handleMenuPress}
             onMemberPress={handleMemberPress}
             isLoading={isLoading}
+          />
+
+          <MemberActionModal
+            isVisible={isModalVisible}
+            onClose={() => setIsModalVisible(false)}
+            member={selectedMember}
+            isCurrentUserAdmin={isUserAdmin}
+            onMessage={handleMessageMember}
+            onToggleAdmin={handleToggleAdmin}
+            onToggleDisablePosting={handleTogglePosting}
+            onKickMember={handleKickMember}
           />
         </View>
       </LinearGradient>
