@@ -10,6 +10,7 @@ import {
   Platform,
   StatusBar,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PollCard, { PollCardItem } from './PollCard';
@@ -42,6 +43,8 @@ interface ReelsFeedProps {
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
   autoOpenCommentsPollId?: string;
   isMyPulls?: boolean;
   hidePullResult?: boolean;
@@ -215,6 +218,8 @@ function ReelsFeed({
   onInstagram,
   onCopy,
   isLoading = false,
+  isRefreshing = false,
+  onRefresh,
   autoOpenCommentsPollId,
   isMyPulls,
   hidePullResult,
@@ -451,6 +456,13 @@ function ReelsFeed({
         viewabilityConfig={viewabilityConfig}
         onScrollToIndexFailed={onScrollToIndexFailed}
         removeClippedSubviews={true}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#84CC16"
+          />
+        }
         maxToRenderPerBatch={3}
         windowSize={5}
         initialNumToRender={2}

@@ -29,6 +29,8 @@ interface FeedViewProps {
   activeTab: string;
   isLoading?: boolean;
   isConversationsLoading?: boolean;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
   onTabChange: (tab: string) => void;
   onMenuPress: () => void;
   onSearchPress: () => void;
@@ -80,6 +82,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     activeTab,
     isLoading = false,
     isConversationsLoading = false,
+    isRefreshing = false,
+    onRefresh,
     onTabChange,
     onMenuPress,
     onSearchPress,
@@ -179,6 +183,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
             <ForYouSection
               pulls={forYouPulls || []}
               isLoading={isLoading}
+              isRefreshing={isRefreshing}
+              onRefresh={onRefresh}
               initialIndex={forYouIndex}
               onIndexChange={onForYouIndexChange}
               onOptionSelect={onFriendPullOptionSelect}
@@ -211,6 +217,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
             <FriendsSection
               friendPulls={friendPulls || []}
               isLoading={isLoading}
+              isRefreshing={isRefreshing}
+              onRefresh={onRefresh}
               initialIndex={friendsIndex}
               onIndexChange={onFriendsIndexChange}
               onOptionSelect={onFriendPullOptionSelect}

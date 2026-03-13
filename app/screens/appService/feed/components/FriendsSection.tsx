@@ -31,6 +31,8 @@ interface FriendsSectionProps {
   onCopy?: () => void;
   onToggleLike?: (pullId: string) => void;
   isLoading?: boolean;
+  isRefreshing?: boolean;
+  onRefresh?: () => void;
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
   onShareSuccess?: () => void;
@@ -59,6 +61,8 @@ function FriendsSection({
   onInstagram,
   onCopy,
   isLoading = false,
+  isRefreshing = false,
+  onRefresh,
   autoOpenCommentsPollId,
   onDeletePull,
   onShareSuccess,
@@ -161,11 +165,12 @@ function FriendsSection({
     );
   }
 
-  // Use ReelsFeed for same animation as ForYou section
   return (
     <ReelsFeed
       pulls={friendPulls}
       isLoading={isLoading}
+      isRefreshing={isRefreshing}
+      onRefresh={onRefresh}
       showPullOfTheDay={false}
       initialIndex={initialIndex}
       onIndexChange={onIndexChange}

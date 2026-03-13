@@ -45,6 +45,7 @@ const FeedScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isConversationsLoading, setIsConversationsLoading] = useState(false);
   const [isFeedLoading, setIsFeedLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [votedPollIds, setVotedPollIds] = useState<Set<string>>(new Set());
   const [votedChoices, setVotedChoices] = useState<Record<string, string>>({});
   const votedPollIdsRef = React.useRef<Set<string>>(new Set());
@@ -577,6 +578,21 @@ const FeedScreen = () => {
     }
   }, [refresh, fetchFeed, fetchConversations, fetchUserProfile]);
 
+  const handleRefresh = useCallback(async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    shouldResetIndex.current = true;
+    try {
+      await Promise.all([
+        fetchFeed(),
+        fetchConversations(),
+        fetchUserProfile()
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [fetchFeed, fetchConversations, fetchUserProfile, isRefreshing]);
+
   // No mock comments needed
 
   const handleTabChange = (tab: string) => {
@@ -1060,6 +1076,8 @@ const FeedScreen = () => {
             activeTab={activeTab}
             isLoading={isFeedLoading}
             isConversationsLoading={isConversationsLoading}
+            isRefreshing={isRefreshing}
+            onRefresh={handleRefresh}
             onTabChange={handleTabChange}
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
