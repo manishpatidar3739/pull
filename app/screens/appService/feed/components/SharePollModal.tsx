@@ -31,11 +31,16 @@ import { apiCall } from '../../../../utils/httpClient';
 import apiEndPoints from '../../../../utils/apiEndPoints';
 import { showCustomAlertMessage } from '../../../../components/showAlertMessage';
 import { DimensionsScale } from '../../../../theme/Dimensions';
+import { formatChatTimestamp } from '../../../../utils/dateHelpers';
 
 interface Contact {
   id: string;
   name: string;
   avatar?: string;
+  type?: 'user' | 'group' | 'community';
+  lastMessage?: string;
+  rawTimestamp?: string | number;
+  isPinned?: boolean;
 }
 
 const BASE_URL = 'https://pullapp.net';
@@ -74,8 +79,8 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 }) => {
   const { userData } = useContext(UserContext);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
-  const [usersList, setUsersList] = useState<Contact[]>([]);
+  const [selectedContacts, setSelectedContacts] = useState<Contact[]>([]);
+  const [conversations, setConversations] = useState<Contact[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
   // Default contacts if none provided
@@ -94,27 +99,138 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     { id: '12', name: 'Jhon Edwert', avatar: '' },
   ];
 
-  // Fetch users list from API
-  const fetchUsers = useCallback(async () => {
+  // Fetch conversations (matching FeedScreen logic)
+  const fetchConversations = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
     try {
       setIsLoadingUsers(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.USERS_LIST, null, headers);
+      const currentUserId = userData?.data?.user?.id;
 
-      if (response?.status === 200) {
-        const results = response.data?.users || response.data?.results || (Array.isArray(response.data) ? response.data : []);
-        const mappedUsers: Contact[] = results.map((user: any) => ({
-          id: String(user.id),
-          name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.display_name || user.username || 'User',
-          avatar: user.profile?.profile_pic ? `https://api.pullapp.net${user.profile.profile_pic}` : (user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined),
-        }));
-        setUsersList(mappedUsers);
+      const [directRes, groupsRes, pinnedRes, usersRes] = await Promise.allSettled([
+        apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.PINNED_CHATS_LIST, null, headers),
+        apiCall('GET', apiEndPoints.USERS_LIST, null, headers),
+      ]);
+
+      const allConversations: Contact[] = [];
+      const seenUserIds = new Set<string>();
+
+      if (directRes.status === 'fulfilled' && directRes.value?.status === 200) {
+        const direct = directRes.value.data?.results || (Array.isArray(directRes.value.data) ? directRes.value.data : []);
+        direct.forEach((item: any) => {
+          let otherUser = item.other_user;
+          if (!otherUser && item.members && Array.isArray(item.members)) {
+            otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+          }
+          if (!otherUser && item.members && item.members.length > 0) otherUser = item.members[0];
+
+          const displayName = otherUser?.display_name ||
+            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
+            otherUser?.username || item.name?.replace('Chat: ', '') || 'User';
+
+          const avatarUrl = otherUser?.profile_pic ? `https://api.pullapp.net${otherUser.profile_pic}` : null;
+
+          const recipientId = String(item.id);
+          if (otherUser?.id) seenUserIds.add(String(otherUser.id));
+
+          allConversations.push({
+            id: recipientId,
+            name: displayName,
+            avatar: avatarUrl || undefined,
+            type: 'user',
+            isPinned: !!item.is_pinned,
+            rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
+          });
+        });
       }
+
+      if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
+        const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
+        groups.forEach((item: any) => {
+          if (item.name && item.name.startsWith('Chat: ')) return;
+          allConversations.push({
+            id: String(item.id),
+            name: item.name || 'Group',
+            avatar: item.group_pic ? `https://api.pullapp.net${item.group_pic}` : undefined,
+            type: 'group',
+            isPinned: !!item.is_pinned,
+            rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
+          });
+        });
+      }
+
+      // Add pinned chats specifically if not already present
+      if (pinnedRes.status === 'fulfilled' && pinnedRes.value?.status === 200) {
+        const pinnedData = pinnedRes.value.data?.results || (Array.isArray(pinnedRes.value.data) ? pinnedRes.value.data : []);
+        pinnedData.forEach((item: any) => {
+          if (allConversations.some(c => c.id === String(item.id))) return;
+
+          let otherUser = item.other_user;
+          const isGroup = item.type === 'group' || !!item.group_pic || !item.other_user;
+
+          if (!isGroup) {
+            if (!otherUser && item.members && Array.isArray(item.members)) {
+              otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+            }
+          }
+
+          const displayName = item.name || otherUser?.display_name ||
+            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
+            (isGroup ? 'Group' : 'User');
+
+          if (otherUser?.id) seenUserIds.add(String(otherUser.id));
+
+          const rawAvatar = item.group_pic || otherUser?.profile_pic;
+          const avatarUrl = rawAvatar ? `https://api.pullapp.net${rawAvatar}` : null;
+
+          allConversations.push({
+            id: String(item.id),
+            name: displayName,
+            avatar: avatarUrl || undefined,
+            type: isGroup ? 'group' : 'user',
+            isPinned: true,
+            rawTimestamp: item.last_message?.created_at || item.created_at || item.updated_at,
+          });
+        });
+      }
+
+      // Add general users listing if not already seen in conversations
+      if (usersRes.status === 'fulfilled' && usersRes.value?.status === 200) {
+        const users = usersRes.value.data?.users || usersRes.value.data?.results || (Array.isArray(usersRes.value.data) ? usersRes.value.data : []);
+        users.forEach((user: any) => {
+          if (seenUserIds.has(String(user.id))) return;
+          if (String(user.id) === String(currentUserId)) return;
+
+          const displayName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.display_name || user.username || 'User';
+          const avatarUrl = user.profile?.profile_pic ? `https://api.pullapp.net${user.profile.profile_pic}` : (user.profile_pic ? `https://api.pullapp.net${user.profile_pic}` : undefined);
+
+          allConversations.push({
+            id: String(user.id),
+            name: displayName,
+            avatar: avatarUrl || undefined,
+            type: 'user',
+            isPinned: false,
+            rawTimestamp: undefined,
+          });
+        });
+      }
+
+      // Final sort: Pinned first, then by timestamp
+      allConversations.sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        const timeA = a.rawTimestamp ? new Date(a.rawTimestamp).getTime() : 0;
+        const timeB = b.rawTimestamp ? new Date(b.rawTimestamp).getTime() : 0;
+        return timeB - timeA;
+      });
+
+      setConversations(allConversations);
     } catch (error) {
-      console.error('Fetch users error:', error);
+      console.error('Fetch conversations error:', error);
     } finally {
       setIsLoadingUsers(false);
     }
@@ -122,12 +238,11 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
   useEffect(() => {
     if (visible) {
-      fetchUsers();
+      fetchConversations();
     }
-  }, [visible, fetchUsers]);
+  }, [visible, fetchConversations]);
 
-  const safeContacts = contacts && Array.isArray(contacts) ? contacts : [];
-  const contactsList = usersList.length > 0 ? usersList : (safeContacts.length > 0 ? safeContacts : defaultContacts);
+  const contactsList = conversations.length > 0 ? conversations : defaultContacts;
 
   const filteredContacts = useMemo(() => {
     if (!Array.isArray(contactsList)) return [];
@@ -250,79 +365,143 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     }
   };
 
-  const handleContactToggle = (contactId: string) => {
+  const handleContactToggle = (contact: Contact) => {
     setSelectedContacts(prev => {
       const safePrev = Array.isArray(prev) ? prev : [];
-      if (safePrev.includes(contactId)) {
-        return safePrev.filter(id => id !== contactId);
+      if (safePrev.some(c => c.id === contact.id)) {
+        return safePrev.filter(c => c.id !== contact.id);
       } else {
-        return [...safePrev, contactId];
+        return [...safePrev, contact];
       }
     });
   };
 
-  const handleDirectSharePoll = async (receiverId: string) => {
+  const handleDirectSharePoll = async (id: string, type: 'user' | 'group' | 'community' = 'user') => {
     const accessToken = userData?.data?.tokens?.access;
     if (!contentId || !accessToken) return;
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const payload = {
+      const payload: any = {
         poll_id: contentId,
-        receiver_id: receiverId,
-        room_type: 'direct',
+        room_type: type === 'user' ? 'direct' : type,
       };
+
+      if (type === 'user') {
+        payload.receiver_id = id;
+      } else {
+        payload.room_id = id;
+      }
+
       const response = await apiCall('POST', apiEndPoints.CHAT_SHARE_POLL, payload, headers);
+
       if (response?.status === 200 || response?.status === 201) {
-        console.log(`Poll shared with user ${receiverId} successfully`);
+        console.log(`Poll shared with ${type} ${id} successfully`);
       }
     } catch (error) {
-      console.error(`Direct share poll error for user ${receiverId}:`, error);
+      console.error(`Share poll error for ${type} ${id}:`, error);
     }
   };
 
-  const handleSendToUsers = async () => {
+  const handleSendToNewGroup = async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken || selectedContacts.length < 2) return;
+
+    try {
+      setIsLoadingUsers(true);
+      const headers = {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'multipart/form-data',
+      };
+
+      const formData = new FormData();
+      const groupName = selectedContacts.map(c => c.name.split(' ')[0]).join(', ').substring(0, 30);
+      formData.append('name', groupName);
+      formData.append('description', 'Group created from Share Poll');
+      formData.append('is_private', 'false');
+
+      selectedContacts.forEach(contact => {
+        formData.append('member_ids', contact.id);
+      });
+
+      const response = await apiCall('POST', apiEndPoints.GROUP_CREATE, formData, headers);
+
+      if (response?.status === 201 || response?.status === 200) {
+        const chatRoom = response.data?.data || response.data;
+        const newGroupId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
+
+        if (newGroupId) {
+          await handleDirectSharePoll(String(newGroupId), 'group');
+          showCustomAlertMessage('Success', 'New group created and poll shared!', 'success');
+          handleClose();
+          onShareSuccess?.();
+        }
+      } else {
+        showCustomAlertMessage('Error', 'Failed to create group', 'danger');
+      }
+    } catch (error) {
+      console.error('Create group error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while creating group', 'danger');
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  };
+
+  const handleSend = async (mode: 'single' | 'separate' | 'group') => {
     if (selectedContacts.length === 0) return;
 
-    for (const userId of selectedContacts) {
+    if (mode === 'group') {
+      await handleSendToNewGroup();
+      return;
+    }
+
+    setIsLoadingUsers(true);
+    for (const contact of selectedContacts) {
       if (shareType === 'poll') {
-        await handleDirectSharePoll(userId);
+        const idToUse = contact.id;
+        await handleDirectSharePoll(idToUse, contact.type || 'user');
       } else {
-        // Fallback or existing behavior for profile sharing if applicable
         await handleShareContent('in_app_send');
       }
     }
 
     onShareSuccess?.();
-    showCustomAlertMessage('Success', `Shared successfully with ${selectedContacts.length} user(s)`, 'success');
+    showCustomAlertMessage('Success', `Shared successfully with ${selectedContacts.length} recipient(s)`, 'success');
     handleClose();
   };
 
   const renderContactItem = ({ item }: { item: Contact }) => {
-    const isSelected = selectedContacts.includes(item.id);
+    const isSelected = selectedContacts.some(c => c.id === item.id);
     return (
       <TouchableOpacity
         style={styles.contactItem}
         activeOpacity={0.7}
-        onPress={() => handleContactToggle(item.id)}
+        onPress={() => handleContactToggle(item)}
       >
         <View style={styles.contactAvatar}>
           {item.avatar ? (
             <Image source={{ uri: item.avatar }} style={{ width: '100%', height: '100%', borderRadius: scale(24) }} resizeMode="cover" />
           ) : (
-            <Text style={styles.contactAvatarText}>
-              {item.name.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.name.charAt(0).toUpperCase()}
-            </Text>
+            <View style={[styles.contactAvatar, { marginRight: 0, borderWidth: 0, backgroundColor: '#3a4a5c' }]}>
+              <Text style={styles.contactAvatarText}>
+                {item.name.split(' ').filter(p => p.length > 0).slice(0, 2).map(p => p[0]?.toUpperCase()).join('') || item.name.charAt(0).toUpperCase()}
+              </Text>
+            </View>
           )}
         </View>
         <View style={styles.contactInfo}>
           <Text style={styles.contactName} numberOfLines={1}>
             {item.name}
           </Text>
+          {item.rawTimestamp && (
+            <Text style={styles.statusText} numberOfLines={1}>
+              {item.lastMessage || (item.type === 'group' ? 'Group chat' : 'Active')} • {formatChatTimestamp(String(item.rawTimestamp))}
+            </Text>
+          )}
         </View>
-        <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+        <View style={[styles.circleCheckbox, isSelected && styles.circleCheckboxSelected]}>
           {isSelected && (
-            <Text style={styles.checkmark}>✓</Text>
+            <View style={styles.circleInner} />
           )}
         </View>
       </TouchableOpacity>
@@ -366,18 +545,18 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
           {/* Contacts List */}
           <View style={{ height: DimensionsScale.height * 0.45 }}>
-            {isLoadingUsers ? (
+            {isLoadingUsers && conversations.length === 0 ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="large" color="#ffffff" />
               </View>
             ) : (
-              <View style={{ flex: 1, paddingBottom: verticalScale(10) }}>
+              <View style={{ flex: 1 }}>
                 <ScrollView
                   style={{ flex: 1 }}
                   contentContainerStyle={[
-                    styles.contactsContainer, 
-                    styles.contactsList, 
-                    { paddingBottom: verticalScale(80) }
+                    styles.contactsContainer,
+                    styles.contactsList,
+                    { paddingBottom: verticalScale(120) }
                   ]}
                   showsVerticalScrollIndicator={false}
                 >
@@ -393,18 +572,35 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
                     </View>
                   )}
                 </ScrollView>
+
+                {/* Bottom Action Area (Instagram Style) */}
                 {selectedContacts.length > 0 && (
-                  <View style={{ 
-                    position: 'absolute', 
-                    bottom: verticalScale(16), 
-                    left: scale(20), 
-                    right: scale(20),
-                    zIndex: 10,
-                  }}>
-                    <GradientButton
-                      title="Send"
-                      onPress={handleSendToUsers}
-                    />
+                  <View style={styles.bottomMessagingArea}>
+                    <View style={styles.sendButtonsContainer}>
+                      {selectedContacts.length === 1 ? (
+                        <TouchableOpacity
+                          style={styles.sendButtonSingle}
+                          onPress={() => handleSend('single')}
+                        >
+                          <Text style={styles.sendButtonText}>Send</Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <>
+                          <TouchableOpacity
+                            style={styles.sendButtonSeparate}
+                            onPress={() => handleSend('separate')}
+                          >
+                            <Text style={styles.sendButtonText}>Send separately</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.sendButtonNewGroup}
+                            onPress={() => handleSend('group')}
+                          >
+                            <Text style={styles.sendButtonText}>Send to new group chat ({selectedContacts.length})</Text>
+                          </TouchableOpacity>
+                        </>
+                      )}
+                    </View>
                   </View>
                 )}
               </View>
@@ -604,41 +800,66 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
-  checkbox: {
+  circleCheckbox: {
     width: scale(20),
     height: scale(20),
-    borderRadius: moderateScale(10),
-    borderWidth: 2,
-    borderColor: '#ffffff',
+    borderRadius: scale(12),
+    borderWidth: 1.5,
+    borderColor: '#fff',
     marginLeft: scale(12),
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
-  checkboxSelected: {
-    backgroundColor: '#10B981',
-    borderColor: '#10B981',
+  circleCheckboxSelected: {
+    backgroundColor: '#0095f6', // Instagram Blue
+    borderColor: '#0095f6',
   },
-  checkmark: {
-    color: '#ffffff',
-    fontSize: moderateScale(12),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+  circleInner: {
+    width: scale(12),
+    height: scale(12),
+    borderRadius: scale(20),
+    backgroundColor: '#ffffff',
   },
-  sendButton: {
-    backgroundColor: '#84CC16',
-    marginHorizontal: scale(20),
-    marginVertical: verticalScale(10),
-    paddingVertical: verticalScale(12),
-    borderRadius: moderateScale(12),
+  bottomMessagingArea: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#131926',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    paddingTop: verticalScale(10),
+    paddingBottom: verticalScale(10),
+  },
+  sendButtonsContainer: {
+    paddingHorizontal: scale(20),
+    marginTop: verticalScale(10),
+  },
+  sendButtonSingle: {
+    backgroundColor: '#0095f6',
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(10),
     alignItems: 'center',
-    justifyContent: 'center',
+  },
+  sendButtonSeparate: {
+    backgroundColor: '#0095f6',
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(10),
+    alignItems: 'center',
+    marginBottom: verticalScale(8),
+  },
+  sendButtonNewGroup: {
+    backgroundColor: '#3a4a5c',
+    borderRadius: moderateScale(8),
+    paddingVertical: verticalScale(10),
+    alignItems: 'center',
   },
   sendButtonText: {
-    color: '#000000',
-    fontSize: moderateScale(16),
-    fontFamily: Fonts.semiBold,
-    fontWeight: '600',
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.bold,
+    fontWeight: '700',
   },
   actionsContainer: {
     flexDirection: 'row',

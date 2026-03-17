@@ -137,7 +137,9 @@ const ProfileHeader = React.memo(({
         <TouchableOpacity style={styles.actionButton} onPress={onEditProfile}>
           <Text style={styles.actionButtonText}>Edit Profile</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={onShareProfile}>
+        <TouchableOpacity disabled style={styles.actionButton}
+        // onPress={onShareProfile}
+        >
           <Text style={styles.actionButtonText}>Share Profile</Text>
         </TouchableOpacity>
       </View>
