@@ -44,11 +44,13 @@ export function showCustomAlertMessage(
       color: '#FFFFFF',
       fontSize: 15,
       fontWeight: '600',
+      textAlign: 'center',
     },
     titleStyle: {
       color: '#FFFFFF',
       fontSize: 15,
       fontWeight: 'bold',
+      textAlign: 'center',
     },
     color: color != undefined ? color : '#FFFFFF',
     animated: true,
@@ -78,7 +80,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12, // Increased height for better pill look
     borderRadius: 10, // Pill styling
     marginTop: Platform.OS === 'ios' ? 50 : 20, // Adjusted for dynamic island/status bar
-    width: '70%',
+    width: '60%',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
