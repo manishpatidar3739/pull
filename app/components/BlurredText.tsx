@@ -40,20 +40,20 @@ const BlurredText = ({ text, style, blurRadius = 40 }: BlurredTextProps) => {
     return h;
   }, [text]);
 
-  // Create a dense, jittered text core to act as the "material" for the blur
+  // Create a dense, heavily distorted text core to make text completely unreadable
   const mistCore = useMemo(() => {
     const stack = [];
-    const layerCount = 10;
+    const layerCount = 16;
     for (let i = 0; i < layerCount; i++) {
       const angle = (i * 2 * Math.PI) / layerCount;
-      const spread = (i / layerCount) * (fontSize * 0.4);
+      const spread = (i / layerCount) * (fontSize * 0.8);
 
-      // Much lower opacity to prevent character recognition
-      const layerOpacity = 0.08;
+      // Very low opacity per layer — many layers create a solid fog
+      const layerOpacity = 0.06;
 
-      // Increased jitter to break character shapes before blurring
-      const jitterScale = 1.2 + (Math.abs((hash ^ i) % 10) / 40);
-      const jitterSkew = ((hash ^ i) % 10) / 29;
+      // Extreme jitter to completely destroy character shapes
+      const jitterScale = 1.5 + (Math.abs((hash ^ i) % 10) / 20);
+      const jitterSkew = ((hash ^ i) % 10) / 15;
 
       stack.push(
         <Text
@@ -66,7 +66,7 @@ const BlurredText = ({ text, style, blurRadius = 40 }: BlurredTextProps) => {
               opacity: layerOpacity,
               textShadowColor: textColor,
               textShadowOffset: { width: 0, height: 0 },
-              textShadowRadius: blurRadius * 0.5,
+              textShadowRadius: blurRadius * 0.8,
               transform: [
                 { translateX: Math.cos(angle) * spread },
                 { translateY: Math.sin(angle) * spread },
@@ -94,18 +94,15 @@ const BlurredText = ({ text, style, blurRadius = 40 }: BlurredTextProps) => {
         {mistCore}
       </View>
 
-      {/* 3. The High-Intensity Native Blur Overlay */}
+      {/* 4. The High-Intensity Native Blur Overlay */}
       {isBlurViewAvailable && BlurView && (
         <BlurView
           style={StyleSheet.absoluteFill}
           blurType="light"
-          blurAmount={Platform.OS === 'ios' ? 70 : 25}
+          blurAmount={Platform.OS === 'ios' ? 90 : 35}
           reducedTransparencyFallbackColor="transparent"
         />
       )}
-
-      {/* 4. Safety Layer: If native blur is available but too thin, 
-             this ensures text remains unreadable */}
     </View>
   );
 };
