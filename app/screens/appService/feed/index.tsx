@@ -134,11 +134,16 @@ const FeedScreen = () => {
     if (apiPoll.is_voted === false && !hasVotedLocally) {
       selectedOptionId = undefined;
     }
+    // Ghost mode only applies to comments, not posts — so skip "Ghost User" display name
+    const rawDisplayName = apiPoll.created_by?.display_name || '';
+    const isGhostDisplayName = rawDisplayName.toLowerCase().includes('ghost');
+    const realName = (!isGhostDisplayName && rawDisplayName) ||
+      (apiPoll.created_by?.first_name ? `${apiPoll.created_by.first_name}${apiPoll.created_by.last_name ? ' ' + apiPoll.created_by.last_name : ''}` : '') ||
+      apiPoll.created_by?.username || 'Unknown';
+
     return {
       id: String(apiPoll.id),
-      friendName: apiPoll.created_by?.display_name ||
-        (apiPoll.created_by?.first_name ? `${apiPoll.created_by.first_name}${apiPoll.created_by.last_name ? ' ' + apiPoll.created_by.last_name : ''}` : '') ||
-        apiPoll.created_by?.username || 'Unknown',
+      friendName: realName,
       friendAvatar: apiPoll.created_by?.profile_pic ? `https://api.pullapp.net${apiPoll.created_by.profile_pic}` : undefined,
       question: apiPoll.question,
       options: options,
@@ -152,7 +157,7 @@ const FeedScreen = () => {
       hasVoted: hasVotedLocally || selectedOptionId !== undefined || apiPoll.is_voted === true,
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
-      isGhost: apiPoll.created_by?.is_ghost_mode || apiPoll.created_by?.is_ghost || apiPoll.created_by?.profile?.is_ghost_mode || apiPoll.created_by?.profile?.is_ghost || (apiPoll.created_by?.display_name || '').includes('Ghost User') || (apiPoll.created_by?.username || '').includes('Ghost User') || false,
+      isGhost: false, // Ghost mode only applies to comments, NOT to posts (per client requirement)
       isAnonymous: apiPoll.is_anonymous || apiPoll.created_by?.is_anonymous_poll || false,
       isBlocked: apiPoll.created_by?.is_blocked || apiPoll.created_by?.profile?.is_blocked || false,
     };

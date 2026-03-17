@@ -65,14 +65,20 @@ const GroupInfoScreen: React.FC = () => {
           const avatarPic = profile.profile_pic || user.profile_pic;
           const userId = String(user.id);
           const isUserAdmin = adminIds.has(userId) || m.is_admin || m.role === 'admin' || m.role === 'owner';
+          // Skip "Ghost User" display name — ghost mode doesn't apply outside comments
+          const rawName = user.display_name || '';
+          const isGhostName = rawName.toLowerCase().includes('ghost');
+          const realName = (!isGhostName && rawName) ||
+            (user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : '') ||
+            user.username || m.username || 'User';
           return {
             id: userId,
-            name: user.display_name || (user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : '') || user.username || 'User',
+            name: realName,
             email: user.email,
             avatar: avatarPic ? (avatarPic.startsWith('http') ? avatarPic : `https://api.pullapp.net${avatarPic}`) : null,
             isAdmin: isUserAdmin,
             username: username,
-            postsDisabled: m.posts_disabled || false,
+            postsDisabled: m.is_disabled_posting || m.posts_disabled || false,
           };
         });
         setMembers(formattedMembers);
