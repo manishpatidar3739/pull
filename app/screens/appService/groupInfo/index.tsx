@@ -212,8 +212,8 @@ const GroupInfoScreen: React.FC = () => {
     try {
       if (!accessToken) return;
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const body = { role: value ? 'admin' : 'member' };
-      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ROLE_UPDATE(groupId, member.id), body, headers);
+      const action = value ? 'promote' : 'demote';
+      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         showCustomAlertMessage('Success', `${member.name} is now ${value ? 'an admin' : 'a member'}`, 'success');
@@ -233,8 +233,8 @@ const GroupInfoScreen: React.FC = () => {
     try {
       if (!accessToken) return;
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const body = { posts_disabled: value };
-      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_POSTING_UPDATE(groupId, member.id), body, headers);
+      const action = value ? 'mute' : 'unmute';
+      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action), null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         showCustomAlertMessage('Success', `Posting ${value ? 'disabled' : 'enabled'} for ${member.name}`, 'success');
@@ -263,7 +263,7 @@ const GroupInfoScreen: React.FC = () => {
             try {
               if (!accessToken) return;
               const headers = { Authorization: `Bearer ${accessToken}` };
-              const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_REMOVE(groupId, member.id), null, headers);
+              const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, 'kick'), null, headers);
 
               if (response?.status === 200 || response?.status === 201) {
                 showCustomAlertMessage('Success', `${member.name} removed from group`, 'success');
@@ -302,6 +302,8 @@ const GroupInfoScreen: React.FC = () => {
             onMenuPress={handleMenuPress}
             onMemberPress={handleMemberPress}
             isLoading={isLoading}
+            isUserAdmin={isUserAdmin}
+            currentUserId={String(userData?.data?.user?.id)}
           />
 
           <MemberActionModal

@@ -35,6 +35,8 @@ interface GroupInfoViewProps {
   onMemberPress?: (member: GroupMember) => void;
   renderMemberItem?: ListRenderItem<GroupMember>;
   isLoading?: boolean;
+  isUserAdmin?: boolean;
+  currentUserId?: string;
 }
 
 const GroupInfoView: React.FC<GroupInfoViewProps> = ({
@@ -47,6 +49,8 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
   onMemberPress,
   renderMemberItem,
   isLoading,
+  isUserAdmin,
+  currentUserId,
 }) => {
   // Helper function to check if avatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
@@ -112,9 +116,11 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             <Text style={styles.postsDisabledText}>Posts Disabled</Text>
           )}
         </View>
-        {!item.isAdmin && <TouchableOpacity onPress={() => onMemberPress?.(item)}>
-          <Image source={THREE_DOT_ICON} style={styles.rowMenuIcon} />
-        </TouchableOpacity>}
+        {isUserAdmin && item.id !== currentUserId && (
+          <TouchableOpacity onPress={() => onMemberPress?.(item)}>
+            <Image source={THREE_DOT_ICON} style={styles.rowMenuIcon} />
+          </TouchableOpacity>
+        )}
       </View>
     );
   };
@@ -142,13 +148,15 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
           >
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.menuButton}
-            // onPress={onMenuPress}
-            activeOpacity={0.7}
-          >
-            {/* <Image source={THREE_DOT_ICON} style={styles.menuIcon} /> */}
-          </TouchableOpacity>
+          {isUserAdmin && (
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={onMenuPress}
+              activeOpacity={0.7}
+            >
+              <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Group Profile Section */}
