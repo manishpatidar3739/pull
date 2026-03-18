@@ -1,7 +1,122 @@
-import React, { memo } from 'react';
-import ReelsFeed from './ReelsFeed';
-import { PollCardItem } from './PollCard';
-import { Comment } from './CommentsModal';
+import React, { useRef, useState, useCallback, useEffect, useMemo, memo } from 'react';
+import {
+  View,
+  FlatList,
+  Dimensions,
+  Animated,
+  Text,
+  Image,
+  ViewToken,
+  Platform,
+  StatusBar,
+  ActivityIndicator,
+  RefreshControl,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PollCard, { PollCardItem } from './PollCard';
+import { styles } from './styles';
+import { scale, verticalScale } from '../../../../utils/scale';
+
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+// Extracted and Memoized Item Component to prevent re-renders
+const ReelsItem = memo(({
+  item,
+  index,
+  scrollY,
+  itemHeight,
+  onOptionSelect,
+  onToggleFavorite,
+  onToggleLike,
+  onShare,
+  onMenu,
+  onPress,
+  onForwardToGroup,
+  onNotInterested,
+  onBlockUser,
+  onUnblockUser,
+  onReport,
+  onAvatarPress,
+  onCopyLink,
+  onShareTo,
+  onWhatsApp,
+  onInstagram,
+  onCopy,
+  autoOpenComments,
+  isMyPulls,
+  hidePullResult,
+  onDeletePull,
+  onShareSuccess,
+  isPotd,
+  isExpired
+}: any) => {
+  const inputRange = [
+    (index - 1) * itemHeight,
+    index * itemHeight,
+    (index + 1) * itemHeight,
+  ];
+
+  const cardScale = scrollY.interpolate({
+    inputRange,
+    outputRange: [0.9, 1, 0.9],
+    extrapolate: 'clamp',
+  });
+
+  const opacity = scrollY.interpolate({
+    inputRange,
+    outputRange: [0.7, 1, 0.7],
+    extrapolate: 'clamp',
+  });
+
+  return (
+    <View style={{ height: itemHeight, justifyContent: 'center' }}>
+      <Animated.View
+        style={{
+          transform: [{ scale: cardScale }],
+          opacity,
+          flex: 1,
+          justifyContent: 'center',
+        }}
+      >
+        <View
+          style={{
+            paddingHorizontal: scale(16),
+            flex: 1,
+            justifyContent: 'center',
+          }}
+        >
+          <PollCard
+            item={item}
+            onOptionSelect={onOptionSelect}
+            onToggleFavorite={onToggleFavorite}
+            onToggleLike={onToggleLike}
+            onShare={onShare}
+            onMenu={onMenu}
+            onPress={onPress}
+            onForwardToGroup={onForwardToGroup}
+            onNotInterested={onNotInterested}
+            onBlockUser={onBlockUser}
+            onUnblockUser={onUnblockUser}
+            onReport={onReport}
+            onAvatarPress={onAvatarPress}
+            onCopyLink={onCopyLink}
+            onShareTo={onShareTo}
+            onWhatsApp={onWhatsApp}
+            onInstagram={onInstagram}
+            onCopy={onCopy}
+            autoOpenComments={autoOpenComments}
+            isMyPulls={isMyPulls}
+            hidePullResult={hidePullResult}
+            onDeletePull={onDeletePull}
+            onShareSuccess={onShareSuccess}
+            isPotd={isPotd}
+            isExpired={isExpired}
+          />
+        </View>
+      </Animated.View>
+    </View>
+  );
+});
 
 interface ForYouSectionProps {
   pulls: PollCardItem[];
@@ -64,36 +179,250 @@ function ForYouSection({
   potdExpiresAt,
   potdIsExpired,
 }: ForYouSectionProps) {
+  const insets = useSafeAreaInsets();
+  const flatListRef = useRef<FlatList>(null);
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [timeLeft, setTimeLeft] = useState('--:--:--');
+
+  useEffect(() => {
+    if (!potdExpiresAt) return;
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const expiry = new Date(potdExpiresAt).getTime();
+      const diff = expiry - now;
+
+      if (diff <= 0) {
+        setTimeLeft('00:00:00');
+        clearInterval(timer);
+        return;
+      }
+
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      const display = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      setTimeLeft(display);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [potdExpiresAt]);
+
+  const viewabilityConfig = useMemo(() => ({
+    itemVisiblePercentThreshold: 50,
+  }), []);
+
+  const hasScrolledToInitial = useRef(false);
+  const lastInitialIndex = useRef(-1);
+
+  // Calculate initial item height fallback
+  const statusBarHeight = Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || 0;
+  const headerHeight = statusBarHeight + 110; // feed header + tabs
+  const tabBarHeight = Platform.OS === 'ios' ? 90 : 70; // bottom tab bar height
+  const initialItemHeight = SCREEN_HEIGHT - headerHeight - tabBarHeight;
+
+  const [itemHeight, setItemHeight] = useState(initialItemHeight);
+
+  const onLayout = useCallback((event: any) => {
+    const { height } = event.nativeEvent.layout;
+    if (height > 0 && Math.abs(height - itemHeight) > 1) {
+      setItemHeight(height);
+    }
+  }, [itemHeight]);
+
+  // Scroll to initial index Logic
+  useEffect(() => {
+    if (
+      initialIndex >= 0 &&
+      pulls.length > 0 &&
+      initialIndex < pulls.length &&
+      (lastInitialIndex.current !== initialIndex || !hasScrolledToInitial.current)
+    ) {
+      lastInitialIndex.current = initialIndex;
+      hasScrolledToInitial.current = true;
+      setCurrentIndex(initialIndex);
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (flatListRef.current) {
+            try {
+              flatListRef.current.scrollToIndex({
+                index: initialIndex,
+                animated: false,
+              });
+            } catch (error) {
+              flatListRef.current.scrollToOffset({
+                offset: initialIndex * itemHeight,
+                animated: false,
+              });
+            }
+          }
+        }, 100);
+      });
+    }
+  }, [initialIndex, pulls.length, itemHeight]);
+
+  const currentIndexRef = useRef(currentIndex);
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
+
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    if (viewableItems.length > 0 && viewableItems[0].index !== null) {
+      const newIndex = viewableItems[0].index;
+      if (newIndex !== currentIndexRef.current) {
+        setCurrentIndex(newIndex);
+        onIndexChange?.(newIndex);
+      }
+    }
+  }, [onIndexChange]);
+
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: true }
+  );
+
+  const renderItem = useCallback(
+    ({ item, index }: { item: PollCardItem; index: number }) => {
+      return (
+        <ReelsItem
+          item={item}
+          index={index}
+          scrollY={scrollY}
+          itemHeight={itemHeight}
+          isFirstItem={index === 0}
+          timeLeft={timeLeft}
+          isPotd={index === 0}
+          isExpired={index === 0 && (potdIsExpired || (timeLeft === '00:00:00'))}
+          onOptionSelect={onOptionSelect}
+          onToggleFavorite={onToggleFavorite}
+          onToggleLike={onToggleLike}
+          onShare={onShare}
+          onMenu={onMenu}
+          onPress={onPress}
+          onForwardToGroup={onForwardToGroup}
+          onNotInterested={onNotInterested}
+          onBlockUser={onBlockUser}
+          onUnblockUser={onUnblockUser}
+          onReport={onReport}
+          onAvatarPress={onAvatarPress}
+          onCopyLink={onCopyLink}
+          onShareTo={onShareTo}
+          onWhatsApp={onWhatsApp}
+          onInstagram={onInstagram}
+          onCopy={onCopy}
+          autoOpenComments={autoOpenCommentsPollId === item.id}
+          onDeletePull={onDeletePull}
+          onShareSuccess={onShareSuccess}
+        />
+      );
+    },
+    [
+      itemHeight,
+      scrollY,
+      onOptionSelect,
+      onToggleFavorite,
+      onToggleLike,
+      onShare,
+      onMenu,
+      onPress,
+      onForwardToGroup,
+      onNotInterested,
+      onBlockUser,
+      onReport,
+      onAvatarPress,
+      onCopyLink,
+      onShareTo,
+      onWhatsApp,
+      onInstagram,
+      onCopy,
+      autoOpenCommentsPollId,
+      onDeletePull,
+      onShareSuccess,
+      timeLeft,
+      potdIsExpired,
+    ]
+  );
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: itemHeight,
+      offset: itemHeight * index,
+      index,
+    }),
+    [itemHeight]
+  );
+
+  const keyExtractor = useCallback((item: PollCardItem) => item.id, []);
+
+  const onScrollToIndexFailed = useCallback(
+    (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
+      setTimeout(() => {
+        if (flatListRef.current) {
+          flatListRef.current.scrollToOffset({
+            offset: info.index * itemHeight,
+            animated: false,
+          });
+        }
+      }, 100);
+    },
+    [itemHeight]
+  );
+
+  if (!pulls || !Array.isArray(pulls) || pulls.length === 0) {
+    if (isLoading) {
+      return (
+        <View style={[styles.emptyState, { justifyContent: 'center' }]}>
+          <ActivityIndicator size="large" color="#FFFFFF" />
+        </View>
+      );
+    }
+    return (
+      <View style={styles.emptyState}>
+        <Text style={styles.emptyStateText}>
+          Feed content will appear here
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <ReelsFeed
-      pulls={pulls}
-      isLoading={isLoading}
-      isRefreshing={isRefreshing}
-      onRefresh={onRefresh}
-      initialIndex={initialIndex}
-      onIndexChange={onIndexChange}
-      onOptionSelect={onOptionSelect}
-      onToggleFavorite={onToggleFavorite}
-      onToggleLike={onToggleLike}
-      onShare={onShare}
-      onMenu={onMenu}
-      onPress={onPress}
-      onForwardToGroup={onForwardToGroup}
-      onNotInterested={onNotInterested}
-      onBlockUser={onBlockUser}
-      onReport={onReport}
-      onAvatarPress={onAvatarPress}
-      onCopyLink={onCopyLink}
-      onShareTo={onShareTo}
-      onWhatsApp={onWhatsApp}
-      onInstagram={onInstagram}
-      onCopy={onCopy}
-      autoOpenCommentsPollId={autoOpenCommentsPollId}
-      onDeletePull={onDeletePull}
-      onShareSuccess={onShareSuccess}
-      potdExpiresAt={potdExpiresAt}
-      potdIsExpired={potdIsExpired}
-    />
+    <View style={{ flex: 1 }} onLayout={onLayout}>
+      <Animated.FlatList
+        ref={flatListRef}
+        data={pulls}
+        extraData={[pulls, isLoading, currentIndex, timeLeft, potdIsExpired, itemHeight]}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        getItemLayout={getItemLayout}
+        snapToInterval={itemHeight}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        showsVerticalScrollIndicator={false}
+        pagingEnabled={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        onScrollToIndexFailed={onScrollToIndexFailed}
+        removeClippedSubviews={true}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#84CC16"
+          />
+        }
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        initialNumToRender={2}
+        contentContainerStyle={{
+          paddingBottom: verticalScale(100),
+        }}
+      />
+    </View>
   );
 }
 
