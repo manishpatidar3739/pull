@@ -28,6 +28,7 @@ export interface PullItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  isAnonymous?: boolean;
 }
 
 const ExploreDetailScreen: React.FC = () => {
@@ -87,6 +88,7 @@ const ExploreDetailScreen: React.FC = () => {
           hasVoted: p.is_voted || false,
           selectedOptionId: (p.user_vote || p.user_choice || p.voted_choice || p.voted_choice_id) ? String((p.user_vote && typeof p.user_vote === 'object' ? p.user_vote.id : p.user_vote) || p.user_choice || p.voted_choice || p.voted_choice_id) : undefined,
           likes: p.total_likes || 0,
+          isAnonymous: p.is_anonymous || p.created_by?.is_anonymous_poll || false,
         }));
         setPulls(mappedPulls);
       }
@@ -165,6 +167,7 @@ const ExploreDetailScreen: React.FC = () => {
         likes: p.likes || 0,
         hasVoted: p.hasVoted || false,
         totalVotes: p.totalVotes || 0,
+        isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
       title: categoryName

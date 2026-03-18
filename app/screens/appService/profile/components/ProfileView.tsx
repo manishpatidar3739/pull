@@ -33,6 +33,7 @@ export interface PullItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  isAnonymous?: boolean;
 }
 
 export interface UserStats {

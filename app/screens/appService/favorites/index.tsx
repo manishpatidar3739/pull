@@ -24,6 +24,7 @@ interface FavoriteItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  isAnonymous?: boolean;
 }
 
 const FavoritesScreen = ({ navigation }: any) => {
@@ -86,6 +87,7 @@ const FavoritesScreen = ({ navigation }: any) => {
           hasVoted: poll?.is_voted || false,
           selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
           likes: poll?.total_likes || 0,
+          isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
         }));
 
         if (isRefresh || pageNum === 1) {
@@ -152,6 +154,7 @@ const FavoritesScreen = ({ navigation }: any) => {
         hasVoted: p.hasVoted || false,
         totalVotes: p.totalVotes || 0,
         selectedOptionId: p.selectedOptionId,
+        isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
       title: 'Favorites'

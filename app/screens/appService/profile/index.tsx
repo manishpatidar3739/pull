@@ -169,6 +169,7 @@ const ProfileScreen = ({ navigation }: any) => {
           category: poll.category?.name || 'Uncategorized',
           likes: poll.total_likes || 0,
           comments: poll.total_comments || 0,
+          isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
         }));
         setUserPulls(transformedPolls);
       }
@@ -346,6 +347,7 @@ const ProfileScreen = ({ navigation }: any) => {
         hasVoted: p.hasVoted || false,
         totalVotes: p.totalVotes || 0,
         selectedOptionId: p.selectedOptionId,
+        isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
       title: 'My Pulls'
