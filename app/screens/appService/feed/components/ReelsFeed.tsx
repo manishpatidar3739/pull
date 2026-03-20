@@ -125,7 +125,7 @@ const ReelsItem = React.memo(({
             justifyContent: 'center',
           }}
         >
-          {/* {isFirstItem && showPullOfTheDay && (
+          {isFirstItem && showPullOfTheDay && (
             <Animated.View
               style={[
                 styles.pullOfTheDayHeader,
@@ -148,7 +148,6 @@ const ReelsItem = React.memo(({
               ]}
             >
               <View style={{ alignItems: 'center' }}>
-
                 <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
                 <Image source={FRAME_ICON} style={styles.frameImage} />
                 <Text style={styles.timeLeftText}>
@@ -158,10 +157,9 @@ const ReelsItem = React.memo(({
                     <>TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>{timeLeft || '--:--:--'}</Text></>
                   )}
                 </Text>
-
               </View>
             </Animated.View>
-          )} */}
+          )}
 
           <PollCard
             item={item}
@@ -338,8 +336,8 @@ function ReelsFeed({
           isLastItem={index === pulls.length - 1}
           showPullOfTheDay={showPullOfTheDay}
           timeLeft={timeLeft}
-          isPotd={index === 0 && showPullOfTheDay}
-          isExpired={index === 0 && (potdIsExpired || (timeLeft === '00:00:00'))}
+          isPotd={index === 0 && item.isPotd && showPullOfTheDay}
+          isExpired={index === 0 && item.isPotd && showPullOfTheDay && (potdIsExpired || (timeLeft === '00:00:00'))}
           onOptionSelect={onOptionSelect}
           onToggleFavorite={onToggleFavorite}
           onToggleLike={onToggleLike}

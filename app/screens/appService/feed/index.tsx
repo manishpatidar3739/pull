@@ -160,6 +160,7 @@ const FeedScreen = () => {
       isGhost: false, // Ghost mode only applies to comments, NOT to posts (per client requirement)
       isAnonymous: apiPoll.is_anonymous || apiPoll.created_by?.is_anonymous_poll || false,
       isBlocked: apiPoll.created_by?.is_blocked || apiPoll.created_by?.profile?.is_blocked || false,
+      isPotd: apiPoll.poll_of_the_day || false,
     };
   };
 
@@ -505,10 +506,23 @@ const FeedScreen = () => {
 
         let mappedForYou = rawPolls.map(mapApiToPollItem);
 
+        // POTD Logic:
+        // 1. Try to get POTD from the specific endpoint first (already handled above)
+        // 2. If not found or if we want to ensure it's in the list, check the main feed for any poll flagged as POTD
+        let potdFromList = mappedForYou.find((p: FriendPullItem) => (p as any).isPotd);
+        
+        // If we found a POTD in the main list, update the POTD state if it hasn't been set by the specific endpoint
+        if (potdFromList && !potd) {
+          const rawPotdData = rawPolls.find((p: any) => String(p.id) === potdFromList?.id);
+          setPotd(potdFromList);
+          setPotdExpiresAt(rawPotdData?.potd_expires_at || rawPotdData?.expires_at || null);
+          setPotdIsExpired(rawPotdData?.potd_expired || rawPotdData?.is_expired || false);
+        }
+
         // Prepend POTD if it exists and we're not filtering by a specific pollId
-        if (potdResponse?.status === 200 && potdResponse.data && !pollId) {
-          const potdItem = mapApiToPollItem(potdResponse.data.poll || potdResponse.data);
-          // Avoid duplicating if POTD is already in the list
+        if (!pollId && (potd || potdFromList)) {
+          const potdItem = potd || potdFromList!;
+          // Avoid duplicating and ensure it's at index 0
           mappedForYou = [potdItem, ...mappedForYou.filter((p: FriendPullItem) => p.id !== potdItem.id)];
         }
 
@@ -999,7 +1013,6 @@ const FeedScreen = () => {
         const errorMessage = response?.data?.message || 'Error voting on poll';
         if (errorMessage.toLowerCase().includes('already voted')) {
           forceShowResults(pullId);
-          showCustomAlertMessage('Info', 'You have already voted on this poll', 'info');
         } else {
           showCustomAlertMessage('Error', errorMessage, 'danger');
         }
@@ -1010,7 +1023,6 @@ const FeedScreen = () => {
 
       if (errorMessage.toLowerCase().includes('already voted')) {
         forceShowResults(pullId);
-        showCustomAlertMessage('Info', 'You have already voted on this poll', 'info');
       } else {
         showCustomAlertMessage('Error', errorMessage, 'danger');
       }

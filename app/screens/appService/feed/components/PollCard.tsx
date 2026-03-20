@@ -67,6 +67,7 @@ export interface PollCardItem {
   isGhost?: boolean;
   isAnonymous?: boolean;
   isBlocked?: boolean;
+  isPotd?: boolean;
 }
 
 interface PollCardProps {
@@ -531,7 +532,8 @@ const PollCardComponent = (props: PollCardProps) => {
                 isSelected && styles.friendPullOptionSelected
               ]}
               onPress={(e) => handleOptionPress(option.id, e)}
-              activeOpacity={0.7}
+              activeOpacity={item.hasVoted ? 1 : 0.7}
+              disabled={item.hasVoted}
             >
               <View style={styles.friendPullOptionRow}>
                 <Image

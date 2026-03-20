@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PollCard, { PollCardItem } from './PollCard';
+import { PULL_OF_THE_DAY_ICON, FRAME_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
 import { scale, verticalScale } from '../../../../utils/scale';
 
@@ -48,6 +49,7 @@ const ReelsItem = memo(({
   hidePullResult,
   onDeletePull,
   onShareSuccess,
+  timeLeft,
   isPotd,
   isExpired
 }: any) => {
@@ -86,6 +88,41 @@ const ReelsItem = memo(({
             justifyContent: 'center',
           }}
         >
+          {index === 0 && isPotd && (
+            <Animated.View
+              style={[
+                styles.pullOfTheDayHeader,
+                {
+                  opacity: scrollY.interpolate({
+                    inputRange: [0, itemHeight * 0.3],
+                    outputRange: [1, 0],
+                    extrapolate: 'clamp',
+                  }),
+                  transform: [
+                    {
+                      translateY: scrollY.interpolate({
+                        inputRange: [0, itemHeight * 0.3],
+                        outputRange: [0, -20],
+                        extrapolate: 'clamp',
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <View style={{ alignItems: 'center' }}>
+                <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
+                <Image source={FRAME_ICON} style={styles.frameImage} />
+                <Text style={styles.timeLeftText}>
+                  {isExpired ? (
+                    <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800', color: '#FF4B4B' }]}>VOTING CLOSED</Text>
+                  ) : (
+                    <>TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>{timeLeft || '--:--:--'}</Text></>
+                  )}
+                </Text>
+              </View>
+            </Animated.View>
+          )}
           <PollCard
             item={item}
             onOptionSelect={onOptionSelect}
@@ -296,8 +333,8 @@ function ForYouSection({
           isFirstItem={index === 0}
           isLastItem={index === pulls.length - 1}
           timeLeft={timeLeft}
-          isPotd={index === 0}
-          isExpired={index === 0 && (potdIsExpired || (timeLeft === '00:00:00'))}
+          isPotd={index === 0 && item.isPotd}
+          isExpired={index === 0 && item.isPotd && (potdIsExpired || (timeLeft === '00:00:00'))}
           onOptionSelect={onOptionSelect}
           onToggleFavorite={onToggleFavorite}
           onToggleLike={onToggleLike}
