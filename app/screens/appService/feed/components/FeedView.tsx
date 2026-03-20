@@ -103,6 +103,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onFriendPullForwardToGroup,
     onFriendPullNotInterested,
     onFriendPullBlockUser,
+    onFriendPullUnblockUser,
     onFriendPullReport,
     onFriendPullAvatarPress,
     onFriendPullCopyLink,
@@ -196,6 +197,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onForwardToGroup={onFriendPullForwardToGroup}
               onNotInterested={onFriendPullNotInterested}
               onBlockUser={onFriendPullBlockUser}
+              onUnblockUser={onFriendPullUnblockUser}
               onReport={onFriendPullReport}
               onAvatarPress={onFriendPullAvatarPress}
               onCopyLink={onFriendPullCopyLink}
@@ -231,6 +233,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onForwardToGroup={onFriendPullForwardToGroup}
               onNotInterested={onFriendPullNotInterested}
               onBlockUser={onFriendPullBlockUser}
+              onUnblockUser={onFriendPullUnblockUser}
               onReport={onFriendPullReport}
               onAvatarPress={onFriendPullAvatarPress}
               onCopyLink={onFriendPullCopyLink}
@@ -269,6 +272,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onFriendPullForwardToGroup,
     onFriendPullNotInterested,
     onFriendPullBlockUser,
+    onFriendPullUnblockUser,
     onFriendPullReport,
     onFriendPullAvatarPress,
     onFriendPullCopyLink,
@@ -363,7 +367,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
         onMomentumScrollEnd={handleMomentumScrollEnd}
         onScrollToIndexFailed={(info) => {
           console.log('Scroll to index failed:', info);
-          flatListRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+          flatListRef.current?.scrollToOffset({ offset: SCREEN_WIDTH * info.index, animated: false });
         }}
         initialScrollIndex={initialIdx}
         getItemLayout={(_, index) => ({

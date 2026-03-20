@@ -150,7 +150,7 @@ interface FriendsSectionProps {
 }
 
 function FriendsSection({
-  friendPulls: initialFriendPulls = [],
+  friendPulls = [],
   initialIndex = 0,
   onIndexChange,
   onOptionSelect,
@@ -178,63 +178,6 @@ function FriendsSection({
   onDeletePull,
   onShareSuccess,
 }: FriendsSectionProps) {
-  // Manage friendPulls state separately
-  const [friendPulls, setFriendPulls] = useState<PollCardItem[]>(initialFriendPulls);
-
-  // Update local state when prop changes
-  useEffect(() => {
-    if (initialFriendPulls && Array.isArray(initialFriendPulls)) {
-      setFriendPulls(initialFriendPulls);
-    }
-  }, [initialFriendPulls]);
-
-  // Handle option selection - update local state
-  const handleOptionSelect = useCallback(
-    (pullId: string, optionId: string) => {
-      setFriendPulls((prev) =>
-        prev.map((pull) =>
-          pull.id === pullId ? { ...pull, selectedOptionId: optionId } : pull
-        )
-      );
-      onOptionSelect?.(pullId, optionId);
-    },
-    [onOptionSelect]
-  );
-
-  // Handle toggle favorite - update local state
-  const handleToggleFavorite = useCallback(
-    (pullId: string) => {
-      setFriendPulls((prev) =>
-        prev.map((pull) =>
-          pull.id === pullId ? { ...pull, isFavorite: !pull.isFavorite } : pull
-        )
-      );
-      onToggleFavorite?.(pullId);
-    },
-    [onToggleFavorite]
-  );
-
-  // Handle toggle like - update local state
-  const handleToggleLike = useCallback(
-    (pullId: string) => {
-      setFriendPulls((prev) =>
-        prev.map((pull) =>
-          pull.id === pullId ? { ...pull, isLiked: !pull.isLiked } : pull
-        )
-      );
-      onToggleLike?.(pullId);
-    },
-    [onToggleLike]
-  );
-
-  const handleDeletePull = useCallback(
-    (pullId: string) => {
-      setFriendPulls((prev) => prev.filter((pull) => pull.id !== pullId));
-      onDeletePull?.(pullId);
-    },
-    [onDeletePull]
-  );
-
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -323,9 +266,9 @@ function FriendsSection({
           scrollY={scrollY}
           itemHeight={itemHeight}
           isLastItem={index === friendPulls.length - 1}
-          onOptionSelect={handleOptionSelect}
-          onToggleFavorite={handleToggleFavorite}
-          onToggleLike={handleToggleLike}
+          onOptionSelect={onOptionSelect}
+          onToggleFavorite={onToggleFavorite}
+          onToggleLike={onToggleLike}
           onShare={onShare}
           onMenu={onMenu}
           onPress={onPress}
@@ -341,7 +284,7 @@ function FriendsSection({
           onInstagram={onInstagram}
           onCopy={onCopy}
           autoOpenComments={autoOpenCommentsPollId === item.id}
-          onDeletePull={handleDeletePull}
+          onDeletePull={onDeletePull}
           onShareSuccess={onShareSuccess}
         />
       );
@@ -349,15 +292,16 @@ function FriendsSection({
     [
       itemHeight,
       scrollY,
-      handleOptionSelect,
-      handleToggleFavorite,
-      handleToggleLike,
+      onOptionSelect,
+      onToggleFavorite,
+      onToggleLike,
       onShare,
       onMenu,
       onPress,
       onForwardToGroup,
       onNotInterested,
       onBlockUser,
+      onUnblockUser,
       onReport,
       onAvatarPress,
       onCopyLink,
@@ -366,8 +310,9 @@ function FriendsSection({
       onInstagram,
       onCopy,
       autoOpenCommentsPollId,
-      handleDeletePull,
+      onDeletePull,
       onShareSuccess,
+      friendPulls.length,
     ]
   );
 
@@ -396,7 +341,10 @@ function FriendsSection({
     [itemHeight]
   );
 
-  if (!isLoading && (!friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0)) {
+  // Determine what to render based on data state
+  const isEmpty = !friendPulls || !Array.isArray(friendPulls) || friendPulls.length === 0;
+
+  if (isEmpty && !isLoading) {
     return (
       <View style={styles.friendsEmptyState}>
         {/* Friends Icon */}
@@ -437,6 +385,7 @@ function FriendsSection({
     );
   }
 
+  // Always render the main view if not empty OR if loading
   return (
     <View style={{ flex: 1 }} onLayout={onLayout}>
       <Animated.FlatList
@@ -471,9 +420,13 @@ function FriendsSection({
           paddingBottom: 0,
         }}
       />
+      {isEmpty && isLoading && (
+        <View style={[styles.emptyState, { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.3)' }]}>
+           <ActivityIndicator size="large" color="#FFFFFF" />
+        </View>
+      )}
     </View>
   );
 }
 
 export default FriendsSection;
-
