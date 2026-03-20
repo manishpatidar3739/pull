@@ -51,7 +51,7 @@ const FeedScreen = () => {
   const votedPollIdsRef = React.useRef<Set<string>>(new Set());
   const votedChoicesRef = React.useRef<Record<string, string>>({});
   const userDataRef = React.useRef(userData);
-  const shouldResetIndex = React.useRef(true);
+  const shouldResetIndex = React.useRef(false);
 
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
@@ -459,12 +459,13 @@ const FeedScreen = () => {
     }
   }, []);
 
-  const fetchFeed = useCallback(async () => {
+  const fetchFeed = useCallback(async (showLoading = true) => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken) return;
 
     try {
-      setIsFeedLoading(true);
+      if (showLoading) setIsLoading(true); // showLoading controls whether we show the full screen/initial loader
+      setIsFeedLoading(showLoading);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
       // Fetch POTD, Feed and Conversations
@@ -538,6 +539,7 @@ const FeedScreen = () => {
       console.error('Fetch feed error:', error);
     } finally {
       setIsFeedLoading(false);
+      setIsLoading(false); // Clear both loading states
     }
   }, []);
 
@@ -579,14 +581,16 @@ const FeedScreen = () => {
       if (shouldResetIndex.current) {
         setForYouIndex(0);
         setFriendsIndex(0);
+        shouldResetIndex.current = false;
       }
-      shouldResetIndex.current = true;
 
       loadVotedPolls();
-      fetchFeed();
+      // Always fetch silently on focus to keep poll states (favorite/vote) synced
+      // across different screens, without triggering the full-screen loading UI
+      fetchFeed(forYouPulls.length === 0 && friendPulls.length === 0);
       fetchConversations();
       fetchUserProfile();
-    }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile])
+    }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile, forYouPulls.length, friendPulls.length])
   );
 
   useEffect(() => {
