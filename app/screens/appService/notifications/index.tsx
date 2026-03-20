@@ -344,9 +344,10 @@ const NotificationsScreen = ({ navigation }: any) => {
     } else if (notification.type === 'comment' || notification.type === 'like' || notification.tag === 'poll') {
       const pollId = notification.pollId || notification.relatedObjectId;
       if (pollId) {
-        navigation.navigate('Feed', {
-          pollId: pollId,
-          openComments: notification.type === 'comment'
+        // @ts-ignore
+        navigation.navigate('MainTabs', {
+          screen: 'Profile',
+          params: { pollId: pollId, openComments: notification.type === 'comment' }
         });
       }
     } else if (notification.type === 'follow') {

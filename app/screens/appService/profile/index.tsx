@@ -34,7 +34,7 @@ import SharePollModal from '../feed/components/SharePollModal';
 // Format timestamp helper function
 
 
-const ProfileScreen = ({ navigation }: any) => {
+const ProfileScreen = ({ navigation, route }: any) => {
   const { signOut } = useAuth();
   const { userData }: any = useContext(UserContext);
   const [isLoading, setIsLoading] = useState(false);
@@ -353,6 +353,40 @@ const ProfileScreen = ({ navigation }: any) => {
       title: 'My Pulls'
     });
   }, [navigation, userPulls, userProfile.username]);
+
+  // Handle deep-linking from notifications
+  useEffect(() => {
+    // @ts-ignore
+    const { pollId, openComments } = route.params || {};
+    if (pollId && userPulls.length > 0) {
+      const index = userPulls.findIndex(p => p.id === String(pollId));
+      if (index !== -1) {
+        // Clear params immediately to prevent navigation loops
+        navigation.setParams({ pollId: undefined, openComments: undefined });
+
+        // Automated navigation to ReelsFeed with the target pull focused
+        const targetPull = userPulls[index];
+        navigation.navigate('ReelsFeed', {
+          pulls: userPulls.map(p => ({
+            ...p,
+            friendName: p.friendName || userProfile.username || 'User',
+            options: p.options || [],
+            views: 0,
+            shares: 0,
+            isFavorite: false,
+            likes: p.likes || 0,
+            hasVoted: p.hasVoted || false,
+            totalVotes: p.totalVotes || 0,
+            selectedOptionId: p.selectedOptionId,
+            isAnonymous: p.isAnonymous,
+          })),
+          initialIndex: index,
+          title: 'My Pulls',
+          autoOpenCommentsPollId: openComments ? pollId : undefined
+        });
+      }
+    }
+  }, [userPulls, route.params, navigation, userProfile.username]);
 
   const handleDeletePull = useCallback(async (id: string) => {
     if (!userData?.data?.tokens?.access) return;

@@ -21,7 +21,7 @@ const ReelsFeedScreen = () => {
     const userDataRef = useRef(userData);
 
     // @ts-ignore
-    const { pulls: initialPulls = [], initialIndex = 0, title = '' } = route.params || {};
+    const { pulls: initialPulls = [], initialIndex = 0, title = '', autoOpenCommentsPollId } = route.params || {};
     const [pulls, setPulls] = useState<PollCardItem[]>(initialPulls);
 
     const isMyPulls = title === 'My Pulls';
@@ -220,6 +220,7 @@ const ReelsFeedScreen = () => {
                             isMyPulls={isMyPulls}
                             hidePullResult={true}
                             onDeletePull={handleDeletePull}
+                            autoOpenCommentsPollId={autoOpenCommentsPollId}
                         // Add other handlers as needed
                         />
                     </View>
