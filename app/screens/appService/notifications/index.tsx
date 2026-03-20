@@ -344,11 +344,21 @@ const NotificationsScreen = ({ navigation }: any) => {
     } else if (notification.type === 'comment' || notification.type === 'like' || notification.tag === 'poll') {
       const pollId = notification.pollId || notification.relatedObjectId;
       if (pollId) {
-        // @ts-ignore
-        navigation.navigate('MainTabs', {
-          screen: 'Profile',
-          params: { pollId: pollId, openComments: notification.type === 'comment' }
-        });
+        if (notification.type === 'comment' || notification.type === 'like') {
+          // It's an interaction on my poll (even if tag is 'poll')
+          // @ts-ignore
+          navigation.navigate('MainTabs', {
+            screen: 'Profile',
+            params: { pollId: pollId, openComments: notification.type === 'comment' }
+          });
+        } else if (notification.tag === 'poll' || notification.type === 'poll_activity') {
+          // It's a new poll created by someone else
+          // @ts-ignore
+          navigation.navigate('OtherUserPofile', {
+            userId: notification.actorId,
+            pollId: pollId
+          });
+        }
       }
     } else if (notification.type === 'follow') {
       if (notification.actorId) {

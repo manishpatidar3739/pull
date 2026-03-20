@@ -505,6 +505,37 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     });
   }, [navigation, userPulls, userProfile.username]);
 
+  // Handle deep-linking from notifications
+  useEffect(() => {
+    const pollId = route.params?.pollId;
+    if (pollId && userPulls.length > 0) {
+      const index = userPulls.findIndex(p => p.id === String(pollId));
+      if (index !== -1) {
+        // Clear params immediately to prevent navigation loops
+        navigation.setParams({ pollId: undefined });
+
+        // Automated navigation to ReelsFeed with the target pull focused
+        navigation.navigate('ReelsFeed', {
+          pulls: userPulls.map(p => ({
+            ...p,
+            friendName: p.friendName || userProfile.username || 'User',
+            options: p.options || [],
+            views: 0,
+            shares: 0,
+            isFavorite: false,
+            likes: p.likes || 0,
+            hasVoted: p.hasVoted || false,
+            totalVotes: p.totalVotes || 0,
+            selectedOptionId: p.selectedOptionId,
+            isAnonymous: p.isAnonymous,
+          })),
+          initialIndex: index,
+          title: userProfile.username || 'User Profile'
+        });
+      }
+    }
+  }, [userPulls, route.params?.pollId, navigation, userProfile.username]);
+
   // Filter pulls based on search query and selected categories
   const filteredPulls = userPulls.filter((pull) => {
     const matchesSearch = pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
