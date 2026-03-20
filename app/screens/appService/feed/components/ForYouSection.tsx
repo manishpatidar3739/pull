@@ -25,6 +25,7 @@ const ReelsItem = memo(({
   index,
   scrollY,
   itemHeight,
+  isLastItem,
   onOptionSelect,
   onToggleFavorite,
   onToggleLike,
@@ -58,13 +59,13 @@ const ReelsItem = memo(({
 
   const cardScale = scrollY.interpolate({
     inputRange,
-    outputRange: [0.9, 1, 0.9],
+    outputRange: [0.9, 1, isLastItem ? 1 : 0.9],
     extrapolate: 'clamp',
   });
 
   const opacity = scrollY.interpolate({
     inputRange,
-    outputRange: [0.7, 1, 0.7],
+    outputRange: [0.7, 1, isLastItem ? 1 : 0.7],
     extrapolate: 'clamp',
   });
 
@@ -293,6 +294,7 @@ function ForYouSection({
           scrollY={scrollY}
           itemHeight={itemHeight}
           isFirstItem={index === 0}
+          isLastItem={index === pulls.length - 1}
           timeLeft={timeLeft}
           isPotd={index === 0}
           isExpired={index === 0 && (potdIsExpired || (timeLeft === '00:00:00'))}
@@ -419,7 +421,7 @@ function ForYouSection({
         windowSize={5}
         initialNumToRender={2}
         contentContainerStyle={{
-          paddingBottom: verticalScale(100),
+          paddingBottom: 0,
         }}
       />
     </View>

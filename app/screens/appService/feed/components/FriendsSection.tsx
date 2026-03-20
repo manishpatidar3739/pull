@@ -29,6 +29,7 @@ const ReelsItem = memo(({
   index,
   scrollY,
   itemHeight,
+  isLastItem,
   onOptionSelect,
   onToggleFavorite,
   onToggleLike,
@@ -60,13 +61,13 @@ const ReelsItem = memo(({
 
   const cardScale = scrollY.interpolate({
     inputRange,
-    outputRange: [0.9, 1, 0.9],
+    outputRange: [0.9, 1, isLastItem ? 1 : 0.9],
     extrapolate: 'clamp',
   });
 
   const opacity = scrollY.interpolate({
     inputRange,
-    outputRange: [0.7, 1, 0.7],
+    outputRange: [0.7, 1, isLastItem ? 1 : 0.7],
     extrapolate: 'clamp',
   });
 
@@ -321,6 +322,7 @@ function FriendsSection({
           index={index}
           scrollY={scrollY}
           itemHeight={itemHeight}
+          isLastItem={index === friendPulls.length - 1}
           onOptionSelect={handleOptionSelect}
           onToggleFavorite={handleToggleFavorite}
           onToggleLike={handleToggleLike}
@@ -466,7 +468,7 @@ function FriendsSection({
         windowSize={5}
         initialNumToRender={2}
         contentContainerStyle={{
-          paddingBottom: verticalScale(100),
+          paddingBottom: 0,
         }}
       />
     </View>

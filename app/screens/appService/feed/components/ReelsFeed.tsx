@@ -60,6 +60,7 @@ const ReelsItem = React.memo(({
   index,
   scrollY,
   itemHeight,
+  isLastItem,
   isFirstItem,
   showPullOfTheDay,
   onOptionSelect,
@@ -96,13 +97,13 @@ const ReelsItem = React.memo(({
 
   const cardScale = scrollY.interpolate({
     inputRange,
-    outputRange: [0.9, 1, 0.9],
+    outputRange: [0.9, 1, isLastItem ? 1 : 0.9],
     extrapolate: 'clamp',
   });
 
   const opacity = scrollY.interpolate({
     inputRange,
-    outputRange: [0.7, 1, 0.7],
+    outputRange: [0.7, 1, isLastItem ? 1 : 0.7],
     extrapolate: 'clamp',
   });
 
@@ -334,6 +335,7 @@ function ReelsFeed({
           scrollY={scrollY}
           itemHeight={ITEM_HEIGHT}
           isFirstItem={index === 0}
+          isLastItem={index === pulls.length - 1}
           showPullOfTheDay={showPullOfTheDay}
           timeLeft={timeLeft}
           isPotd={index === 0 && showPullOfTheDay}
@@ -467,7 +469,7 @@ function ReelsFeed({
         windowSize={5}
         initialNumToRender={2}
         contentContainerStyle={{
-          paddingBottom: verticalScale(100),
+          paddingBottom: 0,
         }}
       />
     </View>
