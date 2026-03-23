@@ -1096,7 +1096,17 @@ const FeedScreen = () => {
     }
   }, []);
 
-  // Comment handlers removed (now handled in PollCard)
+  // Comment handlers
+  const handleFriendPullCommentUpdate = useCallback((pullId: string) => {
+    const updatePulls = (prev: FriendPullItem[]) =>
+      prev.map((pull) =>
+        pull.id === pullId
+          ? { ...pull, comments: (pull.comments || 0) + 1 }
+          : pull
+      );
+    setFriendPulls(updatePulls);
+    setForYouPulls(updatePulls);
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -1144,6 +1154,7 @@ const FeedScreen = () => {
             onFriendPullInstagram={handleInstagram}
             onFriendPullCopy={handleCopy}
             onFriendPullDelete={handleDeletePull}
+            onFriendPullCommentUpdate={handleFriendPullCommentUpdate}
             pinnedMessages={pinnedMessages}
             conversations={conversations}
             messageSearchQuery={messageSearchQuery}

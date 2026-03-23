@@ -94,6 +94,7 @@ interface PollCardProps {
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
   onShareSuccess?: () => void;
+  onCommentUpdate?: (pullId: string) => void;
   autoOpenComments?: boolean;
   isMyPulls?: boolean;
   hidePullResult?: boolean;
@@ -173,6 +174,7 @@ const PollCardComponent = (props: PollCardProps) => {
     onDeletePull,
     isPotd,
     isExpired,
+    onCommentUpdate,
   } = props;
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -276,6 +278,7 @@ const PollCardComponent = (props: PollCardProps) => {
 
       if (response?.status === 201 || response?.status === 200) {
         fetchComments();
+        onCommentUpdate?.(item.id);
       }
     } catch (error) {
       console.error('Send comment error:', error);

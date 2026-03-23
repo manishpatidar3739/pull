@@ -189,6 +189,14 @@ const ReelsFeedScreen = () => {
         }
     }, [pulls.length, navigation]);
 
+    const handleCommentUpdate = useCallback((pullId: string) => {
+        setPulls((prev) =>
+            prev.map((pull) =>
+                pull.id === pullId ? { ...pull, comments: (pull.comments || 0) + 1 } : pull
+            )
+        );
+    }, []);
+
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -220,6 +228,7 @@ const ReelsFeedScreen = () => {
                             isMyPulls={isMyPulls}
                             hidePullResult={true}
                             onDeletePull={handleDeletePull}
+                            onCommentUpdate={handleCommentUpdate}
                             autoOpenCommentsPollId={autoOpenCommentsPollId}
                         // Add other handlers as needed
                         />

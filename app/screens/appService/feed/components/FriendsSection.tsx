@@ -51,7 +51,8 @@ const ReelsItem = memo(({
   isMyPulls,
   hidePullResult,
   onDeletePull,
-  onShareSuccess
+  onShareSuccess,
+  onCommentUpdate
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -112,6 +113,7 @@ const ReelsItem = memo(({
             hidePullResult={hidePullResult}
             onDeletePull={onDeletePull}
             onShareSuccess={onShareSuccess}
+            onCommentUpdate={onCommentUpdate}
           />
         </View>
       </Animated.View>
@@ -147,6 +149,7 @@ interface FriendsSectionProps {
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
   onShareSuccess?: () => void;
+  onCommentUpdate?: (pullId: string) => void;
 }
 
 function FriendsSection({
@@ -177,6 +180,7 @@ function FriendsSection({
   autoOpenCommentsPollId,
   onDeletePull,
   onShareSuccess,
+  onCommentUpdate,
 }: FriendsSectionProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -286,6 +290,7 @@ function FriendsSection({
           autoOpenComments={autoOpenCommentsPollId === item.id}
           onDeletePull={onDeletePull}
           onShareSuccess={onShareSuccess}
+          onCommentUpdate={onCommentUpdate}
         />
       );
     },
@@ -312,6 +317,7 @@ function FriendsSection({
       autoOpenCommentsPollId,
       onDeletePull,
       onShareSuccess,
+      onCommentUpdate,
       friendPulls.length,
     ]
   );

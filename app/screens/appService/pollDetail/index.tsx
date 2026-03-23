@@ -185,7 +185,15 @@ const PollDetailScreen = () => {
             navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
         }
     };
-
+    const handleCommentUpdate = (pullId: string) => {
+        setPoll(prev => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                comments: (prev.comments || 0) + 1
+            };
+        });
+    };
 
     if (isLoading) {
         return (
@@ -244,6 +252,7 @@ const PollDetailScreen = () => {
                                 onBlockUser={handleBlockUser}
                                 onReport={handleReport}
                                 onAvatarPress={handleAvatarPress}
+                                onCommentUpdate={handleCommentUpdate}
                             />
                         ) : (
                             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>

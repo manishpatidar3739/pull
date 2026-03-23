@@ -52,6 +52,7 @@ interface ReelsFeedProps {
   onShareSuccess?: () => void;
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
+  onCommentUpdate?: (pullId: string) => void;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -87,7 +88,8 @@ const ReelsItem = React.memo(({
   onShareSuccess,
   timeLeft,
   isPotd,
-  isExpired
+  isExpired,
+  onCommentUpdate
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -187,6 +189,7 @@ const ReelsItem = React.memo(({
             onShareSuccess={onShareSuccess}
             isPotd={isPotd}
             isExpired={isExpired}
+            onCommentUpdate={onCommentUpdate}
           />
         </View>
       </Animated.View>
@@ -226,6 +229,7 @@ function ReelsFeed({
   onShareSuccess,
   potdExpiresAt,
   potdIsExpired,
+  onCommentUpdate,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -360,6 +364,7 @@ function ReelsFeed({
           hidePullResult={hidePullResult}
           onDeletePull={onDeletePull}
           onShareSuccess={onShareSuccess}
+          onCommentUpdate={onCommentUpdate}
         />
       );
     },
@@ -388,6 +393,7 @@ function ReelsFeed({
       hidePullResult,
       onDeletePull,
       onShareSuccess,
+      onCommentUpdate,
       timeLeft,
       potdIsExpired,
     ]
@@ -441,7 +447,7 @@ function ReelsFeed({
         ref={flatListRef}
         data={pulls}
         // extraData is crucial for FlatList to re-render when external props change
-        extraData={[pulls, isLoading, currentIndex, timeLeft, potdIsExpired]}
+        extraData={[pulls, isLoading, currentIndex, timeLeft, potdIsExpired, onCommentUpdate]}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}

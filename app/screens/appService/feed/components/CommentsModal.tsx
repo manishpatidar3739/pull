@@ -13,6 +13,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
   Animated,
+  Pressable,
 } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
@@ -289,12 +290,14 @@ const CommentsModal = ({
   const [replyingToName, setReplyingToName] = useState<string | null>(null);
   const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string, isBlocked?: boolean } | null>(null);
   const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
     const showSubscription = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
       Animated.timing(modalHeight, {
         toValue: SCREEN_HEIGHT * 0.45,
         duration: e.duration || 250,
@@ -303,6 +306,7 @@ const CommentsModal = ({
     });
 
     const hideSubscription = Keyboard.addListener(hideEvent, (e) => {
+      setKeyboardHeight(0);
       Animated.timing(modalHeight, {
         toValue: SCREEN_HEIGHT * 0.75,
         duration: e.duration || 250,
@@ -338,6 +342,7 @@ const CommentsModal = ({
         onSendComment?.(commentText.trim());
       }
       setCommentText('');
+      Keyboard.dismiss();
     }
   }, [commentText, onReply, onSendComment, replyingTo]);
 
@@ -418,20 +423,20 @@ const CommentsModal = ({
       animationType="slide"
       statusBarTranslucent
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{ flex: 1 }}
-      >
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={onClose}
-        >
-          <Animated.View
-            style={[styles.modalContainer, { height: modalHeight }]}
-            onStartShouldSetResponder={() => true}
-            onTouchEnd={(e) => e.stopPropagation()}
+      <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+          />
+          <ScrollView
+            keyboardShouldPersistTaps="always"
+            scrollEnabled={true}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end' }}
+            showsVerticalScrollIndicator={false}
           >
+            <Animated.View
+              style={[styles.modalContainer, { height: modalHeight }]}
+            >
             {/* Header */}
             <View style={styles.header}>
               <View style={styles.headerLeft}>
@@ -451,79 +456,78 @@ const CommentsModal = ({
             </View>
 
             {/* Comments List */}
-            <ScrollView style={{ height: DimensionsScale.height, paddingTop: 10 }}>
-              <View style={{ flex: 1 }} onStartShouldSetResponder={() => true}>
-                <FlatList
-                  data={comments}
-                  renderItem={renderItem}
-                  keyExtractor={keyExtractor}
-                  style={styles.commentsList}
-                  contentContainerStyle={[
-                    styles.commentsListContent,
-                    { paddingBottom: verticalScale(20) }
-                  ]}
-                  showsVerticalScrollIndicator={true}
-                  keyboardShouldPersistTaps="handled"
-                  initialNumToRender={10}
-                  maxToRenderPerBatch={10}
-                  windowSize={5}
-                  removeClippedSubviews={Platform.OS === 'android'}
-                  ListEmptyComponent={
-                    <View style={styles.emptyContainer}>
-                      <Text style={styles.emptyText}>No comments yet</Text>
-                    </View>
-                  }
-                />
-              </View>
-            </ScrollView>
+            <FlatList
+              data={comments}
+              renderItem={renderItem}
+              keyExtractor={keyExtractor}
+              style={styles.commentsList}
+              contentContainerStyle={[
+                styles.commentsListContent,
+                { paddingBottom: verticalScale(20) }
+              ]}
+              showsVerticalScrollIndicator={true}
+              keyboardShouldPersistTaps="always"
+              initialNumToRender={10}
+              maxToRenderPerBatch={10}
+              windowSize={5}
+              removeClippedSubviews={Platform.OS === 'android'}
+              ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No comments yet</Text>
+                </View>
+              }
+            />
 
-            {/* Replying to Indicator */}
-            {replyingToName && (
-              <View style={styles.replyingToIndicator}>
-                <Text style={styles.replyingToText}>
-                  Replying to <Text style={{ fontWeight: 'bold' }}>{replyingToName}</Text>
-                </Text>
-                <TouchableOpacity onPress={handleCancelReply} activeOpacity={0.7}>
-                  <Image source={SIDEBAR_CLOSE_ICON} style={styles.cancelReplyIcon} />
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Input Field */}
-            <View style={[
-              styles.inputContainer,
-              { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, verticalScale(20)) : verticalScale(20) }
-            ]}>
-              <View style={styles.inputAvatar}>
-                {currentUserIsGhost ? (
-                  <GhostUserIcon size={scale(32)} />
-                ) : currentUserAvatar ? (
-                  <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
-                ) : (
-                  <Text style={styles.inputAvatarText}>
-                    {(currentUserName || 'J').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+            {/* Footer Area with Send Button */}
+            <View>
+              {/* Replying to Indicator */}
+              {replyingToName && (
+                <View style={styles.replyingToIndicator}>
+                  <Text style={styles.replyingToText}>
+                    Replying to <Text style={{ fontWeight: 'bold' }}>{replyingToName}</Text>
                   </Text>
-                )}
+                  <TouchableOpacity onPress={handleCancelReply} activeOpacity={0.7}>
+                    <Image source={SIDEBAR_CLOSE_ICON} style={styles.cancelReplyIcon} />
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Input Field */}
+              <View style={[
+                styles.inputContainer,
+                { paddingBottom: Platform.OS === 'ios' ? Math.max(insets.bottom, verticalScale(20)) : verticalScale(20) }
+              ]}>
+                <View style={styles.inputAvatar}>
+                  {currentUserIsGhost ? (
+                    <GhostUserIcon size={scale(32)} />
+                  ) : currentUserAvatar ? (
+                    <Image source={{ uri: currentUserAvatar }} style={styles.avatarImage} />
+                  ) : (
+                    <Text style={styles.inputAvatarText}>
+                      {(currentUserName || 'J').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                    </Text>
+                  )}
+                </View>
+                <TextInput
+                  style={styles.input}
+                  placeholder={replyingToName ? `Reply to ${replyingToName}...` : "Start the conversation..."}
+                  placeholderTextColor="#677489"
+                  value={commentText}
+                  onChangeText={setCommentText}
+                  multiline
+                />
+                <Pressable
+                  style={styles.sendButton}
+                  onPress={handleSendComment}
+                  hitSlop={{ top: 25, bottom: 25, left: 15, right: 25 }}
+                >
+                  <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
+                </Pressable>
               </View>
-              <TextInput
-                style={styles.input}
-                placeholder={replyingToName ? `Reply to ${replyingToName}...` : "Start the conversation..."}
-                placeholderTextColor="#677489"
-                value={commentText}
-                onChangeText={setCommentText}
-                multiline
-              />
-              <TouchableOpacity
-                style={styles.sendButton}
-                onPress={handleSendComment}
-                activeOpacity={0.7}
-              >
-                <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
-              </TouchableOpacity>
             </View>
           </Animated.View>
-        </TouchableOpacity>
-      </KeyboardAvoidingView>
+        </ScrollView>
+      </View>
 
       <SafetyModal
         isVisible={!!safetyTarget}

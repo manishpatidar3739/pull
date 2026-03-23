@@ -51,7 +51,8 @@ const ReelsItem = memo(({
   onShareSuccess,
   timeLeft,
   isPotd,
-  isExpired
+  isExpired,
+  onCommentUpdate
 }: any) => {
   const inputRange = [
     (index - 1) * itemHeight,
@@ -149,6 +150,7 @@ const ReelsItem = memo(({
             onShareSuccess={onShareSuccess}
             isPotd={isPotd}
             isExpired={isExpired}
+            onCommentUpdate={onCommentUpdate}
           />
         </View>
       </Animated.View>
@@ -185,6 +187,7 @@ interface ForYouSectionProps {
   onShareSuccess?: () => void;
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
+  onCommentUpdate?: (pullId: string) => void;
 }
 
 function ForYouSection({
@@ -216,6 +219,7 @@ function ForYouSection({
   onShareSuccess,
   potdExpiresAt,
   potdIsExpired,
+  onCommentUpdate,
 }: ForYouSectionProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -355,6 +359,7 @@ function ForYouSection({
           autoOpenComments={autoOpenCommentsPollId === item.id}
           onDeletePull={onDeletePull}
           onShareSuccess={onShareSuccess}
+          onCommentUpdate={onCommentUpdate}
         />
       );
     },
