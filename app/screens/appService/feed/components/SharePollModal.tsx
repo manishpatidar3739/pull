@@ -14,6 +14,7 @@ import {
   Linking,
   ActivityIndicator,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import Share from 'react-native-share';
 import {
   SEARCH_ICON,
@@ -22,6 +23,7 @@ import {
   PROFILE_WHATSAPP_ICON,
   PROFILE_INSTAGRAM_ICON,
   CHART_ICON,
+  REQUEST_ICON,
 } from '../../../../theme/constantImages';
 import GradientButton from '../../../../components/GradientButton';
 import { Fonts } from '../../../../theme/Fonts';
@@ -472,12 +474,33 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
   const renderContactItem = ({ item }: { item: Contact }) => {
     const isSelected = selectedContacts.some(c => c.id === item.id);
-    return (
-      <TouchableOpacity
-        style={styles.contactItem}
-        activeOpacity={0.7}
-        onPress={() => handleContactToggle(item)}
-      >
+    const isGroup = item.type === 'group' || item.type === 'community';
+
+    const renderAvatar = () => {
+      if (isGroup) {
+        return (
+          <LinearGradient
+            colors={['#4CAF50', '#2196F3']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.avatarGradientSquare}
+          >
+            <View style={styles.avatarSquare}>
+              {item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+                <Image
+                  source={{ uri: item.avatar }}
+                  style={{ width: '100%', height: '100%', borderRadius: verticalScale(6) }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+              )}
+            </View>
+          </LinearGradient>
+        );
+      }
+
+      return (
         <View style={styles.contactAvatar}>
           {item.avatar ? (
             <Image source={{ uri: item.avatar }} style={{ width: '100%', height: '100%', borderRadius: scale(24) }} resizeMode="cover" />
@@ -488,6 +511,18 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
               </Text>
             </View>
           )}
+        </View>
+      );
+    };
+
+    return (
+      <TouchableOpacity
+        style={styles.contactItem}
+        activeOpacity={0.7}
+        onPress={() => handleContactToggle(item)}
+      >
+        <View style={styles.avatarContainer}>
+          {renderAvatar()}
         </View>
         <View style={styles.contactInfo}>
           <Text style={styles.contactName} numberOfLines={1}>
@@ -766,6 +801,29 @@ const styles = StyleSheet.create({
     marginRight: scale(12),
     borderWidth: 1,
     borderColor: '#ffffff',
+  },
+  avatarContainer: {
+    marginRight: scale(12),
+  },
+  avatarGradientSquare: {
+    width: scale(48),
+    height: scale(48),
+    borderRadius: verticalScale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarSquare: {
+    width: scale(44),
+    height: scale(44),
+    borderRadius: verticalScale(8),
+    backgroundColor: '#364154',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  groupIcon: {
+    width: scale(20),
+    height: scale(20),
+    tintColor: '#ffffff',
   },
   contactAvatarText: {
     color: '#ffffff',
