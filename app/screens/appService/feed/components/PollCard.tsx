@@ -268,7 +268,7 @@ const PollCardComponent = (props: PollCardProps) => {
     }
   }, [autoOpenComments, hasAutoOpened]);
 
-  const handleSendComment = async (text: string) => {
+  const handleSendComment = useCallback(async (text: string) => {
     if (!userData?.data?.tokens?.access) return;
 
     try {
@@ -283,9 +283,9 @@ const PollCardComponent = (props: PollCardProps) => {
     } catch (error) {
       console.error('Send comment error:', error);
     }
-  };
+  }, [userData, item.id, onCommentUpdate]);
 
-  const handleReplyComment = async (commentId: string, text: string) => {
+  const handleReplyComment = useCallback(async (commentId: string, text: string) => {
     if (!userData?.data?.tokens?.access) return;
 
     try {
@@ -299,7 +299,7 @@ const PollCardComponent = (props: PollCardProps) => {
     } catch (error) {
       console.error('Reply comment error:', error);
     }
-  };
+  }, [userData, item.id]);
 
   const handleLikeComment = async (commentId: string) => {
     if (!userData?.data?.tokens?.access) return;

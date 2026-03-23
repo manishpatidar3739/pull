@@ -283,12 +283,14 @@ const CommentsModal = ({
   currentUserId,
 }: CommentsModalProps) => {
   const modalHeight = useRef(new Animated.Value(SCREEN_HEIGHT * 0.75)).current;
+  const inputRef = useRef<any>(null);
   const insets = useSafeAreaInsets();
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToName, setReplyingToName] = useState<string | null>(null);
   const [safetyTarget, setSafetyTarget] = useState<{ userId: string, userName: string, isBlocked?: boolean } | null>(null);
+  const prevVisible = useRef(visible);
   const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -320,6 +322,16 @@ const CommentsModal = ({
     };
   }, [modalHeight]);
 
+  useEffect(() => {
+    if (visible && !prevVisible.current) {
+      // Reset state ONLY when opening from closed state
+      setCommentText('');
+      setReplyingTo(null);
+      setReplyingToName(null);
+    }
+    prevVisible.current = visible;
+  }, [visible]);
+
   const handleToggleReplies = useCallback((commentId: string) => {
     setExpandedReplies((prev) => {
       const newSet = new Set(prev);
@@ -342,7 +354,10 @@ const CommentsModal = ({
         onSendComment?.(commentText.trim());
       }
       setCommentText('');
-      Keyboard.dismiss();
+      // Explicitly keep focus
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
     }
   }, [commentText, onReply, onSendComment, replyingTo]);
 
@@ -509,12 +524,14 @@ const CommentsModal = ({
                   )}
                 </View>
                 <TextInput
+                  ref={inputRef}
                   style={styles.input}
                   placeholder={replyingToName ? `Reply to ${replyingToName}...` : "Start the conversation..."}
                   placeholderTextColor="#677489"
                   value={commentText}
                   onChangeText={setCommentText}
                   multiline
+                  blurOnSubmit={false}
                 />
                 <Pressable
                   style={styles.sendButton}
