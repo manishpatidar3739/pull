@@ -230,38 +230,104 @@ const Route = () => {
     }
   };
 
+  const handleNotificationNavigation = (remoteMessage: any) => {
+    console.log("DEBUG: handleNotificationNavigation received:", JSON.stringify(remoteMessage));
+    if (!remoteMessage || !authData) {
+      console.log("Navigation skipped: No remoteMessage or not authenticated");
+      return;
+    }
+
+    // Process data from either FCM or local notification
+    const data = remoteMessage.data || remoteMessage;
+    if (!data) {
+      console.log("Navigation skipped: No data found");
+      return;
+    }
+
+    console.log("DEBUG: Extracted data:", JSON.stringify(data));
+
+    const type = data.type;
+    const tag = data.tag;
+    const actorId = data.actor_id || data.actor;
+    const pollId = data.poll_id || data.related_object_id;
+    const currentUserId = userData?.data?.user?.id;
+
+    const isVoteOnMyPoll = (type === 'poll_activity' || tag === 'poll') &&
+      data.message?.toLowerCase().includes('voted on your poll');
+
+    console.log(`DEBUG: Fields - type: ${type}, tag: ${tag}, actorId: ${actorId}, pollId: ${pollId}, currentUserId: ${currentUserId}, isVoteOnMyPoll: ${isVoteOnMyPoll}`);
+
+    if (type === 'friend_request' || tag === 'friend_request') {
+      if (actorId) {
+        if (String(actorId) === String(currentUserId)) {
+          navigate('MainTabs', { screen: 'Profile' });
+        } else {
+          navigate('OtherUserPofile', { userId: actorId });
+        }
+      }
+    } else if (type === 'comment' || type === 'like' || type === 'mention' || type === 'share' || isVoteOnMyPoll) {
+      if (pollId) {
+        console.log(`DEBUG: Navigating to Profile with pollId for ${type || 'vote'}`);
+        navigate('MainTabs', {
+          screen: 'Profile',
+          params: { pollId: pollId, openComments: type === 'comment' }
+        });
+      } else {
+        console.log(`DEBUG: pollId not found for ${type}, navigating to fallback`);
+        navigate("Notifications", {});
+      }
+    } else if (tag === 'poll' || type === 'poll_activity' || type === 'favorite' || type === 'new_poll') {
+      if (pollId) {
+        console.log("DEBUG: Navigating to OtherUserPofile with pollId (Discovery)");
+        navigate('OtherUserPofile', {
+          userId: actorId,
+          pollId: pollId
+        });
+      } else {
+        console.log("DEBUG: pollId not found for discovery, navigating to fallback");
+        navigate("Notifications", {});
+      }
+    } else if (type === 'follow' || type === 'friend_follow') {
+      if (actorId) {
+        if (String(actorId) === String(currentUserId)) {
+          navigate('MainTabs', { screen: 'Profile' });
+        } else {
+          navigate('OtherUserPofile', { userId: actorId });
+        }
+      }
+    } else {
+      // app_update, announcement, or generic
+      console.log(`DEBUG: Navigation fallback for type: ${type}`);
+      navigate("Notifications", {});
+    }
+  };
+
   useEffect(() => {
     // Handle notification when app is opened from background
     messaging().onNotificationOpenedApp((remoteMessage: any) => {
       console.log("-remoteMessage 111-", remoteMessage)
-      // Navigate to Notifications screen when notification is tapped
-      if (authData) {
-        navigate("Notifications", {});
-      }
+      handleNotificationNavigation(remoteMessage);
     });
 
     // Check whether an initial notification is available (app opened from quit state)
     messaging()
       .getInitialNotification()
       .then(remoteMessage => {
+        console.log("-remoteMessage 222-", remoteMessage)
         if (remoteMessage) {
-          handleDisplayNotification(remoteMessage)
-          console.log("-remoteMessage 222-", remoteMessage)
+          handleDisplayNotification(remoteMessage);
           console.log(
             'Notification caused app to open from quit state:',
             remoteMessage.notification,
           );
-          // Navigate to Notifications screen when app is opened from notification
-          if (authData) {
-            navigate("Notifications", {});
-          }
+          handleNotificationNavigation(remoteMessage);
         }
       });
 
     // Foreground messages
     const unsubscribe = messaging().onMessage(async remoteMessage => {
-      handleDisplayNotification(remoteMessage)
       console.log("Foreground message:", remoteMessage);
+      handleDisplayNotification(remoteMessage)
     });
 
     // Background / Quit state handling is typically done in index.js for Firebase Messaging
@@ -269,8 +335,8 @@ const Route = () => {
     // Note: setBackgroundMessageHandler should ideally be outside the component or in index.js.
     // However, I will keep it as requested for now.
     messaging().setBackgroundMessageHandler(async remoteMessage => {
-      handleDisplayNotification(remoteMessage)
       console.log("Background message:", remoteMessage);
+      handleDisplayNotification(remoteMessage)
     });
 
     return unsubscribe;
@@ -308,10 +374,8 @@ const Route = () => {
           // Implement your custom logic for received notifications here
           handleDisplayNotification(notification)
         } else {
-          // User tapped on the notification - navigate to Notifications screen
-          if (authData) {
-            navigate("Notifications", {});
-          }
+          // User tapped on the notification
+          handleNotificationNavigation(notification);
         }
       },
 
@@ -395,7 +459,7 @@ const Route = () => {
             params?.data?.body?.toString()
             : params?.data?.body?.toString() ||
             params?.notification?.body?.toString(),
-        userInfo: {}, // (optional) default: {} (using null throws a JSON value '<null>' error)
+        userInfo: params?.data || {}, // (optional) default: {} (using null throws a JSON value '<null>' error)
         playSound: true, // (optional) default: true
         soundName: "default", // (optional) Sound to play when the notification is shown. Value of 'default' plays the default sound. It can be set to a custom sound such as 'android.resource://com.xyz/raw/my_sound'. It will look for the 'my_sound' audio file in 'res/raw' directory and play it. default: 'default' (default sound is played)
       });

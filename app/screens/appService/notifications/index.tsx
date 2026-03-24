@@ -76,21 +76,37 @@ const NotificationsScreen = ({ navigation }: any) => {
       if (response?.status === 200) {
         const results = Array.isArray(response.data) ? response.data : (response.data?.results || []);
 
-        const transformed: Notification[] = results.map((notif: any) => ({
-          id: String(notif.id),
-          type: notif.type || 'comment',
-          tag: notif.tag,
-          title: notif.tag === 'friend_request' ? 'Friend Request' : (notif.type === 'like' ? 'New Like' : (notif.type === 'comment' ? 'New Comment' : 'Notification')),
-          username: notif.actor_username || 'User',
-          message: notif.message,
-          time: formatTime(notif.created_at),
-          avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
-          isRead: notif.is_read || false,
-          actorId: notif.actor_id, // Capture actor_id for follow/friends actions
-          pollId: notif.poll_id ? String(notif.poll_id) : undefined,
-          relatedObjectId: notif.related_object_id ? String(notif.related_object_id) : undefined,
-          relatedObjectType: notif.related_object_type,
-        }));
+        const transformed: Notification[] = results.map((notif: any) => {
+          let title = 'Notification';
+          const tag = notif.tag;
+          const type = notif.type;
+
+          if (tag === 'friend_request') title = 'Friend Request';
+          else if (type === 'like') title = 'New Like';
+          else if (type === 'comment') title = 'New Comment';
+          else if (type === 'mention') title = 'Mentioned You';
+          else if (type === 'share') title = 'New Share';
+          else if (type === 'follow') title = 'New Follower';
+          else if (type === 'favorite') title = 'Favorite Poll';
+          else if (type === 'app_update') title = 'App Update';
+          else if (type === 'announcement') title = 'Announcement';
+
+          return {
+            id: String(notif.id),
+            type: type || 'comment',
+            tag: tag,
+            title: title,
+            username: notif.actor_username || 'User',
+            message: notif.message,
+            time: formatTime(notif.created_at),
+            avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
+            isRead: notif.is_read || false,
+            actorId: notif.actor_id,
+            pollId: notif.poll_id ? String(notif.poll_id) : undefined,
+            relatedObjectId: notif.related_object_id ? String(notif.related_object_id) : undefined,
+            relatedObjectType: notif.related_object_type,
+          };
+        });
 
         setNotifications(prev => {
           const isDifferent = JSON.stringify(prev) !== JSON.stringify(transformed);
@@ -341,33 +357,37 @@ const NotificationsScreen = ({ navigation }: any) => {
           navigation.navigate('OtherUserPofile', { userId: notification.actorId });
         }
       }
-    } else if (notification.type === 'comment' || notification.type === 'like' || notification.tag === 'poll') {
-      const pollId = notification.pollId || notification.relatedObjectId;
-      if (pollId) {
-        if (notification.type === 'comment' || notification.type === 'like') {
-          // It's an interaction on my poll (even if tag is 'poll')
+    } else {
+      const isVoteOnMyPoll = (notification.type === 'poll_activity' || notification.tag === 'poll') &&
+        notification.message?.toLowerCase().includes('voted on your poll');
+
+      if (notification.type === 'comment' || notification.type === 'like' || notification.type === 'mention' || notification.type === 'share' || isVoteOnMyPoll) {
+        const pollId = notification.pollId || notification.relatedObjectId;
+        if (pollId) {
           // @ts-ignore
           navigation.navigate('MainTabs', {
             screen: 'Profile',
             params: { pollId: pollId, openComments: notification.type === 'comment' }
           });
-        } else if (notification.tag === 'poll' || notification.type === 'poll_activity') {
-          // It's a new poll created by someone else
+        }
+      } else if (notification.tag === 'poll' || notification.type === 'poll_activity' || notification.type === 'favorite' || notification.type === 'new_poll') {
+        const pollId = notification.pollId || notification.relatedObjectId;
+        if (pollId) {
           // @ts-ignore
           navigation.navigate('OtherUserPofile', {
             userId: notification.actorId,
             pollId: pollId
           });
         }
-      }
-    } else if (notification.type === 'follow') {
-      if (notification.actorId) {
-        if (String(notification.actorId) === String(userData?.data?.user?.id)) {
-          // @ts-ignore
-          navigation.navigate('MainTabs', { screen: 'Profile' });
-        } else {
-          // @ts-ignore
-          navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+      } else if (notification.type === 'follow' || notification.type === 'friend_follow') {
+        if (notification.actorId) {
+          if (String(notification.actorId) === String(userData?.data?.user?.id)) {
+            // @ts-ignore
+            navigation.navigate('MainTabs', { screen: 'Profile' });
+          } else {
+            // @ts-ignore
+            navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+          }
         }
       }
     }
