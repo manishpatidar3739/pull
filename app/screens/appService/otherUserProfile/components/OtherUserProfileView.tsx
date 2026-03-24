@@ -80,6 +80,8 @@ interface OtherUserProfileViewProps {
   onPullsSearchChange: (query: string) => void;
   onBlockUser: () => void;
   onReportUser: () => void;
+  onLoadMore?: () => void;
+  isNextPageLoading?: boolean;
 }
 
 const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
@@ -102,6 +104,8 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
   onPullsSearchChange,
   onBlockUser,
   onReportUser,
+  onLoadMore,
+  isNextPageLoading,
 }) => {
   const flatListRef = useRef<FlatList>(null);
 
@@ -286,7 +290,16 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
         keyExtractor={keyExtractor}
         contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={renderHeader()}
+        ListHeaderComponent={renderHeader}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={() => (
+          isNextPageLoading ? (
+            <View style={{ paddingVertical: 20 }}>
+              <ActivityIndicator size="small" color="#4CAF50" />
+            </View>
+          ) : null
+        )}
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>No pulls found</Text>

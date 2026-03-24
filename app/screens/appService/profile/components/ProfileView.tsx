@@ -66,6 +66,8 @@ interface ProfileViewProps {
   // Search props
   searchQuery: string;
   onSearchChange: (text: string) => void;
+  onLoadMore?: () => void;
+  isNextPageLoading?: boolean;
 }
 
 interface ProfileHeaderProps {
@@ -183,6 +185,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({
   renderPullCard,
   searchQuery,
   onSearchChange,
+  onLoadMore,
+  isNextPageLoading,
 }) => {
   const insets = useSafeAreaInsets();
   const keyExtractor = (item: PullItem) => item.id;
@@ -275,6 +279,15 @@ const ProfileView: React.FC<ProfileViewProps> = ({
         maxToRenderPerBatch={5}
         windowSize={5}
         removeClippedSubviews={Platform.OS === 'android'}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={() => (
+          isNextPageLoading ? (
+            <View style={{ paddingVertical: 20 }}>
+              <ActivityIndicator size="small" color="#4CAF50" />
+            </View>
+          ) : null
+        )}
       />
     </>
   );

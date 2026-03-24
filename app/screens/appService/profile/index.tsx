@@ -61,6 +61,8 @@ const ProfileScreen = ({ navigation, route }: any) => {
   });
 
   const [userPulls, setUserPulls] = useState<PullItem[]>([]);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [isNextPageLoading, setIsNextPageLoading] = useState(false);
 
   const handleRefresh = useCallback(async (showInitialLoader = false) => {
     if (showInitialLoader) {
@@ -107,7 +109,9 @@ const ProfileScreen = ({ navigation, route }: any) => {
       if (response?.status === 200) {
         const data = response.data;
         const profile = data.profile;
-        const polls = data.polls || [];
+        const pollsData = data.polls || {};
+        const polls = pollsData.results || data.polls || [];
+        setNextPageUrl(pollsData.next || null);
 
         // Update profile
         const displayName = profile?.display_name || '';
@@ -179,6 +183,59 @@ const ProfileScreen = ({ navigation, route }: any) => {
       setIsRefreshing(false);
     }
   }, [userData, selectedCategories, selectedSort, selectedDateRange]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!nextPageUrl || isNextPageLoading) return;
+
+    try {
+      setIsNextPageLoading(true);
+      const accessToken = userData?.data?.tokens?.access;
+      if (!accessToken) return;
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', nextPageUrl, null, headers);
+
+      if (response?.status === 200) {
+        const data = response.data;
+        const pollsData = data.polls || {};
+        const polls = pollsData.results || [];
+        setNextPageUrl(pollsData.next || null);
+
+        const transformedPolls: PullItem[] = polls.map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatRelativeTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : (userData?.data?.user?.id ? String(userData?.data?.user?.id) : undefined),
+          friendName: poll.created_by?.display_name ||
+            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+            poll.created_by?.username || userProfile.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+          isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll.is_voted || false,
+          selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
+          category: poll.category?.name || 'Uncategorized',
+          likes: poll.total_likes || 0,
+          shares: poll.total_shares || 0,
+          comments: poll.total_comments || 0,
+          isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
+        }));
+
+        setUserPulls((prev) => [...prev, ...transformedPolls]);
+      }
+    } catch (error) {
+      console.error('Load more error:', error);
+    } finally {
+      setIsNextPageLoading(false);
+    }
+  }, [nextPageUrl, isNextPageLoading, userData, userProfile.username]);
 
   const fetchFilterOptions = useCallback(async () => {
     const accessToken = userData?.data?.tokens?.access;
@@ -546,6 +603,8 @@ const ProfileScreen = ({ navigation, route }: any) => {
               renderPullCard={renderPullCard}
               searchQuery={pullsSearchQuery}
               onSearchChange={setPullsSearchQuery}
+              onLoadMore={handleLoadMore}
+              isNextPageLoading={isNextPageLoading}
             />
           </View>
         </KeyboardAvoidingView>

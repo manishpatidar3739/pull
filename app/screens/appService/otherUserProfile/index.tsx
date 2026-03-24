@@ -91,6 +91,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   });
 
   const [userPulls, setUserPulls] = useState<PullItem[]>([]);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [isNextPageLoading, setIsNextPageLoading] = useState(false);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -364,7 +366,9 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       if (response?.status === 200) {
         const data = response.data;
         const profile = data.profile;
-        const polls = data.polls || [];
+        const pollsData = data.polls || {};
+        const polls = pollsData.results || data.polls || [];
+        setNextPageUrl(pollsData.next || null);
 
         // Update profile
         const username = profile?.username || '';
@@ -442,6 +446,59 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       setIsRefreshing(false);
     }
   }, [userData, userId, selectedCategories, selectedSort, selectedDateRange]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!nextPageUrl || isNextPageLoading) return;
+
+    try {
+      setIsNextPageLoading(true);
+      const accessToken = userData?.data?.tokens?.access;
+      if (!accessToken) return;
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', nextPageUrl, null, headers);
+
+      if (response?.status === 200) {
+        const data = response.data;
+        const pollsData = data.polls || {};
+        const polls = pollsData.results || [];
+        setNextPageUrl(pollsData.next || null);
+
+        const transformedPolls: PullItem[] = polls.map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatRelativeTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
+          isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => ({
+            id: String(c.id),
+            text: c.text,
+            percentage: c.percentage || 0,
+            voteCount: c.votes_count || 0,
+          })),
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName: poll.created_by?.display_name ||
+            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+            poll.created_by?.username || userProfile.username || 'User',
+          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll?.is_voted || false,
+          selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
+          likes: poll?.total_likes || 0,
+          shares: poll?.total_shares || poll?.shares_count || 0,
+          isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
+        }));
+
+        setUserPulls((prev) => [...prev, ...transformedPolls]);
+      }
+    } catch (error) {
+      console.error('Load more error:', error);
+    } finally {
+      setIsNextPageLoading(false);
+    }
+  }, [nextPageUrl, isNextPageLoading, userData, userProfile.username]);
 
   const handleApplyFilter = useCallback(() => {
     setFilterModalVisible(false);
@@ -580,6 +637,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             onReportUser={handleReportUser}
             pullsSearchQuery={pullsSearchQuery}
             onPullsSearchChange={setPullsSearchQuery}
+            onLoadMore={handleLoadMore}
+            isNextPageLoading={isNextPageLoading}
           />
         </View>
       </LinearGradient>
