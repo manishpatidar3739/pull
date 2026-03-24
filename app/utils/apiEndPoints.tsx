@@ -75,7 +75,7 @@ export default {
 
   // Notifications
   NOTIFICATION_SETTINGS_TOGGLE: 'notifications/settings/toggle/',
-  NOTIFICATION_SETTINGS: 'notifications/settings/',
+  NOTIFICATION_SETTINGS: 'notifications/settings/toggle/',
   NOTIFICATIONS_LIST: 'notifications/',
   MARK_NOTIFICATION_READ: (id?: string | number) => id ? `notifications/${id}/read/` : 'notifications/read-all/',
   CLEAR_ALL_NOTIFICATIONS: 'notifications/clear-all/',
