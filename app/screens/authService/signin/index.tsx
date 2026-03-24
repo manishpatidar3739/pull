@@ -15,6 +15,7 @@ import {
   GoogleSignin,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
+import { getFcmToken } from '../../../utils/fcmHelper';
 const SignInScreen = ({ navigation }: any) => {
   const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -35,9 +36,12 @@ const SignInScreen = ({ navigation }: any) => {
     Keyboard.dismiss()
     try {
       try {
+        const fcmToken = await getFcmToken();
         let data = {
           "email": email,
           "password": password,
+          "registration_id": fcmToken,
+          "device_type": Platform.OS,
         }
         const header = {
           'Content-Type': 'application/json',
@@ -159,6 +163,13 @@ const SignInScreen = ({ navigation }: any) => {
           last_name: result.fullName?.familyName || 'null',
         };
       }
+
+      const fcmToken = await getFcmToken();
+      data = {
+        ...data,
+        registration_id: fcmToken,
+        device_type: Platform.OS,
+      };
 
       const header = { 'Content-Type': 'application/json' };
       const res = await apiCall('POST', endpoint, data, header);

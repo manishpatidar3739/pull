@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, StatusBar, Text } from 'react-native';
+import React, { useState, useCallback, useContext } from 'react';
+import { View, StyleSheet, StatusBar, Text, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import NotificationSettingsView from './components/NotificationSettingsView';
 import CustomToggle from './components/CustomToggle';
@@ -66,6 +67,47 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
       enabled: true,
     },
   ]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchSettings = useCallback(async () => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    try {
+      setIsLoading(true);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', apiEndPoints.NOTIFICATION_SETTINGS, null, headers);
+
+      if (response?.status === 200) {
+        const data = response.data;
+        setSettings((prev) =>
+          prev.map((setting) => {
+            let enabled = setting.enabled;
+            if (setting.id === 'push_notification') enabled = data.push ?? true;
+            else if (setting.id === 'votes') enabled = data.votes ?? true;
+            else if (setting.id === 'comments') enabled = data.comments ?? true;
+            else if (setting.id === 'shares') enabled = data.shares ?? true;
+            else if (setting.id === 'favorites') enabled = data.favorites ?? true;
+            else if (setting.id === 'new_polls') enabled = data.new_polls ?? true;
+            else if (setting.id === 'mentions') enabled = data.mentions ?? true;
+            else if (setting.id === 'friend_follows') enabled = data.friend_follows ?? true;
+            else if (setting.id === 'app_updates') enabled = data.app_updates_and_announcements ?? true;
+            return { ...setting, enabled };
+          })
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching notification settings:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchSettings();
+    }, [fetchSettings])
+  );
 
   const handleBack = () => {
     navigation.goBack();
@@ -154,6 +196,11 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
             onBack={handleBack}
             renderSettingItem={renderSettingItem}
           />
+          {isLoading && (
+            <View style={styles.loadingOverlay}>
+              <ActivityIndicator size="large" color="#84CC16" />
+            </View>
+          )}
         </View>
       </LinearGradient>
     </View>
@@ -170,6 +217,13 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
   },
   // Re-export styles from settingStyles for render functions
   ...settingStyles,

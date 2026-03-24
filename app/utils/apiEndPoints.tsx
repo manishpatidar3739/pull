@@ -15,6 +15,7 @@ export default {
   USER_POLLS: 'users/', // Complete with user_id/polls/
   OTHER_USER_PROFILE: (user_id: string | number) => `users/${user_id}/profile-with-polls/`,
   USER_SOCIAL_LOGIN: 'users/auth/social-login/',
+  USER_LOGOUT: 'users/auth/logout/',
   USER_APPLE_LOGIN: 'users/auth/apple/login/',
   USER_GOOGLE_CALLBACK: 'users/auth/google/login/',
   USER_BLOCK: (user_id: string | number) => `users/${user_id}/block/`,
@@ -74,6 +75,7 @@ export default {
 
   // Notifications
   NOTIFICATION_SETTINGS_TOGGLE: 'notifications/settings/toggle/',
+  NOTIFICATION_SETTINGS: 'notifications/settings/',
   NOTIFICATIONS_LIST: 'notifications/',
   MARK_NOTIFICATION_READ: (id?: string | number) => id ? `notifications/${id}/read/` : 'notifications/read-all/',
   CLEAR_ALL_NOTIFICATIONS: 'notifications/clear-all/',

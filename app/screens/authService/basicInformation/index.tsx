@@ -11,6 +11,7 @@ import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import moment from 'moment';
 import { UserContext } from '../../../utils/UserContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getFcmToken } from '../../../utils/fcmHelper';
 
 const BasicInformationScreen = ({ navigation, route }: any) => {
   const [step, setStep] = useState(1); // 1 = Basic Info, 2 = Terms & Conditions
@@ -173,13 +174,20 @@ const BasicInformationScreen = ({ navigation, route }: any) => {
 
       const { email, password, firstName, lastName, gender, birthday } = profileUserData;
 
-      let data = {
+      let data: any = {
         "email": email,
         "first_name": firstName,
         "last_name": lastName,
         "password": password,
         "birthday": moment(birthday).format('YYYY-MM-DD'),
         "gender": gender
+      };
+
+      const fcmToken = await getFcmToken();
+      data = {
+        ...data,
+        registration_id: fcmToken,
+        device_type: Platform.OS,
       };
 
       const header = {

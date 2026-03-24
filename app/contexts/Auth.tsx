@@ -3,6 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthData, authService } from './authService';
 import { UserContext } from '../utils/UserContext';
 import { setGlobalSignOutFunction } from '../utils/useAuthSignOut';
+import { apiCall } from '../utils/httpClient';
+import API_ENDPOINTS from '../utils/apiEndPoints';
+import { getStoredFcmToken } from '../utils/fcmHelper';
 
 type AuthContextData = {
   authData?: AuthData;
@@ -51,6 +54,14 @@ const AuthProvider = ({ children }: any) => {
   };
 
   const signOut = async () => {
+    try {
+      const fcmToken = await getStoredFcmToken();
+      if (fcmToken) {
+        await apiCall('POST', API_ENDPOINTS.USER_LOGOUT, { registration_id: fcmToken });
+      }
+    } catch (error) {
+      console.log('Error during API logout:', error);
+    }
     setAuthData(undefined);
     await AsyncStorage.removeItem('@AuthData');
     setUserData(null);
