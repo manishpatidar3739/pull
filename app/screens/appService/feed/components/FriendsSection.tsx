@@ -148,7 +148,7 @@ interface FriendsSectionProps {
   onRefresh?: () => void;
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
-  onShareSuccess?: () => void;
+  onShareSuccess?: (pullId: string) => void;
   onCommentUpdate?: (pullId: string) => void;
 }
 

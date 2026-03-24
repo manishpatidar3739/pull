@@ -184,7 +184,7 @@ interface ForYouSectionProps {
   onRefresh?: () => void;
   autoOpenCommentsPollId?: string;
   onDeletePull?: (pullId: string) => void;
-  onShareSuccess?: () => void;
+  onShareSuccess?: (pullId: string) => void;
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
   onCommentUpdate?: (pullId: string) => void;

@@ -49,7 +49,7 @@ interface ReelsFeedProps {
   isMyPulls?: boolean;
   hidePullResult?: boolean;
   onDeletePull?: (pullId: string) => void;
-  onShareSuccess?: () => void;
+  onShareSuccess?: (pullId: string) => void;
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
   onCommentUpdate?: (pullId: string) => void;

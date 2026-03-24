@@ -93,7 +93,7 @@ interface PollCardProps {
   onSendComment?: (text: string) => void;
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
-  onShareSuccess?: () => void;
+  onShareSuccess?: (pullId: string) => void;
   onCommentUpdate?: (pullId: string) => void;
   autoOpenComments?: boolean;
   isMyPulls?: boolean;
@@ -657,7 +657,7 @@ const PollCardComponent = (props: PollCardProps) => {
         onWhatsApp={onWhatsApp}
         onInstagram={onInstagram}
         onCopy={onCopy}
-        onShareSuccess={onShareSuccess}
+        onShareSuccess={() => onShareSuccess?.(item.id)}
       />
 
       {/* Pull Result Modal */}

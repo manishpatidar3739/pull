@@ -294,6 +294,12 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.semiBold,
     fontWeight: '600',
   },
+  sharesText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+  },
   lightText: {
     color: '#9ca3af',
     fontSize: moderateScale(12),

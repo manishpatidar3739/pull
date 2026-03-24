@@ -1108,6 +1108,19 @@ const FeedScreen = () => {
     setForYouPulls(updatePulls);
   }, []);
 
+  const handleShareSuccess = useCallback((pullId: string) => {
+    // 1. Update poll shares locally for immediate feedback
+    const updateShares = (prev: FriendPullItem[]) =>
+      prev.map((pull) =>
+        pull.id === pullId ? { ...pull, shares: (pull.shares || 0) + 1 } : pull
+      );
+    setForYouPulls(updateShares);
+    setFriendPulls(updateShares);
+
+    // 2. Refresh conversations list to show the new share message
+    fetchConversations();
+  }, [fetchConversations]);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -1155,6 +1168,7 @@ const FeedScreen = () => {
             onFriendPullCopy={handleCopy}
             onFriendPullDelete={handleDeletePull}
             onFriendPullCommentUpdate={handleFriendPullCommentUpdate}
+            onShareSuccess={handleShareSuccess}
             pinnedMessages={pinnedMessages}
             conversations={conversations}
             messageSearchQuery={messageSearchQuery}
@@ -1164,7 +1178,6 @@ const FeedScreen = () => {
             onConversationPress={handleConversationPress}
             onConversationLongPress={handleConversationLongPress}
             onPinnedPress={handlePinnedPress}
-            onShareSuccess={fetchConversations}
             potdExpiresAt={potdExpiresAt}
             potdIsExpired={potdIsExpired}
           />

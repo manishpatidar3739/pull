@@ -168,6 +168,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
           selectedOptionId: (poll.user_vote || poll.user_choice || poll.voted_choice || poll.voted_choice_id) ? String((poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) || poll.user_choice || poll.voted_choice || poll.voted_choice_id) : undefined,
           category: poll.category?.name || 'Uncategorized',
           likes: poll.total_likes || 0,
+          shares: poll.total_shares || 0,
           comments: poll.total_comments || 0,
           isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
         }));
@@ -341,7 +342,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
         friendName: p.friendName || userProfile.username || 'User',
         options: p.options || [],
         views: 0,
-        shares: 0,
+        shares: p.shares || 0,
         isFavorite: false,
         likes: p.likes || 0,
         hasVoted: p.hasVoted || false,
@@ -372,7 +373,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
             friendName: p.friendName || userProfile.username || 'User',
             options: p.options || [],
             views: 0,
-            shares: 0,
+            shares: p.shares || 0,
             isFavorite: false,
             likes: p.likes || 0,
             hasVoted: p.hasVoted || false,
@@ -471,6 +472,9 @@ const ProfileScreen = ({ navigation, route }: any) => {
                 </Text>
                 <Text style={profileStyles.commentsText}>
                   {item.comments} <Text style={profileStyles.lightText}>Comments</Text>
+                </Text>
+                <Text style={profileStyles.sharesText}>
+                  {item.shares || 0} <Text style={profileStyles.lightText}>Shares</Text>
                 </Text>
                 <View style={profileStyles.categoryBadge}>
                   <Text style={profileStyles.categoryText} numberOfLines={1} ellipsizeMode="tail">

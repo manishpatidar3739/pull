@@ -28,6 +28,7 @@ export interface PullItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  shares?: number;
   isAnonymous?: boolean;
 }
 
@@ -88,6 +89,7 @@ const ExploreDetailScreen: React.FC = () => {
           hasVoted: p.is_voted || false,
           selectedOptionId: (p.user_vote || p.user_choice || p.voted_choice || p.voted_choice_id) ? String((p.user_vote && typeof p.user_vote === 'object' ? p.user_vote.id : p.user_vote) || p.user_choice || p.voted_choice || p.voted_choice_id) : undefined,
           likes: p.total_likes || 0,
+          shares: p.total_shares || 0,
           isAnonymous: p.is_anonymous || p.created_by?.is_anonymous_poll || false,
         }));
         setPulls(mappedPulls);
@@ -161,7 +163,7 @@ const ExploreDetailScreen: React.FC = () => {
         friendName: p.friendName || 'User', // Ensure required fields for PollCardItem
         options: p.options || [],
         views: 0, // Fallback
-        shares: 0, // Fallback
+        shares: p.shares || 0, // Use mapped share count
         isFavorite: false, // Fallback
         selectedOptionId: p.selectedOptionId,
         likes: p.likes || 0,
@@ -217,6 +219,7 @@ const ExploreDetailScreen: React.FC = () => {
             <View style={pullStyles.footer}>
               <Text style={pullStyles.votesText}>{item.votes} <Text style={pullStyles.lightText}>Votes</Text></Text>
               <Text style={pullStyles.commentsText}>{item.comments} <Text style={pullStyles.lightText}>Comments</Text></Text>
+              <Text style={pullStyles.sharesText}>{item.shares || 0} <Text style={pullStyles.lightText}>Shares</Text></Text>
               <View style={pullStyles.categoryBadge}>
                 <Text
                   style={pullStyles.categoryText}

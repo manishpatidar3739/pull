@@ -51,6 +51,7 @@ export interface PullItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  shares?: number;
 }
 
 export interface UserStats {
@@ -150,6 +151,9 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
               </Text>
               <Text style={styles.commentsText}>
                 {item.comments} <Text style={styles.lightText}>Comments</Text>
+              </Text>
+              <Text style={styles.sharesText}>
+                {item.shares || 0} <Text style={styles.lightText}>Shares</Text>
               </Text>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>{item.category}</Text>

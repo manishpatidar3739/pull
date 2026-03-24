@@ -31,6 +31,7 @@ export interface FavoriteItem {
   hasVoted?: boolean;
   selectedOptionId?: string;
   likes?: number;
+  shares?: number;
 }
 
 interface FavoritesViewProps {
@@ -91,6 +92,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
             <View style={styles.footer}>
               <Text style={styles.votesText}>{item.votes} <Text style={styles.lightText}>Votes</Text></Text>
               <Text style={styles.commentsText}>{item.comments} <Text style={styles.lightText}>Comments</Text></Text>
+              <Text style={styles.sharesText}>{item.shares || 0} <Text style={styles.lightText}>Shares</Text></Text>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>{item.category}</Text>
               </View>

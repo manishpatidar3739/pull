@@ -351,6 +351,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
         const response = await apiCall('POST', apiEndPoints.SHARE_POLL, payload, headers);
         if (response?.status === 200 || response?.status === 201) {
           console.log('Poll shared successfully');
+          onShareSuccess?.();
         }
       } else {
         const payload = {
@@ -360,6 +361,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
         const response = await apiCall('POST', apiEndPoints.SHARE_PROFILE, payload, headers);
         if (response?.status === 200 || response?.status === 201) {
           console.log('Profile shared successfully');
+          onShareSuccess?.();
         }
       }
     } catch (error) {

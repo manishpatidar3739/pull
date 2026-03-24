@@ -197,6 +197,14 @@ const ReelsFeedScreen = () => {
         );
     }, []);
 
+    const handleShareSuccess = useCallback((pullId: string) => {
+        setPulls((prev) =>
+            prev.map((pull) =>
+                pull.id === pullId ? { ...pull, shares: (pull.shares || 0) + 1 } : pull
+            )
+        );
+    }, []);
+
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -229,6 +237,7 @@ const ReelsFeedScreen = () => {
                             hidePullResult={true}
                             onDeletePull={handleDeletePull}
                             onCommentUpdate={handleCommentUpdate}
+                            onShareSuccess={handleShareSuccess}
                             autoOpenCommentsPollId={autoOpenCommentsPollId}
                         // Add other handlers as needed
                         />
