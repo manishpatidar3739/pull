@@ -33,6 +33,18 @@ export const styles = StyleSheet.create({
     height: 24,
     tintColor: '#B7C1CC',
   },
+  closeButton: {
+    padding: scale(8),
+    width: scale(40),
+    height: scale(40),
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  closeButtonText: {
+    color: '#ffffff',
+    fontSize: moderateScale(22),
+    fontWeight: '400',
+  },
   headerTitle: {
     color: '#ffffff',
     fontSize: moderateScale(16),
@@ -46,43 +58,6 @@ export const styles = StyleSheet.create({
     width: scale(40),
   },
   headerBorder: {
-    height: 1,
-    backgroundColor: '#3a4a5c',
-  },
-  filterContainer: {
-    flexDirection: 'row',
-    backgroundColor: '#020A18',
-  },
-  filterTab: {
-    flex: 1,
-    paddingVertical: verticalScale(16),
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  filterTabActive: {
-    // Active state styling handled by text and underline
-  },
-  filterTabText: {
-    color: '#9ca3af',
-    fontSize: Platform.OS === 'android' ? moderateScale(14) : moderateScale(13),
-    fontFamily: Fonts.regular,
-    fontWeight: '400',
-  },
-  filterTabTextActive: {
-    color: '#22c55e',
-    fontWeight: '600',
-  },
-  filterTabUnderline: {
-    position: 'absolute',
-    bottom: -2,
-    left: -20,
-    right: -20,
-    height: 2,
-    backgroundColor: '#22c55e',
-    borderRadius: 0,
-  },
-  tabBorder: {
     height: 1,
     backgroundColor: '#3a4a5c',
   },

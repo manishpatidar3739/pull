@@ -18,26 +18,18 @@ interface PullResultDetailViewProps {
   optionText: string;
   users: VoteUser[];
   refreshing: boolean;
-  activeFilter: 'young' | 'old';
   onBack: () => void;
   onRefresh: () => void;
-  onFilterChange: (filter: 'young' | 'old') => void;
   renderUserItem: ListRenderItem<VoteUser>;
-  youngCount: number;
-  oldCount: number;
 }
 
 const PullResultDetailView: React.FC<PullResultDetailViewProps> = ({
   optionText,
   users,
   refreshing,
-  activeFilter,
   onBack,
   onRefresh,
-  onFilterChange,
   renderUserItem,
-  youngCount,
-  oldCount,
 }) => {
   return (
     <View style={styles.container}>
@@ -53,60 +45,20 @@ const PullResultDetailView: React.FC<PullResultDetailViewProps> = ({
         <View style={styles.statusBarSpacer} />
 
         <View style={styles.header}>
+          <View style={styles.placeholder} />
+          <Text style={styles.headerTitle} numberOfLines={1}>{optionText}</Text>
           <TouchableOpacity
-            style={styles.backButton}
+            style={styles.closeButton}
             onPress={onBack}
             activeOpacity={0.7}
           >
-            <Image source={BACK_GREY_ICON} style={styles.backIcon} />
+            <Text style={styles.closeButtonText}>✕</Text>
           </TouchableOpacity>
-          <Text style={styles.headerTitle} numberOfLines={1}>{optionText}</Text>
-          <View style={styles.placeholder} />
         </View>
       </LinearGradient>
 
       {/* Header Border */}
       <View style={styles.headerBorder} />
-
-      {/* Filter Tabs */}
-      <View style={styles.filterContainer}>
-        <TouchableOpacity
-          style={[
-            styles.filterTab,
-            activeFilter === 'young' && styles.filterTabActive
-          ]}
-          onPress={() => onFilterChange('young')}
-          activeOpacity={0.7}
-        >
-          <Text style={[
-            styles.filterTabText,
-            activeFilter === 'young' && styles.filterTabTextActive
-          ]}>
-            {'< 28y old'} ({youngCount})
-          </Text>
-          {activeFilter === 'young' && <View style={styles.filterTabUnderline} />}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.filterTab,
-            activeFilter === 'old' && styles.filterTabActive
-          ]}
-          onPress={() => onFilterChange('old')}
-          activeOpacity={0.7}
-        >
-          <Text style={[
-            styles.filterTabText,
-            activeFilter === 'old' && styles.filterTabTextActive
-          ]}>
-            {'> 28y old'} ({oldCount})
-          </Text>
-          {activeFilter === 'old' && <View style={styles.filterTabUnderline} />}
-        </TouchableOpacity>
-      </View>
-
-      {/* Tab Border */}
-      <View style={styles.tabBorder} />
 
       {/* Users List */}
       <FlatList

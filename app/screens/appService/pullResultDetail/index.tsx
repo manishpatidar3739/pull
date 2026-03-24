@@ -17,7 +17,6 @@ const PullResultDetailScreen: React.FC = () => {
   const optionId = (route.params as any)?.optionId;
   const pollId = (route.params as any)?.pollId;
 
-  const [activeFilter, setActiveFilter] = useState<'young' | 'old'>('young');
   const [refreshing, setRefreshing] = useState(false);
   const [allUsers, setAllUsers] = useState<VoteUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,26 +27,19 @@ const PullResultDetailScreen: React.FC = () => {
   useEffect(() => {
     userDataRef.current = userData;
   }, [userData]);
+
   const fetchVoters = useCallback(async () => {
     if (!pollId) return;
     try {
       const accessToken = userDataRef.current?.data?.tokens?.access;
-
       const headers = { Authorization: `Bearer ${accessToken}` };
-
       const response = await apiCall('GET', `polls/${pollId}/voters/`, null, headers);
       if (response && response.data) {
-        // Find the specific option data
-        // If optionId is passed, use it. Otherwise, maybe aggregate all? 
-        // But usually this screen is for a specific option.
-        // Let's look for matching option.
         let targetVoters = [];
-
         if (optionId) {
           const optionData = response.data.find((opt: any) => String(opt.id) === String(optionId));
           targetVoters = optionData?.voters || [];
         } else {
-          // Fallback: collect all voters if no specific option selected (though UI implies specific)
           targetVoters = response.data.flatMap((opt: any) => opt.voters || []);
         }
 
@@ -76,31 +68,15 @@ const PullResultDetailScreen: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [pollId]);
+  }, [pollId, optionId]);
 
   React.useEffect(() => {
     fetchVoters();
   }, [fetchVoters]);
 
-
-  const filteredUsers = allUsers.filter(user => {
-    if (activeFilter === 'young') {
-      return !user.age || user.age < 28;
-    } else {
-      return user.age && user.age >= 28;
-    }
-  });
-
-  const youngCount = allUsers.filter(user => !user.age || user.age < 28).length;
-  const oldCount = allUsers.filter(user => user.age && user.age >= 28).length;
-
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
-
-  const handleFilterChange = useCallback((filter: 'young' | 'old') => {
-    setActiveFilter(filter);
-  }, []);
 
   const handleUserPress = useCallback((userId: string, userName: string) => {
     if (String(userId) === String(userDataRef.current?.data?.user?.id)) {
@@ -162,15 +138,11 @@ const PullResultDetailScreen: React.FC = () => {
         <View style={styles.safeArea}>
           <PullResultDetailView
             optionText={optionText}
-            users={filteredUsers}
+            users={allUsers}
             refreshing={refreshing}
-            activeFilter={activeFilter}
             onBack={handleBack}
             onRefresh={handleRefresh}
-            onFilterChange={handleFilterChange}
             renderUserItem={renderUserItem}
-            youngCount={youngCount}
-            oldCount={oldCount}
           />
         </View>
       </LinearGradient>

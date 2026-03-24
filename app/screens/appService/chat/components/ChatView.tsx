@@ -392,7 +392,8 @@ const ChatView: React.FC<ChatViewProps> = ({
                   question: item.pollData?.question || item.message.replace(/^Poll: /i, ''),
                   options: item.pollData?.options || [],
                   hasVoted: item.pollData?.has_voted || item.pollData?.selected_option_id !== undefined,
-                  selectedOptionId: item.pollData?.selected_option_id
+                  selectedOptionId: item.pollData?.selected_option_id,
+                  totalVotes: item.pollData?.total_votes || item.pollData?.totalVotes
                 }}
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}

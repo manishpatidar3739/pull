@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON } from '../../../../theme/constantImages';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -31,7 +31,7 @@ interface ChatPollCardProps {
 }
 
 const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, isMe }) => {
-    const { question, options, hasVoted, selectedOptionId } = data;
+    const { question, options, hasVoted, selectedOptionId, totalVotes = 0 } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
         console.log('Poll Option Pressed:', choiceId, 'Has Voted:', hasVoted);
@@ -48,27 +48,12 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
 
             <View style={styles.headerRow}>
 
-                <View style={{ width: '90%' }}>
+                <View style={{ width: '100%' }}>
                     <Text
                         style={styles.questionText}
-                    // onLongPress={onLongPress}
                     >
                         {question}
                     </Text>
-                </View>
-
-                <View style={styles.menuIconButton}>
-                    <TouchableOpacity
-
-                        onPress={onShowResults}
-                        activeOpacity={0.7}
-                    >
-                        <Image
-                            source={THREE_DOT_ICON}
-                            style={styles.menuIcon}
-                            resizeMode="contain"
-                        />
-                    </TouchableOpacity>
                 </View>
 
 
@@ -125,6 +110,24 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                     );
                 })}
             </View>
+
+            <View style={styles.footerRow}>
+                <TouchableOpacity
+                    style={[styles.resultButton, !hasVoted && { opacity: 1 }]}
+                    onPress={onShowResults}
+                    activeOpacity={0.7}
+                    disabled={!hasVoted}
+                >
+                    <Image
+                        source={STATES_ICON}
+                        style={styles.resultIcon}
+                        resizeMode="contain"
+                    />
+                    <Text style={styles.totalVotesText}>
+                        {totalVotes.toLocaleString()}
+                    </Text>
+                </TouchableOpacity>
+            </View>
         </View>
     );
 };
@@ -148,6 +151,27 @@ const styles = StyleSheet.create({
     menuIconButton: {
         width: '10%',
         alignItems: 'flex-end'
+    },
+    footerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: verticalScale(16),
+    },
+    resultButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    resultIcon: {
+        width: scale(20),
+        height: scale(20),
+        tintColor: '#fff',
+        marginRight: scale(6),
+    },
+    totalVotesText: {
+        color: '#fff',
+        fontSize: moderateScale(15),
+        fontFamily: Fonts.regular,
+        fontWeight: '500',
     },
     menuIcon: {
         width: scale(20),
