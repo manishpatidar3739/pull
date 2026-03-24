@@ -393,7 +393,9 @@ const ChatScreen: React.FC = () => {
     if (!token || !roomId) return;
 
     try {
-      setIsLoading(true);
+      if (pageNum > 1) {
+        setIsLoading(true);
+      }
       const headers = { Authorization: `Bearer ${token}` };
 
       const response = await apiCall(
