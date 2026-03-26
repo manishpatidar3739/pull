@@ -56,8 +56,28 @@ const AuthProvider = ({ children }: any) => {
   const signOut = async () => {
     try {
       const fcmToken = await getStoredFcmToken();
+      
+      let accessToken = await AsyncStorage.getItem('userToken');
+      // Some parts of the codebase store token as JSON stringified with quotes
+      if (accessToken && accessToken.startsWith('"') && accessToken.endsWith('"')) {
+        accessToken = JSON.parse(accessToken);
+      }
+      
+      // Fallback to reading from userData if userToken is not available
+      if (!accessToken) {
+        const userDataStr = await AsyncStorage.getItem('userData');
+        if (userDataStr) {
+          try {
+            const userData = JSON.parse(userDataStr);
+            accessToken = userData?.data?.tokens?.access || null;
+          } catch (e) {}
+        }
+      }
+
+      const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+
       if (fcmToken) {
-        await apiCall('POST', API_ENDPOINTS.USER_LOGOUT, { registration_id: fcmToken });
+        await apiCall('POST', API_ENDPOINTS.USER_LOGOUT, { registration_id: fcmToken }, headers);
       }
     } catch (error) {
       console.log('Error during API logout:', error);
