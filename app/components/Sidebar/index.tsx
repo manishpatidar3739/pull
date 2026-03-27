@@ -91,6 +91,10 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
       onClose();
       // @ts-ignore
       navigation.navigate('ReportIssue');
+    } else if (item === 'Rate the App') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('RateApp');
     } else if (item === 'Blocked Users') {
       onClose();
       // @ts-ignore

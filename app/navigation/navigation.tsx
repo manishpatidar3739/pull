@@ -37,6 +37,7 @@ import NotificationSettingsScreen from '../screens/appService/notificationSettin
 import ContactUsScreen from '../screens/appService/contactUs';
 import HelpSupportScreen from '../screens/appService/helpSupport';
 import ReportIssueScreen from '../screens/appService/reportIssue';
+import RateAppScreen from '../screens/appService/rateApp';
 import SettingsScreen from '../screens/appService/settings';
 import ChangePasswordScreen from '../screens/appService/changePassword';
 import ChangeEmailScreen from '../screens/appService/changeEmail';
@@ -117,6 +118,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={ContactUsScreen} name="ContactUs" />
       <AppStack.Screen component={HelpSupportScreen} name="HelpSupport" />
       <AppStack.Screen component={ReportIssueScreen} name="ReportIssue" />
+      <AppStack.Screen component={RateAppScreen} name="RateApp" />
       <AppStack.Screen component={SettingsScreen} name="Settings" />
       <AppStack.Screen component={ChangePasswordScreen} name="ChangePasswordApp" />
       <AppStack.Screen component={ChangeEmailScreen} name="ChangeEmail" />
@@ -276,6 +278,10 @@ const Route = () => {
         console.log(`DEBUG: pollId not found for ${type}, navigating to fallback`);
         navigate("Notifications", {});
       }
+    } else if (data.name === 'Rate the App') { // Assuming 'name' can come from notification data for sidebar-like navigation
+      navigate('RateApp');
+    } else if (data.name === 'Blocked Users') { // Assuming 'name' can come from notification data for sidebar-like navigation
+      navigate('BlockedUsers');
     } else if (tag === 'poll' || type === 'poll_activity' || type === 'favorite' || type === 'new_poll') {
       if (pollId) {
         console.log("DEBUG: Navigating to OtherUserPofile with pollId (Discovery)");

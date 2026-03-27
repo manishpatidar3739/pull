@@ -51,6 +51,8 @@ export const FORWARD_TO_GROUP_ICON = require('../assets/feed/reply_all.png');
 export const REPLY_COMMENT_ICON = require('../assets/feed/replycomment.png');
 export const UNHEART_COMMENT_ICON = require('../assets/feed/unheartcomment.png');
 export const HEART_COMMENT_ICON = require('../assets/feed/heartcomment.png');
+export const STAR_FILLED = require('../assets/feed/rate.png');
+export const STAR_OUTLINE = require('../assets/feed/unrate.png');
 // Sidebar Icons
 export const SIDEBAR_SETTINGS_ICON = require('../assets/sidebar/setting.png');
 export const SIDEBAR_MYSTATS_ICON = require('../assets/sidebar/mystats.png');

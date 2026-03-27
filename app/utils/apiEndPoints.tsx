@@ -112,4 +112,5 @@ export default {
   CHAT_MESSAGES_DELETE: 'chat/messages/delete/',
   MARK_MESSAGES_READ: 'chat/messages/mark-read/',
   CHAT_SHARE_POLL: 'chat/share/poll/',
+  RATE_APP: 'users/rate-app/',
 };
