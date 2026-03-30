@@ -768,8 +768,24 @@ const FeedScreen = () => {
 
   const handleFriendPullPress = useCallback((item: FriendPullItem) => {
     console.log('Friend pull pressed:', item.id);
-    // Navigate to pull detail screen
-  }, []);
+    if (item.creatorId) {
+      shouldResetIndex.current = false;
+      if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
+        // @ts-ignore
+        navigation.navigate('MainTabs', {
+          screen: 'Profile',
+          params: { pollId: item.id }
+        });
+      } else {
+        // @ts-ignore
+        navigation.navigate('OtherUserPofile', {
+          userId: item.creatorId,
+          userName: item.friendName,
+          pollId: item.id
+        });
+      }
+    }
+  }, [navigation]);
 
   const handleDeletePull = useCallback(async (pullId: string) => {
     if (!userDataRef.current?.data?.tokens?.access) return;
@@ -923,10 +939,17 @@ const FeedScreen = () => {
       shouldResetIndex.current = false;
       if (item.creatorId === String(userDataRef.current?.data?.user?.id)) {
         // @ts-ignore
-        navigation.navigate('MainTabs', { screen: 'Profile' });
+        navigation.navigate('MainTabs', {
+          screen: 'Profile',
+          params: { pollId: item.id }
+        });
       } else {
         // @ts-ignore
-        navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+        navigation.navigate('OtherUserPofile', {
+          userId: item.creatorId,
+          userName: item.friendName,
+          pollId: item.id
+        });
       }
     }
   }, [navigation]);
