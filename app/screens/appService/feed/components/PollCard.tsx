@@ -593,9 +593,9 @@ const PollCardComponent = (props: PollCardProps) => {
         <TouchableOpacity
           style={[
             styles.friendPullIconButton,
-            !(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id) && styles.friendPullIconButtonLocked
+            !(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id || isExpired) && styles.friendPullIconButtonLocked
           ]}
-          disabled={!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id)}
+          disabled={!(item.hasVoted || (item.selectedOptionId !== undefined && item.selectedOptionId !== null) || item.creatorId === userData?.data?.user?.id || isExpired)}
           onPress={(e) => {
             e?.stopPropagation();
             setCommentsModalVisible(true);
