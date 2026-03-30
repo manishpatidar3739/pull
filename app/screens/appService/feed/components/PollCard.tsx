@@ -472,7 +472,8 @@ const PollCardComponent = (props: PollCardProps) => {
   return (
     <TouchableOpacity
       style={styles.friendPullCard}
-      onPress={handleCardPress}
+      // onPress={handleCardPress}
+      disabled
       activeOpacity={0.8}
     >
       {/* Header with Avatar and Star */}
