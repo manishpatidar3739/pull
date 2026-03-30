@@ -243,9 +243,17 @@ const PollCardComponent = (props: PollCardProps) => {
               (r.user?.username || '').toLowerCase().includes('ghost') ||
               (r.user?.first_name || '').toLowerCase().includes('ghost')),
             isBlocked: r.user?.is_blocked || r.user?.profile?.is_blocked || r.user?.blocked || r.user?.profile?.blocked || false,
-          }))
+          })).sort((a: any, b: any) => (b.likes || 0) - (a.likes || 0))
         }));
-        setPollComments(mappedComments);
+
+        // Sort root comments by total likes (root likes + sum of replies' likes)
+        const sortedComments = [...mappedComments].sort((a, b) => {
+          const totalLikesA = (a.likes || 0) + (a.replies || []).reduce((acc, r) => acc + (r.likes || 0), 0);
+          const totalLikesB = (b.likes || 0) + (b.replies || []).reduce((acc, r) => acc + (r.likes || 0), 0);
+          return totalLikesB - totalLikesA;
+        });
+
+        setPollComments(sortedComments);
       }
     } catch (error) {
       console.error('Fetch comments error:', error);
