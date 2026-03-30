@@ -199,7 +199,7 @@ const ReelsItem = React.memo(({
 
 function ReelsFeed({
   pulls,
-  showPullOfTheDay = true,
+  showPullOfTheDay = false,
   initialIndex = 0,
   onIndexChange,
   onOptionSelect,
