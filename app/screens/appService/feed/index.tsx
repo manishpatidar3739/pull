@@ -123,15 +123,15 @@ const FeedScreen = () => {
       if (choice.user_voted || choice.is_voted || choice.voted || choice.is_selected || choice.has_voted) {
         selectedOptionId = String(choice.id);
       }
-      
+
       const voteCount = choice.votes_count || 0;
       let percentage = choice.percentage;
-      
+
       // Calculate percentage if missing from API or if incorrectly 0 when votes exist
       if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && totalVotes > 0)) {
         percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
       }
-      
+
       return {
         id: String(choice.id),
         text: choice.text,
@@ -247,7 +247,7 @@ const FeedScreen = () => {
           const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
-          
+
           const msg: Message = {
             id: String(item.id),
             name: displayName,
@@ -298,7 +298,7 @@ const FeedScreen = () => {
             }
           }
 
-          
+
           const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
@@ -343,7 +343,7 @@ const FeedScreen = () => {
             }
           }
 
-          
+
           const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
@@ -426,7 +426,7 @@ const FeedScreen = () => {
             }
           }
 
-          
+
           const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
@@ -521,7 +521,7 @@ const FeedScreen = () => {
         // 1. Try to get POTD from the specific endpoint first (already handled above)
         // 2. If not found or if we want to ensure it's in the list, check the main feed for any poll flagged as POTD
         let potdFromList = mappedForYou.find((p: FriendPullItem) => (p as any).isPotd);
-        
+
         // If we found a POTD in the main list, update the POTD state if it hasn't been set by the specific endpoint
         if (potdFromList && !potd) {
           const rawPotdData = rawPolls.find((p: any) => String(p.id) === potdFromList?.id);
@@ -943,7 +943,7 @@ const FeedScreen = () => {
     if (item.isGhost) {
       // In PollCard, we already show the safety modal. 
       // If this is called from FeedView directly, we should ensure logic is consistent.
-      return; 
+      return;
     }
 
     if (item.creatorId) {

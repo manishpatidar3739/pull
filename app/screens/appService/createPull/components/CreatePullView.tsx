@@ -395,7 +395,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 {/* Poll Options */}
                 <View style={styles.inputGroup}>
                   <Text style={styles.label}>
-                    Poll Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
+                    Pull Options ({String(validOptionsCount)}/4) <Text style={styles.requiredStar}>*</Text>
                   </Text>
                   {values.options.map((option, index) => (
                     <SwipeableOptionRow

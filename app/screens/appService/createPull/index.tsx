@@ -99,7 +99,7 @@ const CreatePullScreen = ({ navigation, route }: any) => {
             question: values.question.trim(),
             choices: choices
           });
-          showCustomAlertMessage('Success', 'Poll sent to chat!', 'success');
+          showCustomAlertMessage('Success', 'Pull sent to chat!', 'success');
 
           setFormData({
             question: '',
@@ -137,7 +137,7 @@ const CreatePullScreen = ({ navigation, route }: any) => {
       }
 
       if (response?.status === 201 || response?.status === 200) {
-        showCustomAlertMessage('Success', fromChat ? 'Poll sent to chat!' : 'Your Pull has been posted!', 'success');
+        showCustomAlertMessage('Success', fromChat ? 'Pull sent to chat!' : 'Your Pull has been posted!', 'success');
 
         if (!fromChat) {
           // General poll creation might need to share if it was being shared elsewhere
