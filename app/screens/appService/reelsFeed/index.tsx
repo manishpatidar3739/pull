@@ -48,21 +48,25 @@ const ReelsFeedScreen = () => {
                 const updatePulls = (prev: PollCardItem[]) =>
                     prev.map((pull) => {
                         if (pull.id === pullId) {
-                            if (response.data?.choices) {
+                            // Always use manual optimistic increment to handle async backend tallying
+                            const fallbackTotalVotes = (pull.totalVotes || 0) + 1;
+                            const recalculatedOptions = pull.options.map((opt) => {
+                                const isSelected = opt.id === optionId;
+                                const newVoteCount = (opt.voteCount || 0) + (isSelected ? 1 : 0);
                                 return {
-                                    ...pull,
-                                    selectedOptionId: optionId,
-                                    hasVoted: true,
-                                    options: response.data.choices.map((choice: any) => ({
-                                        id: String(choice.id),
-                                        text: choice.text,
-                                        percentage: choice.percentage || 0,
-                                        voteCount: choice.votes_count || 0,
-                                    })),
-                                    totalVotes: response.data.total_votes || (pull.totalVotes || 0) + 1,
+                                    ...opt,
+                                    voteCount: newVoteCount,
+                                    percentage: fallbackTotalVotes > 0 ? Math.round((newVoteCount / fallbackTotalVotes) * 100) : 0,
                                 };
-                            }
-                            return { ...pull, selectedOptionId: optionId, hasVoted: true };
+                            });
+
+                            return {
+                                ...pull,
+                                selectedOptionId: optionId,
+                                hasVoted: true,
+                                options: recalculatedOptions,
+                                totalVotes: fallbackTotalVotes,
+                            };
                         }
                         return pull;
                     });

@@ -419,12 +419,22 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           comments: poll.total_comments || poll.comments_count || 0,
           category: poll.category?.name || poll.category || 'General',
           isLiked: poll.is_liked || false,
-          options: (poll.choices || []).map((c: any) => ({
-            id: String(c.id),
-            text: c.text,
-            percentage: c.percentage || 0,
-            voteCount: c.votes_count || 0,
-          })),
+          options: (poll.choices || []).map((c: any) => {
+            const voteCount = c.votes_count || 0;
+            let percentage = c.percentage;
+            const currentTotalVotes = poll.total_votes || (poll.choices || []).reduce((sum: number, choice: any) => sum + (choice.votes_count || 0), 0);
+            
+            if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && currentTotalVotes > 0)) {
+              percentage = currentTotalVotes > 0 ? Math.round((voteCount / currentTotalVotes) * 100) : 0;
+            }
+            
+            return {
+              id: String(c.id),
+              text: c.text,
+              percentage: percentage || 0,
+              voteCount: voteCount,
+            };
+          }),
           creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
           friendName: poll.created_by?.display_name ||
             (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||

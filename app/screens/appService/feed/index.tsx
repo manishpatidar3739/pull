@@ -116,16 +116,27 @@ const FeedScreen = () => {
     // Check if the poll is in our local persistent voted cache
     const hasVotedLocally = votedPollIdsRef.current.has(String(apiPoll.id)) || !!storedChoice;
 
+    const totalVotes = apiPoll.total_votes || (apiPoll.choices || []).reduce((sum: number, c: any) => sum + (c.votes_count || 0), 0);
+
     const options = (apiPoll.choices || []).map((choice: any) => {
       // Check choice-level flags for participation (common in some endpoints)
       if (choice.user_voted || choice.is_voted || choice.voted || choice.is_selected || choice.has_voted) {
         selectedOptionId = String(choice.id);
       }
+      
+      const voteCount = choice.votes_count || 0;
+      let percentage = choice.percentage;
+      
+      // Calculate percentage if missing from API or if incorrectly 0 when votes exist
+      if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && totalVotes > 0)) {
+        percentage = totalVotes > 0 ? Math.round((voteCount / totalVotes) * 100) : 0;
+      }
+      
       return {
         id: String(choice.id),
         text: choice.text,
-        percentage: choice.percentage || 0,
-        voteCount: choice.votes_count || 0,
+        percentage: percentage || 0,
+        voteCount: voteCount,
       };
     });
 
@@ -998,26 +1009,24 @@ const FeedScreen = () => {
         const updatePulls = (prev: FriendPullItem[]) =>
           prev.map((pull) => {
             if (pull.id === pullId) {
-              // If API returns updated poll data, use it
-              if (response.data?.choices) {
+              // Always use manual optimistic increment to handle async backend tallying
+              const newTotalVotes = (pull.totalVotes || 0) + 1;
+              const recalculatedOptions = pull.options.map((opt) => {
+                const isSelected = opt.id === optionId;
+                const newVoteCount = (opt.voteCount || 0) + (isSelected ? 1 : 0);
                 return {
-                  ...pull,
-                  selectedOptionId: optionId,
-                  hasVoted: true,
-                  options: response.data.choices.map((choice: any) => ({
-                    id: String(choice.id),
-                    text: choice.text,
-                    percentage: choice.percentage || 0,
-                    voteCount: choice.votes_count || 0,
-                  })),
-                  totalVotes: response.data.total_votes || (pull.totalVotes || 0) + 1,
+                  ...opt,
+                  voteCount: newVoteCount,
+                  percentage: newTotalVotes > 0 ? Math.round((newVoteCount / newTotalVotes) * 100) : 0,
                 };
-              }
-              // Fallback: just mark as selected
+              });
+
               return {
                 ...pull,
                 selectedOptionId: optionId,
                 hasVoted: true,
+                options: recalculatedOptions,
+                totalVotes: newTotalVotes,
               };
             }
             return pull;
