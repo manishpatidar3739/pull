@@ -114,13 +114,33 @@ const ReelsItem = memo(({
               <View style={{ alignItems: 'center' }}>
                 <Image source={PULL_OF_THE_DAY_ICON} style={styles.pullOfTheDayImage} resizeMode="contain" />
                 <Image source={FRAME_ICON} style={styles.frameImage} />
-                <Text style={styles.timeLeftText}>
+                {/* <Text style={styles.timeLeftText}>
                   {isExpired ? (
                     <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800', color: '#FF4B4B' }]}>VOTING CLOSED</Text>
                   ) : (
-                    <>TIME LEFT: <Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>{timeLeft || '--:--:--'}</Text></>
+                    <>TIME LEFT:<Text style={[styles.timeLeftText, { fontSize: verticalScale(17), fontWeight: '800' }]}>{timeLeft || '--:--:--'}</Text></>
                   )}
-                </Text>
+                </Text> */}
+                <View style={styles.timeContainer}>
+                  {isExpired ? (
+                    <Text
+                      style={[
+                        styles.timeLeftText,
+                        styles.timerText,
+                        { color: '#FF4B4B', width: '100%' },
+                      ]}
+                    >
+                      VOTING CLOSED
+                    </Text>
+                  ) : (
+                    <>
+                      <Text style={[styles.timeLeftText, { top: verticalScale(1) }]}>TIME LEFT:</Text>
+                      <Text style={[styles.timeLeftText, styles.timerText]}>
+                        {timeLeft || '--:--:--'}
+                      </Text>
+                    </>
+                  )}
+                </View>
               </View>
             </Animated.View>
           )}

@@ -552,9 +552,10 @@ export const styles = StyleSheet.create({
     paddingTop: verticalScale(20),
   },
   frameImage: {
-    width: DimensionsScale.width,
+    width: DimensionsScale.width / 1.3,
     height: verticalScale(30),
-    bottom: verticalScale(8)
+    bottom: verticalScale(8),
+    // resizeMode: 'contain',
   },
   friendPullTimestamp: {
     color: '#8e9aaf',
@@ -728,9 +729,9 @@ export const styles = StyleSheet.create({
   },
   // Pull of the Day Header Styles
   pullOfTheDayHeader: {
-    paddingHorizontal: scale(16),
     paddingBottom: verticalScale(16),
     alignItems: 'center',
+    width: '100%',
   },
   pullOfTheDayImage: {
     width: scale(250),
@@ -746,12 +747,20 @@ export const styles = StyleSheet.create({
     tintColor: '#ffffff',
     resizeMode: 'contain',
   },
+  timeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   timeLeftText: {
     color: '#ffffff',
-    fontSize: moderateScale(14),
-    fontFamily: Fonts.regular,
+    fontSize: moderateScale(15),
     fontWeight: '600',
-    bottom: verticalScale(5)
+  },
+  timerText: {
+    fontSize: verticalScale(17),
+    fontWeight: '800',
+    width: moderateScale(80),          // 👈 fixed width prevents shifting
+    textAlign: 'center',
   },
 });
 
