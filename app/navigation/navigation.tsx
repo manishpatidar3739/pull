@@ -248,12 +248,13 @@ const Route = () => {
 
     const type = data.type;
     const tag = data.tag;
-    const actorId = data.actor_id || data.actor;
-    const pollId = data.poll_id || data.related_object_id;
+    const actorId = data.actor_id || data.actor || data.userId;
+    const pollId = data.poll_id || data.related_object_id || data.pollId || data.pullId || data.pull_id;
     const currentUserId = userData?.data?.user?.id;
+    const titleText = data.title || remoteMessage.notification?.title || '';
+    const messageText = data.message || data.body || remoteMessage.notification?.body || '';
 
-    const isVoteOnMyPoll = (type === 'poll_activity' || tag === 'poll') &&
-      data.message?.toLowerCase().includes('voted on your poll');
+    const isVoteOnMyPoll = (messageText.toLowerCase().includes('voted on your') || titleText.toLowerCase().includes('voted on your'));
 
     console.log(`DEBUG: Fields - type: ${type}, tag: ${tag}, actorId: ${actorId}, pollId: ${pollId}, currentUserId: ${currentUserId}, isVoteOnMyPoll: ${isVoteOnMyPoll}`);
 

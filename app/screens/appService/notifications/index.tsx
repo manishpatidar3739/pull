@@ -358,8 +358,8 @@ const NotificationsScreen = ({ navigation }: any) => {
         }
       }
     } else {
-      const isVoteOnMyPoll = (notification.type === 'poll_activity' || notification.tag === 'poll') &&
-        notification.message?.toLowerCase().includes('voted on your poll');
+      const isVoteOnMyPoll = 
+        (notification.message?.toLowerCase().includes('voted on your') || notification.title?.toLowerCase().includes('voted on your') || notification.title?.toLowerCase().includes('new vote'));
 
       if (notification.type === 'comment' || notification.type === 'like' || notification.type === 'mention' || notification.type === 'share' || isVoteOnMyPoll) {
         const pollId = notification.pollId || notification.relatedObjectId;
