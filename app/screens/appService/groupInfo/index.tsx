@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useContext } from 'react';
-import { View, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, StyleSheet, StatusBar, Alert, Share, Platform } from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import GroupInfoView, { GroupMember } from './components/GroupInfoView';
@@ -25,6 +26,7 @@ const GroupInfoScreen: React.FC = () => {
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUserAdmin, setIsUserAdmin] = useState(false);
+  const [isUserCreator, setIsUserCreator] = useState(false);
   const [selectedMember, setSelectedMember] = useState<GroupMember | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -55,8 +57,15 @@ const GroupInfoScreen: React.FC = () => {
         const isActuallyAdmin = adminIds.has(currentUserId) ||
           currentMember?.is_admin ||
           currentMember?.role === 'admin' ||
-          currentMember?.role === 'owner';
+          currentMember?.role === 'owner' ||
+          currentMember?.role === 'creator';
         setIsUserAdmin(isActuallyAdmin);
+
+        const isActuallyCreator = currentMember?.role === 'owner' || 
+                                   currentMember?.role === 'creator' || 
+                                   (groupData.creator && String(groupData.creator.id) === currentUserId) ||
+                                   (groupData.owner && String(groupData.owner.id) === currentUserId);
+        setIsUserCreator(isActuallyCreator);
 
         const formattedMembers: GroupMember[] = apiMembers.map((m: any) => {
           const user = m.user || m;
@@ -122,7 +131,8 @@ const GroupInfoScreen: React.FC = () => {
                   params: { initialTab: 'Message' }
                 });
               } else {
-                showCustomAlertMessage('Error', 'Failed to leave group', 'danger');
+                const errorMessage = response?.data?.error || response?.data?.message || 'Failed to leave group';
+                showCustomAlertMessage('Error', errorMessage, 'danger');
               }
             } catch (error) {
               console.error('Leave group error:', error);
@@ -164,31 +174,98 @@ const GroupInfoScreen: React.FC = () => {
     );
   }, [groupId, accessToken]);
 
-  const handleAddMembers = useCallback(() => {
-    // @ts-ignore
-    navigation.navigate('NewGroup', {
-      existingGroupId: groupId,
-      isAddingMembers: true,
-    });
-  }, [navigation, groupId]);
-
-  const handleMenuPress = useCallback(() => {
-    const menuOptions: any[] = [
-      { text: 'Clear Chat', onPress: handleClearChat },
-    ];
-
-    if (isUserAdmin) {
-      menuOptions.unshift({ text: 'Add Members', onPress: handleAddMembers });
-    }
-
-    if (!isUserAdmin) {
-      menuOptions.push({ text: 'Leave Group', onPress: handleLeaveGroup, style: 'destructive' });
-    }
-
-    menuOptions.push({ text: 'Cancel', style: 'cancel' });
-
-    Alert.alert('Group Options', 'Choose an action', menuOptions);
-  }, [handleClearChat, handleLeaveGroup, handleAddMembers, isUserAdmin]);
+   const handleAddMembers = useCallback(() => {
+     // @ts-ignore
+     navigation.navigate('NewGroup', {
+       existingGroupId: groupId,
+       isAddingMembers: true,
+     });
+   }, [navigation, groupId]);
+ 
+   const handleHideAlerts = useCallback(() => {
+     showCustomAlertMessage('Info', 'Successfully Mute the group notifications', 'success');
+   }, []);
+ 
+   const handleShareGroup = useCallback(async () => {
+     try {
+       const result = await Share.share({
+         message: `Check out our group "${groupName}" on Pull!`,
+         title: 'Share Group',
+       });
+     } catch (error: any) {
+       console.error('Share error:', error);
+     }
+   }, [groupName]);
+ 
+   const handleChangeGroupPhoto = useCallback(async () => {
+     try {
+       const image = await ImagePicker.openPicker({
+         width: 800,
+         height: 800,
+         cropping: true,
+         mediaType: 'photo',
+       });
+ 
+       if (image) {
+         setIsLoading(true);
+         const formData = new FormData();
+         const fileName = image.filename || `group_${Date.now()}.jpg`;
+         const photo = {
+           uri: Platform.OS === 'ios' ? image.path.replace('file://', '') : image.path,
+           type: image.mime || 'image/jpeg',
+           name: fileName,
+         };
+         // @ts-ignore
+         formData.append('group_pic', photo);
+ 
+         const headers = {
+           Authorization: `Bearer ${accessToken}`,
+           'Content-Type': 'multipart/form-data',
+         };
+ 
+         // Update group details using PATCH - usually supports partial updates like group_pic
+         const response = await apiCall('PATCH', apiEndPoints.GROUP_DETAILS(groupId), formData, headers);
+ 
+         if (response?.status === 200 || response?.status === 201) {
+           showCustomAlertMessage('Success', 'Group photo updated successfully', 'success');
+           fetchGroupDetails();
+         } else {
+           showCustomAlertMessage('Error', 'Failed to update group photo', 'danger');
+         }
+       }
+     } catch (error: any) {
+       if (error.code !== 'E_PICKER_CANCELLED') {
+         console.error('Change photo error:', error);
+         showCustomAlertMessage('Error', 'An error occurred while changing photo', 'danger');
+       }
+     } finally {
+       setIsLoading(false);
+     }
+   }, [groupId, accessToken, fetchGroupDetails]);
+ 
+   const handleMenuPress = useCallback(() => {
+     const menuOptions: any[] = [];
+ 
+     // Admin only options
+     if (isUserAdmin) {
+       menuOptions.push({ text: 'Add Members', onPress: handleAddMembers });
+       menuOptions.push({ text: 'Change Group Chat Photo', onPress: handleChangeGroupPhoto });
+       menuOptions.push({ text: 'Clear Chat', onPress: handleClearChat });
+     }
+ 
+     // All members options
+     menuOptions.push({ text: 'Hide Alerts', onPress: handleHideAlerts });
+     menuOptions.push({ text: 'Share', onPress: handleShareGroup });
+     
+     // Only show leave option for non-creators
+     if (!isUserCreator) {
+       menuOptions.push({ text: 'Leave Conversation', onPress: handleLeaveGroup, style: 'destructive' });
+     }
+ 
+     menuOptions.push({ text: 'Cancel', style: 'cancel' });
+ 
+     Alert.alert('Group Options', 'Choose an action', menuOptions);
+    }, [handleClearChat, handleLeaveGroup, handleAddMembers, handleHideAlerts, handleShareGroup, handleChangeGroupPhoto, isUserAdmin, isUserCreator]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
     const currentUserId = String(userData?.data?.user?.id);

@@ -148,15 +148,13 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
           >
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          {isUserAdmin && (
-            <TouchableOpacity
-              style={styles.menuButton}
-              onPress={onMenuPress}
-              activeOpacity={0.7}
-            >
-              <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            style={styles.menuButton}
+            onPress={onMenuPress}
+            activeOpacity={0.7}
+          >
+            <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
+          </TouchableOpacity>
         </View>
 
         {/* Group Profile Section */}
