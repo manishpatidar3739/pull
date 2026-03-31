@@ -144,9 +144,9 @@ const ProfileScreen = ({ navigation, route }: any) => {
         // Update stats
         const totalVotes = polls.reduce((acc: number, poll: any) => acc + (poll.total_votes || 0), 0);
         setUserStats({
-          pullsCreated: profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
+          pullsCreated: profile?.profile?.total_polls_created || profile?.total_polls_created || profile?.stats?.pulls_count || profile?.stats?.pulls_created || polls.length || 0,
           followers: String(profile?.connections_count || profile?.stats?.connections_count || profile?.stats?.followers_count || 0),
-          votesReceived: String(profile?.stats?.votes_received_count || profile?.stats?.votes_received || totalVotes),
+          votesReceived: String(profile?.profile?.total_votes_received || profile?.total_votes_received || profile?.stats?.votes_received_count || profile?.stats?.votes_received || totalVotes),
         });
 
         // Update polls
