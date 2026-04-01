@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dimensions } from 'react-native';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON, COMMENT_ICON, ACCOUNT_CIRCLE_ICON } from '../../../../theme/constantImages';
+import { COMMENT_NOTIFY_ICON, SIDEBAR_CLOSE_ICON, REPLY_COMMENT_ICON, UNHEART_COMMENT_ICON, HEART_COMMENT_ICON, SHARE_ICON, SEND_ICON, COMMENT_ICON, ACCOUNT_CIRCLE_ICON } from '../../../../theme/constantImages';
 import GhostUserIcon from '../../../../components/GhostUserIcon';
 import BlurredText from '../../../../components/BlurredText';
 import SafetyModal from '../../../../components/SafetyModal';
@@ -536,9 +536,18 @@ const CommentsModal = ({
                 <Pressable
                   style={styles.sendButton}
                   onPress={handleSendComment}
+                  disabled={!commentText.trim()}
                   hitSlop={{ top: 25, bottom: 25, left: 15, right: 25 }}
                 >
-                  <Image source={SHARE_ICON} style={{ width: verticalScale(20), height: verticalScale(20), tintColor: "#677489" }} />
+                  <Image
+                    source={commentText.trim() ? SEND_ICON : SHARE_ICON}
+                    style={{
+                      width: verticalScale(20),
+                      height: verticalScale(20),
+                      tintColor: commentText.trim() ? "#0B8DE9" : "#677489",
+                      opacity: commentText.trim() ? 1 : 0.5
+                    }}
+                  />
                 </Pressable>
               </View>
             </View>
