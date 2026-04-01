@@ -41,15 +41,14 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     justifyContent: 'center',
-    gap: scale(12),
-    paddingHorizontal: scale(8),
+    gap: scale(32),
+    paddingHorizontal: scale(16),
   },
   tab: {
     paddingVertical: verticalScale(8),
     paddingHorizontal: scale(4),
     paddingBottom: verticalScale(10),
     position: 'relative',
-    flexShrink: 1,
   },
   tabActive: {
     // Active tab styling
