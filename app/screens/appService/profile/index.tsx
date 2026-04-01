@@ -457,6 +457,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
         showCustomAlertMessage('Success', 'Pull deleted successfully', 'success');
         // Update local state
         setUserPulls((prev) => prev.filter((item) => item.id !== id));
+        handleRefresh(); // Refresh to update user stats from the server
       } else {
         showCustomAlertMessage('Error', 'Failed to delete pull', 'danger');
       }

@@ -527,7 +527,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
           {renderAvatar()}
         </View>
         <View style={styles.contactInfo}>
-          <Text style={styles.contactName} numberOfLines={1}>
+          <Text style={[styles.contactName, !item.rawTimestamp && { marginBottom: 0 }]} numberOfLines={1}>
             {item.name}
           </Text>
           {item.rawTimestamp && (
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#3a4a5c',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: scale(12),
+    marginRight: 0,
     borderWidth: 1,
     borderColor: '#ffffff',
   },
