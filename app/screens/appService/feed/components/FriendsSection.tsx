@@ -198,9 +198,7 @@ function FriendsSection({
   const statusBarHeight = Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || 0;
   const headerHeight = statusBarHeight + 110; // feed header + tabs
   const tabBarHeight = Platform.OS === 'ios' ? 90 : 70; // bottom tab bar height
-  const initialItemHeight = SCREEN_HEIGHT - headerHeight - tabBarHeight;
-
-  const [itemHeight, setItemHeight] = useState(initialItemHeight);
+  const [itemHeight, setItemHeight] = useState(SCREEN_HEIGHT - headerHeight - tabBarHeight);
 
   const onLayout = useCallback((event: any) => {
     const { height } = event.nativeEvent.layout;
@@ -397,15 +395,13 @@ function FriendsSection({
       <Animated.FlatList
         ref={flatListRef}
         data={friendPulls}
+        // extraData is crucial for FlatList to re-render when external props change
         extraData={[friendPulls, isLoading, currentIndex, itemHeight]}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}
-        snapToInterval={itemHeight}
-        snapToAlignment="start"
-        decelerationRate="fast"
         showsVerticalScrollIndicator={false}
-        pagingEnabled={false}
+        pagingEnabled={true}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
