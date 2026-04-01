@@ -632,7 +632,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(10),
     overflow: 'hidden',
     position: 'relative',
-    minHeight: verticalScale(50),
+    minHeight: verticalScale(65),
     justifyContent: 'center',
   },
   friendPullOptionSelected: {

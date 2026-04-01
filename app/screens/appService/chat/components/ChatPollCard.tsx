@@ -87,7 +87,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                                     resizeMode="contain"
                                 />
                                 <View style={styles.optionContent}>
-                                    <Text style={styles.optionText} numberOfLines={2}>
+                                    <Text style={styles.optionText} numberOfLines={3}>
                                         {option.text}
                                     </Text>
                                     {showResults && (
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(8),
         paddingHorizontal: scale(16),
         paddingVertical: verticalScale(10),
-        minHeight: verticalScale(40),
+        minHeight: verticalScale(65),
         justifyContent: 'center',
         position: 'relative',
         overflow: 'hidden',

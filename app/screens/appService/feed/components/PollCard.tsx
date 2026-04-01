@@ -555,7 +555,9 @@ const PollCardComponent = (props: PollCardProps) => {
                 />
                 <View style={styles.friendPullOptionContent}>
                   <Text style={styles.friendPullOptionText} numberOfLines={3} ellipsizeMode="tail">{option.text}</Text>
-                  <Text style={[styles.friendPullOptionPercentage, { opacity: showPercentageAndBar ? 1 : 0 }]}>{percentage}%</Text>
+                  {showPercentageAndBar && (
+                    <Text style={styles.friendPullOptionPercentage}>{percentage}%</Text>
+                  )}
                 </View>
               </View>
               <View style={[

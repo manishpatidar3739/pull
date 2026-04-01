@@ -40,9 +40,10 @@ const CreatePullSchema = Yup.object().shape({
   question: Yup.string()
     .trim()
     .min(1, 'Question is required')
+    .max(150, 'Question must be at most 150 characters')
     .required('Question is required'),
   options: Yup.array()
-    .of(Yup.string().nullable())
+    .of(Yup.string().nullable().max(85, 'Option must be at most 85 characters'))
     .test('valid-options', 'At least 2 options must be filled', function (value) {
       if (!value || !Array.isArray(value)) return false;
       const validOptions = value.filter(opt => opt && typeof opt === 'string' && opt.trim().length > 0);
@@ -216,7 +217,7 @@ const SwipeableOptionRow: React.FC<SwipeableOptionRowProps> = ({
           editable={!isLoading}
           multiline
           numberOfLines={3}
-          maxLength={100}
+          maxLength={85}
           textAlignVertical="top"
         />
       </View>
@@ -386,6 +387,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     numberOfLines={3}
                     textAlignVertical="top"
                     editable={!isLoading}
+                    maxLength={150}
                   />
                   {touched.question && errors.question && (
                     <Text style={styles.errorText}>{errors.question}</Text>
