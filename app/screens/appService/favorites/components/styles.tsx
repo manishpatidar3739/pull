@@ -112,7 +112,9 @@ export const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(20),
+    flexWrap: 'wrap',
+    gap: scale(12),
+    rowGap: verticalScale(8),
   },
   votesText: {
     color: '#ffffff',
@@ -146,6 +148,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(5),
     marginLeft: 'auto',
+    marginTop: verticalScale(4),
   },
   categoryIcon: {
     fontSize: moderateScale(12),

@@ -320,7 +320,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               <Text style={[
                 styles.tabText,
                 activeTab === 'Message' && styles.tabTextActive
-              ]}>
+              ]} allowFontScaling={false}>
                 Message
               </Text>
               {activeTab === 'Message' && <View style={styles.activeIndicator} />}
@@ -333,7 +333,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               <Text style={[
                 styles.tabText,
                 activeTab === 'ForYou' && styles.tabTextActive
-              ]}>
+              ]} allowFontScaling={false}>
                 For You
               </Text>
               {activeTab === 'ForYou' && <View style={styles.activeIndicator} />}
@@ -346,7 +346,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               <Text style={[
                 styles.tabText,
                 activeTab === 'Friends' && styles.tabTextActive
-              ]}>
+              ]} allowFontScaling={false}>
                 Friends
               </Text>
               {activeTab === 'Friends' && <View style={styles.activeIndicator} />}

@@ -74,7 +74,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
           <View style={styles.cardContent}>
             {/* Question and Star */}
             <View style={styles.questionRow}>
-              <Text style={styles.questionText} numberOfLines={2}>
+              <Text style={styles.questionText} numberOfLines={3}>
                 {item.question}
               </Text>
               <TouchableOpacity
@@ -153,7 +153,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({
           <TouchableOpacity style={styles.backButton} onPress={onBack}>
             <Image source={BACK_GREY_ICON} style={styles.backIcon} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Favorite</Text>
+          <Text style={styles.headerTitle} allowFontScaling={false}>Favorite</Text>
           <View style={styles.placeholder} />
         </View>
       </LinearGradient>

@@ -41,14 +41,15 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 1,
     justifyContent: 'center',
-    gap: scale(32),
-    paddingHorizontal: scale(16),
+    gap: scale(12),
+    paddingHorizontal: scale(8),
   },
   tab: {
     paddingVertical: verticalScale(8),
     paddingHorizontal: scale(4),
     paddingBottom: verticalScale(10),
     position: 'relative',
+    flexShrink: 1,
   },
   tabActive: {
     // Active tab styling
@@ -630,9 +631,8 @@ export const styles = StyleSheet.create({
     padding: scale(12),
     // paddingVertical: verticalScale(12),
     marginBottom: verticalScale(10),
-    overflow: 'hidden',
     position: 'relative',
-    minHeight: verticalScale(65),
+    paddingVertical: verticalScale(10),
     justifyContent: 'center',
   },
   friendPullOptionSelected: {

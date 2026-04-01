@@ -196,10 +196,8 @@ const styles = StyleSheet.create({
         borderRadius: moderateScale(8),
         paddingHorizontal: scale(16),
         paddingVertical: verticalScale(10),
-        minHeight: verticalScale(65),
         justifyContent: 'center',
         position: 'relative',
-        overflow: 'hidden',
     },
     optionSelected: {
         backgroundColor: 'rgba(11, 141, 233, 0.15)',
@@ -226,7 +224,7 @@ const styles = StyleSheet.create({
         color: '#ffffff',
         fontSize: moderateScale(12),
         fontWeight: '500',
-        flex: 1,
+        flexShrink: 1,
         marginRight: scale(8),
     },
     percentageText: {
