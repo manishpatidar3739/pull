@@ -136,7 +136,8 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
           const avatarUrl = otherUser?.profile_pic ? `https://api.pullapp.net${otherUser.profile_pic}` : null;
 
-          const recipientId = String(item.id);
+          // For direct share API, receiver_id must be the target user id (not room id).
+          const recipientId = String(otherUser?.id || item.id);
           if (otherUser?.id) seenUserIds.add(String(otherUser.id));
 
           allConversations.push({
@@ -190,7 +191,8 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
           const avatarUrl = rawAvatar ? `https://api.pullapp.net${rawAvatar}` : null;
 
           allConversations.push({
-            id: String(item.id),
+            // For direct entries in pinned list, use user id for receiver_id.
+            id: String(isGroup ? item.id : (otherUser?.id || item.id)),
             name: displayName,
             avatar: avatarUrl || undefined,
             type: isGroup ? 'group' : 'user',
@@ -382,7 +384,7 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
   const handleDirectSharePoll = async (id: string, type: 'user' | 'group' | 'community' = 'user') => {
     const accessToken = userData?.data?.tokens?.access;
-    if (!contentId || !accessToken) return;
+    if (!contentId || !accessToken) return false;
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
@@ -401,9 +403,24 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
 
       if (response?.status === 200 || response?.status === 201) {
         console.log(`Poll shared with ${type} ${id} successfully`);
+        return true;
       }
+      return false;
     } catch (error) {
+      const status = (error as any)?.response?.status;
+      const apiMessage =
+        (error as any)?.response?.data?.error ||
+        (error as any)?.response?.data?.message ||
+        (error as any)?.message;
+
+      if (status === 400) {
+        showCustomAlertMessage('Info', apiMessage || 'Unable to share this pull in the selected chat', 'info');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to share pull. Please try again.', 'danger');
+      }
+
       console.error(`Share poll error for ${type} ${id}:`, error);
+      return false;
     }
   };
 
@@ -460,18 +477,26 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     }
 
     setIsLoadingUsers(true);
+    let successCount = 0;
     for (const contact of selectedContacts) {
       if (shareType === 'poll') {
         const idToUse = contact.id;
-        await handleDirectSharePoll(idToUse, contact.type || 'user');
+        const shared = await handleDirectSharePoll(idToUse, contact.type || 'user');
+        if (shared) successCount += 1;
       } else {
         await handleShareContent('in_app_send');
+        successCount += 1;
       }
     }
+    setIsLoadingUsers(false);
 
-    onShareSuccess?.();
-    showCustomAlertMessage('Success', `Shared successfully with ${selectedContacts.length} recipient(s)`, 'success');
-    handleClose();
+    if (successCount > 0) {
+      onShareSuccess?.();
+      showCustomAlertMessage('Success', `Shared successfully with ${successCount} recipient(s)`, 'success');
+      handleClose();
+    } else {
+      showCustomAlertMessage('Info', 'Pull was not shared to any recipient', 'info');
+    }
   };
 
   const renderContactItem = ({ item }: { item: Contact }) => {

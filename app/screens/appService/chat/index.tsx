@@ -279,6 +279,7 @@ const ChatScreen: React.FC = () => {
               sharesCount: (msgData.poll_data || data.poll).total_shares || (msgData.poll_data || data.poll).shares_count || 0,
               isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
               isShared: !!data.message.is_shared_pull && !!((msgData.poll_data || data.poll).category || (msgData.poll_data || data.poll).category_name),
+              creatorId: String((msgData.poll_data || data.poll).created_by?.id || (msgData.poll_data || data.poll).user?.id || ''),
             } : null,
           };
 
@@ -463,6 +464,7 @@ const ChatScreen: React.FC = () => {
               sharesCount: (msg.poll_data || msg.poll).total_shares || (msg.poll_data || msg.poll).shares_count || 0,
               isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
               isShared: !!msg.is_shared_pull && !!((msg.poll_data || msg.poll).category || (msg.poll_data || msg.poll).category_name),
+              creatorId: String((msg.poll_data || msg.poll).created_by?.id || (msg.poll_data || msg.poll).user?.id || ''),
             } : null,
           };
         }).reverse();
@@ -877,6 +879,28 @@ const ChatScreen: React.FC = () => {
   const handleShowResults = useCallback((message: ChatMessage) => {
     if (!message.pollData) return;
 
+    if (message.pollData.isShared) {
+      const pollId = message.pollData.id;
+      const creatorId = message.pollData.creatorId;
+
+      if (pollId && creatorId) {
+        if (String(creatorId) === String(userData?.data?.user?.id)) {
+          // @ts-ignore
+          navigation.navigate('MainTabs', {
+            screen: 'Profile',
+            params: { pollId: String(pollId) }
+          });
+        } else {
+          // @ts-ignore
+          navigation.navigate('OtherUserPofile', {
+              userId: creatorId,
+              pollId: String(pollId)
+          });
+        }
+        return;
+      }
+    }
+
     const modalPollData: PollCardItem = {
       id: String(message.pollData.id),
       friendName: message.senderName,
@@ -891,12 +915,13 @@ const ChatScreen: React.FC = () => {
       comments: 0,
       likes: 0,
       hasVoted: message.pollData.has_voted,
-      selectedOptionId: String(message.pollData.selected_option_id)
+      selectedOptionId: String(message.pollData.selected_option_id),
+      creatorId: String(message.pollData.creatorId || '')
     };
 
     setSelectedPollForResults(modalPollData);
     setIsPullResultModalVisible(true);
-  }, []);
+  }, [navigation, userData]);
 
   const handleToggleFavorite = useCallback(async (pollId: string | number) => {
     // Optimistically update UI
