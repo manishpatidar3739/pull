@@ -45,10 +45,12 @@ export interface ChatMessage {
   fileUrl?: string;
   fileType?: 'image' | 'file';
   pollData?: any;
+  poll?: any;
   reactions?: { emoji: string, count: number }[];
   is_pinned?: boolean;
   isRead?: boolean;
   is_edited?: boolean;
+  is_shared_pull?: boolean;
   createdAt?: string;
 }
 
@@ -393,7 +395,12 @@ const ChatView: React.FC<ChatViewProps> = ({
                   options: item.pollData?.options || [],
                   hasVoted: item.pollData?.has_voted || item.pollData?.selected_option_id !== undefined,
                   selectedOptionId: item.pollData?.selected_option_id,
-                  totalVotes: item.pollData?.total_votes || item.pollData?.totalVotes
+                  totalVotes: item.pollData?.totalVotes || item.pollData?.total_votes || 0,
+                  isShared: !!item.pollData?.isShared || !!item.is_shared_pull || item.message.startsWith('Shared a poll:'),
+                  commentsCount: item.pollData?.commentsCount || 0,
+                  sharesCount: item.pollData?.sharesCount || 0,
+                  category: item.pollData?.category || '',
+                  isFavorite: item.pollData?.isFavorite || false
                 }}
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}

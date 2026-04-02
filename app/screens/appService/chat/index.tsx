@@ -259,6 +259,8 @@ const ChatScreen: React.FC = () => {
                 (data.type === 'file_message' ? 'file' : 'text'),
             fileUrl: msgData.file_url,
             fileType: msgData.file_type,
+            is_shared_pull: data.message.is_shared_pull || false,
+            createdAt: data.message.created_at,
             pollData: (msgData.poll_data || data.poll) ? {
               id: (msgData.poll_data || data.poll).id || data.message_id || msgData.id,
               question: (msgData.poll_data || data.poll).question || data.question || msgData.content?.replace(/^Poll: /i, ''),
@@ -271,11 +273,13 @@ const ChatScreen: React.FC = () => {
               })) || [],
               has_voted: (msgData.poll_data || data.poll).has_voted || (msgData.poll_data || data.poll).is_voted || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).some((c: any) => c.is_voted),
               selected_option_id: (msgData.poll_data || data.poll).selected_option_id || (msgData.poll_data || data.poll).voted_choice_id || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).find((c: any) => c.is_voted)?.id,
-              totalVotes: (msgData.poll_data || data.poll).total_votes || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0)
+              totalVotes: (msgData.poll_data || data.poll).total_votes || ((msgData.poll_data || data.poll).choices || (msgData.poll_data || data.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0),
+              category: (msgData.poll_data || data.poll).category?.name || (msgData.poll_data || data.poll).category_name || '',
+              commentsCount: (msgData.poll_data || data.poll).total_comments || (msgData.poll_data || data.poll).comments_count || 0,
+              sharesCount: (msgData.poll_data || data.poll).total_shares || (msgData.poll_data || data.poll).shares_count || 0,
+              isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
+              isShared: data.message.is_shared_pull || (msgData.poll_data || data.poll).is_shared || false,
             } : null,
-            isRead: isMe,
-            is_edited: data.message.is_edited || false,
-            createdAt: data.message.created_at,
           };
 
           setMessages((prev: ChatMessage[]) => {
@@ -437,6 +441,11 @@ const ChatScreen: React.FC = () => {
                 (msg.file_url ? 'file' : 'text'),
             fileUrl: msg.file_url,
             fileType: msg.file_type,
+            is_pinned: msg.is_pinned || false,
+            isRead: msg.is_read || false,
+            is_edited: msg.is_edited || false,
+            is_shared_pull: msg.is_shared_pull || false,
+            createdAt: msg.created_at,
             pollData: (msg.poll_data || msg.poll) ? {
               id: (msg.poll_data || msg.poll).id || msg.id,
               question: (msg.poll_data || msg.poll).question || msg.content?.replace(/^Poll: /i, ''),
@@ -449,13 +458,13 @@ const ChatScreen: React.FC = () => {
               })) || [],
               has_voted: (msg.poll_data || msg.poll).has_voted || (msg.poll_data || msg.poll).is_voted || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).some((c: any) => c.is_voted),
               selected_option_id: (msg.poll_data || msg.poll).selected_option_id || (msg.poll_data || msg.poll).voted_choice_id || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).find((c: any) => c.is_voted)?.id,
-              totalVotes: (msg.poll_data || msg.poll).total_votes || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0)
+              totalVotes: (msg.poll_data || msg.poll).total_votes || ((msg.poll_data || msg.poll).choices || (msg.poll_data || msg.poll).options || []).reduce((acc: number, c: any) => acc + (c.votes_count || c.vote_count || 0), 0),
+              category: (msg.poll_data || msg.poll).category?.name || (msg.poll_data || msg.poll).category_name || '',
+              commentsCount: (msg.poll_data || msg.poll).total_comments || (msg.poll_data || msg.poll).comments_count || 0,
+              sharesCount: (msg.poll_data || msg.poll).total_shares || (msg.poll_data || msg.poll).shares_count || 0,
+              isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
+              isShared: msg.is_shared_pull || (msg.poll_data || msg.poll).is_shared || false,
             } : null,
-            reactions: msg.reactions || [],
-            is_pinned: msg.is_pinned || false,
-            isRead: msg.is_read || false,
-            is_edited: msg.is_edited || false,
-            createdAt: msg.created_at,
           };
         }).reverse();
 

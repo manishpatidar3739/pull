@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, COMMENT_ICON } from '../../../../theme/constantImages';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -20,6 +20,11 @@ interface ChatPollData {
     totalVotes?: number;
     hasVoted?: boolean;
     selectedOptionId?: string | number;
+    isShared?: boolean;
+    commentsCount?: number;
+    sharesCount?: number;
+    category?: string;
+    isFavorite?: boolean;
 }
 
 interface ChatPollCardProps {
@@ -31,7 +36,7 @@ interface ChatPollCardProps {
 }
 
 const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, isMe }) => {
-    const { question, options, hasVoted, selectedOptionId, totalVotes = 0 } = data;
+    const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
         console.log('Poll Option Pressed:', choiceId, 'Has Voted:', hasVoted);
@@ -39,6 +44,46 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
             onVote?.(data.id, choiceId);
         }
     };
+
+    if (isShared) {
+        return (
+            <TouchableOpacity
+                onPress={onShowResults}
+                onLongPress={onLongPress}
+                activeOpacity={0.9}
+                style={[styles.sharedContainer, {
+                    borderLeftWidth: 2,
+                    borderLeftColor: isMe ? '#098DE8' : '#85CC15'
+                }]}
+            >
+                <View style={styles.sharedHeader}>
+                    <Text style={styles.sharedQuestion} numberOfLines={2}>
+                        {question}
+                    </Text>
+                    <Image
+                        source={isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                        style={[styles.starIcon, { tintColor: isFavorite ? '#00BFFF' : '#94A3B8' }]}
+                    />
+                </View>
+
+                <View style={styles.sharedFooter}>
+                    <View style={styles.statItem}>
+                        <Text style={styles.statText}>
+                            {totalVotes.toLocaleString()} <Text style={styles.statLabel}>Votes</Text>
+                        </Text>
+                    </View>
+                    <View style={[styles.statItem, { marginLeft: scale(15) }]}>
+                        <Text style={styles.statText}>
+                            {commentsCount.toLocaleString()} <Text style={styles.statLabel}>Comments</Text>
+                        </Text>
+                    </View>
+                    <View style={styles.categoryBadge}>
+                        <Text style={styles.categoryText}>{category || 'Uncategorized'}</Text>
+                    </View>
+                </View>
+            </TouchableOpacity>
+        );
+    }
 
     return (
         <View style={[styles.container, {
@@ -248,6 +293,72 @@ const styles = StyleSheet.create({
     progressBarSelected: {
         backgroundColor: '#0B8DE9',
     },
+    sharedContainer: {
+        backgroundColor: '#364154', // Slightly lighter dark background
+        borderRadius: moderateScale(12),
+        paddingVertical: verticalScale(16),
+        paddingHorizontal: scale(16),
+        width: width / 1.1,
+        marginVertical: verticalScale(5),
+    },
+    sharedHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: verticalScale(12),
+    },
+    sharedQuestion: {
+        flex: 1,
+        color: '#ffffff',
+        fontSize: moderateScale(13),
+        fontFamily: Fonts.medium,
+        fontWeight: '500',
+        marginRight: scale(12),
+    },
+    starIcon: {
+        width: scale(24),
+        height: scale(24),
+    },
+    sharedFooter: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    statItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    statText: {
+        color: '#ffffff',
+        fontSize: moderateScale(13),
+        fontFamily: Fonts.medium,
+        fontWeight: '500',
+    },
+    statLabel: {
+        color: '#94A3B8',
+        fontSize: moderateScale(13),
+        fontFamily: Fonts.regular,
+        fontWeight: '400',
+    },
+    categoryBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#677489',
+        borderRadius: moderateScale(12),
+        paddingHorizontal: scale(10),
+        paddingVertical: verticalScale(5),
+        marginLeft: 'auto',
+        maxWidth: '40%',
+        flexShrink: 1,
+    },
+    categoryText: {
+        color: '#ffffff',
+        fontSize: moderateScale(12),
+        fontFamily: Fonts.medium,
+        fontWeight: '500',
+        flexShrink: 1,
+        textTransform: 'capitalize'
+    },
+
 });
 
 export default ChatPollCard;
