@@ -259,7 +259,7 @@ const ChatScreen: React.FC = () => {
                 (data.type === 'file_message' ? 'file' : 'text'),
             fileUrl: msgData.file_url,
             fileType: msgData.file_type,
-            is_shared_pull: data.message.is_shared_pull || false,
+            is_shared_pull: !!data.message.is_shared_pull,
             createdAt: data.message.created_at,
             pollData: (msgData.poll_data || data.poll) ? {
               id: (msgData.poll_data || data.poll).id || data.message_id || msgData.id,
@@ -278,7 +278,7 @@ const ChatScreen: React.FC = () => {
               commentsCount: (msgData.poll_data || data.poll).total_comments || (msgData.poll_data || data.poll).comments_count || 0,
               sharesCount: (msgData.poll_data || data.poll).total_shares || (msgData.poll_data || data.poll).shares_count || 0,
               isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
-              isShared: data.message.is_shared_pull || (msgData.poll_data || data.poll).is_shared || false,
+              isShared: !!data.message.is_shared_pull && !!((msgData.poll_data || data.poll).category || (msgData.poll_data || data.poll).category_name),
             } : null,
           };
 
@@ -425,7 +425,6 @@ const ChatScreen: React.FC = () => {
               s.username ||
               'User';
           }
-
           return {
             id: String(msg.id),
             sender: isMe ? 'me' : 'other',
@@ -444,7 +443,7 @@ const ChatScreen: React.FC = () => {
             is_pinned: msg.is_pinned || false,
             isRead: msg.is_read || false,
             is_edited: msg.is_edited || false,
-            is_shared_pull: msg.is_shared_pull || false,
+            is_shared_pull: !!msg.is_shared_pull,
             createdAt: msg.created_at,
             pollData: (msg.poll_data || msg.poll) ? {
               id: (msg.poll_data || msg.poll).id || msg.id,
@@ -463,7 +462,7 @@ const ChatScreen: React.FC = () => {
               commentsCount: (msg.poll_data || msg.poll).total_comments || (msg.poll_data || msg.poll).comments_count || 0,
               sharesCount: (msg.poll_data || msg.poll).total_shares || (msg.poll_data || msg.poll).shares_count || 0,
               isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
-              isShared: msg.is_shared_pull || (msg.poll_data || msg.poll).is_shared || false,
+              isShared: !!msg.is_shared_pull && !!((msg.poll_data || msg.poll).category || (msg.poll_data || msg.poll).category_name),
             } : null,
           };
         }).reverse();
@@ -899,6 +898,47 @@ const ChatScreen: React.FC = () => {
     setIsPullResultModalVisible(true);
   }, []);
 
+  const handleToggleFavorite = useCallback(async (pollId: string | number) => {
+    // Optimistically update UI
+    setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
+      if (m.type === 'poll' && m.pollData?.id === pollId) {
+        return {
+          ...m,
+          pollData: {
+            ...m.pollData,
+            isFavorite: !m.pollData.isFavorite
+          }
+        };
+      }
+      return m;
+    }));
+
+    // Make API call
+    const token = userDataRef.current?.data?.tokens?.access;
+    if (!token) return;
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      // Using POLL_LIKE which acts as the favorite toggle for polls
+      // @ts-ignore
+      await apiCall('POST', apiEndPoints.POLL_LIKE(pollId), null, headers);
+    } catch (error) {
+      console.error('Toggle favorite error:', error);
+      // Revert optimistic update on failure
+      setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
+        if (m.type === 'poll' && m.pollData?.id === pollId) {
+          return {
+            ...m,
+            pollData: {
+              ...m.pollData,
+              isFavorite: !m.pollData.isFavorite // revert back
+            }
+          };
+        }
+        return m;
+      }));
+    }
+  }, []);
+
   const getDisplayStatus = () => {
     if (isGroupChat) return onlineUsers.length > 0 ? `${onlineUsers.length} online` : (currentContactBio || 'No bio available');
     const isOnline = onlineUsers.some(u => String(u.id) === String(contactId));
@@ -940,6 +980,7 @@ const ChatScreen: React.FC = () => {
             onVote={handleVote}
             onShowResults={handleShowResults}
             onUnpinMessage={handlePinMessage}
+            onToggleFavorite={handleToggleFavorite}
           />
           <PullResultModal
             visible={isPullResultModalVisible}

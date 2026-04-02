@@ -32,10 +32,11 @@ interface ChatPollCardProps {
     onVote?: (pollId: string | number, choiceId: string | number) => void;
     onLongPress?: () => void;
     onShowResults?: () => void;
+    onToggleFavorite?: (pollId: string | number) => void;
     isMe?: boolean;
 }
 
-const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, isMe }) => {
+const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, onToggleFavorite, isMe }) => {
     const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
@@ -60,10 +61,19 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                     <Text style={styles.sharedQuestion} numberOfLines={2}>
                         {question}
                     </Text>
-                    <Image
-                        source={isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
-                        style={[styles.starIcon, { tintColor: isFavorite ? '#00BFFF' : '#94A3B8' }]}
-                    />
+                    <TouchableOpacity
+                        onPress={(e) => {
+                            e.stopPropagation();
+                            onToggleFavorite?.(data.id);
+                        }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        activeOpacity={0.7}
+                    >
+                        <Image
+                            source={isFavorite ? STAR_FILLED_ICON : STAR_UNFILLED_ICON}
+                            style={[styles.starIcon, { tintColor: isFavorite ? '#00BFFF' : '#94A3B8' }]}
+                        />
+                    </TouchableOpacity>
                 </View>
 
                 <View style={styles.sharedFooter}>

@@ -84,6 +84,7 @@ interface ChatViewProps {
   onVote?: (pollId: string | number, choiceId: string | number) => void;
   onShowResults?: (message: ChatMessage) => void;
   onUnpinMessage?: (message: ChatMessage) => void;
+  onToggleFavorite?: (pollId: string | number) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -115,7 +116,8 @@ const ChatView: React.FC<ChatViewProps> = ({
   pinnedMessages,
   onVote,
   onShowResults,
-  onUnpinMessage
+  onUnpinMessage,
+  onToggleFavorite,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -396,7 +398,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                   hasVoted: item.pollData?.has_voted || item.pollData?.selected_option_id !== undefined,
                   selectedOptionId: item.pollData?.selected_option_id,
                   totalVotes: item.pollData?.totalVotes || item.pollData?.total_votes || 0,
-                  isShared: !!item.pollData?.isShared || !!item.is_shared_pull || item.message.startsWith('Shared a poll:'),
+                  isShared: !!item.pollData?.isShared,
                   commentsCount: item.pollData?.commentsCount || 0,
                   sharesCount: item.pollData?.sharesCount || 0,
                   category: item.pollData?.category || '',
@@ -405,6 +407,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}
                 onShowResults={() => onShowResults?.(item)}
+                onToggleFavorite={(pollId) => onToggleFavorite?.(pollId)}
                 isMe={isMe}
               />
             </View>
