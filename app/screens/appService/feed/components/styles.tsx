@@ -779,7 +779,7 @@ export const styles = StyleSheet.create({
   timerText: {
     fontSize: verticalScale(17),
     fontWeight: '800',
-    width: moderateScale(80),          // 👈 fixed width prevents shifting
+    width: DimensionsScale.width / 4.1,          // 👈 fixed width prevents shifting
     textAlign: 'center',
   },
 });
