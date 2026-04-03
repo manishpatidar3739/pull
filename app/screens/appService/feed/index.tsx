@@ -644,6 +644,32 @@ const FeedScreen = () => {
     }
   }, [fetchFeed, fetchConversations, fetchUserProfile, isRefreshing]);
 
+  const visitMessagesTab = useCallback(async () => {
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken) return;
+
+    const headers = { Authorization: `Bearer ${accessToken}` };
+    try {
+      // Marks the "Messages" tab as visited/read on the server side.
+      await apiCall('POST', apiEndPoints.CHAT_MESSAGES_TAB_VISIT, {}, headers);
+    } catch (err) {
+      console.log('CHAT_MESSAGES_TAB_VISIT failed:', err);
+    } finally {
+      // Refresh badge counts from GET /users/me/is
+      fetchUnreadCount();
+    }
+  }, [fetchUnreadCount]);
+
+  const lastActiveTabRef = React.useRef<string | null>(null);
+  useEffect(() => {
+    const prev = lastActiveTabRef.current;
+    lastActiveTabRef.current = activeTab;
+
+    if (activeTab === 'Message' && prev !== 'Message') {
+      visitMessagesTab();
+    }
+  }, [activeTab, visitMessagesTab]);
+
   // No mock comments needed
 
   const handleTabChange = (tab: string) => {

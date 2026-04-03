@@ -27,15 +27,31 @@ export const UserProvider = (props: any) => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
 
-      // Fetch notifications and chat counts in parallel
+      // Fetch server "red alert" counts for the tab badges
+      try {
+        const meRes = await apiCall('GET', apiEndPoints.USER_ME_IS, null, headers);
+        const meData = meRes?.data;
+        if (meRes?.status === 200 && meData) {
+          const notifRed = Number(meData?.notification_red_alert_count ?? meData?.notificationRedAlertCount ?? 0);
+          const msgRed = Number(meData?.message_red_alert_count ?? meData?.messageRedAlertCount ?? 0);
+
+          setUnreadNotificationsCount(Number.isFinite(notifRed) ? notifRed : 0);
+          setUnreadMessagesCount(Number.isFinite(msgRed) ? msgRed : 0);
+          return;
+        }
+      } catch (err) {
+        // If /users/me/is fails, fall back to the existing unread-count logic below.
+      }
+
+      let notifCount = 0;
+      let msgCount = 0;
+
+      // Fallback: compute unread counts from existing endpoints
       const [notifRes, directRes, groupsRes] = await Promise.allSettled([
         apiCall('GET', apiEndPoints.NOTIFICATIONS_LIST, null, headers),
         apiCall('GET', apiEndPoints.DIRECT_CHATS_LIST, null, headers),
         apiCall('GET', apiEndPoints.GROUPS_LIST, null, headers),
       ]);
-
-      let notifCount = 0;
-      let msgCount = 0;
 
       // Notifications
       if (notifRes.status === 'fulfilled' && notifRes.value?.status === 200) {

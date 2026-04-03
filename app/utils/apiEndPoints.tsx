@@ -80,6 +80,9 @@ export default {
   MARK_NOTIFICATION_READ: (id?: string | number) => id ? `notifications/${id}/read/` : 'notifications/read-all/',
   CLEAR_ALL_NOTIFICATIONS: 'notifications/clear-all/',
 
+  // Red alert counts for tabs
+  USER_ME_IS: 'users/me/',
+
   // Messaging
   SOCKET_BASE_URL: 'wss://api.pullapp.net/ws/chat/',
   GET_ROOM_MESSAGES: (room_type: string, room_id: string | number, page?: number) => `chat/${room_type}/${room_id}/messages/${page ? `?page=${page}` : ''}`,
@@ -111,6 +114,9 @@ export default {
   MESSAGE_PIN: (message_id: string | number) => `chat/messages/${message_id}/pin/`,
   CHAT_MESSAGES_DELETE: 'chat/messages/delete/',
   MARK_MESSAGES_READ: 'chat/messages/mark-read/',
+
+  // Mark the "Messages" tab as visited/read
+  CHAT_MESSAGES_TAB_VISIT: 'chat/messages-tab-visit/',
   CHAT_SHARE_POLL: 'chat/share/poll/',
   RATE_APP: 'users/rate-app/',
 };
