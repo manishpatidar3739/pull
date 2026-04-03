@@ -43,16 +43,16 @@ export const UserProvider = (props: any) => {
         notifCount = notifications.filter((n: any) => !n.is_read).length;
       }
 
-      // Direct Chats
+      // Direct Chats – count conversations with any unread, not total messages
       if (directRes.status === 'fulfilled' && directRes.value?.status === 200) {
         const direct = directRes.value.data?.results || (Array.isArray(directRes.value.data) ? directRes.value.data : []);
-        msgCount += direct.reduce((sum: number, chat: any) => sum + (chat.unread_count || 0), 0);
+        msgCount += direct.filter((chat: any) => (chat.unread_count || 0) > 0).length;
       }
 
-      // Group Chats
+      // Group Chats – same: number of group chats with unread
       if (groupsRes.status === 'fulfilled' && groupsRes.value?.status === 200) {
         const groups = groupsRes.value.data?.results || (Array.isArray(groupsRes.value.data) ? groupsRes.value.data : []);
-        msgCount += groups.reduce((sum: number, chat: any) => sum + (chat.unread_count || 0), 0);
+        msgCount += groups.filter((chat: any) => (chat.unread_count || 0) > 0).length;
       }
 
       setUnreadNotificationsCount(notifCount);

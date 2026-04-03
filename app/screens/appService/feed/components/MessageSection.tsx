@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useContext, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON, COMMUNITY_ICON, CHAT_TAB_GROUP_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
 import { moderateScale, scale, verticalScale } from '../../../../utils/scale';
+import { UserContext } from '../../../../utils/UserContext';
 
 export interface Message {
   id: string;
@@ -44,6 +45,23 @@ const MessageSection: React.FC<MessageSectionProps> = ({
   onConversationLongPress,
   isLoading = false,
 }) => {
+  const { setUnreadMessagesCount }: any = useContext(UserContext);
+
+  // Keep unread badge in sync with what the user sees in the list.
+  useEffect(() => {
+    if (typeof setUnreadMessagesCount !== 'function') return;
+
+    const allItems = [...(pinnedMessages || []), ...(conversations || [])];
+    const byId = new Map<string, Message>();
+    for (const item of allItems) {
+      if (!item?.id) continue;
+      byId.set(String(item.id), item);
+    }
+
+    const unread = Array.from(byId.values()).filter((item) => !item.isRead).length;
+    setUnreadMessagesCount(unread);
+  }, [pinnedMessages, conversations, setUnreadMessagesCount]);
+
 
   const getInitials = (name: string) => {
     if (!name) return 'U';

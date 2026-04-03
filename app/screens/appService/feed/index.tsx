@@ -27,7 +27,7 @@ const FeedScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { signOut } = useAuth();
-  const { userData, setUserData, fetchUnreadCount }: any = useContext(UserContext);
+  const { userData, setUserData, fetchUnreadCount, unreadMessagesCount }: any = useContext(UserContext);
 
   // @ts-ignore
   const { initialTab = 'ForYou', refresh, pollId, openComments } = route.params || {};
@@ -1175,6 +1175,7 @@ const FeedScreen = () => {
             onMenuPress={handleMenuPress}
             onSearchPress={handleSearchPress}
             onFindFriendsPress={handleFindFriendsPress}
+            unreadMessagesCount={unreadMessagesCount}
             friendPulls={friendPulls}
             forYouPulls={forYouPulls}
             forYouIndex={forYouIndex}

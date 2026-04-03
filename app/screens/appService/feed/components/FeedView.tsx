@@ -35,6 +35,7 @@ interface FeedViewProps {
   onMenuPress: () => void;
   onSearchPress: () => void;
   onFindFriendsPress?: () => void;
+  unreadMessagesCount?: number;
   friendPulls?: PollCardItem[];
   forYouPulls?: PollCardItem[];
   forYouIndex?: number;
@@ -89,6 +90,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onMenuPress,
     onSearchPress,
     onFindFriendsPress,
+    unreadMessagesCount = 0,
     friendPulls = [],
     forYouPulls = [],
     forYouIndex = 0,
@@ -315,14 +317,23 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
           <View style={styles.tabsContainer}>
             <TouchableOpacity
               style={styles.tab}
-              onPress={() => onTabChange('Message')}
+              onPress={() => {
+                onTabChange('Message');
+              }}
             >
-              <Text style={[
-                styles.tabText,
-                activeTab === 'Message' && styles.tabTextActive
-              ]} allowFontScaling={false}>
-                Message
-              </Text>
+                <Text style={[
+                  styles.tabText,
+                  activeTab === 'Message' && styles.tabTextActive
+                ]} allowFontScaling={false}>
+                  Message
+                </Text>
+                {unreadMessagesCount > 0 && (
+                  <View style={styles.messageBadgeContainer}>
+                    <Text style={styles.messageBadgeText}>
+                      {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
+                    </Text>
+                  </View>
+                )}
               {activeTab === 'Message' && <View style={styles.activeIndicator} />}
             </TouchableOpacity>
 

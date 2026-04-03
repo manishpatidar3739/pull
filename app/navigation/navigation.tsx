@@ -376,6 +376,11 @@ const Route = () => {
         console.log("=notification=", notification)
         console.log("=notification.userInteraction=", notification.userInteraction)
 
+        // Refresh unread badges (notifications + messages) whenever any notification is received
+        if (typeof fetchUnreadCount === 'function') {
+          fetchUnreadCount();
+        }
+
         if (!notification.userInteraction) {
           // This means the notification was received without being tapped by the user
           // Implement your custom logic for received notifications here
