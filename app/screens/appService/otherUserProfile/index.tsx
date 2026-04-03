@@ -93,6 +93,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [userPulls, setUserPulls] = useState<PullItem[]>([]);
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [isNextPageLoading, setIsNextPageLoading] = useState(false);
+  // Prevent repeated deep-link fetches for the same pollId.
+  const deepLinkFetchedPollIdRef = React.useRef<string | null>(null);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -574,35 +576,154 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     });
   }, [navigation, userPulls, userProfile.username]);
 
+  const fetchDeepLinkPoll = async (targetPollId: string) => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!accessToken || !userId) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      // This endpoint should return the profile and include the requested poll even if
+      // it is not part of the first paginated page of polls.
+      const endpoint = `${apiEndPoints.OTHER_USER_PROFILE(userId)}?poll_id=${targetPollId}`;
+      const response = await apiCall('GET', endpoint, null, headers);
+
+      if (response?.status === 200) {
+        const data = response.data || {};
+        const profile = data.profile || {};
+        const pollsData = data.polls || {};
+        const polls = pollsData.results || data.polls || [];
+
+        // Update profile (so header remains consistent).
+        const username = profile?.username || '';
+        const firstName = profile?.first_name || '';
+        const lastName = profile?.last_name || '';
+        const fullName =
+          profile?.full_name ||
+          (firstName ? `${firstName} ${lastName}` : '') ||
+          profile?.display_name ||
+          username;
+
+        const initials =
+          (fullName || '')
+            .split(' ')
+            .filter((p: string) => p.length > 0)
+            .slice(0, 2)
+            .map((p: string) => p[0]?.toUpperCase())
+            .join('') || 'U';
+
+        const profilePicPath = profile?.profile?.profile_pic || profile?.profile_pic;
+        const profilePic = profilePicPath ? `https://api.pullapp.net${profilePicPath}` : undefined;
+
+        setUserProfile({
+          username: fullName || username,
+          fullName: username,
+          avatar: initials,
+          profilePic: profilePic,
+          bio: profile?.profile?.bio || profile?.bio || '',
+          isFollowing: profile?.i_follow || profile?.is_following || false,
+          followsYou: profile?.they_follow || false,
+          isBlocked: profile?.is_blocked || false,
+        });
+
+        // Transform polls into the list format expected by ReelsFeed.
+        const transformedPolls: PullItem[] = (polls || []).map((poll: any) => ({
+          id: String(poll.id),
+          timestamp: formatRelativeTimestamp(poll.created_at),
+          question: poll.question,
+          votes: poll.total_votes || 0,
+          comments: poll.total_comments || poll.comments_count || 0,
+          category: poll.category?.name || poll.category || 'General',
+          isLiked: poll.is_liked || false,
+          options: (poll.choices || []).map((c: any) => {
+            const voteCount = c.votes_count || 0;
+            let percentage = c.percentage;
+            const currentTotalVotes =
+              poll.total_votes ||
+              (poll.choices || []).reduce((sum: number, choice: any) => sum + (choice.votes_count || 0), 0);
+
+            if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && currentTotalVotes > 0)) {
+              percentage = currentTotalVotes > 0 ? Math.round((voteCount / currentTotalVotes) * 100) : 0;
+            }
+
+            return {
+              id: String(c.id),
+              text: c.text,
+              percentage: percentage || 0,
+              voteCount: voteCount,
+            };
+          }),
+          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+          friendName:
+            poll.created_by?.display_name ||
+            (poll.created_by?.first_name
+              ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}`
+              : '') ||
+            poll.created_by?.username ||
+            userProfile.username ||
+            'User',
+          friendAvatar: poll.created_by?.profile_pic
+            ? poll.created_by.profile_pic.startsWith('http')
+              ? poll.created_by.profile_pic
+              : `https://api.pullapp.net${poll.created_by.profile_pic}`
+            : undefined,
+          totalVotes: poll.total_votes || 0,
+          hasVoted: poll?.is_voted || false,
+          selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id)
+            ? String(
+                (poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) ||
+                  poll?.user_choice ||
+                  poll?.voted_choice ||
+                  poll?.voted_choice_id
+              )
+            : undefined,
+          likes: poll?.total_likes || 0,
+          shares: poll?.total_shares || poll?.shares_count || 0,
+          isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
+        }));
+
+        setUserPulls(transformedPolls);
+        setNextPageUrl(pollsData.next || null);
+      }
+    } catch (error) {
+      console.error('Deep-link poll fetch error:', error);
+    }
+  };
+
   // Handle deep-linking from notifications
   useEffect(() => {
     const pollId = route.params?.pollId;
-    if (pollId && userPulls.length > 0) {
-      const index = userPulls.findIndex(p => p.id === String(pollId));
-      if (index !== -1) {
-        // Clear params immediately to prevent navigation loops
-        navigation.setParams({ pollId: undefined });
+    if (!pollId) return;
+    if (userPulls.length === 0) return;
 
-        // Automated navigation to ReelsFeed with the target pull focused
-        navigation.navigate('ReelsFeed', {
-          pulls: userPulls.map(p => ({
-            ...p,
-            friendName: p.friendName || userProfile.username || 'User',
-            options: p.options || [],
-            views: 0,
-            shares: p.shares || 0,
-            isFavorite: false,
-            likes: p.likes || 0,
-            hasVoted: p.hasVoted || false,
-            totalVotes: p.totalVotes || 0,
-            selectedOptionId: p.selectedOptionId,
-            isAnonymous: p.isAnonymous,
-          })),
-          initialIndex: index,
-          title: userProfile.username || 'User Profile'
-        });
-      }
+    const index = userPulls.findIndex(p => p.id === String(pollId));
+    if (index !== -1) {
+      // Clear params immediately to prevent navigation loops
+      navigation.setParams({ pollId: undefined });
+
+      navigation.navigate('ReelsFeed', {
+        pulls: userPulls.map(p => ({
+          ...p,
+          friendName: p.friendName || userProfile.username || 'User',
+          options: p.options || [],
+          views: 0,
+          shares: p.shares || 0,
+          isFavorite: false,
+          likes: p.likes || 0,
+          hasVoted: p.hasVoted || false,
+          totalVotes: p.totalVotes || 0,
+          selectedOptionId: p.selectedOptionId,
+          isAnonymous: p.isAnonymous,
+        })),
+        initialIndex: index,
+        title: userProfile.username || 'User Profile'
+      });
+      return;
     }
+
+    // If the poll isn't in the first page, fetch it by poll_id so we can navigate.
+    if (deepLinkFetchedPollIdRef.current === String(pollId)) return;
+    deepLinkFetchedPollIdRef.current = String(pollId);
+    fetchDeepLinkPoll(String(pollId));
   }, [userPulls, route.params?.pollId, navigation, userProfile.username]);
 
   // Filter pulls based on search query and selected categories
