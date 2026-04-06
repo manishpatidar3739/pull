@@ -208,6 +208,8 @@ interface ForYouSectionProps {
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
   onCommentUpdate?: (pullId: string) => void;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 function ForYouSection({
@@ -240,6 +242,8 @@ function ForYouSection({
   potdExpiresAt,
   potdIsExpired,
   onCommentUpdate,
+  onLoadMore,
+  isLoadingMore = false,
 }: ForYouSectionProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -417,7 +421,7 @@ function ForYouSection({
     [itemHeight]
   );
 
-  const keyExtractor = useCallback((item: PollCardItem) => item.id, []);
+  const keyExtractor = useCallback((item: PollCardItem, index: number) => `${String(item?.id || 'pull')}-${index}`, []);
 
   const onScrollToIndexFailed = useCallback(
     (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
@@ -478,9 +482,18 @@ function ForYouSection({
         maxToRenderPerBatch={3}
         windowSize={5}
         initialNumToRender={2}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.6}
         contentContainerStyle={{
           paddingBottom: 0,
         }}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View style={{ paddingVertical: verticalScale(16) }}>
+              <ActivityIndicator size="small" color="#84CC16" />
+            </View>
+          ) : null
+        }
       />
     </View>
   );

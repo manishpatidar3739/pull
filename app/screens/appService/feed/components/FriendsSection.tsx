@@ -150,6 +150,8 @@ interface FriendsSectionProps {
   onDeletePull?: (pullId: string) => void;
   onShareSuccess?: (pullId: string) => void;
   onCommentUpdate?: (pullId: string) => void;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 function FriendsSection({
@@ -181,6 +183,8 @@ function FriendsSection({
   onDeletePull,
   onShareSuccess,
   onCommentUpdate,
+  onLoadMore,
+  isLoadingMore = false,
 }: FriendsSectionProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -329,7 +333,7 @@ function FriendsSection({
     [itemHeight]
   );
 
-  const keyExtractor = useCallback((item: PollCardItem) => item.id, []);
+  const keyExtractor = useCallback((item: PollCardItem, index: number) => `${String(item?.id || 'pull')}-${index}`, []);
 
   const onScrollToIndexFailed = useCallback(
     (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
@@ -418,9 +422,18 @@ function FriendsSection({
         maxToRenderPerBatch={3}
         windowSize={5}
         initialNumToRender={2}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.6}
         contentContainerStyle={{
           paddingBottom: 0,
         }}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View style={{ paddingVertical: verticalScale(16) }}>
+              <ActivityIndicator size="small" color="#84CC16" />
+            </View>
+          ) : null
+        }
       />
       {isEmpty && isLoading && (
         <View style={[styles.emptyState, { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.3)' }]}>

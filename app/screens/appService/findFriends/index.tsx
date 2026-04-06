@@ -45,37 +45,40 @@ const FindFriendsScreen: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
+  const [nextPullsPageUrl, setNextPullsPageUrl] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [pulls, setPulls] = useState<PullItem[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const isLoadingMoreRef = React.useRef(false);
+
+  useEffect(() => {
+    isLoadingMoreRef.current = isLoadingMore;
+  }, [isLoadingMore]);
 
   // Format Helper
 
 
   // Callbacks
-  const fetchTrendingPulls = useCallback(async (pageNum: number, isRefresh = false) => {
+  const fetchTrendingPulls = useCallback(async (targetUrl?: string | null, isRefresh = false) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
     if (isRefresh) setIsRefreshing(true);
-    else if (pageNum === 1) setIsLoading(true);
+    else if (!targetUrl) setIsLoading(true);
     else setIsLoadingMore(true);
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const url = pageNum === 1
-        ? apiEndPoints.TRENDING_POLLS
-        : `${apiEndPoints.TRENDING_POLLS}?page=${pageNum}`;
+      const url = targetUrl || apiEndPoints.TRENDING_POLLS;
 
       const response = await apiCall('GET', url, null, headers);
 
       if (response?.status === 200) {
-        const apiData = response.data?.trending || response.data;
-        let results: any[] = [];
-        if (apiData) {
-          results = Array.isArray(apiData) ? apiData : (apiData.trending || []);
-        }
+        const data = response.data;
+        const apiData = data?.trending ?? data;
+        const results: any[] = Array.isArray(apiData)
+          ? apiData
+          : (apiData?.results || apiData?.trending || []);
 
         const transformed: PullItem[] = results.map((poll: any) => ({
           id: String(poll.id),
@@ -115,14 +118,19 @@ const FindFriendsScreen: React.FC = () => {
           isGhost: false,
         }));
 
-        if (isRefresh || pageNum === 1) {
+        if (isRefresh || !targetUrl) {
           setPulls(transformed);
         } else {
-          setPulls((prev) => [...prev, ...transformed]);
+          setPulls((prev) => {
+            const seen = new Set(prev.map((p) => p.id));
+            const deduped = transformed.filter((p) => !seen.has(p.id));
+            return [...prev, ...deduped];
+          });
         }
 
-        const nextUrl = response.data?.next || response.data?.data?.next;
-        setHasMore(results.length > 0 && !!nextUrl);
+        const nextUrl = data?.next || apiData?.next || data?.data?.next || null;
+        setNextPullsPageUrl(nextUrl);
+        setHasMore(!!nextUrl);
       }
     } catch (error) {
       console.error('Fetch trending pulls error:', error);
@@ -176,7 +184,7 @@ const FindFriendsScreen: React.FC = () => {
       if (activeTab === 'User') {
         fetchUsers();
       } else {
-        fetchTrendingPulls(1, true);
+        fetchTrendingPulls(null, true);
       }
     }, [activeTab, fetchUsers, fetchTrendingPulls])
   );
@@ -280,20 +288,18 @@ const FindFriendsScreen: React.FC = () => {
 
   const handleRefresh = useCallback(() => {
     if (activeTab === 'Pull') {
-      setPage(1);
-      fetchTrendingPulls(1, true);
+      setNextPullsPageUrl(null);
+      fetchTrendingPulls(null, true);
     } else {
       fetchUsers();
     }
   }, [activeTab, fetchTrendingPulls, fetchUsers]);
 
   const handleLoadMore = useCallback(() => {
-    if (activeTab === 'Pull' && !isLoading && !isRefreshing && !isLoadingMore && hasMore) {
-      const nextPage = page + 1;
-      setPage(nextPage);
-      fetchTrendingPulls(nextPage);
+    if (activeTab === 'Pull' && !isLoading && !isRefreshing && !isLoadingMoreRef.current && hasMore && nextPullsPageUrl) {
+      fetchTrendingPulls(nextPullsPageUrl);
     }
-  }, [activeTab, isLoading, isRefreshing, isLoadingMore, hasMore, page, fetchTrendingPulls]);
+  }, [activeTab, isLoading, isRefreshing, hasMore, nextPullsPageUrl, fetchTrendingPulls]);
 
   // Filters
   const filteredPulls = useMemo(() => {

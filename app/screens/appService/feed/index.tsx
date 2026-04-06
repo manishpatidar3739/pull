@@ -23,7 +23,7 @@ import { PollCardItem } from './components/PollCard';
 import { trackVotedPoll, getVotedPollsData, clearVotedPollsData } from '../../../utils/voteTracker';
 import { formatChatTimestamp } from '../../../utils/dateHelpers';
 
-const FeedScreen = () => {
+const FeedScreenInner = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const { signOut } = useAuth();
@@ -52,6 +52,10 @@ const FeedScreen = () => {
   const votedChoicesRef = React.useRef<Record<string, string>>({});
   const userDataRef = React.useRef(userData);
   const shouldResetIndex = React.useRef(false);
+  const forYouPullsLenRef = React.useRef(0);
+  const friendPullsLenRef = React.useRef(0);
+  const isForYouLoadingMoreRef = React.useRef(false);
+  const isFriendsLoadingMoreRef = React.useRef(false);
 
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
@@ -75,9 +79,29 @@ const FeedScreen = () => {
 
   const [friendPulls, setFriendPulls] = useState<FriendPullItem[]>([]);
   const [forYouPulls, setForYouPulls] = useState<FriendPullItem[]>([]);
+  const [forYouNextPage, setForYouNextPage] = useState<string | null>(null);
+  const [friendsNextPage, setFriendsNextPage] = useState<string | null>(null);
+  const [isForYouLoadingMore, setIsForYouLoadingMore] = useState(false);
+  const [isFriendsLoadingMore, setIsFriendsLoadingMore] = useState(false);
   const [potd, setPotd] = useState<FriendPullItem | null>(null);
   const [potdExpiresAt, setPotdExpiresAt] = useState<string | null>(null);
   const [potdIsExpired, setPotdIsExpired] = useState<boolean>(false);
+
+  useEffect(() => {
+    forYouPullsLenRef.current = forYouPulls.length;
+  }, [forYouPulls.length]);
+
+  useEffect(() => {
+    friendPullsLenRef.current = friendPulls.length;
+  }, [friendPulls.length]);
+
+  useEffect(() => {
+    isForYouLoadingMoreRef.current = isForYouLoadingMore;
+  }, [isForYouLoadingMore]);
+
+  useEffect(() => {
+    isFriendsLoadingMoreRef.current = isFriendsLoadingMore;
+  }, [isFriendsLoadingMore]);
 
   const mapApiToPollItem = (apiPoll: any): FriendPullItem => {
     // Check multiple possible fields for user participation at poll level
@@ -173,6 +197,28 @@ const FeedScreen = () => {
       isBlocked: apiPoll.created_by?.is_blocked || apiPoll.created_by?.profile?.is_blocked || false,
       isPotd: apiPoll.poll_of_the_day || false,
     };
+  };
+
+  const getPollListAndNext = (data: any): { polls: any[]; next: string | null } => {
+    const nestedPolls = data?.polls;
+    const hasNestedPaginationObject = nestedPolls && !Array.isArray(nestedPolls) && typeof nestedPolls === 'object';
+    const polls = hasNestedPaginationObject
+      ? (nestedPolls.results || [])
+      : (data?.results || (Array.isArray(nestedPolls) ? nestedPolls : (Array.isArray(data) ? data : [])));
+    const next = hasNestedPaginationObject
+      ? (nestedPolls.next || null)
+      : (data?.next || null);
+    return { polls, next };
+  };
+
+  const dedupePollItems = (items: FriendPullItem[]) => {
+    const seen = new Set<string>();
+    return items.filter((item) => {
+      const id = String(item?.id || '');
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
   };
 
   const fetchConversations = useCallback(async () => {
@@ -569,7 +615,8 @@ const FeedScreen = () => {
       }
 
       if (forYouResponse?.status === 200) {
-        let rawPolls = (forYouResponse.data?.polls || forYouResponse.data?.results || (Array.isArray(forYouResponse.data) ? forYouResponse.data : []));
+        const { polls: extractedForYouPolls, next: extractedForYouNext } = getPollListAndNext(forYouResponse.data);
+        let rawPolls = extractedForYouPolls;
 
         // If we have a pollId from navigation, prioritize it
         if (pollId) {
@@ -606,11 +653,13 @@ const FeedScreen = () => {
           mappedForYou = [potdItem, ...mappedForYou.filter((p: FriendPullItem) => p.id !== potdItem.id)];
         }
 
-        setForYouPulls(mappedForYou);
+        setForYouPulls(dedupePollItems(mappedForYou));
+        setForYouNextPage(extractedForYouNext);
       }
 
       if (friendsResponse?.status === 200) {
-        let rawPolls = (friendsResponse.data?.polls || friendsResponse.data?.results || (Array.isArray(friendsResponse.data) ? friendsResponse.data : []));
+        const { polls: extractedFriendPolls, next: extractedFriendsNext } = getPollListAndNext(friendsResponse.data);
+        let rawPolls = extractedFriendPolls;
 
         // If we have a pollId from navigation, prioritize it
         if (pollId) {
@@ -627,7 +676,8 @@ const FeedScreen = () => {
           rawPolls.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
         }
 
-        setFriendPulls(rawPolls.map(mapApiToPollItem));
+        setFriendPulls(dedupePollItems(rawPolls.map(mapApiToPollItem)));
+        setFriendsNextPage(extractedFriendsNext);
       }
     } catch (error) {
       console.error('Fetch feed error:', error);
@@ -636,6 +686,58 @@ const FeedScreen = () => {
       setIsLoading(false); // Clear both loading states
     }
   }, []);
+
+  const handleForYouLoadMore = useCallback(async () => {
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken || !forYouNextPage || isForYouLoadingMoreRef.current) return;
+    try {
+      setIsForYouLoadingMore(true);
+      isForYouLoadingMoreRef.current = true;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', forYouNextPage, null, headers);
+      if (response?.status === 200) {
+        const { polls: nextPollsRaw, next } = getPollListAndNext(response.data);
+        const mapped = nextPollsRaw.map(mapApiToPollItem);
+        setForYouPulls((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const deduped = mapped.filter((p) => !existingIds.has(p.id));
+          return dedupePollItems([...prev, ...deduped]);
+        });
+        setForYouNextPage(next);
+      }
+    } catch (error) {
+      console.error('For You load more error:', error);
+    } finally {
+      setIsForYouLoadingMore(false);
+      isForYouLoadingMoreRef.current = false;
+    }
+  }, [forYouNextPage]);
+
+  const handleFriendsLoadMore = useCallback(async () => {
+    const accessToken = userDataRef.current?.data?.tokens?.access;
+    if (!accessToken || !friendsNextPage || isFriendsLoadingMoreRef.current) return;
+    try {
+      setIsFriendsLoadingMore(true);
+      isFriendsLoadingMoreRef.current = true;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const response = await apiCall('GET', friendsNextPage, null, headers);
+      if (response?.status === 200) {
+        const { polls: nextPollsRaw, next } = getPollListAndNext(response.data);
+        const mapped = nextPollsRaw.map(mapApiToPollItem);
+        setFriendPulls((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const deduped = mapped.filter((p) => !existingIds.has(p.id));
+          return dedupePollItems([...prev, ...deduped]);
+        });
+        setFriendsNextPage(next);
+      }
+    } catch (error) {
+      console.error('Friends load more error:', error);
+    } finally {
+      setIsFriendsLoadingMore(false);
+      isFriendsLoadingMoreRef.current = false;
+    }
+  }, [friendsNextPage]);
 
   const fetchUserProfile = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
@@ -681,10 +783,11 @@ const FeedScreen = () => {
       loadVotedPolls();
       // Always fetch silently on focus to keep poll states (favorite/vote) synced
       // across different screens, without triggering the full-screen loading UI
-      fetchFeed(forYouPulls.length === 0 && friendPulls.length === 0);
+      const shouldShowLoading = forYouPullsLenRef.current === 0 && friendPullsLenRef.current === 0;
+      fetchFeed(shouldShowLoading);
       fetchConversations();
       fetchUserProfile();
-    }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile, forYouPulls.length, friendPulls.length])
+    }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile])
   );
 
   useEffect(() => {
@@ -1308,6 +1411,10 @@ const FeedScreen = () => {
             onPinnedPress={handlePinnedPress}
             potdExpiresAt={potdExpiresAt}
             potdIsExpired={potdIsExpired}
+            onForYouLoadMore={handleForYouLoadMore}
+            onFriendsLoadMore={handleFriendsLoadMore}
+            isForYouLoadingMore={isForYouLoadingMore}
+            isFriendsLoadingMore={isFriendsLoadingMore}
           />
         </View>
       </LinearGradient>
@@ -1344,5 +1451,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
+
+const FeedScreen = () => <FeedScreenInner />;
 
 export default FeedScreen;

@@ -74,6 +74,10 @@ interface FeedViewProps {
   onConversationLongPress?: (item: Message) => void;
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
+  onForYouLoadMore?: () => void;
+  onFriendsLoadMore?: () => void;
+  isForYouLoadingMore?: boolean;
+  isFriendsLoadingMore?: boolean;
 }
 
 const TABS = ['Message', 'ForYou', 'Friends'] as const;
@@ -128,6 +132,10 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onConversationLongPress,
     potdExpiresAt,
     potdIsExpired,
+    onForYouLoadMore,
+    onFriendsLoadMore,
+    isForYouLoadingMore = false,
+    isFriendsLoadingMore = false,
   } = props;
 
   const flatListRef = useRef<FlatList>(null);
@@ -215,6 +223,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               autoOpenCommentsPollId={autoOpenCommentsPollId}
               potdExpiresAt={potdExpiresAt}
               potdIsExpired={potdIsExpired}
+              onLoadMore={onForYouLoadMore}
+              isLoadingMore={isForYouLoadingMore}
             />
           </View>
         );
@@ -249,6 +259,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
               onDeletePull={onFriendPullDelete}
               onShareSuccess={onShareSuccess}
               onCommentUpdate={onFriendPullCommentUpdate}
+              onLoadMore={onFriendsLoadMore}
+              isLoadingMore={isFriendsLoadingMore}
             />
           </View>
         );
@@ -292,6 +304,10 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     friendsIndex,
     onFriendsIndexChange,
     onFindFriendsPress,
+    onForYouLoadMore,
+    onFriendsLoadMore,
+    isForYouLoadingMore,
+    isFriendsLoadingMore,
   ]);
 
   const initialIdx = useMemo(() => {
