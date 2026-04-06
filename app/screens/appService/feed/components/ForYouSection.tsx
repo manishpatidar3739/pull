@@ -54,30 +54,10 @@ const ReelsItem = memo(({
   isExpired,
   onCommentUpdate
 }: any) => {
-  const inputRange = [
-    (index - 1) * itemHeight,
-    index * itemHeight,
-    (index + 1) * itemHeight,
-  ];
-
-  const cardScale = scrollY.interpolate({
-    inputRange,
-    outputRange: [0.9, 1, isLastItem ? 1 : 0.9],
-    extrapolate: 'clamp',
-  });
-
-  const opacity = scrollY.interpolate({
-    inputRange,
-    outputRange: [0.7, 1, isLastItem ? 1 : 0.7],
-    extrapolate: 'clamp',
-  });
-
   return (
     <View style={{ height: itemHeight, justifyContent: 'center' }}>
-      <Animated.View
+      <View
         style={{
-          transform: [{ scale: cardScale }],
-          opacity,
           flex: 1,
           justifyContent: 'center',
         }}
@@ -173,7 +153,7 @@ const ReelsItem = memo(({
             onCommentUpdate={onCommentUpdate}
           />
         </View>
-      </Animated.View>
+      </View>
     </View>
   );
 });
@@ -282,6 +262,8 @@ function ForYouSection({
 
   const hasScrolledToInitial = useRef(false);
   const lastInitialIndex = useRef(-1);
+  const hasMeasuredItemHeight = useRef(false);
+  const onEndReachedCalledDuringMomentum = useRef(false);
 
   // Calculate initial item height fallback
   const statusBarHeight = Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || 0;
@@ -291,10 +273,13 @@ function ForYouSection({
 
   const onLayout = useCallback((event: any) => {
     const { height } = event.nativeEvent.layout;
-    if (height > 0 && Math.abs(height - itemHeight) > 1) {
+    if (!hasMeasuredItemHeight.current && height > 0 && Math.abs(height - itemHeight) > 1) {
       setItemHeight(height);
+      hasMeasuredItemHeight.current = true;
     }
   }, [itemHeight]);
+
+  const lastReportedIndex = useRef(initialIndex);
 
   // Scroll to initial index Logic
   useEffect(() => {
@@ -302,10 +287,10 @@ function ForYouSection({
       initialIndex >= 0 &&
       pulls.length > 0 &&
       initialIndex < pulls.length &&
-      (lastInitialIndex.current !== initialIndex || !hasScrolledToInitial.current)
+      (!hasScrolledToInitial.current || initialIndex !== lastReportedIndex.current)
     ) {
-      lastInitialIndex.current = initialIndex;
       hasScrolledToInitial.current = true;
+      lastReportedIndex.current = initialIndex;
       setCurrentIndex(initialIndex);
 
       requestAnimationFrame(() => {
@@ -338,6 +323,7 @@ function ForYouSection({
       const newIndex = viewableItems[0].index;
       if (newIndex !== currentIndexRef.current) {
         setCurrentIndex(newIndex);
+        lastReportedIndex.current = newIndex;
         onIndexChange?.(newIndex);
       }
     }
@@ -421,7 +407,7 @@ function ForYouSection({
     [itemHeight]
   );
 
-  const keyExtractor = useCallback((item: PollCardItem, index: number) => `${String(item?.id || 'pull')}-${index}`, []);
+  const keyExtractor = useCallback((item: PollCardItem, index: number) => String(item?.id || `pull-${index}`), []);
 
   const onScrollToIndexFailed = useCallback(
     (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
@@ -459,8 +445,8 @@ function ForYouSection({
       <Animated.FlatList
         ref={flatListRef}
         data={pulls}
-        // extraData is crucial for FlatList to re-render when external props change
-        extraData={[pulls, isLoading, currentIndex, timeLeft, potdIsExpired, itemHeight]}
+        // Keep extraData minimal to avoid full list re-renders on fast scrolling
+        extraData={[currentIndex, timeLeft, potdIsExpired, itemHeight, isLoadingMore]}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemLayout={getItemLayout}
@@ -471,7 +457,10 @@ function ForYouSection({
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScrollToIndexFailed={onScrollToIndexFailed}
-        removeClippedSubviews={true}
+        removeClippedSubviews={Platform.OS === 'android'}
+        onMomentumScrollBegin={() => {
+          onEndReachedCalledDuringMomentum.current = false;
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -482,7 +471,12 @@ function ForYouSection({
         maxToRenderPerBatch={3}
         windowSize={5}
         initialNumToRender={2}
-        onEndReached={onLoadMore}
+        onEndReached={() => {
+          if (!onEndReachedCalledDuringMomentum.current) {
+            onLoadMore?.();
+            onEndReachedCalledDuringMomentum.current = true;
+          }
+        }}
         onEndReachedThreshold={0.6}
         contentContainerStyle={{
           paddingBottom: 0,

@@ -56,6 +56,8 @@ const FeedScreenInner = () => {
   const friendPullsLenRef = React.useRef(0);
   const isForYouLoadingMoreRef = React.useRef(false);
   const isFriendsLoadingMoreRef = React.useRef(false);
+  const lastForYouRequestedPageRef = React.useRef<string | null>(null);
+  const lastFriendsRequestedPageRef = React.useRef<string | null>(null);
 
   useEffect(() => {
     votedPollIdsRef.current = votedPollIds;
@@ -690,9 +692,11 @@ const FeedScreenInner = () => {
   const handleForYouLoadMore = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken || !forYouNextPage || isForYouLoadingMoreRef.current) return;
+    if (lastForYouRequestedPageRef.current === forYouNextPage) return;
     try {
       setIsForYouLoadingMore(true);
       isForYouLoadingMoreRef.current = true;
+      lastForYouRequestedPageRef.current = forYouNextPage;
       const headers = { Authorization: `Bearer ${accessToken}` };
       const response = await apiCall('GET', forYouNextPage, null, headers);
       if (response?.status === 200) {
@@ -716,9 +720,11 @@ const FeedScreenInner = () => {
   const handleFriendsLoadMore = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
     if (!accessToken || !friendsNextPage || isFriendsLoadingMoreRef.current) return;
+    if (lastFriendsRequestedPageRef.current === friendsNextPage) return;
     try {
       setIsFriendsLoadingMore(true);
       isFriendsLoadingMoreRef.current = true;
+      lastFriendsRequestedPageRef.current = friendsNextPage;
       const headers = { Authorization: `Bearer ${accessToken}` };
       const response = await apiCall('GET', friendsNextPage, null, headers);
       if (response?.status === 200) {
