@@ -106,7 +106,7 @@ export default {
   // action: 'promote' | 'demote' | 'mute' | 'unmute' | 'kick'
   GROUP_MEMBER_ACTION: (group_id: string | number, user_id: string | number, action: string) => `chat/groups/${group_id}/members/${user_id}/${action}/`,
   GROUP_CHAT_CLEAR: (group_id: string | number) => `chat/group/${group_id}/clear/`,
-  CHAT_MEDIA_UPLOAD: 'chat/upload/',
+  CHAT_MEDIA_UPLOAD: (room_type: string, room_id: string | number) => `chat/${room_type}/${room_id}/upload/`,
   PINNED_CHATS_LIST: 'chat/pinned/',
   CHAT_PIN_TOGGLE: (chat_id: string | number) => `chat/direct/${chat_id}/pin/`,
   GROUP_PIN_TOGGLE: (group_id: string | number) => `chat/group/${group_id}/pin/`,

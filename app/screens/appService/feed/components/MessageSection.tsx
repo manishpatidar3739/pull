@@ -16,6 +16,7 @@ export interface Message {
   isPinned?: boolean;
   unreadCount?: number;
   type?: 'user' | 'group' | 'community'; // Conversation type
+  messageType?: 'text' | 'poll' | 'photo' | 'attachment';
   otherUserId?: string; // For direct chats, the ID of the other user
   subGroups?: string[]; // For communities, names of groups within it
   rawTimestamp?: string | number;
@@ -138,6 +139,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
 
   const renderConversationItem: ListRenderItem<Message> = ({ item }) => {
     const isSharedPoll = item.message === 'Shared a poll' || item.message?.startsWith('Poll: ');
+    const isPhotoMessage = item.messageType === 'photo';
     const conversationType = item.type || 'user';
 
     // Render different avatar shapes based on type
@@ -221,6 +223,13 @@ const MessageSection: React.FC<MessageSectionProps> = ({
               <>
                 <Image source={CHART_ICON} style={styles.chartIcon} resizeMode="contain" />
                 <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
+              </>
+            ) : isPhotoMessage ? (
+              <>
+                <Image source={CHAT_TAB_GROUP_ICON} style={styles.chartIcon} resizeMode="contain" />
+                <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={1}>
+                  {item.message || 'Photo'}
+                </Text>
               </>
             ) : (
               <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={3}>

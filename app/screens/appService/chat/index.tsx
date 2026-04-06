@@ -255,11 +255,25 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: (msgData.message_type === 'system' || data.type === 'system') ? 'system' :
-              (data.type === 'poll' || msgData.message_type === 'poll' || msgData.poll_data || (msgData.content && String(msgData.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
-                (data.type === 'file_message' ? 'file' : 'text'),
-            fileUrl: msgData.file_url,
-            fileType: msgData.file_type,
+            type: (() => {
+              if (msgData.message_type === 'system' || data.type === 'system') return 'system';
+              if (data.type === 'poll' || msgData.message_type === 'poll' || msgData.poll_data || (msgData.content && String(msgData.content).toLowerCase().startsWith('poll:'))) return 'poll';
+              
+              // Detect image URLs
+              const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
+              if (msgData.message_type === 'image' || data.type === 'file_message' || (msgData.content && isImageUrl(String(msgData.content).split('?')[0]))) return 'file';
+              
+              return 'text';
+            })(),
+            fileUrl: (() => {
+              const url = msgData.image || msgData.file_url;
+              if (url) return url;
+              // If content is an image URL, use it
+              const isImageUrl = (u: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(u);
+              if (msgData.content && isImageUrl(String(msgData.content).split('?')[0])) return String(msgData.content);
+              return undefined;
+            })(),
+            fileType: (msgData.message_type === 'image' || msgData.file_type === 'image' || (msgData.content && /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(msgData.content).split('?')[0]))) ? 'image' : 'file',
             is_shared_pull: !!data.message.is_shared_pull,
             createdAt: data.message.created_at,
             pollData: (msgData.poll_data || data.poll) ? {
@@ -437,11 +451,25 @@ const ChatScreen: React.FC = () => {
               minute: '2-digit',
               hour12: true,
             }),
-            type: (msg.message_type === 'system' || msg.type === 'system') ? 'system' :
-              (msg.poll_data || msg.poll || msg.message_type === 'poll' || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) ? 'poll' :
-                (msg.file_url ? 'file' : 'text'),
-            fileUrl: msg.file_url,
-            fileType: msg.file_type,
+            type: (() => {
+              if (msg.message_type === 'system' || msg.type === 'system') return 'system';
+              if (msg.poll_data || msg.poll || msg.message_type === 'poll' || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) return 'poll';
+              
+              // Detect image URLs
+              const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
+              if (msg.message_type === 'image' || msg.file_url || (msg.content && isImageUrl(String(msg.content).split('?')[0]))) return 'file';
+              
+              return 'text';
+            })(),
+            fileUrl: (() => {
+              const url = msg.image || msg.file_url;
+              if (url) return url;
+              // If content is an image URL, use it
+              const isImageUrl = (u: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(u);
+              if (msg.content && isImageUrl(String(msg.content).split('?')[0])) return String(msg.content);
+              return undefined;
+            })(),
+            fileType: (msg.message_type === 'image' || msg.file_type === 'image' || (msg.content && /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(msg.content).split('?')[0]))) ? 'image' : 'file',
             is_pinned: msg.is_pinned || false,
             isRead: msg.is_read || false,
             is_edited: msg.is_edited || false,
@@ -722,20 +750,35 @@ const ChatScreen: React.FC = () => {
         name: fileName,
       };
       // @ts-ignore
-      formData.append('file', photo);
+      formData.append('image', photo);
+      formData.append('message_type', 'image');
+      formData.append('content', 'Uploaded via app');
 
       const headers = {
         Authorization: `Bearer ${userDataRef.current.data.tokens.access}`,
-        'Content-Type': 'multipart/form-data',
+        // 'Content-Type': 'multipart/form-data', // Usually omitted for fetch/FormData compatibility
       };
 
-      const response = await apiCall('POST', apiEndPoints.CHAT_MEDIA_UPLOAD, formData, headers);
+      const response = await apiCall('POST', apiEndPoints.CHAT_MEDIA_UPLOAD(roomType, roomId), formData, headers);
 
       if (response?.status === 200 || response?.status === 201) {
-        const fileUrl = response.data?.url || response.data?.file_url || response.data?.file;
+        const fileUrl = response.data?.image || response.data?.url || response.data?.file_url;
         if (fileUrl) {
           const fullUrl = fileUrl.startsWith('http') ? fileUrl : `https://api.pullapp.net${fileUrl}`;
-          handleSendMessage(undefined, { url: fullUrl, type: 'image' });
+          // Some backends create/store the chat message during media upload itself.
+          // In that case, sending an extra socket file_message creates duplicate images.
+          const uploadCreatedMessage =
+            !!response.data?.id ||
+            !!response.data?.message_id ||
+            !!response.data?.message?.id ||
+            !!response.data?.created_at;
+
+          if (uploadCreatedMessage) {
+            fetchMessageHistory(1);
+            setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 120);
+          } else {
+            handleSendMessage(undefined, { url: fullUrl, type: 'image' });
+          }
         } else {
           showCustomAlertMessage('Error', 'Failed to get file URL', 'danger');
         }

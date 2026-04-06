@@ -182,6 +182,30 @@ const ChatView: React.FC<ChatViewProps> = ({
       .substring(0, 2);
   };
 
+  const getFileNameFromUrl = (url?: string) => {
+    if (!url) return '';
+    const cleaned = String(url).split('?')[0];
+    const rawName = cleaned.split('/').pop() || '';
+    if (!rawName) return '';
+    try {
+      return decodeURIComponent(rawName);
+    } catch {
+      return rawName;
+    }
+  };
+
+  const getPinnedPreviewText = (msg: ChatMessage) => {
+    if (msg.type === 'file') {
+      if (msg.fileType === 'image') {
+        return getFileNameFromUrl(msg.fileUrl) || 'Photo';
+      }
+      return getFileNameFromUrl(msg.fileUrl) || 'Attachment';
+    }
+
+    if (msg.type === 'poll') return 'Poll';
+    return msg.message || '';
+  };
+
   // Handle message long press - using ref to avoid dependency issues
   const handleMessageLongPress = useCallback((message: ChatMessage) => {
     if (handleMessageLongPressRef.current) {
@@ -484,7 +508,26 @@ const ChatView: React.FC<ChatViewProps> = ({
                   )}
                 </View>
               ) : null}
-              <Text style={styles.messageText}>{item.message}</Text>
+              <Text style={styles.messageText}>
+                {(() => {
+                  if (!item.message) return '';
+                  
+                  // If it's a file type and the message is just the URL, hide it
+                  if (item.type === 'file' && item.fileUrl && (
+                    item.message.trim() === item.fileUrl.trim() ||
+                    /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(item.message.trim().split('?')[0])
+                  )) {
+                    return '';
+                  }
+
+                  // Hide generic upload placeholder under image bubbles.
+                  if (item.type === 'file' && item.message.trim().toLowerCase() === 'uploaded via app') {
+                    return '';
+                  }
+                  
+                  return item.message;
+                })()}
+              </Text>
 
               {item.reactions && item.reactions.length > 0 && (
                 <View style={styles.reactionsContainer}>
@@ -675,7 +718,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               </View>
               <View style={styles.pinnedHeaderContent}>
                 <Text style={styles.pinnedHeaderText} numberOfLines={1}>
-                  {msg.message}
+                  {getPinnedPreviewText(msg)}
                 </Text>
               </View>
               <TouchableOpacity

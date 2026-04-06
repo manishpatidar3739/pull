@@ -231,6 +231,7 @@ const FeedScreen = () => {
 
           const lastMsg = item.last_message;
           let displayMsg = lastMsg?.content || 'No messages';
+          let messageType: Message['messageType'] = 'text';
 
           // Special handling for different message types
           if (lastMsg) {
@@ -239,8 +240,24 @@ const FeedScreen = () => {
             } else if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
               const pollObj = lastMsg.poll_data || lastMsg.poll;
               displayMsg = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
+              messageType = 'poll';
+            } else if (
+              lastMsg.message_type === 'image' ||
+              String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app'
+            ) {
+              displayMsg = 'Photo';
+              messageType = 'photo';
             } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
-              displayMsg = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+              const isImage =
+                lastMsg.file_type === 'image' ||
+                /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]) ||
+                /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0]);
+              displayMsg = isImage ? 'Photo' : 'Attachment';
+              messageType = isImage ? 'photo' : 'attachment';
+            } else if (/\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0])) {
+              // Sometimes backend sends image URL in content as a normal text message.
+              displayMsg = 'Photo';
+              messageType = 'photo';
             }
           }
 
@@ -259,6 +276,7 @@ const FeedScreen = () => {
             isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'user',
+            messageType,
             isPinned: !!item.is_pinned,
             otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
           };
@@ -278,6 +296,7 @@ const FeedScreen = () => {
 
           const lastMsg = item.last_message;
           let lastMsgDisplay = lastMsg?.content || 'No messages';
+          let messageType: Message['messageType'] = 'text';
 
           // Special handling for different message types
           if (lastMsg) {
@@ -288,8 +307,23 @@ const FeedScreen = () => {
               if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
                 const pollObj = lastMsg.poll_data || lastMsg.poll;
                 lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
+                messageType = 'poll';
+              } else if (
+                lastMsg.message_type === 'image' ||
+                String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app'
+              ) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
-                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+                const isImage =
+                  lastMsg.file_type === 'image' ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]) ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0]);
+                lastMsgDisplay = isImage ? 'Photo' : 'Attachment';
+                messageType = isImage ? 'photo' : 'attachment';
+              } else if (/\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0])) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               }
               // Prepend sender name for non-system messages in groups
               if (lastMsg.sender && lastMsg.sender.first_name) {
@@ -314,6 +348,7 @@ const FeedScreen = () => {
             isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'group',
+            messageType,
             isPinned: !!item.is_pinned,
           };
           if (item.is_pinned) pinned.push(msg);
@@ -326,6 +361,7 @@ const FeedScreen = () => {
         communities.forEach((item: any) => {
           const lastMsg = item.last_message;
           let lastMsgDisplay = lastMsg?.content || 'No messages';
+          let messageType: Message['messageType'] = 'text';
 
           if (lastMsg) {
             if (lastMsg.message_type === 'system') {
@@ -334,8 +370,23 @@ const FeedScreen = () => {
               if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
                 const pollObj = lastMsg.poll_data || lastMsg.poll;
                 lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
+                messageType = 'poll';
+              } else if (
+                lastMsg.message_type === 'image' ||
+                String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app'
+              ) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
-                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+                const isImage =
+                  lastMsg.file_type === 'image' ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]) ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0]);
+                lastMsgDisplay = isImage ? 'Photo' : 'Attachment';
+                messageType = isImage ? 'photo' : 'attachment';
+              } else if (/\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0])) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               }
               if (lastMsg.sender && lastMsg.sender.first_name) {
                 lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
@@ -359,6 +410,7 @@ const FeedScreen = () => {
             isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: 'community',
+            messageType,
             isPinned: !!item.is_pinned,
             subGroups: ['General', 'Announcements'] // Mocking sub-groups for now
           };
@@ -401,6 +453,7 @@ const FeedScreen = () => {
 
           const lastMsg = item.last_message;
           let lastMsgDisplay = lastMsg?.content || 'No messages';
+          let messageType: Message['messageType'] = 'text';
 
           // Determine correct room type
           const roomType = (item.type === 'group' || item.type === 'community')
@@ -415,8 +468,23 @@ const FeedScreen = () => {
               if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
                 const pollObj = lastMsg.poll_data || lastMsg.poll;
                 lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
+                messageType = 'poll';
+              } else if (
+                lastMsg.message_type === 'image' ||
+                String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app'
+              ) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
-                lastMsgDisplay = lastMsg.file_type === 'image' ? 'Image' : 'Attachment';
+                const isImage =
+                  lastMsg.file_type === 'image' ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]) ||
+                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0]);
+                lastMsgDisplay = isImage ? 'Photo' : 'Attachment';
+                messageType = isImage ? 'photo' : 'attachment';
+              } else if (/\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0])) {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
               }
 
               // Prepend sender name for groups
@@ -442,6 +510,7 @@ const FeedScreen = () => {
             isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
             unreadCount: item.unread_count,
             type: roomType,
+            messageType,
             isPinned: true,
             otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
           };
