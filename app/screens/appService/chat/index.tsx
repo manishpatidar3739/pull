@@ -70,6 +70,7 @@ const ChatScreen: React.FC = () => {
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [plusModalVisible, setPlusModalVisible] = useState(false);
 
   const fetchIsAdmin = useCallback(async () => {
     if (!isGroupChat || !groupId || !accessToken) return;
@@ -768,6 +769,18 @@ const ChatScreen: React.FC = () => {
   };
 
   const handlePlusPress = useCallback(() => {
+    setPlusModalVisible(true);
+  }, []);
+
+  const handlePlusModalClose = useCallback(() => {
+    setPlusModalVisible(false);
+  }, []);
+
+  const handleAttachPhoto = useCallback(() => {
+    openGallery();
+  }, [openGallery]);
+
+  const handleSendPull = useCallback(() => {
     // @ts-ignore
     navigation.navigate('CreatePull', {
       fromChat: true,
@@ -1006,6 +1019,10 @@ const ChatScreen: React.FC = () => {
             onShowResults={handleShowResults}
             onUnpinMessage={handlePinMessage}
             onToggleFavorite={handleToggleFavorite}
+            plusModalVisible={plusModalVisible}
+            onPlusModalClose={handlePlusModalClose}
+            onAttachPhoto={handleAttachPhoto}
+            onSendPull={handleSendPull}
           />
           <PullResultModal
             visible={isPullResultModalVisible}

@@ -34,6 +34,7 @@ import PollCard from '../../feed/components/PollCard';
 import ChatPollCard from './ChatPollCard';
 import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
+import ChatPlusModal from './ChatPlusModal';
 
 export interface ChatMessage {
   id: string;
@@ -85,6 +86,10 @@ interface ChatViewProps {
   onShowResults?: (message: ChatMessage) => void;
   onUnpinMessage?: (message: ChatMessage) => void;
   onToggleFavorite?: (pollId: string | number) => void;
+  plusModalVisible?: boolean;
+  onPlusModalClose?: () => void;
+  onAttachPhoto?: () => void;
+  onSendPull?: () => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -118,6 +123,10 @@ const ChatView: React.FC<ChatViewProps> = ({
   onShowResults,
   onUnpinMessage,
   onToggleFavorite,
+  plusModalVisible = false,
+  onPlusModalClose = () => { },
+  onAttachPhoto = () => { },
+  onSendPull = () => { },
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -785,6 +794,13 @@ const ChatView: React.FC<ChatViewProps> = ({
           </View>
         </SafeAreaView>
       </KeyboardAvoidingView>
+
+      <ChatPlusModal
+        visible={plusModalVisible}
+        onClose={onPlusModalClose}
+        onAttachPhoto={onAttachPhoto}
+        onSendPull={onSendPull}
+      />
     </View>
   );
 };
