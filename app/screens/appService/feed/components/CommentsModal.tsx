@@ -265,7 +265,7 @@ const CommentItem = memo<CommentItemProps>(({
   );
 });
 
-const CommentsModal = ({
+const CommentsModalInner = ({
   visible,
   onClose,
   comments,
@@ -284,6 +284,7 @@ const CommentsModal = ({
 }: CommentsModalProps) => {
   const modalHeight = useRef(new Animated.Value(SCREEN_HEIGHT * 0.75)).current;
   const inputRef = useRef<any>(null);
+  const lastSendAtRef = useRef(0);
   const insets = useSafeAreaInsets();
   const [commentText, setCommentText] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Set<string>>(new Set());
@@ -345,6 +346,10 @@ const CommentsModal = ({
   }, []);
 
   const handleSendComment = useCallback(() => {
+    const now = Date.now();
+    if (now - lastSendAtRef.current < 250) return; // guard duplicate fire from multiple touch events
+    lastSendAtRef.current = now;
+
     if (commentText.trim()) {
       if (replyingTo) {
         onReply?.(replyingTo, commentText.trim());
@@ -463,7 +468,10 @@ const CommentsModal = ({
               </View>
               <TouchableOpacity
                 style={styles.closeButton}
-                onPress={onClose}
+                onPressIn={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
                 activeOpacity={0.7}
               >
                 <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIcon} />
@@ -532,10 +540,14 @@ const CommentsModal = ({
                   onChangeText={setCommentText}
                   multiline
                   blurOnSubmit={false}
+                  // iOS: allow other controls (send/close) to receive tap while focused
+                  rejectResponderTermination={false}
                 />
                 <Pressable
                   style={styles.sendButton}
                   onPress={handleSendComment}
+                  onPressIn={handleSendComment}
+                  onTouchEnd={handleSendComment}
                   disabled={!commentText.trim()}
                   hitSlop={{ top: 25, bottom: 25, left: 15, right: 25 }}
                 >
@@ -574,6 +586,11 @@ const CommentsModal = ({
     </Modal >
   );
 };
+
+function CommentsModal(props: CommentsModalProps) {
+  // Wrapper with fresh identity helps recover from Fast Refresh hook queue mismatch.
+  return <CommentsModalInner {...props} />;
+}
 
 const styles = StyleSheet.create({
   modalOverlay: {
