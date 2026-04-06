@@ -19,6 +19,7 @@ import {
   LIKE_ICON,
   POLLING_ICON
 } from '../../../theme/constantImages';
+import { getAnonymizedContent } from '../../../utils/notificationAnonymizer';
 
 export type NotificationType = 'friend_request' | 'comment' | 'mention' | 'like' | 'follow';
 
@@ -91,13 +92,15 @@ const NotificationsScreen = ({ navigation }: any) => {
           else if (type === 'app_update') title = 'App Update';
           else if (type === 'announcement') title = 'Announcement';
 
+          const anonymized = getAnonymizedContent(type, title, notif.message, notif.actor_username);
+
           return {
             id: String(notif.id),
             type: type || 'comment',
             tag: tag,
-            title: title,
-            username: notif.actor_username || 'User',
-            message: notif.message,
+            title: anonymized.title,
+            username: anonymized.message.startsWith('A user') ? 'A user' : (notif.actor_username || 'User'),
+            message: anonymized.message,
             time: formatTime(notif.created_at),
             avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
             isRead: notif.is_read || false,
@@ -439,7 +442,7 @@ const NotificationsScreen = ({ navigation }: any) => {
           </View>
 
           <Text style={styles.notificationMessage} numberOfLines={3}>
-            {item.type !== 'poll_activity' && (
+            {item.type !== 'poll_activity' && item.type === 'comment' && (
               <Text style={styles.username}>{item.username} </Text>
             )}
             {item.message}
