@@ -2,7 +2,6 @@ import React, { useState, useCallback, useMemo, memo, useRef, useEffect } from '
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
   Image,
   StyleSheet,
@@ -15,6 +14,7 @@ import {
   Animated,
   Pressable,
 } from 'react-native';
+import Modal from 'react-native-modal';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -351,6 +351,7 @@ const CommentsModalInner = ({
     lastSendAtRef.current = now;
 
     if (commentText.trim()) {
+      setCommentText('');
       if (replyingTo) {
         onReply?.(replyingTo, commentText.trim());
         setReplyingTo(null);
@@ -358,7 +359,6 @@ const CommentsModalInner = ({
       } else {
         onSendComment?.(commentText.trim());
       }
-      setCommentText('');
       // Explicitly keep focus
       setTimeout(() => {
         inputRef.current?.focus();
@@ -438,10 +438,16 @@ const CommentsModalInner = ({
 
   return (
     <Modal
-      visible={visible}
-      transparent={true}
-      animationType="slide"
+      isVisible={visible}
+      style={{margin: 0}}
       statusBarTranslucent
+      onBackdropPress={onClose}
+      onBackButtonPress={onClose}
+      swipeDirection={['down']}
+      onSwipeComplete={onClose}
+      animationIn="slideInUp"
+      animationOut="slideOutDown"
+      useNativeDriver
     >
       <View style={[styles.modalOverlay, { paddingBottom: keyboardHeight }]}>
           <Pressable
