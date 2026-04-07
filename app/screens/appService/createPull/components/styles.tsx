@@ -206,6 +206,7 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '300',
     marginRight: scale(8),
+    textTransform: 'capitalize'
   },
   categoryChipCloseButton: {
     marginLeft: scale(4),
