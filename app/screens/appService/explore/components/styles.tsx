@@ -199,6 +199,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     marginBottom: verticalScale(12),
+    borderWidth: 1,
+    borderColor: '#ffffff',
     ...Platform.select({
       ios: {
         shadowColor: '#000',
