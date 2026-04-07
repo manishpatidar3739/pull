@@ -1,10 +1,12 @@
-import React, { useState, useCallback, useEffect, useContext } from 'react';
+// @refresh reset
+import React, { useState, useCallback, useEffect, useContext, useRef } from 'react';
 import { View, StyleSheet, StatusBar, Alert, Share, Platform } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import GroupInfoView, { GroupMember } from './components/GroupInfoView';
 import MemberActionModal from './components/MemberActionModal';
+import GroupOptionsModal from './components/GroupOptionsModal';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
 import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
@@ -29,6 +31,10 @@ const GroupInfoScreen: React.FC = () => {
   const [isUserCreator, setIsUserCreator] = useState(false);
   const [selectedMember, setSelectedMember] = useState<GroupMember | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isGroupOptionsVisible, setIsGroupOptionsVisible] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [pendingGroupAction, setPendingGroupAction] = useState<'changePhoto' | null>(null);
+  const isOpeningPhotoPickerRef = useRef(false);
 
   const fetchGroupDetails = useCallback(async () => {
     if (!groupId || !accessToken) return;
@@ -136,7 +142,15 @@ const GroupInfoScreen: React.FC = () => {
               }
             } catch (error) {
               console.error('Leave group error:', error);
-              showCustomAlertMessage('Error', 'An error occurred while leaving group', 'danger');
+              const apiErrorMessage =
+                // axios style
+                (error as any)?.response?.data?.error ||
+                (error as any)?.response?.data?.message ||
+                // wrapped error style
+                (error as any)?.data?.error ||
+                (error as any)?.data?.message ||
+                'An error occurred while leaving group';
+              showCustomAlertMessage('Error', apiErrorMessage, 'danger');
             }
           },
         },
@@ -182,8 +196,13 @@ const GroupInfoScreen: React.FC = () => {
      });
    }, [navigation, groupId]);
  
-   const handleHideAlerts = useCallback(() => {
-     showCustomAlertMessage('Info', 'Successfully Mute the group notifications', 'success');
+   const handleHideAlerts = useCallback((value: boolean) => {
+     setIsMuted(value);
+     showCustomAlertMessage(
+       'Success',
+       value ? 'Group notifications muted' : 'Group notifications enabled',
+       'success'
+     );
    }, []);
  
    const handleShareGroup = useCallback(async () => {
@@ -198,11 +217,14 @@ const GroupInfoScreen: React.FC = () => {
    }, [groupName]);
  
    const handleChangeGroupPhoto = useCallback(async () => {
+    if (isOpeningPhotoPickerRef.current) return;
+    isOpeningPhotoPickerRef.current = true;
      try {
        const image = await ImagePicker.openPicker({
          width: 800,
          height: 800,
-         cropping: true,
+        // Keep iOS on native album picker flow; cropper can close immediately on some devices.
+        cropping: Platform.OS !== 'ios',
          mediaType: 'photo',
        });
  
@@ -239,33 +261,47 @@ const GroupInfoScreen: React.FC = () => {
          showCustomAlertMessage('Error', 'An error occurred while changing photo', 'danger');
        }
      } finally {
+      isOpeningPhotoPickerRef.current = false;
        setIsLoading(false);
      }
    }, [groupId, accessToken, fetchGroupDetails]);
  
-   const handleMenuPress = useCallback(() => {
-     const menuOptions: any[] = [];
- 
-     // Admin only options
-     if (isUserAdmin) {
-       menuOptions.push({ text: 'Add Members', onPress: handleAddMembers });
-       menuOptions.push({ text: 'Change Group Chat Photo', onPress: handleChangeGroupPhoto });
-       menuOptions.push({ text: 'Clear Chat', onPress: handleClearChat });
-     }
- 
-     // All members options
-     menuOptions.push({ text: 'Hide Alerts', onPress: handleHideAlerts });
-     menuOptions.push({ text: 'Share', onPress: handleShareGroup });
-     
-     // Only show leave option for non-creators
-     if (!isUserCreator) {
-       menuOptions.push({ text: 'Leave Conversation', onPress: handleLeaveGroup, style: 'destructive' });
-     }
- 
-     menuOptions.push({ text: 'Cancel', style: 'cancel' });
- 
-     Alert.alert('Group Options', 'Choose an action', menuOptions);
-    }, [handleClearChat, handleLeaveGroup, handleAddMembers, handleHideAlerts, handleShareGroup, handleChangeGroupPhoto, isUserAdmin, isUserCreator]);
+  const handleMenuPress = useCallback(() => {
+    setIsGroupOptionsVisible(true);
+   }, []);
+
+  const closeGroupOptions = useCallback(() => {
+    setIsGroupOptionsVisible(false);
+  }, []);
+
+  const onAddMembersFromMenu = useCallback(() => {
+    closeGroupOptions();
+    handleAddMembers();
+  }, [closeGroupOptions, handleAddMembers]);
+
+  const onChangePhotoFromMenu = useCallback(() => {
+    setPendingGroupAction('changePhoto');
+    closeGroupOptions();
+  }, [closeGroupOptions]);
+
+  const onShareFromMenu = useCallback(() => {
+    closeGroupOptions();
+    handleShareGroup();
+  }, [closeGroupOptions, handleShareGroup]);
+
+  const onLeaveFromMenu = useCallback(() => {
+    closeGroupOptions();
+    handleLeaveGroup();
+  }, [closeGroupOptions, handleLeaveGroup]);
+
+  const handleGroupOptionsModalHide = useCallback(() => {
+    if (pendingGroupAction === 'changePhoto') {
+      setPendingGroupAction(null);
+      setTimeout(() => {
+        handleChangeGroupPhoto();
+      }, 350);
+    }
+  }, [pendingGroupAction, handleChangeGroupPhoto]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
     const currentUserId = String(userData?.data?.user?.id);
@@ -398,6 +434,18 @@ const GroupInfoScreen: React.FC = () => {
             onToggleAdmin={handleToggleAdmin}
             onToggleDisablePosting={handleTogglePosting}
             onKickMember={handleKickMember}
+          />
+
+          <GroupOptionsModal
+            visible={isGroupOptionsVisible}
+            onClose={closeGroupOptions}
+            onModalHide={handleGroupOptionsModalHide}
+            isMuted={isMuted}
+            onToggleMute={handleHideAlerts}
+            onAddMembers={onAddMembersFromMenu}
+            onChangeGroupPhoto={onChangePhotoFromMenu}
+            onShareConversation={onShareFromMenu}
+            onLeaveConversation={onLeaveFromMenu}
           />
         </View>
       </LinearGradient>
