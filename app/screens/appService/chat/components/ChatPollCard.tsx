@@ -127,7 +127,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                             key={option.id}
                             style={[
                                 styles.optionButton,
-                                isSelected && styles.optionSelected
+                                isSelected && styles.optionSelected,
                             ]}
                             onPress={() => handleOptionPress(option.id)}
                             onLongPress={onLongPress}
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     optionButton: {
         borderWidth: 1,
         borderColor: '#677489',
-        borderRadius: moderateScale(8),
+        borderRadius: moderateScale(6),
         paddingHorizontal: scale(16),
         paddingVertical: verticalScale(10),
         justifyContent: 'center',
@@ -299,6 +299,8 @@ const styles = StyleSheet.create({
     progressBar: {
         height: '100%',
         backgroundColor: 'rgba(148, 163, 184, 0.3)',
+        borderBottomLeftRadius: moderateScale(20),
+        borderBottomRightRadius: moderateScale(20),
     },
     progressBarSelected: {
         backgroundColor: '#0B8DE9',
