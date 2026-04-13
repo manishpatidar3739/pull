@@ -41,6 +41,7 @@ interface FindFriendsViewProps {
   onSearchChange: (query: string) => void;
   onClearSearch: () => void;
   onBack: () => void;
+  onSwipeBackToFeed?: () => void;
   users: User[];
   renderUserItem: ListRenderItem<User>;
   pulls: PullItem[];
@@ -59,6 +60,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
   onSearchChange,
   onClearSearch,
   onBack,
+  onSwipeBackToFeed,
   users,
   renderUserItem,
   pulls,
@@ -71,6 +73,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
 }) => {
   const flatListRef = useRef<FlatList>(null);
   const isFirstRender = useRef(true);
+  const isNavigating = useRef(false);
 
   // Sync scroll position when activeTab changes
   useEffect(() => {
@@ -95,6 +98,22 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       }
     }
   }, [activeTab, onTabChange]);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (activeTab === 'Pull' && onSwipeBackToFeed && !isNavigating.current) {
+      const offsetX = event.nativeEvent.contentOffset.x;
+      const threshold = -50;
+
+      if (offsetX < threshold) {
+        isNavigating.current = true;
+        onSwipeBackToFeed();
+        // Reset navigation flag after a delay
+        setTimeout(() => {
+          isNavigating.current = false;
+        }, 1000);
+      }
+    }
+  }, [activeTab, onSwipeBackToFeed]);
 
   const keyExtractor = (item: User) => item.id;
   const pullKeyExtractor = (item: PullItem) => item.id;
@@ -312,6 +331,8 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleMomentumScrollEnd}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         initialScrollIndex={TABS.indexOf(activeTab)}
         getItemLayout={(_, index) => ({
           length: SCREEN_WIDTH,

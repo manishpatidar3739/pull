@@ -408,6 +408,13 @@ const FindFriendsScreen: React.FC = () => {
               onSearchChange={setSearchQuery}
               onClearSearch={() => setSearchQuery('')}
               onBack={handleBack}
+              onSwipeBackToFeed={() => {
+                // @ts-ignore
+                navigation.navigate('MainTabs', {
+                  screen: 'Feed',
+                  params: { initialTab: 'Friends' }
+                });
+              }}
               users={filteredUsers}
               renderUserItem={renderUserItem}
               pulls={filteredPulls}

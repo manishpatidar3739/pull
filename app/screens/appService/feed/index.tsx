@@ -1406,6 +1406,7 @@ const FeedScreenInner = () => {
             onFriendPullDelete={handleDeletePull}
             onFriendPullCommentUpdate={handleFriendPullCommentUpdate}
             onShareSuccess={handleShareSuccess}
+            onSwipeToTrending={() => navigation.navigate('FindFriends' as never)}
             pinnedMessages={pinnedMessages}
             conversations={conversations}
             messageSearchQuery={messageSearchQuery}

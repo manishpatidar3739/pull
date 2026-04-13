@@ -62,6 +62,7 @@ interface FeedViewProps {
   onFriendPullDelete?: (pullId: string) => void;
   onFriendPullCommentUpdate?: (pullId: string) => void;
   onShareSuccess?: (pullId: string) => void;
+  onSwipeToTrending?: () => void;
   // Message Section Props
   pinnedMessages?: Message[];
   conversations?: Message[];
@@ -121,6 +122,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
     onFriendPullDelete,
     onFriendPullCommentUpdate,
     onShareSuccess,
+    onSwipeToTrending,
     pinnedMessages = [],
     conversations = [],
     messageSearchQuery = '',
@@ -140,6 +142,7 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
 
   const flatListRef = useRef<FlatList>(null);
   const isFirstRender = useRef(true);
+  const isNavigating = useRef(false);
 
   // Sync scroll position when activeTab changes
   useEffect(() => {
@@ -164,6 +167,23 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
       }
     }
   }, [activeTab, onTabChange]);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (activeTab === 'Friends' && onSwipeToTrending && !isNavigating.current) {
+      const offsetX = event.nativeEvent.contentOffset.x;
+      const threshold = 50;
+      const maxScroll = (TABS.length - 1) * SCREEN_WIDTH;
+
+      if (offsetX > maxScroll + threshold) {
+        isNavigating.current = true;
+        onSwipeToTrending();
+        // Reset navigation flag after a delay to allow for screen change
+        setTimeout(() => {
+          isNavigating.current = false;
+        }, 1000);
+      }
+    }
+  }, [activeTab, onSwipeToTrending]);
 
   const renderSection = useCallback(({ item }: { item: string }) => {
     switch (item) {
@@ -397,6 +417,8 @@ const FeedView: React.FC<FeedViewProps> = (props) => {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleMomentumScrollEnd}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         onScrollToIndexFailed={(info) => {
           console.log('Scroll to index failed:', info);
           flatListRef.current?.scrollToOffset({ offset: SCREEN_WIDTH * info.index, animated: false });
