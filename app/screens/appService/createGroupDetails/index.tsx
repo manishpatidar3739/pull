@@ -28,6 +28,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
   const [groupDescription, setGroupDescription] = useState('');
   const [groupImage, setGroupImage] = useState<string | null>(null);
   const [groupImageData, setGroupImageData] = useState<any>(null);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   // Keyboard listeners
@@ -109,7 +110,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
       const formData = new FormData();
       formData.append('name', groupName.trim());
       formData.append('description', groupDescription.trim());
-      formData.append('is_private', 'false'); // Defaulting to public for now or add toggle later
+      formData.append('is_private', isPrivate ? 'true' : 'false');
 
       // Add member IDs as individual appends for array-like behavior in FormData
       selectedMembers.forEach(member => {
@@ -137,7 +138,7 @@ const CreateGroupDetailsScreen: React.FC = () => {
           name: fileName,
         };
         // @ts-ignore
-        formData.append('group_pic', photo);
+        formData.append(isCommunity ? 'community_pic' : 'group_pic', photo);
       }
 
       const headers = {
@@ -208,6 +209,8 @@ const CreateGroupDetailsScreen: React.FC = () => {
             insets={insets}
             renderFileUri={renderFileUri}
             isCommunity={isCommunity}
+            isPrivate={isPrivate}
+            onPrivacyToggle={() => setIsPrivate(!isPrivate)}
           />
         </View>
       </LinearGradient>

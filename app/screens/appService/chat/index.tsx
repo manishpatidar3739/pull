@@ -70,32 +70,48 @@ const ChatScreen: React.FC = () => {
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<any[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isDisabledPosting, setIsDisabledPosting] = useState(false);
   const [plusModalVisible, setPlusModalVisible] = useState(false);
 
-  const fetchIsAdmin = useCallback(async () => {
-    if (!isGroupChat || !groupId || !accessToken) return;
+  const fetchRoomDetails = useCallback(async () => {
+    if (!isGroupChat || !roomId || !accessToken) return;
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(groupId), null, headers);
-      if (response?.status === 200) {
-        const groupData = response.data?.data || response.data;
+      const endpoint = roomType === 'community'
+        ? apiEndPoints.COMMUNITY_DETAILS(roomId)
+        : apiEndPoints.GROUP_DETAILS(roomId);
 
-        // Handle group_pic for avatar refresh
-        const rawAvatar = groupData.group_pic || groupData.image || groupData.icon;
+      const response = await apiCall('GET', endpoint, null, headers);
+      if (response?.status === 200) {
+        const roomData = response.data?.data || response.data;
+
+        // Handle avatar refresh
+        const rawAvatar = roomData.community_pic || roomData.group_pic || roomData.image || roomData.icon;
         if (rawAvatar) {
           const avatar = rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`;
           setCurrentContactAvatar(avatar);
         }
 
-        const apiAdmins = groupData.admins || [];
         const currentUserId = String(userData?.data?.user?.id);
-        const isUserAdmin = apiAdmins.some((a: any) => String(a.id) === currentUserId);
-        setIsAdmin(isUserAdmin);
+
+        if (roomType === 'community') {
+          const members = roomData.members || [];
+          const myMember = members.find((m: any) => String(m.user?.id || m.id) === currentUserId);
+          if (myMember) {
+            setIsAdmin(myMember.role === 'admin' || myMember.role === 'creator');
+            setIsDisabledPosting(!!myMember.is_disabled_posting);
+          }
+        } else {
+          const apiAdmins = roomData.admins || [];
+          const isUserAdmin = apiAdmins.some((a: any) => String(a.id) === currentUserId);
+          setIsAdmin(isUserAdmin);
+          setIsDisabledPosting(false); // Groups don't have mute logic in guide yet
+        }
       }
     } catch (error) {
-      console.error('Fetch group details error in ChatScreen:', error);
+      console.error(`Fetch ${roomType} details error in ChatScreen:`, error);
     }
-  }, [isGroupChat, groupId, accessToken, userData]);
+  }, [isGroupChat, roomId, roomType, accessToken, userData]);
 
   // Local state for contact details to support updates
   const [currentContactName, setCurrentContactName] = useState(contactName);
@@ -143,7 +159,8 @@ const ChatScreen: React.FC = () => {
 
   useEffect(() => {
     fetchContactProfile();
-  }, [fetchContactProfile]);
+    fetchRoomDetails();
+  }, [fetchContactProfile, fetchRoomDetails]);
 
   const { isConnected, incomingMessage, sendMessage } = useChatSocket(
     roomId, // Use room ID for WebSocket connection
@@ -541,8 +558,8 @@ const ChatScreen: React.FC = () => {
     useCallback(() => {
       fetchMessageHistory();
       fetchOnlineUsers();
-      fetchIsAdmin();
-    }, [fetchMessageHistory, fetchOnlineUsers, fetchIsAdmin])
+      fetchRoomDetails();
+    }, [fetchMessageHistory, fetchOnlineUsers, fetchRoomDetails])
   );
 
   const handleBack = useCallback(() => {
@@ -573,6 +590,7 @@ const ChatScreen: React.FC = () => {
       groupName: contactName,
       groupStatus: contactStatus,
       groupAvatar: contactAvatar,
+      type: roomType,
     });
   }, [navigation, groupId, contactName, contactStatus, contactAvatar]);
 
@@ -1075,6 +1093,8 @@ const ChatScreen: React.FC = () => {
             onPlusModalClose={handlePlusModalClose}
             onAttachPhoto={handleAttachPhoto}
             onSendPull={handleSendPull}
+            isCommunity={roomType === 'community'}
+            isDisabledPosting={isDisabledPosting}
           />
           <PullResultModal
             visible={isPullResultModalVisible}
@@ -1093,6 +1113,7 @@ const ChatScreen: React.FC = () => {
             onViewProfile={!isGroupChat ? handleViewProfile : undefined}
             onBlockUser={!isGroupChat ? handleBlockUser : undefined}
             isAdmin={isGroupChat ? isAdmin : false}
+            isCommunity={roomType === 'community'}
           />
         </View>
       </LinearGradient>

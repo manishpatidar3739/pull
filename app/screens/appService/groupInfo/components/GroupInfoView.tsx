@@ -37,6 +37,7 @@ interface GroupInfoViewProps {
   isLoading?: boolean;
   isUserAdmin?: boolean;
   currentUserId?: string;
+  isCommunity?: boolean;
 }
 
 const GroupInfoView: React.FC<GroupInfoViewProps> = ({
@@ -51,6 +52,7 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
   isLoading,
   isUserAdmin,
   currentUserId,
+  isCommunity = false,
 }) => {
   // Helper function to check if avatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
@@ -210,7 +212,7 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             {/* Group Members Section */}
             <View style={styles.membersSection}>
               <Text style={styles.membersLabel}>
-                Group Members ({members && Array.isArray(members) ? members.length : 0})
+                {isCommunity ? 'Community Members' : 'Group Members'} ({members && Array.isArray(members) ? members.length : 0})
               </Text>
               <FlatList
                 data={members && Array.isArray(members) ? members : []}

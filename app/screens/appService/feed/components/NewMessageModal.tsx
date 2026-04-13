@@ -119,7 +119,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
             )}
 
             {/* New Community */}
-            {/* {onNewCommunity && (
+            {onNewCommunity && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -135,7 +135,7 @@ const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 />
                 <Text style={styles.menuText}>New Community</Text>
               </TouchableOpacity>
-            )} */}
+            )}
           </View>
         </TouchableOpacity>
       </TouchableOpacity>

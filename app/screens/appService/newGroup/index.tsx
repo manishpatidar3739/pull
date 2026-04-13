@@ -33,7 +33,8 @@ const NewGroupScreen: React.FC = () => {
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(existingGroupId), null, headers);
+      const endpoint = isCommunity ? apiEndPoints.COMMUNITY_DETAILS(existingGroupId) : apiEndPoints.GROUP_DETAILS(existingGroupId);
+      const response = await apiCall('GET', endpoint, null, headers);
 
       if (response?.status === 200) {
         const groupData = response.data?.data || response.data;
@@ -144,7 +145,8 @@ const NewGroupScreen: React.FC = () => {
           user_ids: selectedContacts.map(m => m.id),
         };
 
-        const response = await apiCall('POST', apiEndPoints.GROUP_MEMBERS_ADD(existingGroupId), body, headers);
+        const endpoint = isCommunity ? apiEndPoints.COMMUNITY_MEMBERS_ADD(existingGroupId) : apiEndPoints.GROUP_MEMBERS_ADD(existingGroupId);
+        const response = await apiCall('POST', endpoint, body, headers);
 
         if (response?.status === 200 || response?.status === 201) {
           showCustomAlertMessage('Success', 'Members added successfully', 'success');

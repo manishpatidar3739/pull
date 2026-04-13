@@ -110,6 +110,30 @@ export const styles = StyleSheet.create({
     minHeight: verticalScale(80),
     textAlignVertical: 'top',
   },
+  divider: {
+    height: 1,
+    backgroundColor: '#3a4a5c',
+    marginVertical: verticalScale(16),
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: scale(4),
+  },
+  privacyTitle: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '500',
+    marginBottom: verticalScale(2),
+  },
+  privacySubtitle: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
   groupImage: {
     width: '100%',
     height: '100%',

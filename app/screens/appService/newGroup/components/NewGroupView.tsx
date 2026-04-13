@@ -79,9 +79,15 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
 
           <View style={styles.headerContent}>
             <Text style={styles.headerTitle}>
-              {isCommunity ? 'New Community' : (isNewChat ? 'New Chat' : 'New Group')}
+              {isCommunity 
+                ? (isNewChat ? 'New Community' : 'Add Members') 
+                : (isNewChat ? 'New Chat' : 'New Group')}
             </Text>
-            {!isNewChat && <Text style={styles.headerSubtitle}>Add members</Text>}
+            {!isNewChat && (
+              <Text style={styles.headerSubtitle}>
+                {isCommunity ? 'Add community members' : 'Add members'}
+              </Text>
+            )}
           </View>
         </View>
       </LinearGradient>

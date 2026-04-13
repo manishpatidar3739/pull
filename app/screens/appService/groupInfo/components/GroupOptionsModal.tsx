@@ -15,6 +15,9 @@ interface GroupOptionsModalProps {
   onChangeGroupPhoto: () => void;
   onShareConversation: () => void;
   onLeaveConversation: () => void;
+  onDeleteGroup?: () => void;
+  isCommunity?: boolean;
+  isUserCreator?: boolean;
 }
 
 const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
@@ -27,6 +30,9 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
   onChangeGroupPhoto,
   onShareConversation,
   onLeaveConversation,
+  onDeleteGroup,
+  isCommunity = false,
+  isUserCreator = false,
 }) => {
   return (
     <Modal
@@ -55,7 +61,7 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionItem} onPress={onChangeGroupPhoto} activeOpacity={0.8}>
-            <Text style={styles.actionText}>Change Group Chat Photo</Text>
+            <Text style={styles.actionText}>{isCommunity ? 'Change Community Photo' : 'Change Group Chat Photo'}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionItem} onPress={onShareConversation} activeOpacity={0.8}>
@@ -63,8 +69,14 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionItem} onPress={onLeaveConversation} activeOpacity={0.8}>
-            <Text style={[styles.actionText, styles.dangerText]}>Leave Conversation</Text>
+            <Text style={[styles.actionText, styles.dangerText]}>{isCommunity ? 'Leave Community' : 'Leave Conversation'}</Text>
           </TouchableOpacity>
+
+          {isUserCreator && (
+            <TouchableOpacity style={styles.actionItem} onPress={onDeleteGroup} activeOpacity={0.8}>
+              <Text style={[styles.actionText, styles.dangerText]}>{isCommunity ? 'Delete Community' : 'Delete Group'}</Text>
+            </TouchableOpacity>
+          )}
         </TouchableOpacity>
       </TouchableOpacity>
     </Modal>

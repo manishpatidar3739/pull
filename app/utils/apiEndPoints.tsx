@@ -93,6 +93,9 @@ export default {
   COMMUNITY_JOIN: (community_id: string | number) => `chat/communities/${community_id}/join/`,
   COMMUNITY_LEAVE: (community_id: string | number) => `chat/communities/${community_id}/leave/`,
   COMMUNITY_CREATE: 'chat/communities/create/',
+  COMMUNITY_MEMBERS_ADD: (community_id: string | number) => `chat/communities/${community_id}/members/add/`,
+  // action: 'promote' | 'demote' | 'mute' | 'unmute' | 'kick' | 'assign_creator'
+  COMMUNITY_MEMBER_ACTION: (community_id: string | number, user_id: string | number, action: string) => `chat/communities/${community_id}/members/${user_id}/${action}/`,
 
   DIRECT_CHATS_LIST: 'chat/direct/',
   DIRECT_CHAT_CREATE: (user_id: string | number) => `chat/direct/${user_id}/create`,

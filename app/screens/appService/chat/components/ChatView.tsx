@@ -90,6 +90,8 @@ interface ChatViewProps {
   onPlusModalClose?: () => void;
   onAttachPhoto?: () => void;
   onSendPull?: () => void;
+  isCommunity?: boolean;
+  isDisabledPosting?: boolean;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -127,6 +129,8 @@ const ChatView: React.FC<ChatViewProps> = ({
   onPlusModalClose = () => { },
   onAttachPhoto = () => { },
   onSendPull = () => { },
+  isCommunity = false,
+  isDisabledPosting = false,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -803,37 +807,47 @@ const ChatView: React.FC<ChatViewProps> = ({
 
         {/* Input Container */}
         <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154' }}>
-          <View style={styles.inputContainer}>
-            <TouchableOpacity
-              style={styles.plusButton}
-              onPress={onPlusPress}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.plusIcon}>+</Text>
-            </TouchableOpacity>
+          <View style={[styles.inputContainer, isDisabledPosting && { minHeight: verticalScale(50), justifyContent: 'center' }]}>
+            {isDisabledPosting ? (
+              <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: verticalScale(10) }}>
+                <Text style={{ color: '#9ca3af', fontSize: moderateScale(13), fontFamily: Fonts.regular, textAlign: 'center' }}>
+                  Your posting privileges have been disabled in this community
+                </Text>
+              </View>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={styles.plusButton}
+                  onPress={onPlusPress}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.plusIcon}>+</Text>
+                </TouchableOpacity>
 
-            <TextInput
-              style={styles.textInput}
-              placeholder="Write something"
-              placeholderTextColor="#9ca3af"
-              value={messageText}
-              onChangeText={onMessageTextChange}
-              multiline
-              maxLength={500}
-            />
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="Write something"
+                  placeholderTextColor="#9ca3af"
+                  value={messageText}
+                  onChangeText={onMessageTextChange}
+                  multiline
+                  maxLength={500}
+                />
 
-            <TouchableOpacity
-              style={styles.sendButton}
-              onPress={onSendMessage}
-              activeOpacity={0.7}
-              disabled={!messageText.trim()}
-            >
-              <Image
-                source={messageText.trim() ? SEND_ICON : SHARE_ICON}
-                style={[styles.sendIcon, !messageText.trim() && { opacity: 0.5, tintColor: '#97A4B6' }]}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.sendButton}
+                  onPress={onSendMessage}
+                  activeOpacity={0.7}
+                  disabled={!messageText.trim()}
+                >
+                  <Image
+                    source={messageText.trim() ? SEND_ICON : SHARE_ICON}
+                    style={[styles.sendIcon, !messageText.trim() && { opacity: 0.5, tintColor: '#97A4B6' }]}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </>
+            )}
           </View>
         </SafeAreaView>
       </KeyboardAvoidingView>

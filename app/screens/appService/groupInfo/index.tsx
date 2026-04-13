@@ -24,6 +24,8 @@ const GroupInfoScreen: React.FC = () => {
   const [groupStatus, setGroupStatus] = useState(routeParams.groupStatus || '');
   const [groupAvatar, setGroupAvatar] = useState(routeParams.groupAvatar || null);
   const groupId = routeParams.groupId || '';
+  const type = routeParams.type || 'group';
+  const isCommunity = type === 'community';
 
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,14 +44,15 @@ const GroupInfoScreen: React.FC = () => {
     try {
       setIsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.GROUP_DETAILS(groupId), null, headers);
+      const endpoint = isCommunity ? apiEndPoints.COMMUNITY_DETAILS(groupId) : apiEndPoints.GROUP_DETAILS(groupId);
+      const response = await apiCall('GET', endpoint, null, headers);
 
       if (response?.status === 200) {
         const groupData = response.data?.data || response.data;
         setGroupName(groupData.name || groupName);
         setGroupStatus(groupData.description || groupStatus);
 
-        const rawAvatar = groupData.group_pic || groupData.image || groupData.icon;
+        const rawAvatar = groupData.community_pic || groupData.group_pic || groupData.image || groupData.icon;
         if (rawAvatar) {
           setGroupAvatar(rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`);
         }
@@ -116,8 +119,8 @@ const GroupInfoScreen: React.FC = () => {
 
   const handleLeaveGroup = useCallback(async () => {
     Alert.alert(
-      'Leave Group',
-      'Are you sure you want to leave this group?',
+      isCommunity ? 'Leave Community' : 'Leave Group',
+      `Are you sure you want to leave this ${isCommunity ? 'community' : 'group'}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -127,10 +130,11 @@ const GroupInfoScreen: React.FC = () => {
             try {
               if (!accessToken) return;
               const headers = { Authorization: `Bearer ${accessToken}` };
-              const response = await apiCall('DELETE', apiEndPoints.GROUP_LEAVE(groupId), null, headers);
+              const endpoint = isCommunity ? apiEndPoints.COMMUNITY_LEAVE(groupId) : apiEndPoints.GROUP_LEAVE(groupId);
+              const response = await apiCall('DELETE', endpoint, null, headers);
 
               if (response?.status === 200 || response?.status === 201) {
-                showCustomAlertMessage('Success', 'You have left the group', 'success');
+                showCustomAlertMessage('Success', `You have left the ${isCommunity ? 'community' : 'group'}`, 'success');
                 // @ts-ignore
                 navigation.navigate('MainTabs', {
                   screen: 'Feed',
@@ -161,7 +165,7 @@ const GroupInfoScreen: React.FC = () => {
   const handleClearChat = useCallback(async () => {
     Alert.alert(
       'Clear Chat',
-      'Are you sure you want to clear all messages in this group?',
+      `Are you sure you want to clear all messages in this ${isCommunity ? 'community' : 'group'}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -190,19 +194,22 @@ const GroupInfoScreen: React.FC = () => {
 
    const handleAddMembers = useCallback(() => {
      // @ts-ignore
-     navigation.navigate('NewGroup', {
-       existingGroupId: groupId,
-       isAddingMembers: true,
-     });
+      navigation.navigate('NewGroup', {
+        existingGroupId: groupId,
+        isAddingMembers: true,
+        isCommunity: isCommunity,
+      });
    }, [navigation, groupId]);
  
    const handleHideAlerts = useCallback((value: boolean) => {
      setIsMuted(value);
-     showCustomAlertMessage(
-       'Success',
-       value ? 'Group notifications muted' : 'Group notifications enabled',
-       'success'
-     );
+      showCustomAlertMessage(
+        'Success',
+        value 
+          ? `${isCommunity ? 'Community' : 'Group'} notifications muted` 
+          : `${isCommunity ? 'Community' : 'Group'} notifications enabled`,
+        'success'
+      );
    }, []);
  
    const handleShareGroup = useCallback(async () => {
@@ -238,15 +245,16 @@ const GroupInfoScreen: React.FC = () => {
            name: fileName,
          };
          // @ts-ignore
-         formData.append('group_pic', photo);
+         formData.append(isCommunity ? 'community_pic' : 'group_pic', photo);
  
          const headers = {
            Authorization: `Bearer ${accessToken}`,
            'Content-Type': 'multipart/form-data',
          };
  
-         // Update group details using PATCH - usually supports partial updates like group_pic
-         const response = await apiCall('PATCH', apiEndPoints.GROUP_DETAILS(groupId), formData, headers);
+         // Update group/community details using PATCH
+         const endpoint = isCommunity ? apiEndPoints.COMMUNITY_DETAILS(groupId) : apiEndPoints.GROUP_DETAILS(groupId);
+         const response = await apiCall('PATCH', endpoint, formData, headers);
  
          if (response?.status === 200 || response?.status === 201) {
            showCustomAlertMessage('Success', 'Group photo updated successfully', 'success');
@@ -332,7 +340,8 @@ const GroupInfoScreen: React.FC = () => {
       if (!accessToken) return;
       const headers = { Authorization: `Bearer ${accessToken}` };
       const action = value ? 'promote' : 'demote';
-      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action), null, headers);
+      const endpoint = isCommunity ? apiEndPoints.COMMUNITY_MEMBER_ACTION(groupId, member.id, action) : apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action);
+      const response = await apiCall('POST', endpoint, null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         showCustomAlertMessage('Success', `${member.name} is now ${value ? 'an admin' : 'a member'}`, 'success');
@@ -353,7 +362,8 @@ const GroupInfoScreen: React.FC = () => {
       if (!accessToken) return;
       const headers = { Authorization: `Bearer ${accessToken}` };
       const action = value ? 'mute' : 'unmute';
-      const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action), null, headers);
+      const endpoint = isCommunity ? apiEndPoints.COMMUNITY_MEMBER_ACTION(groupId, member.id, action) : apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, action);
+      const response = await apiCall('POST', endpoint, null, headers);
 
       if (response?.status === 200 || response?.status === 201) {
         showCustomAlertMessage('Success', `Posting ${value ? 'disabled' : 'enabled'} for ${member.name}`, 'success');
@@ -382,7 +392,8 @@ const GroupInfoScreen: React.FC = () => {
             try {
               if (!accessToken) return;
               const headers = { Authorization: `Bearer ${accessToken}` };
-              const response = await apiCall('POST', apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, 'kick'), null, headers);
+              const endpoint = isCommunity ? apiEndPoints.COMMUNITY_MEMBER_ACTION(groupId, member.id, 'kick') : apiEndPoints.GROUP_MEMBER_ACTION(groupId, member.id, 'kick');
+              const response = await apiCall('POST', endpoint, null, headers);
 
               if (response?.status === 200 || response?.status === 201) {
                 showCustomAlertMessage('Success', `${member.name} removed from group`, 'success');
@@ -399,7 +410,92 @@ const GroupInfoScreen: React.FC = () => {
         },
       ]
     );
+  }, [groupId, accessToken, fetchGroupDetails, isCommunity]);
+
+  const handleAssignCreator = useCallback(async (member: GroupMember) => {
+    // Double confirmation for ownership transfer
+    Alert.alert(
+      'Transfer Ownership',
+      `Are you sure you want to transfer ownership of this community to ${member.name}? This action cannot be undone and you will lose your Creator privileges.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Confirm Transfer',
+          style: 'destructive',
+          onPress: () => {
+            Alert.alert(
+              'Final Confirmation',
+              `Tansfer community to ${member.name}?`,
+              [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Transfer',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      if (!accessToken) return;
+                      const headers = { Authorization: `Bearer ${accessToken}` };
+                      const response = await apiCall('POST', apiEndPoints.COMMUNITY_MEMBER_ACTION(groupId, member.id, 'assign_creator'), null, headers);
+
+                      if (response?.status === 200 || response?.status === 201) {
+                        showCustomAlertMessage('Success', `Ownership transferred to ${member.name}`, 'success');
+                        setIsModalVisible(false);
+                        fetchGroupDetails();
+                      } else {
+                        showCustomAlertMessage('Error', 'Failed to transfer ownership', 'danger');
+                      }
+                    } catch (error) {
+                      console.error('Assign creator error:', error);
+                      showCustomAlertMessage('Error', 'An error occurred while transferring ownership', 'danger');
+                    }
+                  }
+                }
+              ]
+            );
+          }
+        }
+      ]
+    );
   }, [groupId, accessToken, fetchGroupDetails]);
+
+  const handleDeleteGroup = useCallback(async () => {
+    Alert.alert(
+      `Delete ${isCommunity ? 'Community' : 'Group'}`,
+      `Are you sure you want to delete this ${isCommunity ? 'community' : 'group'}? This action is permanent and cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (!accessToken) return;
+              setIsLoading(true);
+              const headers = { Authorization: `Bearer ${accessToken}` };
+              const endpoint = isCommunity ? apiEndPoints.COMMUNITY_DETAILS(groupId) : apiEndPoints.GROUP_DETAILS(groupId);
+              const response = await apiCall('DELETE', endpoint, null, headers);
+
+              if (response?.status === 200 || response?.status === 204 || response?.status === 201) {
+                showCustomAlertMessage('Success', `${isCommunity ? 'Community' : 'Group'} deleted successfully`, 'success');
+                // @ts-ignore
+                navigation.navigate('MainTabs', {
+                  screen: 'Feed',
+                  params: { initialTab: 'Message' }
+                });
+              } else {
+                showCustomAlertMessage('Error', `Failed to delete ${isCommunity ? 'community' : 'group'}`, 'danger');
+              }
+            } catch (error) {
+              console.error('Delete error:', error);
+              showCustomAlertMessage('Error', 'An error occurred while deleting', 'danger');
+            } finally {
+              setIsLoading(false);
+            }
+          },
+        },
+      ]
+    );
+  }, [groupId, accessToken, isCommunity, navigation]);
 
   return (
     <View style={styles.container}>
@@ -423,6 +519,7 @@ const GroupInfoScreen: React.FC = () => {
             isLoading={isLoading}
             isUserAdmin={isUserAdmin}
             currentUserId={String(userData?.data?.user?.id)}
+            isCommunity={isCommunity}
           />
 
           <MemberActionModal
@@ -434,6 +531,9 @@ const GroupInfoScreen: React.FC = () => {
             onToggleAdmin={handleToggleAdmin}
             onToggleDisablePosting={handleTogglePosting}
             onKickMember={handleKickMember}
+            isCurrentUserCreator={isUserCreator}
+            onAssignCreator={handleAssignCreator}
+            isCommunity={isCommunity}
           />
 
           <GroupOptionsModal
@@ -446,6 +546,9 @@ const GroupInfoScreen: React.FC = () => {
             onChangeGroupPhoto={onChangePhotoFromMenu}
             onShareConversation={onShareFromMenu}
             onLeaveConversation={onLeaveFromMenu}
+            onDeleteGroup={handleDeleteGroup}
+            isCommunity={isCommunity}
+            isUserCreator={isUserCreator}
           />
         </View>
       </LinearGradient>

@@ -22,6 +22,9 @@ interface MemberActionModalProps {
   onToggleAdmin: (member: GroupMember, value: boolean) => void;
   onToggleDisablePosting: (member: GroupMember, value: boolean) => void;
   onKickMember: (member: GroupMember) => void;
+  isCurrentUserCreator?: boolean;
+  onAssignCreator?: (member: GroupMember) => void;
+  isCommunity?: boolean;
 }
 
 const MemberActionModal: React.FC<MemberActionModalProps> = ({
@@ -33,6 +36,9 @@ const MemberActionModal: React.FC<MemberActionModalProps> = ({
   onToggleAdmin,
   onToggleDisablePosting,
   onKickMember,
+  isCurrentUserCreator = false,
+  onAssignCreator,
+  isCommunity = false,
 }) => {
   if (!member) return null;
 
@@ -93,7 +99,7 @@ const MemberActionModal: React.FC<MemberActionModalProps> = ({
             {isCurrentUserAdmin && (
               <>
                 <View style={styles.actionItemRow}>
-                  <Text style={styles.actionText}>Make Group Admin</Text>
+                  <Text style={styles.actionText}>{isCommunity ? 'Make Community Admin' : 'Make Group Admin'}</Text>
                   <CustomToggleGroup
                     value={member.isAdmin ?? false}
                     onToggle={() => onToggleAdmin(member, !member.isAdmin)}
@@ -112,11 +118,21 @@ const MemberActionModal: React.FC<MemberActionModalProps> = ({
                   style={styles.actionItem}
                   onPress={() => {
                     onKickMember(member);
-                    // Not closing modal immediately as confirmed in Kick might be better
                   }}
                 >
-                  <Text style={[styles.actionText, styles.kickText]}>Kick Member</Text>
+                  <Text style={[styles.actionText, styles.kickText]}>Kick {isCommunity ? 'Member' : 'Member'}</Text>
                 </TouchableOpacity>
+
+                {isCommunity && isCurrentUserCreator && (
+                  <TouchableOpacity
+                    style={styles.actionItem}
+                    onPress={() => {
+                      onAssignCreator?.(member);
+                    }}
+                  >
+                    <Text style={[styles.actionText, { color: '#FFD700' }]}>Transfer Ownership (Make Creator)</Text>
+                  </TouchableOpacity>
+                )}
               </>
             )}
           </View>

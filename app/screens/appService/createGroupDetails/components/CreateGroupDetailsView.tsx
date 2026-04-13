@@ -13,6 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import GradientButton from '../../../../components/GradientButton';
 import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
+import CustomToggleGroup from '../../groupInfo/components/CustomToggleGroup';
 import { styles } from './styles';
 import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
 import { verticalScale, moderateScale, scale } from '../../../../utils/scale';
@@ -35,9 +36,10 @@ interface CreateGroupDetailsViewProps {
   keyboardHeight: number;
   insets: { bottom: number };
   renderFileUri: () => React.ReactNode;
-  isCommunity?: boolean;
   groupDescription: string;
   onGroupDescriptionChange: (text: string) => void;
+  isPrivate: boolean;
+  onPrivacyToggle: () => void;
 }
 
 const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
@@ -55,6 +57,8 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
   isCommunity = false,
   groupDescription,
   onGroupDescriptionChange,
+  isPrivate,
+  onPrivacyToggle,
 }) => {
   const safeGetInitials = (name: string) => {
     if (!name) return 'U';
@@ -164,6 +168,17 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
                 onChangeText={onGroupDescriptionChange}
                 multiline
               />
+              <View style={styles.divider} />
+              <View style={styles.privacyRow}>
+                <View>
+                  <Text style={styles.privacyTitle}>Private Community</Text>
+                  <Text style={styles.privacySubtitle}>Only invited members can join</Text>
+                </View>
+                <CustomToggleGroup
+                  value={isPrivate}
+                  onToggle={onPrivacyToggle}
+                />
+              </View>
             </View>
           )}
           <View style={styles.headerBorder} />
