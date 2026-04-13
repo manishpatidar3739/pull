@@ -294,6 +294,7 @@ const ChatScreen: React.FC = () => {
               sharesCount: (msgData.poll_data || data.poll).total_shares || (msgData.poll_data || data.poll).shares_count || 0,
               isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
               isShared: !!data.message.is_shared_pull && !!((msgData.poll_data || data.poll).category || (msgData.poll_data || data.poll).category_name),
+              isAnonymous: (msgData.poll_data || data.poll).is_anonymous || (msgData.poll_data || data.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msgData.poll_data || data.poll).created_by?.id || (msgData.poll_data || data.poll).user?.id || ''),
             } : null,
           };
@@ -493,6 +494,7 @@ const ChatScreen: React.FC = () => {
               sharesCount: (msg.poll_data || msg.poll).total_shares || (msg.poll_data || msg.poll).shares_count || 0,
               isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
               isShared: !!msg.is_shared_pull && !!((msg.poll_data || msg.poll).category || (msg.poll_data || msg.poll).category_name),
+              isAnonymous: (msg.poll_data || msg.poll).is_anonymous || (msg.poll_data || msg.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msg.poll_data || msg.poll).created_by?.id || (msg.poll_data || msg.poll).user?.id || ''),
             } : null,
           };
@@ -940,7 +942,14 @@ const ChatScreen: React.FC = () => {
       const creatorId = message.pollData.creatorId;
 
       if (pollId && creatorId) {
-        if (String(creatorId) === String(userData?.data?.user?.id)) {
+        if (message.pollData.isAnonymous) {
+          // For anonymous polls, bypass profile and go straight to feed
+          // @ts-ignore
+          navigation.navigate('MainTabs', {
+            screen: 'Feed',
+            params: { pollId: String(pollId) }
+          });
+        } else if (String(creatorId) === String(userData?.data?.user?.id)) {
           // @ts-ignore
           navigation.navigate('MainTabs', {
             screen: 'Profile',
@@ -949,8 +958,8 @@ const ChatScreen: React.FC = () => {
         } else {
           // @ts-ignore
           navigation.navigate('OtherUserPofile', {
-              userId: creatorId,
-              pollId: String(pollId)
+            userId: creatorId,
+            pollId: String(pollId)
           });
         }
         return;
