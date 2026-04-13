@@ -541,6 +541,7 @@ const PollCardComponent = (props: PollCardProps) => {
               key={option.id}
               style={[
                 styles.friendPullOption,
+                { borderBottomWidth: showPercentageAndBar ? 0 : 1 },
                 isSelected && styles.friendPullOptionSelected
               ]}
               onPress={(e) => handleOptionPress(option.id, e)}
