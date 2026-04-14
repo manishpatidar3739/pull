@@ -99,6 +99,7 @@ const GroupInfoScreen: React.FC = () => {
             postsDisabled: m.is_disabled_posting || m.posts_disabled || false,
           };
         });
+        setIsMuted(!!groupData.is_muted);
         setMembers(formattedMembers);
       }
     } catch (error) {
@@ -201,16 +202,36 @@ const GroupInfoScreen: React.FC = () => {
       });
    }, [navigation, groupId]);
  
-   const handleHideAlerts = useCallback((value: boolean) => {
-     setIsMuted(value);
-      showCustomAlertMessage(
-        'Success',
-        value 
-          ? `${isCommunity ? 'Community' : 'Group'} notifications muted` 
-          : `${isCommunity ? 'Community' : 'Group'} notifications enabled`,
-        'success'
-      );
-   }, []);
+    const handleHideAlerts = useCallback(async (value: boolean) => {
+      try {
+        if (!accessToken) return;
+        const headers = { Authorization: `Bearer ${accessToken}` };
+        const body = { action: value ? 'mute' : 'unmute' };
+        
+        // Optimistic UI update
+        setIsMuted(value);
+
+        const response = await apiCall('POST', apiEndPoints.ROOM_MUTE_TOGGLE(isCommunity ? 'community' : 'group', groupId), body, headers);
+
+        if (response?.status === 200 || response?.status === 201) {
+          showCustomAlertMessage(
+            'Success',
+            value 
+              ? `${isCommunity ? 'Community' : 'Group'} notifications muted` 
+              : `${isCommunity ? 'Community' : 'Group'} notifications enabled`,
+            'success'
+          );
+        } else {
+          // Revert on failure
+          setIsMuted(!value);
+          showCustomAlertMessage('Error', 'Failed to update notification settings', 'danger');
+        }
+      } catch (error) {
+        console.error('Mute action error:', error);
+        setIsMuted(!value);
+        showCustomAlertMessage('Error', 'An error occurred', 'danger');
+      }
+    }, [accessToken, isCommunity, groupId]);
  
    const handleShareGroup = useCallback(async () => {
      try {
