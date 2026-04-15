@@ -66,6 +66,11 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
       subtitle: 'Admin side update',
       enabled: true,
     },
+    {
+      id: 'potd',
+      title: 'Pull of the day',
+      enabled: true,
+    },
   ]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -92,6 +97,7 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
             else if (setting.id === 'mentions') enabled = data.mentions ?? true;
             else if (setting.id === 'friend_follows') enabled = data.friend_follows ?? true;
             else if (setting.id === 'app_updates') enabled = data.app_updates_and_announcements ?? true;
+            else if (setting.id === 'potd') enabled = data.potd ?? true;
             return { ...setting, enabled };
           })
         );
@@ -139,6 +145,7 @@ const NotificationSettingsScreen = ({ navigation }: any) => {
       mentions: updatedSettings.find(s => s.id === 'mentions')?.enabled ?? true,
       friend_follows: updatedSettings.find(s => s.id === 'friend_follows')?.enabled ?? true,
       app_updates_and_announcements: updatedSettings.find(s => s.id === 'app_updates')?.enabled ?? true,
+      potd: updatedSettings.find(s => s.id === 'potd')?.enabled ?? true,
     };
 
     try {
