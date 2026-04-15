@@ -40,6 +40,7 @@ const ExploreDetailScreen: React.FC = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [pulls, setPulls] = useState<PullItem[]>([]);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -93,6 +94,7 @@ const ExploreDetailScreen: React.FC = () => {
           isAnonymous: p.is_anonymous || p.created_by?.is_anonymous_poll || false,
         }));
         setPulls(mappedPulls);
+        setNextPageUrl(response.data.next || (response.data.polls?.next) || null);
       }
     } catch (error) {
       console.error('Fetch Category Polls Error:', error);
@@ -172,9 +174,10 @@ const ExploreDetailScreen: React.FC = () => {
         isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
-      title: categoryName
+      title: categoryName,
+      nextPageUrl: nextPageUrl
     });
-  }, [navigation, pulls, categoryName]);
+  }, [navigation, pulls, categoryName, nextPageUrl]);
 
   const handleSearchPress = useCallback(() => {
     // Navigate to FindFriends (Screenshot 4 view)

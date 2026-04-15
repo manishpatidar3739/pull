@@ -53,6 +53,8 @@ interface ReelsFeedProps {
   potdExpiresAt?: string | null;
   potdIsExpired?: boolean;
   onCommentUpdate?: (pullId: string) => void;
+  onLoadMore?: () => void;
+  isNextPageLoading?: boolean;
 }
 
 // Extracted and Memoized Item Component to prevent re-renders
@@ -230,6 +232,8 @@ function ReelsFeed({
   potdExpiresAt,
   potdIsExpired,
   onCommentUpdate,
+  onLoadMore,
+  isNextPageLoading = false,
 }: ReelsFeedProps) {
   const insets = useSafeAreaInsets();
   const flatListRef = useRef<FlatList>(null);
@@ -475,6 +479,15 @@ function ReelsFeed({
         contentContainerStyle={{
           paddingBottom: 0,
         }}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          isNextPageLoading ? (
+            <View style={{ height: 100, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            </View>
+          ) : null
+        }
       />
     </View>
   );

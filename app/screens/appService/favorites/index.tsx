@@ -35,6 +35,7 @@ const FavoritesScreen = ({ navigation }: any) => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [page, setPage] = useState(1);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
 
   // Format timestamp helper function (same as in other components)
@@ -98,6 +99,7 @@ const FavoritesScreen = ({ navigation }: any) => {
           setFavorites((prev) => [...prev, ...transformedPolls]);
         }
 
+        setNextPageUrl(response.data?.next || null);
         setHasMore(polls.length > 0 && response.data?.next !== null);
       }
     } catch (error) {
@@ -159,9 +161,10 @@ const FavoritesScreen = ({ navigation }: any) => {
         isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
-      title: 'Favorites'
+      title: 'Favorites',
+      nextPageUrl: nextPageUrl
     });
-  }, [navigation, favorites]);
+  }, [navigation, favorites, nextPageUrl]);
 
   const renderListEmpty = useCallback(() => {
     if (isLoading) {

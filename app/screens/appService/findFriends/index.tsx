@@ -337,7 +337,8 @@ const FindFriendsScreen: React.FC = () => {
             isGhost: p.isGhost,
           })),
           initialIndex: index >= 0 ? index : 0,
-          title: searchQuery.trim() ? 'Search Results' : 'Trending Pulls'
+          title: searchQuery.trim() ? 'Search Results' : 'Trending Pulls',
+          nextPageUrl: nextPullsPageUrl
         });
       }}>
         <View style={pullStyles.cardContent}>

@@ -408,9 +408,10 @@ const ProfileScreen = ({ navigation, route }: any) => {
         isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
-      title: 'My Pulls'
+      title: 'My Pulls',
+      nextPageUrl: nextPageUrl
     });
-  }, [navigation, userPulls, userProfile.username]);
+  }, [navigation, userPulls, userProfile.username, nextPageUrl]);
 
   // Handle deep-linking from notifications
   useEffect(() => {
@@ -440,11 +441,12 @@ const ProfileScreen = ({ navigation, route }: any) => {
           })),
           initialIndex: index,
           title: 'My Pulls',
-          autoOpenCommentsPollId: openComments ? pollId : undefined
+          autoOpenCommentsPollId: openComments ? pollId : undefined,
+          nextPageUrl: nextPageUrl
         });
       }
     }
-  }, [userPulls, route.params, navigation, userProfile.username]);
+  }, [userPulls, route.params, navigation, userProfile.username, nextPageUrl]);
 
   const handleDeletePull = useCallback(async (id: string) => {
     if (!userData?.data?.tokens?.access) return;

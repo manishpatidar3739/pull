@@ -572,9 +572,10 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
-      title: userProfile.username || 'User Profile'
+      title: userProfile.username || 'User Profile',
+      nextPageUrl: nextPageUrl
     });
-  }, [navigation, userPulls, userProfile.username]);
+  }, [navigation, userPulls, userProfile.username, nextPageUrl]);
 
   const fetchDeepLinkPoll = async (targetPollId: string) => {
     const accessToken = userData?.data?.tokens?.access;
@@ -715,7 +716,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           isAnonymous: p.isAnonymous,
         })),
         initialIndex: index,
-        title: userProfile.username || 'User Profile'
+        title: userProfile.username || 'User Profile',
+        nextPageUrl: nextPageUrl
       });
       return;
     }
@@ -724,7 +726,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     if (deepLinkFetchedPollIdRef.current === String(pollId)) return;
     deepLinkFetchedPollIdRef.current = String(pollId);
     fetchDeepLinkPoll(String(pollId));
-  }, [userPulls, route.params?.pollId, navigation, userProfile.username]);
+  }, [userPulls, route.params?.pollId, navigation, userProfile.username, nextPageUrl]);
 
   // Filter pulls based on search query and selected categories
   const filteredPulls = userPulls.filter((pull) => {

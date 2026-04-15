@@ -12,6 +12,7 @@ import { BACK_GREY_ICON, BACK_WHITE_ICON } from '../../../theme/constantImages';
 import { moderateScale, scale, verticalScale } from '../../../utils/scale';
 import { trackVotedPoll } from '../../../utils/voteTracker';
 import { Fonts } from '../../../theme/Fonts';
+import { formatRelativeTimestamp } from '../../../utils/dateHelpers';
 import MyTabBar from '../../../navigation/tabBar';
 
 const ReelsFeedScreen = () => {
@@ -21,8 +22,10 @@ const ReelsFeedScreen = () => {
     const userDataRef = useRef(userData);
 
     // @ts-ignore
-    const { pulls: initialPulls = [], initialIndex = 0, title = '', autoOpenCommentsPollId } = route.params || {};
+    const { pulls: initialPulls = [], initialIndex = 0, title = '', autoOpenCommentsPollId, nextPageUrl: initialNextPageUrl } = route.params || {};
     const [pulls, setPulls] = useState<PollCardItem[]>(initialPulls);
+    const [nextPageUrl, setNextPageUrl] = useState<string | null>(initialNextPageUrl || null);
+    const [isNextPageLoading, setIsNextPageLoading] = useState(false);
 
     const isMyPulls = title === 'My Pulls';
 
@@ -209,6 +212,60 @@ const ReelsFeedScreen = () => {
         );
     }, []);
 
+    const handleLoadMore = useCallback(async () => {
+        if (!nextPageUrl || isNextPageLoading) return;
+
+        try {
+            setIsNextPageLoading(true);
+            const accessToken = userDataRef.current?.data?.tokens?.access;
+            if (!accessToken) return;
+
+            const headers = { Authorization: `Bearer ${accessToken}` };
+            const response = await apiCall('GET', nextPageUrl, null, headers);
+
+            if (response?.status === 200) {
+                const data = response.data;
+                // Standard DRF pagination uses 'results', but some of our screens wrap it in 'polls'
+                const pollsData = data.polls || data;
+                const polls = pollsData.results || (Array.isArray(data) ? data : []);
+                setNextPageUrl(pollsData.next || null);
+
+                const transformedPolls: PollCardItem[] = polls.map((poll: any) => ({
+                    id: String(poll.id),
+                    timestamp: formatRelativeTimestamp(poll.created_at),
+                    question: poll.question,
+                    votes: poll.total_votes || 0,
+                    comments: poll.total_comments || poll.comments_count || 0,
+                    category: poll.category?.name || poll.category || 'General',
+                    isLiked: poll.is_liked || false,
+                    options: (poll.choices || []).map((c: any) => ({
+                        id: String(c.id),
+                        text: c.text,
+                        percentage: c.percentage || 0,
+                        voteCount: c.votes_count || 0,
+                    })),
+                    creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+                    friendName: poll.created_by?.display_name ||
+                        (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+                        poll.created_by?.username || 'User',
+                    friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+                    totalVotes: poll.total_votes || 0,
+                    hasVoted: poll?.is_voted || false,
+                    selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) ? String((poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id) : undefined,
+                    likes: poll?.total_likes || 0,
+                    shares: poll?.total_shares || poll?.shares_count || 0,
+                    isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
+                }));
+
+                setPulls((prev) => [...prev, ...transformedPolls]);
+            }
+        } catch (error) {
+            console.error('Load more error:', error);
+        } finally {
+            setIsNextPageLoading(false);
+        }
+    }, [nextPageUrl, isNextPageLoading, userDataRef]);
+
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -243,6 +300,8 @@ const ReelsFeedScreen = () => {
                             onCommentUpdate={handleCommentUpdate}
                             onShareSuccess={handleShareSuccess}
                             autoOpenCommentsPollId={autoOpenCommentsPollId}
+                            onLoadMore={handleLoadMore}
+                            isNextPageLoading={isNextPageLoading}
                         // Add other handlers as needed
                         />
                     </View>
