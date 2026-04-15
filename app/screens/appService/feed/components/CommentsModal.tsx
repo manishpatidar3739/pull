@@ -472,16 +472,24 @@ const CommentsModalInner = ({
                   <Text style={styles.headerSubtitle}>{totalComments} comments</Text>
                 </View>
               </View>
-              <TouchableOpacity
+              <Pressable
                 style={styles.closeButton}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
                 onPressIn={() => {
                   Keyboard.dismiss();
                   onClose();
                 }}
-                activeOpacity={0.7}
+                onTouchEnd={() => {
+                  Keyboard.dismiss();
+                  onClose();
+                }}
+                hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
               >
                 <Image source={SIDEBAR_CLOSE_ICON} style={styles.closeIcon} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {/* Comments List */}
