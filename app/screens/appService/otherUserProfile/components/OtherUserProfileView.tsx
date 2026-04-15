@@ -61,6 +61,7 @@ export interface UserStats {
 }
 
 interface OtherUserProfileViewProps {
+  userId: string;
   userProfile: UserProfile;
   userStats: UserStats;
   userPulls: PullItem[];
@@ -85,6 +86,7 @@ interface OtherUserProfileViewProps {
 }
 
 const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
+  userId,
   userProfile,
   userStats,
   userPulls,
@@ -109,12 +111,12 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
 }) => {
   const flatListRef = useRef<FlatList>(null);
 
-  // Scroll to top when user profile changes
+  // Scroll to top only when we navigate to a DIFFERENT user
   useEffect(() => {
-    if (flatListRef.current && userProfile.username) {
+    if (flatListRef.current) {
       flatListRef.current.scrollToOffset({ offset: 0, animated: false });
     }
-  }, [userProfile.username]);
+  }, [userId]);
 
   const renderPullCard: ListRenderItem<PullItem> = ({ item }) => {
     return (

@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useContext, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, DeviceEventEmitter } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ProfileView, { PullItem, UserStats, UserProfile } from './components/ProfileView';
 import Sidebar from '../../../components/Sidebar';
@@ -254,12 +254,23 @@ const ProfileScreen = ({ navigation, route }: any) => {
 
   useFocusEffect(
     useCallback(() => {
-      // Show initial loader only if we don't have profile data yet
-      const needsInitialLoad = !userProfile.username;
-      handleRefresh(needsInitialLoad);
-      fetchFilterOptions();
-    }, [handleRefresh, fetchFilterOptions])
+      // Only show initial loader if we don't have profile data yet
+      if (!userProfile.username) {
+        handleRefresh(true);
+        fetchFilterOptions();
+      }
+    }, [handleRefresh, fetchFilterOptions, userProfile.username])
   );
+
+  useEffect(() => {
+    // Listen for updates from ReelsFeed and update local state silently
+    const subscription = DeviceEventEmitter.addListener('POLL_UPDATED', (payload) => {
+      setUserPulls((prev) =>
+        prev.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+      );
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleMenuPress = () => {
     setSidebarVisible(true);

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useContext } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, DeviceEventEmitter } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import OtherUserProfileView from './components/OtherUserProfileView';
@@ -523,9 +523,22 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
   useFocusEffect(
     useCallback(() => {
-      handleRefresh(true);
-    }, [handleRefresh])
+      // Only show initial loader if we don't have profile data yet to prevent scroll jumps
+      if (!userProfile.username) {
+        handleRefresh(true);
+      }
+    }, [handleRefresh, userProfile.username])
   );
+
+  useEffect(() => {
+    // Listen for updates from ReelsFeed and update local state silently
+    const subscription = DeviceEventEmitter.addListener('POLL_UPDATED', (payload) => {
+      setUserPulls((prev) =>
+        prev.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+      );
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleToggleLike = useCallback(async (id: string) => {
     if (!userData?.data?.tokens?.access) return;
@@ -751,6 +764,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       >
         <View style={styles.safeArea}>
           <OtherUserProfileView
+            userId={userId}
             userProfile={userProfile}
             userStats={userStats}
             userPulls={filteredPulls}

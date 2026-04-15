@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useContext, useRef, useEffect } from 'react';
-import { View, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity, Image, Text } from 'react-native';
+import { View, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity, Image, Text, DeviceEventEmitter } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import ReelsFeed from '../feed/components/ReelsFeed';
@@ -76,6 +76,18 @@ const ReelsFeedScreen = () => {
 
                 setPulls(updatePulls);
                 trackVotedPoll(pullId, optionId);
+
+                // Find the updated pull to get its new state
+                const updatedPull = updatePulls.find(p => p.id === pullId);
+                if (updatedPull) {
+                    DeviceEventEmitter.emit('POLL_UPDATED', {
+                        id: pullId,
+                        hasVoted: true,
+                        selectedOptionId: optionId,
+                        options: updatedPull.options,
+                        totalVotes: updatedPull.totalVotes,
+                    });
+                }
             }
         } catch (error) {
             console.error('Vote error:', error);
@@ -96,6 +108,11 @@ const ReelsFeedScreen = () => {
 
             const headers = { Authorization: `Bearer ${accessToken} ` };
             await apiCall('POST', (apiEndPoints as any).POLL_LIKE(pullId), null, headers);
+
+            DeviceEventEmitter.emit('POLL_UPDATED', {
+                id: pullId,
+                isLiked: !pulls.find(p => p.id === pullId)?.isLiked // This is a bit lazy but we emit the new state
+            });
         } catch (error) {
             console.error('Toggle like error:', error);
         }
@@ -202,7 +219,11 @@ const ReelsFeedScreen = () => {
                 pull.id === pullId ? { ...pull, comments: (pull.comments || 0) + 1 } : pull
             )
         );
-    }, []);
+        DeviceEventEmitter.emit('POLL_UPDATED', {
+            id: pullId,
+            comments: (pulls.find(p => p.id === pullId)?.comments || 0) + 1
+        });
+    }, [pulls]);
 
     const handleShareSuccess = useCallback((pullId: string) => {
         setPulls((prev) =>

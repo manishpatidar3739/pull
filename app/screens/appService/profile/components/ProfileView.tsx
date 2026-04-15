@@ -267,14 +267,14 @@ const ProfileView: React.FC<ProfileViewProps> = ({
             )}
           </View>
         )}
-        // refreshControl={
-        //   <RefreshControl
-        //     refreshing={isRefreshing}
-        //     onRefresh={onRefresh}
-        //     tintColor="#ffffff"
-        //     colors={['#ffffff']}
-        //   />
-        // }
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor="#ffffff"
+            colors={['#ffffff']}
+          />
+        }
         initialNumToRender={5}
         maxToRenderPerBatch={5}
         windowSize={5}
