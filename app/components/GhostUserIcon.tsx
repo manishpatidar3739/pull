@@ -13,7 +13,7 @@ const GhostUserIcon: React.FC<GhostUserIconProps> = ({ size = 40, variant = 'blu
   const backgroundColor = isGray ? '#374151' : '#1E3A8A';
 
   return (
-    <View style={[styles.container, { width: size, height: size, borderRadius: size / 2, backgroundColor }]}>
+    <View style={[styles.container, { width: size, height: size, borderRadius: size / 2, backgroundColor, borderWidth: 2, borderColor: '#ffffff' }]}>
       <LinearGradient
         colors={colors}
         style={styles.gradient}
