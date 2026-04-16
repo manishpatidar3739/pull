@@ -152,8 +152,12 @@ const ChatScreen: React.FC = () => {
         setCurrentContactAvatar(avatar);
         if (bio) setCurrentContactBio(bio);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Fetch contact profile error:', error);
+      if (error?.status === 403) {
+        showCustomAlertMessage('Access Denied', error.message || 'This chat is no longer accessible.', 'danger');
+        navigation.goBack();
+      }
     }
   }, [contactId, isGroupChat, accessToken]);
 
@@ -540,8 +544,12 @@ const ChatScreen: React.FC = () => {
         setHasMore(hasMoreData);
         setPage(pageNum);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Fetch message history error:', error);
+      if (error?.status === 403) {
+        showCustomAlertMessage('Access Denied', error.message || 'This chat is no longer accessible.', 'danger');
+        navigation.goBack();
+      }
       setIsInitialLoading(false);
     } finally {
       setIsLoading(false);

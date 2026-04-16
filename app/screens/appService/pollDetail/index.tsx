@@ -72,8 +72,12 @@ const PollDetailScreen = () => {
             if (response?.status === 200) {
                 setPoll(mapApiToPollItem(response.data));
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error fetching poll details:', error);
+            if (error?.status === 403) {
+                showCustomAlertMessage('Access Denied', error.message || 'You do not have permission to view this poll.', 'danger');
+                navigation.goBack();
+            }
         } finally {
             setIsLoading(false);
         }

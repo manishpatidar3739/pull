@@ -83,8 +83,12 @@ const FollowersScreen: React.FC = () => {
         setFollowers(mappedFollowers);
         setTotalCount(data.count || mappedFollowers.length);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Fetch followers error:', error);
+      if (error?.status === 403) {
+        showCustomAlertMessage('Access Denied', error.message || 'You do not have permission to view this list.', 'danger');
+        navigation.goBack();
+      }
       // showCustomAlertMessage('Error', 'Failed to fetch followers', 'danger');
     } finally {
       setIsLoading(false);
