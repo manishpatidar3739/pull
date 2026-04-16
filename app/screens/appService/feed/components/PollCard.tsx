@@ -198,7 +198,7 @@ const PollCardComponent = (props: PollCardProps) => {
       navigation.navigate('MainTabs', { screen: 'Profile' });
     } else {
       // @ts-ignore
-      navigation.navigate('OtherUserPofile', { userId, userName });
+      navigation.navigate('OtherUserProfile', { userId, userName });
     }
   }, [navigation, userData]);
 

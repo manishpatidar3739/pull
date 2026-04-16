@@ -691,7 +691,7 @@ const ChatScreen: React.FC = () => {
       navigation.navigate('MainTabs', { screen: 'Profile' });
     } else {
       // @ts-ignore
-      navigation.navigate('OtherUserPofile', {
+      navigation.navigate('OtherUserProfile', {
         userId: contactId,
         userName: contactName,
       });
@@ -975,7 +975,7 @@ const ChatScreen: React.FC = () => {
           });
         } else {
           // @ts-ignore
-          navigation.navigate('OtherUserPofile', {
+          navigation.navigate('OtherUserProfile', {
             userId: creatorId,
             pollId: String(pollId)
           });

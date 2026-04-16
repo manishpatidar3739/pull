@@ -372,7 +372,7 @@ const NotificationsScreen = ({ navigation }: any) => {
           navigation.navigate('MainTabs', { screen: 'Profile' });
         } else {
           // @ts-ignore
-          navigation.navigate('OtherUserPofile', { userId: actorId });
+          navigation.navigate('OtherUserProfile', { userId: actorId });
         }
       }
       return;
@@ -388,9 +388,9 @@ const NotificationsScreen = ({ navigation }: any) => {
           params: { pollId: String(pollId), openComments: isComment }
         });
       } else {
-        console.log(`DEBUG: Navigating to OtherUserPofile with pollId: ${pollId}`);
+        console.log(`DEBUG: Navigating to OtherUserProfile with pollId: ${pollId}`);
         // @ts-ignore
-        navigation.navigate('OtherUserPofile', {
+        navigation.navigate('OtherUserProfile', {
           userId: actorId,
           pollId: String(pollId),
           openComments: isComment
@@ -407,7 +407,7 @@ const NotificationsScreen = ({ navigation }: any) => {
           navigation.navigate('MainTabs', { screen: 'Profile' });
         } else {
           // @ts-ignore
-          navigation.navigate('OtherUserPofile', { userId: actorId });
+          navigation.navigate('OtherUserProfile', { userId: actorId });
         }
       }
       return;

@@ -217,7 +217,7 @@ const FollowersScreen: React.FC = () => {
       navigation.navigate('MainTabs', { screen: 'Profile' });
     } else {
       // @ts-ignore
-      navigation.navigate('OtherUserPofile', { userId: followerId });
+      navigation.navigate('OtherUserProfile', { userId: followerId });
     }
   }, [navigation, userData]);
 

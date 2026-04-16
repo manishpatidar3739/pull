@@ -993,7 +993,7 @@ const FeedScreenInner = () => {
         });
       } else {
         // @ts-ignore
-        navigation.navigate('OtherUserPofile', {
+        navigation.navigate('OtherUserProfile', {
           userId: item.creatorId,
           userName: item.friendName,
           pollId: item.id
@@ -1160,7 +1160,7 @@ const FeedScreenInner = () => {
         });
       } else {
         // @ts-ignore
-        navigation.navigate('OtherUserPofile', {
+        navigation.navigate('OtherUserProfile', {
           userId: item.creatorId,
           userName: item.friendName,
           pollId: item.id

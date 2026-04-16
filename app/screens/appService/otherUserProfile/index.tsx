@@ -451,8 +451,12 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         }));
         setUserPulls(transformedPolls);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Refresh error:', error);
+      if (error?.status === 403) {
+        showCustomAlertMessage('Profile Hidden', error.message || 'This user has blocked you or you don\'t have permission to view this profile.', 'danger');
+        navigation.goBack();
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -523,11 +527,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
 
   useFocusEffect(
     useCallback(() => {
-      // Only show initial loader if we don't have profile data yet to prevent scroll jumps
-      if (!userProfile.username) {
-        handleRefresh(true);
-      }
-    }, [handleRefresh, userProfile.username])
+      handleRefresh(true);
+    }, [handleRefresh])
   );
 
   useEffect(() => {
@@ -698,8 +699,12 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         setUserPulls(transformedPolls);
         setNextPageUrl(pollsData.next || null);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Deep-link poll fetch error:', error);
+      if (error?.status === 403) {
+        showCustomAlertMessage('Profile Hidden', error.message || 'This user has blocked you or you don\'t have permission to view this profile.', 'danger');
+        navigation.goBack();
+      }
     }
   };
 

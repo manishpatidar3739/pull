@@ -125,7 +125,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={ChangeEmailScreen} name="ChangeEmail" />
       <AppStack.Screen component={VerifyEmailScreen} name="VerifyEmail" />
       <AppStack.Screen component={FavoritesScreen} name="Favorites" />
-      <AppStack.Screen component={OtherUserProfileScreen} name="OtherUserPofile" />
+      <AppStack.Screen component={OtherUserProfileScreen} name="OtherUserProfile" />
       <AppStack.Screen component={PullOfTheDayScreen} name="PullOfTheDay" />
       <AppStack.Screen component={EditProfileScreen} name="EditProfile" />
       <AppStack.Screen component={FollowersScreen} name="Followers" />
@@ -270,7 +270,7 @@ const Route = () => {
         if (String(actorId) === String(currentUserId)) {
           navigate('MainTabs', { screen: 'Profile' });
         } else {
-          navigate('OtherUserPofile', { userId: actorId });
+          navigate('OtherUserProfile', { userId: actorId });
         }
       }
     } else if (pollId) {
@@ -281,8 +281,8 @@ const Route = () => {
           params: { pollId: String(pollId), openComments: isComment }
         });
       } else {
-        console.log(`DEBUG: Navigating to OtherUserPofile with pollId: ${pollId}`);
-        navigate('OtherUserPofile', {
+        console.log(`DEBUG: Navigating to OtherUserProfile with pollId: ${pollId}`);
+        navigate('OtherUserProfile', {
           userId: actorId,
           pollId: String(pollId),
           openComments: isComment
@@ -297,7 +297,7 @@ const Route = () => {
         if (String(actorId) === String(currentUserId)) {
           navigate('MainTabs', { screen: 'Profile' });
         } else {
-          navigate('OtherUserPofile', { userId: actorId });
+          navigate('OtherUserProfile', { userId: actorId });
         }
       }
     } else {

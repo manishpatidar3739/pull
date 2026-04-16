@@ -182,7 +182,7 @@ const PollDetailScreen = () => {
             navigation.navigate('MainTabs', { screen: 'Profile' });
         } else {
             // @ts-ignore
-            navigation.navigate('OtherUserPofile', { userId: item.creatorId, userName: item.friendName });
+            navigation.navigate('OtherUserProfile', { userId: item.creatorId, userName: item.friendName });
         }
     };
     const handleCommentUpdate = (pullId: string) => {
