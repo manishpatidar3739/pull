@@ -17,8 +17,9 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
   const type = data.type || '';
   const titleText = data.title || remoteMessage.notification?.title || '';
   const messageText = data.message || data.body || remoteMessage.notification?.body || '';
+  const username = data.actor_username || data.username || data.actor_name || data.actor_id;
 
-  const anonymized = getAnonymizedContent(type, titleText, messageText);
+  const anonymized = getAnonymizedContent(type, titleText, messageText, username);
 
   // Show a local notification with anonymized content
   if (Platform.OS === 'android') {

@@ -257,9 +257,13 @@ const Route = () => {
     const titleText = data.title || remoteMessage.notification?.title || '';
     const messageText = data.message || data.body || remoteMessage.notification?.body || '';
 
-    const isVoteOnMyPoll = (messageText.toLowerCase().includes('voted on your') || titleText.toLowerCase().includes('voted on your'));
+    const isComment = type === 'comment';
+    const isOnMyContent =
+      messageText.toLowerCase().includes('your pull') ||
+      titleText.toLowerCase().includes('your pull') ||
+      messageText.toLowerCase().includes('your comment');
 
-    console.log(`DEBUG: Fields - type: ${type}, tag: ${tag}, actorId: ${actorId}, pollId: ${pollId}, currentUserId: ${currentUserId}, isVoteOnMyPoll: ${isVoteOnMyPoll}`);
+    console.log(`DEBUG: Fields - type: ${type}, tag: ${tag}, actorId: ${actorId}, pollId: ${pollId}, currentUserId: ${currentUserId}, isOnMyContent: ${isOnMyContent}`);
 
     if (type === 'friend_request' || tag === 'friend_request') {
       if (actorId) {
@@ -269,32 +273,25 @@ const Route = () => {
           navigate('OtherUserPofile', { userId: actorId });
         }
       }
-    } else if (type === 'comment' || type === 'like' || type === 'mention' || type === 'share' || isVoteOnMyPoll) {
-      if (pollId) {
-        console.log(`DEBUG: Navigating to Profile with pollId for ${type || 'vote'}`);
+    } else if (pollId) {
+      if (isOnMyContent) {
+        console.log(`DEBUG: Navigating to Profile with pollId: ${pollId}`);
         navigate('MainTabs', {
           screen: 'Profile',
-          params: { pollId: pollId, openComments: type === 'comment' }
+          params: { pollId: String(pollId), openComments: isComment }
         });
       } else {
-        console.log(`DEBUG: pollId not found for ${type}, navigating to fallback`);
-        navigate("Notifications", {});
-      }
-    } else if (data.name === 'Rate the App') { // Assuming 'name' can come from notification data for sidebar-like navigation
-      navigate('RateApp');
-    } else if (data.name === 'Blocked Users') { // Assuming 'name' can come from notification data for sidebar-like navigation
-      navigate('BlockedUsers');
-    } else if (tag === 'poll' || type === 'poll_activity' || type === 'favorite' || type === 'new_poll') {
-      if (pollId) {
-        console.log("DEBUG: Navigating to OtherUserPofile with pollId (Discovery)");
+        console.log(`DEBUG: Navigating to OtherUserPofile with pollId: ${pollId}`);
         navigate('OtherUserPofile', {
           userId: actorId,
-          pollId: pollId
+          pollId: String(pollId),
+          openComments: isComment
         });
-      } else {
-        console.log("DEBUG: pollId not found for discovery, navigating to fallback");
-        navigate("Notifications", {});
       }
+    } else if (data.name === 'Rate the App') {
+      navigate('RateApp');
+    } else if (data.name === 'Blocked Users') {
+      navigate('BlockedUsers');
     } else if (type === 'follow' || type === 'friend_follow') {
       if (actorId) {
         if (String(actorId) === String(currentUserId)) {
@@ -304,9 +301,8 @@ const Route = () => {
         }
       }
     } else {
-      // app_update, announcement, or generic
-      console.log(`DEBUG: Navigation fallback for type: ${type}`);
-      navigate("Notifications", {});
+      console.log(`DEBUG: Navigation fallback to Notifications for type: ${type}`);
+      navigate('MainTabs', { screen: 'Notifications' });
     }
   };
 
@@ -466,7 +462,8 @@ const Route = () => {
             : params?.data?.body?.toString() ||
             params?.notification?.body?.toString();
 
-          const anonymized = getAnonymizedContent(type, rawTitle, rawMessage);
+          const username = data.actor_username || data.username || data.actor_name || data.actorName;
+          const anonymized = getAnonymizedContent(type, rawTitle, rawMessage, username);
           return anonymized.title;
         })(),
 
@@ -483,7 +480,8 @@ const Route = () => {
             : params?.data?.body?.toString() ||
             params?.notification?.body?.toString();
 
-          const anonymized = getAnonymizedContent(type, rawTitle, rawMessage);
+          const username = data.actor_username || data.username || data.actor_name || data.actorName;
+          const anonymized = getAnonymizedContent(type, rawTitle, rawMessage, username);
           return anonymized.message;
         })(),
         userInfo: params?.data || {}, // (optional) default: {} (using null throws a JSON value '<null>' error)

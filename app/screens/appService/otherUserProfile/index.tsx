@@ -425,11 +425,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
             const voteCount = c.votes_count || 0;
             let percentage = c.percentage;
             const currentTotalVotes = poll.total_votes || (poll.choices || []).reduce((sum: number, choice: any) => sum + (choice.votes_count || 0), 0);
-            
+
             if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && currentTotalVotes > 0)) {
               percentage = currentTotalVotes > 0 ? Math.round((voteCount / currentTotalVotes) * 100) : 0;
             }
-            
+
             return {
               id: String(c.id),
               text: c.text,
@@ -600,7 +600,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       // it is not part of the first paginated page of polls.
       const endpoint = `${apiEndPoints.OTHER_USER_PROFILE(userId)}?poll_id=${targetPollId}`;
       const response = await apiCall('GET', endpoint, null, headers);
-
+      console.log("fetchDeepLinkPoll ---------  ", response)
       if (response?.status === 200) {
         const data = response.data || {};
         const profile = data.profile || {};
@@ -684,11 +684,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
           hasVoted: poll?.is_voted || false,
           selectedOptionId: (poll?.user_vote || poll?.user_choice || poll?.voted_choice || poll?.voted_choice_id)
             ? String(
-                (poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) ||
-                  poll?.user_choice ||
-                  poll?.voted_choice ||
-                  poll?.voted_choice_id
-              )
+              (poll?.user_vote && typeof poll?.user_vote === 'object' ? poll?.user_vote.id : poll?.user_vote) ||
+              poll?.user_choice ||
+              poll?.voted_choice ||
+              poll?.voted_choice_id
+            )
             : undefined,
           likes: poll?.total_likes || 0,
           shares: poll?.total_shares || poll?.shares_count || 0,

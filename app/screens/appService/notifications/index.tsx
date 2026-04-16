@@ -99,13 +99,13 @@ const NotificationsScreen = ({ navigation }: any) => {
             type: type || 'comment',
             tag: tag,
             title: anonymized.title,
-            username: anonymized.message.startsWith('A user') ? 'A user' : (notif.actor_username || 'User'),
+            username: notif.actor_username || 'User',
             message: anonymized.message,
             time: formatTime(notif.created_at),
             avatarUrl: notif.actor_profile_pic ? `https://api.pullapp.net${notif.actor_profile_pic}` : undefined,
             isRead: notif.is_read || false,
             actorId: notif.actor_id,
-            pollId: notif.poll_id ? String(notif.poll_id) : undefined,
+            pollId: (notif.poll_id || notif.related_object_id || notif.pull_id) ? String(notif.poll_id || notif.related_object_id || notif.pull_id) : undefined,
             relatedObjectId: notif.related_object_id ? String(notif.related_object_id) : undefined,
             relatedObjectType: notif.related_object_type,
           };
@@ -345,55 +345,76 @@ const NotificationsScreen = ({ navigation }: any) => {
   };
 
   const handleNotificationPress = (notification: Notification) => {
-    console.log('Notification pressed:', notification);
+    console.log('DEBUG: Notification pressed:', notification);
     if (!notification.isRead) {
       markAsRead(notification.id);
     }
-    // Navigate to relevant screen based on type
-    if (notification.type === 'friend_request' || notification.tag === 'friend_request') {
-      if (notification.actorId) {
-        if (String(notification.actorId) === String(userData?.data?.user?.id)) {
+
+    const type = notification.type;
+    const tag = notification.tag;
+    const pollId = notification.pollId || notification.relatedObjectId;
+    const actorId = notification.actorId;
+    const isComment = type === 'comment';
+    const currentUserId = userData?.data?.user?.id;
+
+    const isOnMyContent =
+      notification.message?.toLowerCase().includes('your pull') ||
+      notification.title?.toLowerCase().includes('your pull') ||
+      notification.message?.toLowerCase().includes('your comment');
+
+    console.log(`DEBUG: Navigating - type: ${type}, pollId: ${pollId}, actorId: ${actorId}, isOnMyContent: ${isOnMyContent}`);
+
+    // Handle Friend Requests
+    if (type === 'friend_request' || tag === 'friend_request') {
+      if (actorId) {
+        if (String(actorId) === String(currentUserId)) {
           // @ts-ignore
           navigation.navigate('MainTabs', { screen: 'Profile' });
         } else {
           // @ts-ignore
-          navigation.navigate('OtherUserPofile', { userId: notification.actorId });
+          navigation.navigate('OtherUserPofile', { userId: actorId });
         }
       }
-    } else {
-      const isVoteOnMyPoll = 
-        (notification.message?.toLowerCase().includes('voted on your') || notification.title?.toLowerCase().includes('voted on your') || notification.title?.toLowerCase().includes('new vote'));
-
-      if (notification.type === 'comment' || notification.type === 'like' || notification.type === 'mention' || notification.type === 'share' || isVoteOnMyPoll) {
-        const pollId = notification.pollId || notification.relatedObjectId;
-        if (pollId) {
-          // @ts-ignore
-          navigation.navigate('MainTabs', {
-            screen: 'Profile',
-            params: { pollId: pollId, openComments: notification.type === 'comment' }
-          });
-        }
-      } else if (notification.tag === 'poll' || notification.type === 'poll_activity' || notification.type === 'favorite' || notification.type === 'new_poll') {
-        const pollId = notification.pollId || notification.relatedObjectId;
-        if (pollId) {
-          // @ts-ignore
-          navigation.navigate('OtherUserPofile', {
-            userId: notification.actorId,
-            pollId: pollId
-          });
-        }
-      } else if (notification.type === 'follow' || notification.type === 'friend_follow') {
-        if (notification.actorId) {
-          if (String(notification.actorId) === String(userData?.data?.user?.id)) {
-            // @ts-ignore
-            navigation.navigate('MainTabs', { screen: 'Profile' });
-          } else {
-            // @ts-ignore
-            navigation.navigate('OtherUserPofile', { userId: notification.actorId });
-          }
-        }
-      }
+      return;
     }
+
+    // Handle Polls (Likes, Votes, Comments, Shares, Mentions)
+    if (pollId) {
+      if (isOnMyContent) {
+        console.log(`DEBUG: Navigating to Profile with pollId: ${pollId}`);
+        // @ts-ignore
+        navigation.navigate('MainTabs', {
+          screen: 'Profile',
+          params: { pollId: String(pollId), openComments: isComment }
+        });
+      } else {
+        console.log(`DEBUG: Navigating to OtherUserPofile with pollId: ${pollId}`);
+        // @ts-ignore
+        navigation.navigate('OtherUserPofile', {
+          userId: actorId,
+          pollId: String(pollId),
+          openComments: isComment
+        });
+      }
+      return;
+    }
+
+    // Handles Follows
+    if (type === 'follow' || type === 'friend_follow') {
+      if (actorId) {
+        if (String(actorId) === String(currentUserId)) {
+          // @ts-ignore
+          navigation.navigate('MainTabs', { screen: 'Profile' });
+        } else {
+          // @ts-ignore
+          navigation.navigate('OtherUserPofile', { userId: actorId });
+        }
+      }
+      return;
+    }
+
+    // Default fallback
+    console.log('DEBUG: Selection not handled, staying on Notifications');
   };
 
   // Filter notifications based on active tab
