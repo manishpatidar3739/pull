@@ -37,6 +37,7 @@ export interface Notification {
   pollId?: string;
   relatedObjectId?: string;
   relatedObjectType?: string;
+  visibility?: string;
 }
 
 const NotificationsScreen = ({ navigation }: any) => {
@@ -108,6 +109,7 @@ const NotificationsScreen = ({ navigation }: any) => {
             pollId: (notif.poll_id || notif.related_object_id || notif.pull_id) ? String(notif.poll_id || notif.related_object_id || notif.pull_id) : undefined,
             relatedObjectId: notif.related_object_id ? String(notif.related_object_id) : undefined,
             relatedObjectType: notif.related_object_type,
+            visibility: notif.poll_visibility || notif.visibility,
           };
         });
 
@@ -375,6 +377,17 @@ const NotificationsScreen = ({ navigation }: any) => {
           navigation.navigate('OtherUserProfile', { userId: actorId });
         }
       }
+      return;
+    }
+
+    // Handle Anonymous Polls
+    if (notification.visibility === 'anonymous' && pollId) {
+      console.log(`DEBUG: Anonymous pull detected, navigating to Feed with pollId: ${pollId}`);
+      // @ts-ignore
+      navigation.navigate('MainTabs', {
+        screen: 'Feed',
+        params: { pollId: String(pollId), fromNotification: true, openComments: isComment }
+      });
       return;
     }
 

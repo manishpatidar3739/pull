@@ -105,7 +105,7 @@ const FeedScreenInner = () => {
     isFriendsLoadingMoreRef.current = isFriendsLoadingMore;
   }, [isFriendsLoadingMore]);
 
-  const mapApiToPollItem = (apiPoll: any): FriendPullItem => {
+  const mapApiToPollItem = useCallback((apiPoll: any): FriendPullItem => {
     // Check multiple possible fields for user participation at poll level
     // Some endpoints return user_vote as an ID, some as an object with ID
     let selectedOptionId =
@@ -194,14 +194,14 @@ const FeedScreenInner = () => {
       hasVoted: hasVotedLocally || selectedOptionId !== undefined || apiPoll.is_voted === true,
       totalVotes: apiPoll.total_votes || 0,
       creatorId: apiPoll.created_by?.id ? String(apiPoll.created_by.id) : undefined,
-      isGhost: false, // Ghost mode only applies to comments, NOT to posts (per client requirement)
+      isGhost: false, // Ghost mode only applies to comments, NOT to posts (per requirement)
       isAnonymous: apiPoll.is_anonymous || apiPoll.created_by?.is_anonymous_poll || false,
       isBlocked: apiPoll.created_by?.is_blocked || apiPoll.created_by?.profile?.is_blocked || false,
       isPotd: apiPoll.poll_of_the_day || false,
     };
-  };
+  }, []);
 
-  const getPollListAndNext = (data: any): { polls: any[]; next: string | null } => {
+  const getPollListAndNext = useCallback((data: any): { polls: any[]; next: string | null } => {
     const nestedPolls = data?.polls;
     const hasNestedPaginationObject = nestedPolls && !Array.isArray(nestedPolls) && typeof nestedPolls === 'object';
     const polls = hasNestedPaginationObject
@@ -211,9 +211,9 @@ const FeedScreenInner = () => {
       ? (nestedPolls.next || null)
       : (data?.next || null);
     return { polls, next };
-  };
+  }, []);
 
-  const dedupePollItems = (items: FriendPullItem[]) => {
+  const dedupePollItems = useCallback((items: FriendPullItem[]) => {
     const seen = new Set<string>();
     return items.filter((item) => {
       const id = String(item?.id || '');
@@ -221,7 +221,7 @@ const FeedScreenInner = () => {
       seen.add(id);
       return true;
     });
-  };
+  }, []);
 
   const fetchConversations = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
@@ -597,10 +597,16 @@ const FeedScreenInner = () => {
       setIsFeedLoading(showLoading);
       const headers = { Authorization: `Bearer ${accessToken}` };
 
+      let forYouUrl = apiEndPoints.POLLS_LIST;
+      if (pollId) {
+        forYouUrl += `?poll_id=${pollId}`;
+        console.log(`DEBUG: Fetching filtered feed for pollId: ${pollId}`);
+      }
+
       // Fetch POTD, Feed and Conversations
       const [potdResponse, forYouResponse, friendsResponse] = await Promise.all([
         apiCall('GET', apiEndPoints.POLL_OF_THE_DAY, null, headers),
-        apiCall('GET', apiEndPoints.POLLS_LIST, null, headers),
+        apiCall('GET', forYouUrl, null, headers),
         apiCall('GET', (apiEndPoints as any).FRIEND_POLLS, null, headers)
       ]);
 
@@ -687,7 +693,7 @@ const FeedScreenInner = () => {
       setIsFeedLoading(false);
       setIsLoading(false); // Clear both loading states
     }
-  }, []);
+  }, [pollId, mapApiToPollItem, getPollListAndNext, dedupePollItems]);
 
   const handleForYouLoadMore = useCallback(async () => {
     const accessToken = userDataRef.current?.data?.tokens?.access;
@@ -795,6 +801,13 @@ const FeedScreenInner = () => {
       fetchUserProfile();
     }, [loadVotedPolls, fetchFeed, fetchConversations, fetchUserProfile])
   );
+
+  useEffect(() => {
+    if (pollId) {
+      console.log('DEBUG: pollId changed, fetching feed:', pollId);
+      fetchFeed(true);
+    }
+  }, [pollId, fetchFeed]);
 
   useEffect(() => {
     if (refresh) {
