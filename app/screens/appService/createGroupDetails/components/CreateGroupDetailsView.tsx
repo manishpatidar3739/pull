@@ -15,7 +15,7 @@ import GradientButton from '../../../../components/GradientButton';
 import FormImagePicker from '../../../../components/ImagePicker/ImagePicker';
 import CustomToggleGroup from '../../groupInfo/components/CustomToggleGroup';
 import { styles } from './styles';
-import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, ADD_A_PHOTO_ICON, COMMUNITY_ICON } from '../../../../theme/constantImages';
 import { verticalScale, moderateScale, scale } from '../../../../utils/scale';
 
 export interface SelectedMember {
@@ -129,20 +129,43 @@ const CreateGroupDetailsView: React.FC<CreateGroupDetailsViewProps> = ({
                 renderTrigger={(selectImg: any) => (
                   <>
                     <TouchableOpacity
-                      style={styles.groupImageContainer}
                       onPress={() => selectImg()}
                       activeOpacity={0.7}
                     >
-                      {groupImage ? renderFileUri() : (
-                        isCommunity ? (
-                          <View style={styles.cameraIconContainer}>
-                            <Image
-                              source={NEW_COMMUNITY_ICON}
-                              style={[styles.cameraIcon, { width: scale(20), height: scale(20) }]}
-                              resizeMode="contain"
-                            />
+                      {isCommunity ? (
+                        <View style={styles.groupImageContainerCommunity}>
+                          <Image
+                            source={COMMUNITY_ICON}
+                            style={styles.communityIconBackground}
+                            resizeMode="contain"
+                          />
+                          {!groupImage ? (
+                            <View style={styles.communityAvatarInner} />
+                          ) : (
+                            <View style={styles.communityAvatarInner}>
+                              {renderFileUri()}
+                            </View>
+                          )}
+                        </View>
+                      ) : (
+                        <LinearGradient
+                          colors={['#4CAF50', '#2196F3']}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={styles.groupImageGradientSquare}
+                        >
+                          <View style={styles.groupImageContainerSquare}>
+                            {groupImage ? renderFileUri() : (
+                              <View style={styles.cameraIconContainer}>
+                                <Image
+                                  source={ADD_A_PHOTO_ICON}
+                                  style={styles.cameraIcon}
+                                  resizeMode="contain"
+                                />
+                              </View>
+                            )}
                           </View>
-                        ) : renderFileUri()
+                        </LinearGradient>
                       )}
                     </TouchableOpacity>
                   </>

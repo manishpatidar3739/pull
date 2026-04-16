@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Image, FlatList, StyleSheet, Platform, St
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
-import { BACK_WHITE_ICON, THREE_DOT_ICON, CHAT_TAB_GROUP_ICON, CHART_ICON } from '../../../../theme/constantImages';
+import { BACK_WHITE_ICON, THREE_DOT_ICON, CHAT_TAB_GROUP_ICON, CHART_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
 
 export interface CommunityGroup {
     id: string;
@@ -39,15 +39,22 @@ const CommunityHomeView: React.FC<CommunityHomeViewProps> = ({
             onPress={() => onGroupPress(item)}
             activeOpacity={0.7}
         >
-            <View style={styles.groupIconContainer}>
-                {item.icon ? (
-                    <Image source={item.icon} style={styles.groupIcon} resizeMode="contain" />
-                ) : (
-                    <View style={styles.defaultGroupIcon}>
-                        <Text style={styles.groupInitial}>{item.name[0]}</Text>
-                    </View>
-                )}
-            </View>
+            <LinearGradient
+                colors={['#4CAF50', '#2196F3']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.groupIconGradient}
+            >
+                <View style={styles.groupIconContainer}>
+                    {item.icon ? (
+                        <Image source={item.icon} style={styles.groupIcon} resizeMode="contain" />
+                    ) : (
+                        <View style={styles.defaultGroupIcon}>
+                            <Text style={styles.groupInitial}>{item.name[0]}</Text>
+                        </View>
+                    )}
+                </View>
+            </LinearGradient>
             <View style={styles.groupContent}>
                 <View style={styles.groupHeader}>
                     <Text style={styles.groupName}>{item.name}</Text>
@@ -76,8 +83,17 @@ const CommunityHomeView: React.FC<CommunityHomeViewProps> = ({
 
             {/* Community Info */}
             <View style={styles.communityInfo}>
-                <View style={styles.communityAvatarStacked}>
-                    <Image source={CHAT_TAB_GROUP_ICON} style={styles.stackedIcon} resizeMode="contain" />
+                <View style={styles.communityAvatarHouse}>
+                    <Image
+                        source={COMMUNITY_ICON}
+                        style={styles.communityIconBackground}
+                        resizeMode="contain"
+                    />
+                    <View style={{ position: 'absolute', top: '30%', justifyContent: 'center', alignItems: 'center', width: '100%', height: '70%' }}>
+                        <Text style={[styles.communityInitialText, { fontSize: moderateScale(18), fontWeight: '700' }]}>
+                            {communityName[0] ? communityName[0].toUpperCase() : 'C'}
+                        </Text>
+                    </View>
                 </View>
                 <View style={styles.communityTextContainer}>
                     <Text style={styles.communityName}>{communityName}</Text>
@@ -153,14 +169,21 @@ const styles = StyleSheet.create({
         paddingHorizontal: scale(20),
         paddingVertical: verticalScale(20),
     },
-    communityAvatarStacked: {
+    communityAvatarHouse: {
         width: scale(60),
         height: scale(60),
-        borderRadius: verticalScale(15),
-        backgroundColor: '#1E293B',
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: scale(16),
+    },
+    communityIconBackground: {
+        width: '100%',
+        height: '100%',
+        position: 'absolute',
+    },
+    communityInitialText: {
+        color: '#ffffff',
+        fontFamily: Fonts.bold,
     },
     stackedIcon: {
         width: scale(30),
@@ -205,14 +228,22 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: verticalScale(12),
     },
-    groupIconContainer: {
-        width: scale(50),
-        height: scale(50),
-        borderRadius: scale(25),
-        backgroundColor: '#1E293B',
+    groupIconGradient: {
+        width: 50,
+        height: 50,
+        borderRadius: 10,
+        padding: 2,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: scale(12),
+    },
+    groupIconContainer: {
+        width: 46,
+        height: 46,
+        borderRadius: 8,
+        backgroundColor: '#1E293B',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     groupIcon: {
         width: scale(30),
@@ -220,9 +251,9 @@ const styles = StyleSheet.create({
         tintColor: '#ffffff',
     },
     defaultGroupIcon: {
-        width: scale(50),
-        height: scale(50),
-        borderRadius: scale(25),
+        width: 46,
+        height: 46,
+        borderRadius: 8,
         backgroundColor: '#334155',
         justifyContent: 'center',
         alignItems: 'center',

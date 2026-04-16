@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useContext, useEffect } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useState, useCallback, useContext, useEffect, useRef } from 'react';
+import { useFocusEffect, useScrollToTop } from '@react-navigation/native';
 import { View, StyleSheet, StatusBar, Modal, Text, TouchableOpacity, Image, TextInput, FlatList, KeyboardAvoidingView, Platform, DeviceEventEmitter } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ProfileView, { PullItem, UserStats, UserProfile } from './components/ProfileView';
@@ -37,7 +37,10 @@ import SharePollModal from '../feed/components/SharePollModal';
 const ProfileScreen = ({ navigation, route }: any) => {
   const { signOut } = useAuth();
   const { userData }: any = useContext(UserContext);
+  const flatListRef = useRef<FlatList>(null);
   const [isLoading, setIsLoading] = useState(false);
+  
+  useScrollToTop(flatListRef);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -619,6 +622,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
               onSearchChange={setPullsSearchQuery}
               onLoadMore={handleLoadMore}
               isNextPageLoading={isNextPageLoading}
+              flatListRef={flatListRef}
             />
           </View>
         </KeyboardAvoidingView>

@@ -1,5 +1,5 @@
-import React from 'react';
 import { View, Text, TouchableOpacity, Image, FlatList, StyleSheet, Platform } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
@@ -36,13 +36,20 @@ const ManageGroupsView: React.FC<ManageGroupsViewProps> = ({
     const renderGroupItem = ({ item }: { item: ManageGroupItem }) => (
         <View style={styles.groupItem}>
             <View style={styles.groupIconContainer}>
-                <View style={styles.groupIconBg}>
-                    {item.name === 'Announcements' ? (
-                        <Text style={styles.emojiIcon}>📢</Text>
-                    ) : (
-                        <Text style={styles.emojiIcon}>💬</Text>
-                    )}
-                </View>
+                <LinearGradient
+                    colors={['#4CAF50', '#2196F3']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.groupIconGradient}
+                >
+                    <View style={styles.groupIconBg}>
+                        {item.name === 'Announcements' ? (
+                            <Text style={styles.emojiIcon}>📢</Text>
+                        ) : (
+                            <Text style={styles.emojiIcon}>💬</Text>
+                        )}
+                    </View>
+                </LinearGradient>
             </View>
             <View style={styles.groupContent}>
                 <Text style={styles.groupName}>{item.name}</Text>
@@ -223,10 +230,18 @@ const styles = StyleSheet.create({
     groupIconContainer: {
         marginRight: scale(16),
     },
-    groupIconBg: {
+    groupIconGradient: {
         width: scale(40),
         height: scale(40),
-        borderRadius: moderateScale(10),
+        borderRadius: 10,
+        padding: 2,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    groupIconBg: {
+        width: 36,
+        height: 36,
+        borderRadius: 8,
         backgroundColor: '#0F172A',
         justifyContent: 'center',
         alignItems: 'center',

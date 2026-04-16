@@ -68,6 +68,7 @@ interface ProfileViewProps {
   onSearchChange: (text: string) => void;
   onLoadMore?: () => void;
   isNextPageLoading?: boolean;
+  flatListRef?: any;
 }
 
 interface ProfileHeaderProps {
@@ -187,6 +188,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
   onSearchChange,
   onLoadMore,
   isNextPageLoading,
+  flatListRef,
 }) => {
   const insets = useSafeAreaInsets();
   const keyExtractor = (item: PullItem) => item.id;
@@ -249,6 +251,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Content */}
       <FlatList
+        ref={flatListRef}
         style={{ flex: 1 }}
         data={userPulls && Array.isArray(userPulls) ? userPulls : []}
         renderItem={renderPullCard}

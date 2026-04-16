@@ -67,7 +67,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         return (
           <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
             <Image
-              source={NEW_COMMUNITY_ICON}
+              source={COMMUNITY_ICON}
               style={{ width: size, height: size }}
               resizeMode="contain"
             />
@@ -104,7 +104,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
               item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
                 <Image
                   source={{ uri: item.avatar }}
-                  style={{ width: '100%', height: '100%', borderRadius: borderRadiusValue }}
+                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
                   resizeMode="cover"
                 />
               ) : (

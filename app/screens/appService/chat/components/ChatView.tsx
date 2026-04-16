@@ -18,17 +18,16 @@ import {
   BACK_GREY_ICON,
   THREE_DOT_ICON,
   USER_AVATAR_ICON,
-  SHARE_ICON,
-  REPLY_COMMENT_ICON,
+  CHAT_TAB_GROUP_ICON,
+  SEND_ICON,
+  COMMUNITY_ICON,
+  REQUEST_ICON,
   PIN_ICON,
-  PAGE_INFO,
-  SETTINGS_DELETE_ICON,
-  PROFILE_COPYLINK_ICON,
   DELETE_OPTION_ICON,
   CHAT_ALERT_ICON,
   CHAT_FRAME_ICON,
-  CHAT_TAB_GROUP_ICON,
-  SEND_ICON,
+  SHARE_ICON,
+  GROUP_ICON,
 } from '../../../../theme/constantImages';
 import PollCard from '../../feed/components/PollCard';
 import ChatPollCard from './ChatPollCard';
@@ -515,7 +514,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               <Text style={styles.messageText}>
                 {(() => {
                   if (!item.message) return '';
-                  
+
                   // If it's a file type and the message is just the URL, hide it
                   if (item.type === 'file' && item.fileUrl && (
                     item.message.trim() === item.fileUrl.trim() ||
@@ -528,7 +527,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                   if (item.type === 'file' && item.message.trim().toLowerCase() === 'uploaded via app') {
                     return '';
                   }
-                  
+
                   return item.message;
                 })()}
               </Text>
@@ -652,29 +651,50 @@ const ChatView: React.FC<ChatViewProps> = ({
               </TouchableOpacity>
 
               <View style={styles.headerProfileContainer}>
-                <View style={styles.headerAvatar}>
-                  {isValidImageUri(contactAvatar) ? (
+                {isCommunity ? (
+                  <View style={styles.headerAvatarCommunity}>
                     <Image
-                      source={{ uri: contactAvatar! }}
-                      style={styles.headerAvatarImage}
-                      resizeMode="cover"
-                      onError={() => {
-                        // Image failed to load, will show initials instead
-                      }}
+                      source={COMMUNITY_ICON}
+                      style={styles.communityIconBackground}
+                      resizeMode="contain"
                     />
-                  ) : (
-                    <Text style={styles.headerAvatarText}>
-                      {contactName && contactName.trim() !== ''
-                        ? contactName
-                          .split(' ')
-                          .map(word => word[0])
-                          .join('')
-                          .toUpperCase()
-                          .substring(0, 2)
-                        : 'AC'}
-                    </Text>
-                  )}
-                </View>
+                    {isValidImageUri(contactAvatar) ? (
+                      <Image
+                        source={{ uri: contactAvatar! }}
+                        style={[styles.headerAvatarImage, { borderRadius: 0 }]}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View style={{ marginTop: scale(8) }}>
+                        <Text style={styles.headerAvatarText}>
+                          {getInitials(contactName)}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                ) : contactName && contactName !== 'User' && contactName !== 'Me' ? (
+                  <View style={styles.headerAvatarCommunity}>
+                    <Image
+                      source={GROUP_ICON}
+                      style={styles.communityIconBackground}
+                      resizeMode="contain"
+                    />
+                  </View>
+                ) : (
+                  <View style={styles.headerAvatar}>
+                    {isValidImageUri(contactAvatar) ? (
+                      <Image
+                        source={{ uri: contactAvatar! }}
+                        style={styles.headerAvatarImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <Text style={styles.headerAvatarText}>
+                        {getInitials(contactName)}
+                      </Text>
+                    )}
+                  </View>
+                )}
                 <View style={styles.headerInfo}>
                   <Text style={styles.headerName} numberOfLines={1}>
                     {contactName || 'Unknown'}

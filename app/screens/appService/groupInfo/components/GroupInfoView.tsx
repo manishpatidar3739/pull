@@ -11,7 +11,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON } from '../../../../theme/constantImages';
+import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, COMMUNITY_ICON, REQUEST_ICON, GROUP_ICON } from '../../../../theme/constantImages';
+import { moderateScale, scale } from '../../../../utils/scale';
 import { styles } from './styles';
 
 export interface GroupMember {
@@ -161,24 +162,42 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
 
         {/* Group Profile Section */}
         <View style={styles.profileSection}>
-          <View style={styles.groupAvatar}>
-            {isValidImageUri(groupAvatar) ? (
+          {isCommunity ? (
+            <View style={styles.groupAvatarCommunity}>
               <Image
-                source={{ uri: groupAvatar! }}
-                style={styles.groupAvatarImage}
-                resizeMode="cover"
+                source={COMMUNITY_ICON}
+                style={styles.communityIconBackground}
+                resizeMode="contain"
               />
-            ) : (
-              <Text style={styles.groupAvatarText}>
-                {groupName
-                  .split(' ')
-                  .map(word => word[0])
-                  .join('')
-                  .toUpperCase()
-                  .substring(0, 2)}
-              </Text>
-            )}
-          </View>
+              {isValidImageUri(groupAvatar) ? (
+                <Image
+                  source={{ uri: groupAvatar! }}
+                  style={[styles.groupAvatarImage, { borderRadius: 0 }]}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={{ marginTop: scale(15) }}>
+                  <Text style={styles.groupAvatarText}>
+                    {groupName
+                      .split(' ')
+                      .map(word => word[0])
+                      .join('')
+                      .toUpperCase()
+                      .substring(0, 2)}
+                  </Text>
+                </View>
+              )}
+            </View>
+          ) : (
+            <View style={styles.groupAvatarCommunity}>
+              <Image
+                source={GROUP_ICON}
+                style={styles.communityIconBackground}
+                resizeMode="contain"
+              />
+            </View>
+
+          )}
           <Text style={styles.groupName}>{groupName}</Text>
         </View>
 
