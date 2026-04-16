@@ -307,9 +307,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: verticalScale(12),
   },
-  conversationAvatarContainer: {
-    marginRight: scale(12),
-  },
   conversationAvatarGradient: {
     width: scale(45),
     height: scale(45),

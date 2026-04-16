@@ -205,42 +205,45 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         onPress={() => onConversationPress?.(item)}
         onLongPress={() => onConversationLongPress?.(item)}
       >
-        <View style={styles.conversationAvatarContainer}>
+        <View style={{ width: '15%', alignItems: 'center', justifyContent: 'center' }}>
           {renderAvatar()}
         </View>
 
-        <View style={styles.conversationContent}>
-          <View style={styles.conversationHeader}>
-            <View style={styles.conversationNameContainer}>
-              <Text style={[styles.conversationName, !item.isRead && styles.conversationNameUnread]}>{item.name}</Text>
-              {item.status && <Text style={styles.conversationStatus}>{item.status}</Text>}
+        <View style={{ width: '85%', paddingLeft: moderateScale(10) }}>
+          <View style={styles.conversationContent}>
+            <View style={styles.conversationHeader}>
+              <View style={styles.conversationNameContainer}>
+                <Text style={[styles.conversationName, !item.isRead && styles.conversationNameUnread]}>{item.name}</Text>
+                {item.status && <Text style={styles.conversationStatus}>{item.status}</Text>}
+              </View>
+              <Text style={styles.conversationTimestamp}>{item.timestamp}</Text>
             </View>
-            <Text style={styles.conversationTimestamp}>{item.timestamp}</Text>
-          </View>
 
-          <View style={styles.conversationMessageContainer}>
-            {isSharedPoll ? (
-              <>
-                <Image source={CHART_ICON} style={styles.chartIcon} resizeMode="contain" />
-                <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
-              </>
-            ) : isPhotoMessage ? (
-              <>
-                <Image source={CHAT_TAB_GROUP_ICON} style={styles.chartIcon} resizeMode="contain" />
-                <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={1}>
-                  {item.message || 'Photo'}
+            <View style={styles.conversationMessageContainer}>
+              {isSharedPoll ? (
+                <>
+                  <Image source={CHART_ICON} style={styles.chartIcon} resizeMode="contain" />
+                  <Text style={styles.conversationMessage} numberOfLines={3}>{item.message}</Text>
+                </>
+              ) : isPhotoMessage ? (
+                <>
+                  <Image source={CHAT_TAB_GROUP_ICON} style={styles.chartIcon} resizeMode="contain" />
+                  <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={1}>
+                    {item.message || 'Photo'}
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={3}>
+                  {item.message}
                 </Text>
-              </>
-            ) : (
-              <Text style={[styles.conversationMessage, !item.isRead && styles.conversationMessageUnread]} numberOfLines={3}>
-                {item.message}
-              </Text>
-            )}
-            {!item.isRead && (
-              <View style={[styles.statusDot, styles.statusDotUnread]} />
-            )}
+              )}
+              {!item.isRead && (
+                <View style={[styles.statusDot, styles.statusDotUnread]} />
+              )}
+            </View>
           </View>
         </View>
+
 
       </TouchableOpacity>
     );
