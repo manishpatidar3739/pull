@@ -251,9 +251,17 @@ const GroupInfoScreen: React.FC = () => {
        const image = await ImagePicker.openPicker({
          width: 800,
          height: 800,
-        // Keep iOS on native album picker flow; cropper can close immediately on some devices.
-        cropping: Platform.OS !== 'ios',
+         cropping: true,
+         cropperCircleOverlay: false,
          mediaType: 'photo',
+         cropperToolbarColor: '#0E1928',
+         cropperToolbarWidgetColor: '#FFFFFF',
+         cropperStatusBarColor: '#0E1928',
+         cropperActiveWidgetColor: '#4CAF50',
+         cropperToolbarTitle: 'Edit Photo',
+         freeStyleCropEnabled: false,
+         showCropGuidelines: true,
+         showCropFrame: true,
        });
  
        if (image) {

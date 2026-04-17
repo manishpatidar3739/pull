@@ -10,6 +10,8 @@ import {
   Platform,
   ListRenderItem,
   Keyboard,
+  ImageBackground,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -136,6 +138,8 @@ const ChatView: React.FC<ChatViewProps> = ({
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
   const [selectedMessage, setSelectedMessage] = useState<ChatMessage | null>(null);
+  const [isGroupAvatarLoading, setIsGroupAvatarLoading] = useState(false);
+  const loadedAvatarRef = useRef<string | null>(null);
   const isMenuOpenRef = useRef(false);
   const handleMessageLongPressRef = useRef<(message: ChatMessage) => void>(() => { });
 
@@ -157,6 +161,18 @@ const ChatView: React.FC<ChatViewProps> = ({
       onMessageLongPress?.(message);
     };
   }, [onMessageLongPress]);
+
+  useEffect(() => {
+    if (
+      contactAvatar &&
+      contactAvatar !== loadedAvatarRef.current &&
+      (contactAvatar.startsWith('http') || contactAvatar.startsWith('https'))
+    ) {
+      setIsGroupAvatarLoading(true);
+    } else {
+      setIsGroupAvatarLoading(false);
+    }
+  }, [contactAvatar]);
 
   // Helper function to check if contactAvatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
@@ -675,13 +691,51 @@ const ChatView: React.FC<ChatViewProps> = ({
                     )}
                   </View>
                 ) : roomType === 'group' ? (
-                  <View style={styles.headerAvatarCommunity}>
-                    <Image
-                      source={GROUP_ICON}
-                      style={styles.communityIconBackground}
-                      resizeMode="contain"
-                    />
+
+                  <View style={{
+                    overflow: 'hidden',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <LinearGradient colors={['#4CAF50', '#2196F3']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        width: scale(45),
+                        height: scale(45),
+                        borderRadius: 9,
+                        marginRight: moderateScale(12),
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <View style={{ width: scale(42), height: scale(42), borderRadius: verticalScale(9), backgroundColor: '#364154', justifyContent: 'center', alignItems: 'center' }}>
+                        {contactAvatar && (contactAvatar.startsWith('http') || contactAvatar.startsWith('https')) ? (
+                          <>
+                            <Image
+                              source={{ uri: contactAvatar }}
+                              style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                              resizeMode="cover"
+                              onLoad={() => {
+                                loadedAvatarRef.current = contactAvatar || null;
+                                setIsGroupAvatarLoading(false);
+                              }}
+                              onLoadEnd={() => setIsGroupAvatarLoading(false)}
+                              onError={() => setIsGroupAvatarLoading(false)}
+                            />
+                            {isGroupAvatarLoading && (
+                              <ActivityIndicator
+                                style={{ position: 'absolute' }}
+                                color="#ffffff"
+                              />
+                            )}
+                          </>
+                        ) : (
+                          <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+                        )}
+                      </View>
+                    </LinearGradient>
                   </View>
+
                 ) : (
                   <View style={styles.headerAvatar}>
                     {isValidImageUri(contactAvatar) ? (
@@ -706,7 +760,6 @@ const ChatView: React.FC<ChatViewProps> = ({
                   </Text>
                 </View>
               </View>
-
               <TouchableOpacity
                 style={styles.menuButton}
                 onPress={onMenuPress}
@@ -714,49 +767,52 @@ const ChatView: React.FC<ChatViewProps> = ({
               >
                 <Image source={THREE_DOT_ICON} style={styles.menuIcon} />
               </TouchableOpacity>
+
             </>
           )}
         </View>
-      </LinearGradient>
+      </LinearGradient >
 
       {/* Header Border */}
-      <View style={styles.headerBorder} />
+      < View style={styles.headerBorder} />
 
       {/* Pinned Messages Header List */}
-      {pinnedMessages && pinnedMessages.length > 0 && (
-        <View>
-          {pinnedMessages.map((msg, index) => (
-            <View
-              key={`pinned-${msg.id}`}
-              style={[
-                styles.pinnedHeaderContainer,
-                index < pinnedMessages.length - 1 && { borderBottomWidth: 0.5, borderBottomColor: 'rgba(58, 74, 92, 0.5)' }
-              ]}
-            >
-              <View style={styles.pinnedHeaderAvatar}>
-                {msg.sender === 'other' && isValidImageUri(contactAvatar) ? (
-                  <Image source={{ uri: contactAvatar! }} style={styles.pinnedHeaderAvatarImage} />
-                ) : (
-                  <Text style={styles.pinnedHeaderAvatarText}>
-                    {msg.sender === 'me' ? 'ME' : getInitials(msg.senderName)}
-                  </Text>
-                )}
-              </View>
-              <View style={styles.pinnedHeaderContent}>
-                <Text style={styles.pinnedHeaderText} numberOfLines={1}>
-                  {getPinnedPreviewText(msg)}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => onUnpinMessage?.(msg)}
-                activeOpacity={0.7}
+      {
+        pinnedMessages && pinnedMessages.length > 0 && (
+          <View>
+            {pinnedMessages.map((msg, index) => (
+              <View
+                key={`pinned-${msg.id}`}
+                style={[
+                  styles.pinnedHeaderContainer,
+                  index < pinnedMessages.length - 1 && { borderBottomWidth: 0.5, borderBottomColor: 'rgba(58, 74, 92, 0.5)' }
+                ]}
               >
-                <Image source={PIN_ICON} style={styles.pinnedHeaderPinIcon} resizeMode="contain" />
-              </TouchableOpacity>
-            </View>
-          ))}
-        </View>
-      )}
+                <View style={styles.pinnedHeaderAvatar}>
+                  {msg.sender === 'other' && isValidImageUri(contactAvatar) ? (
+                    <Image source={{ uri: contactAvatar! }} style={styles.pinnedHeaderAvatarImage} />
+                  ) : (
+                    <Text style={styles.pinnedHeaderAvatarText}>
+                      {msg.sender === 'me' ? 'ME' : getInitials(msg.senderName)}
+                    </Text>
+                  )}
+                </View>
+                <View style={styles.pinnedHeaderContent}>
+                  <Text style={styles.pinnedHeaderText} numberOfLines={1}>
+                    {getPinnedPreviewText(msg)}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => onUnpinMessage?.(msg)}
+                  activeOpacity={0.7}
+                >
+                  <Image source={PIN_ICON} style={styles.pinnedHeaderPinIcon} resizeMode="contain" />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        )
+      }
 
       {/* Messages List */}
       <KeyboardAvoidingView
@@ -880,7 +936,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         onAttachPhoto={onAttachPhoto}
         onSendPull={onSendPull}
       />
-    </View>
+    </View >
   );
 };
 

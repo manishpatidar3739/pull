@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, COMMUNITY_ICON, REQUEST_ICON, GROUP_ICON } from '../../../../theme/constantImages';
-import { moderateScale, scale } from '../../../../utils/scale';
+import { moderateScale, scale, verticalScale } from '../../../../utils/scale';
 import { styles } from './styles';
 
 export interface GroupMember {
@@ -55,6 +55,21 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
   currentUserId,
   isCommunity = false,
 }) => {
+  const [isAvatarLoading, setIsAvatarLoading] = useState(false);
+  const loadedAvatarRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      groupAvatar &&
+      groupAvatar !== loadedAvatarRef.current &&
+      (groupAvatar.startsWith('http') || groupAvatar.startsWith('https'))
+    ) {
+      setIsAvatarLoading(true);
+    } else {
+      setIsAvatarLoading(false);
+    }
+  }, [groupAvatar]);
+
   // Helper function to check if avatar is a valid URI
   const isValidImageUri = (uri: string | null): boolean => {
     if (!uri || typeof uri !== 'string') return false;
@@ -190,11 +205,67 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
             </View>
           ) : (
             <View style={styles.groupAvatarCommunity}>
-              <Image
-                source={GROUP_ICON}
-                style={styles.communityIconBackground}
-                resizeMode="contain"
-              />
+              {/* {isValidImageUri(groupAvatar) ? (
+                <>
+                  <View style={styles.groupAvatarSquare}>
+                    <Image
+                      source={{ uri: groupAvatar! }}
+                      style={styles.groupAvatarImage}
+                      resizeMode="cover"
+                    />
+                  </View>
+                </>
+              ) : (
+                <Image
+                  source={GROUP_ICON}
+                  style={styles.communityIconBackground}
+                  resizeMode="contain"
+                />
+              )} */}
+
+              <View style={{
+                overflow: 'hidden',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <LinearGradient colors={['#4CAF50', '#2196F3']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{
+                    width: scale(96),
+                    height: scale(96),
+                    borderRadius: 12,
+                    marginRight: moderateScale(12),
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  <View style={{ width: scale(90), height: scale(90), borderRadius: verticalScale(10), backgroundColor: '#364154', justifyContent: 'center', alignItems: 'center' }}>
+                    {groupAvatar && (groupAvatar.startsWith('http') || groupAvatar.startsWith('https')) ? (
+                      <>
+                        <Image
+                          source={{ uri: groupAvatar! }}
+                          style={styles.groupAvatarImage}
+                          resizeMode="cover"
+                          onLoad={() => {
+                            loadedAvatarRef.current = groupAvatar;
+                            setIsAvatarLoading(false);
+                          }}
+                          onLoadEnd={() => setIsAvatarLoading(false)}
+                          onError={() => setIsAvatarLoading(false)}
+                        />
+                        {isAvatarLoading && (
+                          <ActivityIndicator
+                            style={{ position: 'absolute' }}
+                            color="#ffffff"
+                          />
+                        )}
+                      </>
+                    ) : (
+                      <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+                    )}
+                  </View>
+                </LinearGradient>
+              </View>
             </View>
 
           )}

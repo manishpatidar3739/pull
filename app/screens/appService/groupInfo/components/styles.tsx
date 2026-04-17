@@ -135,8 +135,9 @@ export const styles = StyleSheet.create({
     position: 'absolute',
   },
   groupAvatarImage: {
-    width: '100%',
-    height: '100%',
+    width: moderateScale(90),
+    height: moderateScale(90),
+    borderRadius: 9
   },
   groupAvatarText: {
     color: '#ffffff',

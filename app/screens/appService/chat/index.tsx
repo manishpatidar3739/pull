@@ -279,11 +279,11 @@ const ChatScreen: React.FC = () => {
             type: (() => {
               if (msgData.message_type === 'system' || data.type === 'system') return 'system';
               if (data.type === 'poll' || msgData.message_type === 'poll' || msgData.poll_data || (msgData.content && String(msgData.content).toLowerCase().startsWith('poll:'))) return 'poll';
-              
+
               // Detect image URLs
               const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
               if (msgData.message_type === 'image' || data.type === 'file_message' || (msgData.content && isImageUrl(String(msgData.content).split('?')[0]))) return 'file';
-              
+
               return 'text';
             })(),
             fileUrl: (() => {
@@ -476,11 +476,11 @@ const ChatScreen: React.FC = () => {
             type: (() => {
               if (msg.message_type === 'system' || msg.type === 'system') return 'system';
               if (msg.poll_data || msg.poll || msg.message_type === 'poll' || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) return 'poll';
-              
+
               // Detect image URLs
               const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
               if (msg.message_type === 'image' || msg.file_url || (msg.content && isImageUrl(String(msg.content).split('?')[0]))) return 'file';
-              
+
               return 'text';
             })(),
             fileUrl: (() => {

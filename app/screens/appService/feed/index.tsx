@@ -385,11 +385,16 @@ const FeedScreenInner = () => {
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
 
+          const rawAvatar = item.group_pic || item.profile_pic;
+          const avatarUrl = rawAvatar
+            ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
+            : (item.name || 'G')[0].toUpperCase();
+
           const msg: Message = {
             id: String(item.id),
             name: item.name || 'Group',
             status: '',
-            avatar: (item.name || 'G')[0].toUpperCase(),
+            avatar: avatarUrl,
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
@@ -447,11 +452,16 @@ const FeedScreenInner = () => {
           const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
           const isSystem = lastMsg?.message_type === 'system';
 
+          const rawAvatar = item.community_pic || item.image || item.icon;
+          const avatarUrl = rawAvatar
+            ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
+            : (item.name || 'C')[0].toUpperCase();
+
           const msg: Message = {
             id: String(item.id),
             name: item.name || 'Community',
             status: '',
-            avatar: (item.name || 'C')[0].toUpperCase(),
+            avatar: avatarUrl,
             message: lastMsgDisplay,
             timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
             rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,

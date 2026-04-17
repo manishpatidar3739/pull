@@ -96,15 +96,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           style={gradientStyle}
         >
           <View style={avatarStyle}>
-            {item.type === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
-              <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+            {item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+              <Image
+                source={{ uri: item.avatar }}
+                style={{ width: '100%', height: '100%', borderRadius: isSquare ? 8 : 999 }}
+                resizeMode="cover"
+              />
             ) : (
-              item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
-                <Image
-                  source={{ uri: item.avatar }}
-                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
-                  resizeMode="cover"
-                />
+              item.type === 'group' ? (
+                <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
               ) : (
                 <Text style={styles.pinnedAvatarText}>{getInitials(item.name)}</Text>
               )
@@ -178,15 +178,15 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           style={gradientStyle}
         >
           <View style={avatarStyle}>
-            {conversationType === 'group' && (!item.avatar || (!item.avatar.startsWith('http') && !item.avatar.startsWith('https'))) ? (
-              <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
+            {item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
+              <Image
+                source={{ uri: item.avatar }}
+                style={{ width: '100%', height: '100%', borderRadius: conversationType === 'group' ? 8 : 999 }}
+                resizeMode="cover"
+              />
             ) : (
-              item.avatar && (item.avatar.startsWith('http') || item.avatar.startsWith('https')) ? (
-                <Image
-                  source={{ uri: item.avatar }}
-                  style={{ width: '100%', height: '100%', borderRadius: conversationType === 'group' ? 8 : 999 }}
-                  resizeMode="cover"
-                />
+              conversationType === 'group' ? (
+                <Image source={REQUEST_ICON} style={styles.groupIcon} resizeMode="contain" />
               ) : (
                 <Text style={styles.conversationAvatarText}>{getInitials(item.name)}</Text>
               )
