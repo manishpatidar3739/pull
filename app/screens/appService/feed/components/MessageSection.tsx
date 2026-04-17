@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
-import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON, COMMUNITY_ICON, CHAT_TAB_GROUP_ICON, NEW_COMMUNITY_ICON } from '../../../../theme/constantImages';
+import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON, COMMUNITY_ICON, CHAT_TAB_GROUP_ICON, NEW_COMMUNITY_ICON, GROUP_ICON } from '../../../../theme/constantImages';
 import { moderateScale, scale, verticalScale } from '../../../../utils/scale';
 
 export interface Message {
@@ -60,7 +60,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
     const isGroup = item.type === 'group' || item.type === 'community';
 
     const renderPinnedAvatar = () => {
-      const isSquare = item.type === 'group'; // Only groups use the square gradient now
+      const isSquare = item.type === 'group';
 
       if (item.type === 'community') {
         const size = scale(50);
@@ -87,8 +87,6 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       const avatarStyle = isSquare
         ? styles.pinnedAvatarSquare
         : styles.pinnedAvatar;
-
-      const borderRadiusValue = isSquare ? 8 : 999;
 
       return (
         <LinearGradient

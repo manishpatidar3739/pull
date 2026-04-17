@@ -1103,6 +1103,7 @@ const ChatScreen: React.FC = () => {
             onSendPull={handleSendPull}
             isCommunity={roomType === 'community'}
             isDisabledPosting={isDisabledPosting}
+            roomType={roomType}
           />
           <PullResultModal
             visible={isPullResultModalVisible}

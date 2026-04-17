@@ -91,6 +91,7 @@ interface ChatViewProps {
   onSendPull?: () => void;
   isCommunity?: boolean;
   isDisabledPosting?: boolean;
+  roomType?: 'user' | 'group' | 'community';
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -130,6 +131,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   onSendPull = () => { },
   isCommunity = false,
   isDisabledPosting = false,
+  roomType = 'user',
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -651,7 +653,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               </TouchableOpacity>
 
               <View style={styles.headerProfileContainer}>
-                {isCommunity ? (
+                {roomType === 'community' ? (
                   <View style={styles.headerAvatarCommunity}>
                     <Image
                       source={COMMUNITY_ICON}
@@ -672,7 +674,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                       </View>
                     )}
                   </View>
-                ) : contactName && contactName !== 'User' && contactName !== 'Me' ? (
+                ) : roomType === 'group' ? (
                   <View style={styles.headerAvatarCommunity}>
                     <Image
                       source={GROUP_ICON}
