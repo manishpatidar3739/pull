@@ -17,66 +17,68 @@ export function getAnonymizedContent(
   rawMessage: string,
   username?: string
 ): AnonymizedContent {
-  // Comments always show real name
+  const genericSubject = 'A new user';
+  const realSubject = username || 'A user';
+
+  // Define which types must be anonymous
+  const anonymousTypes = ['like', 'favorite', 'share', 'poll_activity'];
+  const subject = anonymousTypes.includes(type) ? genericSubject : realSubject;
+
+  // Specific handling for comments to match: "[username] has commented on your pull..."
   if (type === 'comment') {
-    return { title: rawTitle, message: rawMessage };
+    return {
+      title: 'New Comment',
+      message: `${realSubject} has commented on your pull...`
+    };
   }
 
   let title = rawTitle;
   let message = rawMessage;
 
-  // Anonymize the title if it starts with a username
-  // For background notifications, the title often has "manish01 Liked your..."
-  const cleanTitle = (t: string) => {
-    if (!t) return 'New Notification';
-    // If we have a username, and the title starts with that username, keep it or use a natural phrase
-    if (username && t.startsWith(username)) return t;
-    // If it starts with "New " or "A user ", it's already anonymized/generic
-    if (t.startsWith('New ') || t.startsWith('A user ')) return t;
-    return t;
-  };
-
   const cleanMessage = (m: string, t: NotificationType) => {
     if (!m) return '';
-    
-    // If we have a username, keep it; otherwise use "a new user" as per client feedback
-    const subject = username || 'a new user';
 
-    // Type-specific natural phrasing
+    // Type-specific natural phrasing based on Trello requirements
     switch (t) {
       case 'like':
-        if (m.toLowerCase().includes('voted')) return `${subject} voted on your Pull`;
-        return `${subject} liked your Pull`;
+      case 'poll_activity':
+        if (m.toLowerCase().includes('voted')) {
+          return `${genericSubject} has voted on your pull...`;
+        }
+        return `${genericSubject} has liked your pull...`;
+      case 'favorite':
+        return `${genericSubject} has favorite your pull...`;
+      case 'share':
+        return `${genericSubject} has sent your pull...`;
+      case 'new_poll':
+      case 'new_polls':
+        return `${realSubject} has posted the pull...`;
       case 'follow':
       case 'friend_follow':
       case 'friend_request':
-        if (m.toLowerCase().includes('started following')) return `${subject} started following you`;
-        return `${subject} started following you`;
-      case 'share':
-        return `${subject} shared your Pull`;
-      case 'favorite':
-        return `${subject} favorited your Pull`;
+        if (m.toLowerCase().includes('started following')) return `${realSubject} started following you`;
+        return `${realSubject} started following you`;
       case 'mention':
-        return `${subject} mentioned you`;
-      case 'new_poll':
-        return `${subject} created a new Pull`;
+        return `${realSubject} mentioned you`;
       default:
-        // If we have a username and the message starts with it, keep it
-        if (username && m.startsWith(username)) return m;
-        // If it starts with "A user", replace it with subject if subject is better
-        if (m.startsWith('A user') && username) return m.replace('A user', username);
+        // For other types, use the subject and original message if it's already generic
+        if (m.startsWith('A user') || m.startsWith('A new user')) return m;
+        // If message already contains the username, we might not want to prefix it
+        if (username && m.includes(username)) return m;
         return m;
     }
   };
 
-  title = cleanTitle(rawTitle);
   message = cleanMessage(rawMessage, type);
 
-  // Consistency check for titles to avoid "A user Follower"
+  // Consistency check for titles
   if (type === 'follow' || type === 'friend_request') title = 'New Follower';
   if (type === 'like') title = 'New Like on your Pull';
   if (type === 'share') title = 'New Share';
   if (type === 'favorite') title = 'Favorite Poll';
+  if (type === 'comment') title = 'New Comment';
+  if (type === 'poll_activity') title = 'New Vote on your Pull';
+  if (type === 'potd' || type === 'pull_of_the_day') title = 'Pull of the Day';
 
   return { title, message };
 }

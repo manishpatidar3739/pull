@@ -90,6 +90,9 @@ const NotificationsScreen = ({ navigation }: any) => {
           else if (type === 'share') title = 'New Share';
           else if (type === 'follow') title = 'New Follower';
           else if (type === 'favorite') title = 'Favorite Poll';
+          else if (type === 'new_poll' || type === 'new_polls') title = 'New Pull';
+          else if (type === 'poll_activity') title = 'New Vote on your Pull';
+          else if (type === 'potd' || type === 'pull_of_the_day') title = 'Pull of the Day';
           else if (type === 'app_update') title = 'App Update';
           else if (type === 'announcement') title = 'Announcement';
 
@@ -476,9 +479,6 @@ const NotificationsScreen = ({ navigation }: any) => {
           </View>
 
           <Text style={styles.notificationMessage} numberOfLines={3}>
-            {item.type !== 'poll_activity' && item.type === 'comment' && (
-              <Text style={styles.username}>{item.username} </Text>
-            )}
             {item.message}
           </Text>
 

@@ -94,11 +94,11 @@ const FindFriendsScreen: React.FC = () => {
             const voteCount = choice.votes_count || 0;
             let percentage = choice.percentage;
             const currentTotalVotes = poll.total_votes || (poll.choices || []).reduce((sum: number, c: any) => sum + (c.votes_count || 0), 0);
-            
+
             if (percentage === undefined || percentage === null || (percentage === 0 && voteCount > 0 && currentTotalVotes > 0)) {
               percentage = currentTotalVotes > 0 ? Math.round((voteCount / currentTotalVotes) * 100) : 0;
             }
-            
+
             return {
               id: String(choice.id),
               text: choice.text,
@@ -410,11 +410,11 @@ const FindFriendsScreen: React.FC = () => {
               onClearSearch={() => setSearchQuery('')}
               onBack={handleBack}
               onSwipeBackToFeed={() => {
-                // @ts-ignore
-                navigation.navigate('MainTabs', {
-                  screen: 'Feed',
-                  params: { initialTab: 'Friends' }
-                });
+                // // @ts-ignore
+                // navigation.navigate('MainTabs', {
+                //   screen: 'Feed',
+                //   params: { initialTab: 'Friends' }
+                // });
               }}
               users={filteredUsers}
               renderUserItem={renderUserItem}
