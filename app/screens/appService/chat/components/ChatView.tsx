@@ -495,7 +495,11 @@ const ChatView: React.FC<ChatViewProps> = ({
               <ChatProfileCard
                 data={item.profileData!}
                 onViewProfile={onViewProfile}
-                onLongPress={() => onMessageLongPress?.(item)}
+                onLongPress={() => {
+                  if (!isMenuOpenRef.current && handleMessageLongPressRef.current) {
+                    handleMessageLongPressRef.current(item);
+                  }
+                }}
                 isMe={isMe}
               />
             </View>

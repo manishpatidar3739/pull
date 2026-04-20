@@ -317,6 +317,7 @@ const ChatScreen: React.FC = () => {
               isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
               isAnonymous: (msgData.poll_data || data.poll).is_anonymous || (msgData.poll_data || data.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msgData.poll_data || data.poll).created_by?.id || (msgData.poll_data || data.poll).user?.id || ''),
+              isShared: !!(msgData.is_shared_pull || data.message?.is_shared_pull),
             } : null,
             profileData: (() => {
               const profile = msgData.profile_data || data.profile || msgData.shared_user || data.shared_user;
@@ -545,6 +546,7 @@ const ChatScreen: React.FC = () => {
               isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
               isAnonymous: (msg.poll_data || msg.poll).is_anonymous || (msg.poll_data || msg.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msg.poll_data || msg.poll).created_by?.id || (msg.poll_data || msg.poll).user?.id || ''),
+              isShared: !!msg.is_shared_pull,
             } : null,
             profileData: (() => {
               const profile = msg.profile_data || msg.profile || msg.shared_user;

@@ -65,7 +65,9 @@ const ChatProfileCard: React.FC<ChatProfileCardProps> = ({ data, onViewProfile, 
             style={styles.cardWrapper}
         >
             <LinearGradient
-                colors={['#364154', '#364154']}
+                colors={['#374151', '#111827']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
                 style={[styles.container, {
                     borderLeftWidth: 2,
                     borderLeftColor: isMe ? '#0588DF' : '#22C55E',
