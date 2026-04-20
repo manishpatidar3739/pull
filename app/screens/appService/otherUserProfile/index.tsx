@@ -11,6 +11,7 @@ import { apiCall } from '../../../utils/httpClient';
 import apiEndPoints from '../../../utils/apiEndPoints';
 import { UserContext } from '../../../utils/UserContext';
 import { getDateRangeParams, formatRelativeTimestamp } from '../../../utils/dateHelpers';
+import SharePollModal from '../feed/components/SharePollModal';
 
 interface PullItem {
   id: string;
@@ -65,6 +66,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   const [selectedSort, setSelectedSort] = useState<string>('');
   const [selectedDateRange, setSelectedDateRange] = useState<string>('');
   const [filterOptions, setFilterOptions] = useState<any>(null);
+  const [shareModalVisible, setShareModalVisible] = useState(false);
 
   // Get user data from route params
   const userId = route?.params?.userId;
@@ -109,8 +111,11 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, []);
 
   const handleShareProfile = useCallback(() => {
-    console.log('Share profile');
-    showCustomAlertMessage('Info', 'Share profile feature coming soon', 'info');
+    setShareModalVisible(true);
+  }, []);
+
+  const handleCloseShareModal = useCallback(() => {
+    setShareModalVisible(false);
   }, []);
 
   const handleBlockUser = useCallback(async () => {
@@ -756,6 +761,18 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     return matchesSearch && matchesCategory;
   });
 
+  const renderShareModal = () => {
+    return (
+      <SharePollModal
+        visible={shareModalVisible}
+        shareType="profile"
+        contentId={userId}
+        onClose={handleCloseShareModal}
+        userName={userProfile.username}
+      />
+    );
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -830,6 +847,9 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
         onSortSelect={handleSortSelect}
         onDateRangeSelect={handleDateRangeSelect}
       />
+
+      {/* Share Modal */}
+      {renderShareModal()}
     </View>
   );
 };

@@ -279,6 +279,7 @@ const ChatScreen: React.FC = () => {
             type: (() => {
               if (msgData.message_type === 'system' || data.type === 'system') return 'system';
               if (data.type === 'poll' || msgData.message_type === 'poll' || msgData.poll_data || (msgData.content && String(msgData.content).toLowerCase().startsWith('poll:'))) return 'poll';
+              if (data.type === 'profile' || msgData.message_type === 'profile' || msgData.profile_data || data.profile || (msgData.content && (String(msgData.content).toLowerCase().startsWith('profile:') || String(msgData.content).toLowerCase().startsWith('shared a profile:')))) return 'profile';
 
               // Detect image URLs
               const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
@@ -314,10 +315,37 @@ const ChatScreen: React.FC = () => {
               commentsCount: (msgData.poll_data || data.poll).total_comments || (msgData.poll_data || data.poll).comments_count || 0,
               sharesCount: (msgData.poll_data || data.poll).total_shares || (msgData.poll_data || data.poll).shares_count || 0,
               isFavorite: (msgData.poll_data || data.poll).is_liked || (msgData.poll_data || data.poll).is_favorite || false,
-              isShared: !!data.message.is_shared_pull && !!((msgData.poll_data || data.poll).category || (msgData.poll_data || data.poll).category_name),
               isAnonymous: (msgData.poll_data || data.poll).is_anonymous || (msgData.poll_data || data.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msgData.poll_data || data.poll).created_by?.id || (msgData.poll_data || data.poll).user?.id || ''),
             } : null,
+            profileData: (() => {
+              const profile = msgData.profile_data || data.profile || msgData.shared_user || data.shared_user;
+              if (profile) {
+                return {
+                  id: profile.id || data.message_id || msgData.id,
+                  username: profile.username,
+                  fullName: profile.display_name || profile.full_name || (profile.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : ''),
+                  avatar: profile.profile_pic ? (profile.profile_pic.startsWith('http') ? profile.profile_pic : `https://api.pullapp.net${profile.profile_pic}`) : profile.avatar,
+                  stats: {
+                    pullsCreated: profile.total_polls_created || profile.stats?.pulls_count || profile.stats?.pulls_created || 0,
+                    followers: profile.connections_count || profile.followers_count || profile.stats?.connections_count || profile.stats?.followers_count || 0,
+                    votesReceived: profile.total_votes_received || profile.stats?.votes_received_count || profile.stats?.votes_received || 0,
+                  }
+                };
+              }
+
+              // Fallback for text-based profile shares
+              if (msgData.content && (String(msgData.content).toLowerCase().startsWith('profile:') || String(msgData.content).toLowerCase().startsWith('shared a profile:'))) {
+                const namePart = String(msgData.content).split(': ')[1] || 'User';
+                return {
+                  id: msgData.shared_user_id || data.message_id || msgData.id,
+                  username: namePart.toLowerCase().replace(/\s+/g, ''),
+                  fullName: namePart,
+                  stats: { pullsCreated: 0, followers: 0, votesReceived: 0 }
+                };
+              }
+              return null;
+            })(),
           };
 
           setMessages((prev: ChatMessage[]) => {
@@ -476,6 +504,7 @@ const ChatScreen: React.FC = () => {
             type: (() => {
               if (msg.message_type === 'system' || msg.type === 'system') return 'system';
               if (msg.poll_data || msg.poll || msg.message_type === 'poll' || msg.type === 'poll' || (msg.content && String(msg.content).toLowerCase().startsWith('poll:'))) return 'poll';
+              if (msg.profile_data || msg.profile || msg.message_type === 'profile' || msg.type === 'profile' || (msg.content && (String(msg.content).toLowerCase().startsWith('profile:') || String(msg.content).toLowerCase().startsWith('shared a profile:')))) return 'profile';
 
               // Detect image URLs
               const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(url);
@@ -514,10 +543,37 @@ const ChatScreen: React.FC = () => {
               commentsCount: (msg.poll_data || msg.poll).total_comments || (msg.poll_data || msg.poll).comments_count || 0,
               sharesCount: (msg.poll_data || msg.poll).total_shares || (msg.poll_data || msg.poll).shares_count || 0,
               isFavorite: (msg.poll_data || msg.poll).is_liked || (msg.poll_data || msg.poll).is_favorite || false,
-              isShared: !!msg.is_shared_pull && !!((msg.poll_data || msg.poll).category || (msg.poll_data || msg.poll).category_name),
               isAnonymous: (msg.poll_data || msg.poll).is_anonymous || (msg.poll_data || msg.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msg.poll_data || msg.poll).created_by?.id || (msg.poll_data || msg.poll).user?.id || ''),
             } : null,
+            profileData: (() => {
+              const profile = msg.profile_data || msg.profile || msg.shared_user;
+              if (profile) {
+                return {
+                  id: profile.id || msg.id,
+                  username: profile.username,
+                  fullName: profile.display_name || profile.full_name || (profile.first_name ? `${profile.first_name} ${profile.last_name || ''}`.trim() : ''),
+                  avatar: profile.profile_pic ? (profile.profile_pic.startsWith('http') ? profile.profile_pic : `https://api.pullapp.net${profile.profile_pic}`) : profile.avatar,
+                  stats: {
+                    pullsCreated: profile.total_polls_created || profile.stats?.pulls_count || profile.stats?.pulls_created || 0,
+                    followers: profile.connections_count || profile.followers_count || profile.stats?.connections_count || profile.stats?.followers_count || 0,
+                    votesReceived: profile.total_votes_received || profile.stats?.votes_received_count || profile.stats?.votes_received || 0,
+                  }
+                };
+              }
+
+              // Fallback for text-based profile shares
+              if (msg.content && (String(msg.content).toLowerCase().startsWith('profile:') || String(msg.content).toLowerCase().startsWith('shared a profile:'))) {
+                const namePart = String(msg.content).split(': ')[1] || 'User';
+                return {
+                  id: msg.shared_user_id || msg.id,
+                  username: namePart.toLowerCase().replace(/\s+/g, ''),
+                  fullName: namePart,
+                  stats: { pullsCreated: 0, followers: 0, votesReceived: 0 }
+                };
+              }
+              return null;
+            })(),
           };
         }).reverse();
 
@@ -693,15 +749,18 @@ const ChatScreen: React.FC = () => {
   }, [roomId, navigation]);
 
   // Menu action handlers for 1-1 Chat
-  const handleViewProfile = useCallback(() => {
-    if (String(contactId) === String(userDataRef.current?.data?.user?.id)) {
+  const handleViewProfile = useCallback((userId?: string | number, userName?: string) => {
+    const targetUserId = userId || contactId;
+    const currentUserId = userDataRef.current?.data?.user?.id;
+
+    if (String(targetUserId) === String(currentUserId)) {
       // @ts-ignore
       navigation.navigate('MainTabs', { screen: 'Profile' });
     } else {
       // @ts-ignore
       navigation.navigate('OtherUserProfile', {
-        userId: contactId,
-        userName: contactName,
+        userId: targetUserId,
+        userName: userName || (userId ? 'User' : contactName),
       });
     }
   }, [navigation, contactId, contactName]);
@@ -1104,6 +1163,7 @@ const ChatScreen: React.FC = () => {
             isCommunity={roomType === 'community'}
             isDisabledPosting={isDisabledPosting}
             roomType={roomType}
+            onViewProfile={handleViewProfile}
           />
           <PullResultModal
             visible={isPullResultModalVisible}

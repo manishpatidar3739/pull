@@ -123,5 +123,6 @@ export default {
   // Mark the "Messages" tab as visited/read
   CHAT_MESSAGES_TAB_VISIT: 'chat/messages-tab-visit/',
   CHAT_SHARE_POLL: 'chat/share/poll/',
+  CHAT_SHARE_PROFILE: 'chat/share/profile/',
   RATE_APP: 'users/rate-app/',
 };

@@ -33,6 +33,7 @@ import {
 } from '../../../../theme/constantImages';
 import PollCard from '../../feed/components/PollCard';
 import ChatPollCard from './ChatPollCard';
+import ChatProfileCard, { ChatProfileData } from './ChatProfileCard';
 import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 import ChatPlusModal from './ChatPlusModal';
@@ -43,16 +44,18 @@ export interface ChatMessage {
   senderName: string;
   message: string;
   timestamp: string;
-  type?: 'text' | 'file' | 'poll' | 'system';
+  type?: 'text' | 'file' | 'poll' | 'system' | 'profile';
   fileUrl?: string;
   fileType?: 'image' | 'file';
   pollData?: any;
   poll?: any;
+  profileData?: ChatProfileData;
   reactions?: { emoji: string, count: number }[];
   is_pinned?: boolean;
   isRead?: boolean;
   is_edited?: boolean;
   is_shared_pull?: boolean;
+  is_shared_profile?: boolean;
   createdAt?: string;
 }
 
@@ -94,6 +97,7 @@ interface ChatViewProps {
   isCommunity?: boolean;
   isDisabledPosting?: boolean;
   roomType?: 'user' | 'group' | 'community';
+  onViewProfile?: (userId: string | number) => void;
 }
 
 const ChatView: React.FC<ChatViewProps> = ({
@@ -134,6 +138,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   isCommunity = false,
   isDisabledPosting = false,
   roomType = 'user',
+  onViewProfile,
 }) => {
   const internalFlatListRef = useRef<any>(null);
   const listRef = flatListRef || internalFlatListRef;
@@ -466,6 +471,35 @@ const ChatView: React.FC<ChatViewProps> = ({
               />
             </View>
           </View>
+        ) : item.type === 'profile' && item.profileData ? (
+          <View style={[
+            styles.messageItem,
+            isMe ? styles.messageRight : styles.messageLeft,
+            isSelected && styles.messageItemSelected,
+          ]}>
+            <View style={styles.messageHeader}>
+              <Text style={[
+                styles.senderName,
+                isMe ? styles.senderNameRight : styles.senderNameLeft
+              ]}>
+                {item.senderName}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
+                {item.is_pinned && (
+                  <Image source={PIN_ICON} style={styles.messagePinIcon} resizeMode="contain" />
+                )}
+              </View>
+            </View>
+            <View style={{ marginBottom: verticalScale(10), width: '100%' }}>
+              <ChatProfileCard
+                data={item.profileData!}
+                onViewProfile={onViewProfile}
+                onLongPress={() => onMessageLongPress?.(item)}
+                isMe={isMe}
+              />
+            </View>
+          </View>
         ) : (
           <TouchableOpacity
             style={[
@@ -567,7 +601,7 @@ const ChatView: React.FC<ChatViewProps> = ({
     );
 
     return messageContent;
-  }, [selectedMessage, messages, onVote, onMessageLongPress, onShowResults]);
+  }, [selectedMessage, messages, onVote, onMessageLongPress, onShowResults, onViewProfile]);
 
   return (
     <View style={styles.container}>

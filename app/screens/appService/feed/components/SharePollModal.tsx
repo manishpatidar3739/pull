@@ -424,6 +424,48 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     }
   };
 
+  const handleDirectShareProfile = async (id: string, type: 'user' | 'group' | 'community' = 'user') => {
+    const accessToken = userData?.data?.tokens?.access;
+    if (!contentId || !accessToken) return false;
+
+    try {
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const payload: any = {
+        shared_user_id: contentId,
+        room_type: type === 'user' ? 'direct' : type,
+      };
+
+      if (type === 'user') {
+        payload.receiver_id = id;
+      } else {
+        payload.room_id = id;
+      }
+
+      const response = await apiCall('POST', apiEndPoints.CHAT_SHARE_PROFILE, payload, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        console.log(`Profile shared with ${type} ${id} successfully`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      const status = (error as any)?.response?.status;
+      const apiMessage =
+        (error as any)?.response?.data?.error ||
+        (error as any)?.response?.data?.message ||
+        (error as any)?.message;
+
+      if (status === 400) {
+        showCustomAlertMessage('Info', apiMessage || 'Unable to share this profile in the selected chat', 'info');
+      } else {
+        showCustomAlertMessage('Error', 'Failed to share profile. Please try again.', 'danger');
+      }
+
+      console.error(`Share profile error for ${type} ${id}:`, error);
+      return false;
+    }
+  };
+
   const handleSendToNewGroup = async () => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken || selectedContacts.length < 2) return;
@@ -452,8 +494,13 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
         const newGroupId = chatRoom.id || chatRoom.room_id || chatRoom.room?.id;
 
         if (newGroupId) {
-          await handleDirectSharePoll(String(newGroupId), 'group');
-          showCustomAlertMessage('Success', 'New group created and poll shared!', 'success');
+          if (shareType === 'poll') {
+            await handleDirectSharePoll(String(newGroupId), 'group');
+            showCustomAlertMessage('Success', 'New group created and poll shared!', 'success');
+          } else {
+            await handleDirectShareProfile(String(newGroupId), 'group');
+            showCustomAlertMessage('Success', 'New group created and profile shared!', 'success');
+          }
           handleClose();
           onShareSuccess?.();
         }
@@ -479,13 +526,17 @@ const SharePollModal: React.FC<SharePollModalProps> = ({
     setIsLoadingUsers(true);
     let successCount = 0;
     for (const contact of selectedContacts) {
+      const idToUse = contact.id;
       if (shareType === 'poll') {
-        const idToUse = contact.id;
         const shared = await handleDirectSharePoll(idToUse, contact.type || 'user');
         if (shared) successCount += 1;
       } else {
-        await handleShareContent('in_app_send');
-        successCount += 1;
+        const shared = await handleDirectShareProfile(idToUse, contact.type || 'user');
+        if (shared) {
+          successCount += 1;
+          // Also record external share for analytics tracking
+          await handleShareContent('in_app_send');
+        }
       }
     }
     setIsLoadingUsers(false);
