@@ -984,8 +984,15 @@ const FeedScreenInner = () => {
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
       const isCurrentlyPinned = !!item.isPinned;
-      const isGroupChat = item.type === 'group' || item.type === 'community';
-      const url = isGroupChat ? (apiEndPoints as any).GROUP_PIN_TOGGLE(item.id) : apiEndPoints.CHAT_PIN_TOGGLE(item.id);
+      const isGroup = item.type === 'group';
+      const isCommunity = item.type === 'community';
+      let url = apiEndPoints.CHAT_PIN_TOGGLE(item.id); // Default to direct chat
+      
+      if (isGroup) {
+        url = (apiEndPoints as any).GROUP_PIN_TOGGLE(item.id);
+      } else if (isCommunity) {
+        url = (apiEndPoints as any).COMMUNITY_PIN_TOGGLE(item.id);
+      }
 
       // Method post for pin, delete for unpin
       const method = isCurrentlyPinned ? 'DELETE' : 'POST';
