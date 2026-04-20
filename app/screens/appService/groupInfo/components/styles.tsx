@@ -135,9 +135,56 @@ export const styles = StyleSheet.create({
     position: 'absolute',
   },
   groupAvatarImage: {
-    width: moderateScale(90),
-    height: moderateScale(90),
-    borderRadius: 9
+    width: moderateScale(60),
+    height: moderateScale(60),
+    top: 10
+  },
+  houseShapeContainer: {
+    width: moderateScale(85),
+    height: moderateScale(85),
+    overflow: 'hidden',
+    marginTop: verticalScale(10),
+  },
+  houseMainBody: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: '70%',
+    backgroundColor: '#364154',
+    borderBottomLeftRadius: scale(8),
+    borderBottomRightRadius: scale(8),
+  },
+  houseRoof: {
+    position: 'absolute',
+    top: moderateScale(-15),
+    left: '10%',
+    width: '80%',
+    height: '80%',
+    backgroundColor: '#364154',
+    transform: [{ rotate: '45deg' }],
+    borderRadius: scale(8),
+  },
+  housePhotoWrapper: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+  },
+  houseCornerBlocker: {
+    position: 'absolute',
+    width: '40%',
+    height: '40%',
+    backgroundColor: '#05182D', // Match background gradient
+    transform: [{ rotate: '45deg' }],
+  },
+  houseCornerLeft: {
+    top: moderateScale(-25),
+    left: moderateScale(-25),
+  },
+  houseCornerRight: {
+    top: moderateScale(-25),
+    right: moderateScale(-25),
   },
   groupAvatarText: {
     color: '#ffffff',

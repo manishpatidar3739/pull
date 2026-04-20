@@ -101,9 +101,40 @@ export const styles = StyleSheet.create({
     height: scale(45),
     position: 'absolute',
   },
-  headerAvatarImage: {
+  houseShapeContainer: {
+    width: scale(38),
+    height: scale(38),
+    overflow: 'hidden',
+    marginTop: verticalScale(6),
+    position: 'relative',
+    backgroundColor: 'transparent',
+  },
+  housePhotoWrapper: {
     width: '100%',
     height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+  },
+  houseCornerBlocker: {
+    position: 'absolute',
+    width: '50%',
+    height: '50%',
+    backgroundColor: '#0E2A42', // Match header gradient start
+    transform: [{ rotate: '45deg' }],
+  },
+  houseCornerLeft: {
+    top: scale(-12),
+    left: scale(-12),
+  },
+  houseCornerRight: {
+    top: scale(-12),
+    right: scale(-12),
+  },
+  houseAvatarImage: {
+    width: moderateScale(28),
+    height: moderateScale(28),
+    top: verticalScale(6),
   },
   headerAvatarText: {
     color: '#ffffff',

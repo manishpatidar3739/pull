@@ -714,19 +714,21 @@ const ChatView: React.FC<ChatViewProps> = ({
                       style={styles.communityIconBackground}
                       resizeMode="contain"
                     />
-                    {isValidImageUri(contactAvatar) ? (
-                      <Image
-                        source={{ uri: contactAvatar! }}
-                        style={[styles.headerAvatarImage, { borderRadius: 0 }]}
-                        resizeMode="cover"
-                      />
-                    ) : (
-                      <View style={{ marginTop: scale(8) }}>
-                        <Text style={styles.headerAvatarText}>
-                          {getInitials(contactName)}
-                        </Text>
+                    <View style={styles.houseShapeContainer}>
+                      <View style={styles.housePhotoWrapper}>
+                        {isValidImageUri(contactAvatar) ? (
+                          <Image
+                            source={{ uri: contactAvatar! }}
+                            style={styles.houseAvatarImage}
+                            resizeMode="cover"
+                          />
+                        ) : (
+                          <Text style={[styles.headerAvatarText, { marginTop: verticalScale(8) }]}>
+                            {getInitials(contactName)[0]}
+                          </Text>
+                        )}
                       </View>
-                    )}
+                    </View>
                   </View>
                 ) : roomType === 'group' ? (
 

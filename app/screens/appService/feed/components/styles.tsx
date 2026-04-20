@@ -424,11 +424,73 @@ export const styles = StyleSheet.create({
     borderBottomColor: '#ffffff',
     marginBottom: scale(-2),
   },
-  houseBody: {
-    width: scale(18),
-    height: scale(14),
-    backgroundColor: '#ffffff',
-    borderRadius: moderateScale(1),
+  // House shape styles for communities in MessageSection
+  houseShapeContainerSmall: {
+    width: scale(34),
+    height: scale(34),
+    overflow: 'hidden',
+    marginTop: verticalScale(5),
+    position: 'relative',
+    backgroundColor: 'transparent',
+    alignSelf: 'center',
+  },
+  houseShapeContainerMedium: {
+    width: scale(42),
+    height: scale(42),
+    overflow: 'hidden',
+    marginTop: verticalScale(6),
+    position: 'relative',
+    backgroundColor: 'transparent',
+    alignSelf: 'center',
+  },
+  housePhotoWrapper: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+  },
+  houseCornerBlocker: {
+    position: 'absolute',
+    width: '50%',
+    height: '50%',
+    backgroundColor: '#0F1525', // Match background logic
+    transform: [{ rotate: '45deg' }],
+  },
+  houseCornerLeftSmall: {
+    top: scale(-12),
+    left: scale(-12),
+  },
+  houseCornerRightSmall: {
+    top: scale(-12),
+    right: scale(-12),
+  },
+  houseCornerLeftMedium: {
+    top: scale(-15),
+    left: scale(-15),
+  },
+  houseCornerRightMedium: {
+    top: scale(-15),
+    right: scale(-15),
+  },
+  houseMainBody: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: '70%',
+    backgroundColor: '#364154',
+    borderRadius: scale(4),
+  },
+  houseAvatarImage: {
+    width: moderateScale(26),
+    height: moderateScale(26),
+    top: verticalScale(4),
+  },
+  houseAvatarImageMedium: {
+    width: moderateScale(34),
+    height: moderateScale(34),
+    top: verticalScale(5),
+    borderRadius: scale(3),
   },
   conversationContent: {
     flex: 1,

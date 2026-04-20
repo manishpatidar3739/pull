@@ -184,24 +184,29 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
                 style={styles.communityIconBackground}
                 resizeMode="contain"
               />
-              {isValidImageUri(groupAvatar) ? (
-                <Image
-                  source={{ uri: groupAvatar! }}
-                  style={[styles.groupAvatarImage, { borderRadius: 0 }]}
-                  resizeMode="cover"
-                />
-              ) : (
-                <View style={{ marginTop: scale(15) }}>
-                  <Text style={styles.groupAvatarText}>
-                    {groupName
-                      .split(' ')
-                      .map(word => word[0])
-                      .join('')
-                      .toUpperCase()
-                      .substring(0, 2)}
-                  </Text>
+              <View style={styles.houseShapeContainer}>
+                <View style={styles.housePhotoWrapper}>
+                  {isValidImageUri(groupAvatar) ? (
+                    <Image
+                      source={{ uri: groupAvatar! }}
+                      style={styles.groupAvatarImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text style={[styles.groupAvatarText, { fontSize: moderateScale(30), marginTop: verticalScale(10) }]}>
+                      {groupName
+                        .split(' ')
+                        .map(word => word[0])
+                        .join('')
+                        .toUpperCase()
+                        .substring(0, 2)}
+                    </Text>
+                  )}
                 </View>
-              )}
+                {/* Masking elements to create house shape */}
+                <View style={[styles.houseCornerBlocker, styles.houseCornerLeft]} />
+                <View style={[styles.houseCornerBlocker, styles.houseCornerRight]} />
+              </View>
             </View>
           ) : (
             <View style={styles.groupAvatarCommunity}>

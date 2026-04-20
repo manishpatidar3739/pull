@@ -60,9 +60,9 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
             <Text style={styles.actionText}>Add Members</Text>
           </TouchableOpacity>
 
-          {!isCommunity && <TouchableOpacity style={styles.actionItem} onPress={onChangeGroupPhoto} activeOpacity={0.8}>
-            <Text style={styles.actionText}>{'Change Group Chat Photo'}</Text>
-          </TouchableOpacity>}
+          <TouchableOpacity style={styles.actionItem} onPress={onChangeGroupPhoto} activeOpacity={0.8}>
+            <Text style={styles.actionText}>{isCommunity ? 'Change Community Chat Photo' : 'Change Group Chat Photo'}</Text>
+          </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionItem} onPress={onShareConversation} activeOpacity={0.8}>
             <Text style={styles.actionText}>Share Conversation</Text>

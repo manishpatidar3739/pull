@@ -56,6 +56,19 @@ const MessageSection: React.FC<MessageSectionProps> = ({
       .substring(0, 2);
   };
 
+  const isValidImageUri = (uri: string | null): boolean => {
+    if (!uri || typeof uri !== 'string') return false;
+    const trimmedUri = uri.trim();
+    if (trimmedUri === '') return false;
+    const validUriPatterns = [
+      /^https?:\/\//i,
+      /^file:\/\//i,
+      /^content:\/\//i,
+      /^data:image\//i,
+    ];
+    return validUriPatterns.some(pattern => pattern.test(trimmedUri));
+  };
+
   const renderPinnedItem = ({ item }: { item: Message }) => {
     const isGroup = item.type === 'group' || item.type === 'community';
 
@@ -68,13 +81,25 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
             <Image
               source={COMMUNITY_ICON}
-              style={{ width: size, height: size }}
+              style={{ width: size, height: size, position: 'absolute' }}
               resizeMode="contain"
             />
-            <View style={{ position: 'absolute', top: '30%', justifyContent: 'center', alignItems: 'center', width: '100%', height: '70%' }}>
-              <Text style={[styles.pinnedAvatarText, { fontSize: moderateScale(16), fontWeight: '700' }]}>
-                {getInitials(item.name)[0]}
-              </Text>
+            <View style={styles.houseShapeContainerMedium}>
+              <View style={styles.housePhotoWrapper}>
+                {isValidImageUri(item.avatar) ? (
+                  <Image
+                    source={{ uri: item.avatar }}
+                    style={styles.houseAvatarImageMedium}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(16), marginTop: verticalScale(10) }]}>
+                    {getInitials(item.name)[0]}
+                  </Text>
+                )}
+              </View>
+              <View style={[styles.houseCornerBlocker, styles.houseCornerLeftMedium]} />
+              <View style={[styles.houseCornerBlocker, styles.houseCornerRightMedium]} />
             </View>
           </View>
         );
@@ -150,13 +175,23 @@ const MessageSection: React.FC<MessageSectionProps> = ({
           <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
             <Image
               source={COMMUNITY_ICON}
-              style={{ width: size, height: size }}
+              style={{ width: size, height: size, position: 'absolute' }}
               resizeMode="contain"
             />
-            <View style={{ position: 'absolute', top: '30%', justifyContent: 'center', alignItems: 'center', width: '100%', height: '70%' }}>
-              <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(15), }]}>
-                {getInitials(item.name)[0]}
-              </Text>
+            <View style={styles.houseShapeContainerSmall}>
+              <View style={styles.housePhotoWrapper}>
+                {isValidImageUri(item.avatar) ? (
+                  <Image
+                    source={{ uri: item.avatar }}
+                    style={styles.houseAvatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(14), marginTop: verticalScale(8) }]}>
+                    {getInitials(item.name)[0]}
+                  </Text>
+                )}
+              </View>
             </View>
           </View>
         );

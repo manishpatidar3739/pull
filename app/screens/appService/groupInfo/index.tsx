@@ -286,7 +286,7 @@ const GroupInfoScreen: React.FC = () => {
          const response = await apiCall('PATCH', endpoint, formData, headers);
  
          if (response?.status === 200 || response?.status === 201) {
-           showCustomAlertMessage('Success', 'Group photo updated successfully', 'success');
+           showCustomAlertMessage('Success', `${isCommunity ? 'Community' : 'Group'} photo updated successfully`, 'success');
            fetchGroupDetails();
          } else {
            showCustomAlertMessage('Error', 'Failed to update group photo', 'danger');

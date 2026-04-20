@@ -504,7 +504,7 @@ const FeedScreenInner = () => {
             displayName = item.name.replace('Chat: ', '');
           }
 
-          const rawAvatar = item.group_pic || otherUser?.profile_pic;
+          const rawAvatar = item.community_pic || item.image || item.icon || item.group_pic || otherUser?.profile_pic;
           const avatarUrl = rawAvatar
             ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
             : null;
