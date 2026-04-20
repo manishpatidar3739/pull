@@ -9,6 +9,7 @@ import {
   ListRenderItem,
   SectionListRenderItem,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, FILTER_ICON } from '../../../../theme/constantImages';
@@ -47,6 +48,8 @@ interface PullOfTheDayViewProps {
   renderPullCard: SectionListRenderItem<PullItem, PullSection>;
   renderSectionHeader: (info: { section: PullSection }) => React.ReactElement;
   renderListEmpty: () => React.ReactElement | null;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
@@ -59,6 +62,8 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
   renderPullCard,
   renderSectionHeader,
   renderListEmpty,
+  onLoadMore,
+  isLoadingMore = false,
 }) => {
   const keyExtractor = (item: PullItem) => item.id;
 
@@ -137,6 +142,15 @@ const PullOfTheDayView: React.FC<PullOfTheDayViewProps> = ({
         windowSize={5}
         removeClippedSubviews={Platform.OS === 'android'}
         stickySectionHeadersEnabled={false}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={() => (
+          isLoadingMore ? (
+            <View style={{ paddingVertical: 20 }}>
+              <ActivityIndicator size="small" color="#ffffff" />
+            </View>
+          ) : null
+        )}
       />
     </>
   );

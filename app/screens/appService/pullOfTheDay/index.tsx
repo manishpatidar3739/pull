@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useContext } from 'react';
-import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image } from 'react-native';
+import React, { useState, useCallback, useContext, useEffect } from 'react';
+import { View, StyleSheet, StatusBar, Text, TouchableOpacity, Image, DeviceEventEmitter, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import PullOfTheDayView, { PullItem, PullSection } from './components/PullOfTheDayView';
@@ -19,76 +19,120 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   const [activeFilterTab, setActiveFilterTab] = useState<'sort' | 'dateRange' | 'categories'>('categories');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['General', 'Education / Learning']);
   const [pullSections, setPullSections] = useState<PullSection[]>([]);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const fetchPOTD = useCallback(async () => {
+  const fetchHistory = useCallback(async (targetUrl?: string | null, isRefresh = false) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
+    if (isRefresh) setIsRefreshing(true);
+    else if (!targetUrl) setIsLoading(true);
+    else setIsLoadingMore(true);
+
     try {
-      setIsLoading(true);
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.POLL_OF_THE_DAY, null, headers);
+      const url = targetUrl || apiEndPoints.POLL_OF_THE_DAY_HISTORY;
+      const response = await apiCall('GET', url, null, headers);
 
       if (response?.status === 200 && response.data) {
-        const potdData = response.data;
-        const poll = potdData.poll || potdData;
+        const data = response.data;
+        const results: any[] = data.results || (Array.isArray(data) ? data : []);
+        
+        // Filter out anonymous polls as requested
+        const filteredResults = results.filter(poll => !poll.is_anonymous);
 
-        // Map API participation flags
-        let selectedOptionId = (poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) ||
-          poll.user_choice || poll.voted_choice || poll.voted_choice_id;
+        const newSections = isRefresh ? [] : [...pullSections];
 
-        if (selectedOptionId) {
-          selectedOptionId = String(selectedOptionId);
-        }
+        filteredResults.forEach((poll: any) => {
+          const date = new Date(poll.created_at);
+          const sectionTitle = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 
-        const mappedItem: PullItem = {
-          id: poll.id.toString(),
-          timestamp: formatRelativeTimestamp(poll.created_at),
-          question: poll.question,
-          votes: poll.total_votes || 0,
-          comments: poll.total_comments || poll.comments_count || 0,
-          category: poll.category?.name || poll.category || 'General',
-          isFavorite: poll.is_liked || false,
-          isLiked: poll.is_liked || false,
-          options: (poll.choices || []).map((c: any) => ({
-            id: String(c.id),
-            text: c.text,
-            percentage: c.percentage || 0,
-            voteCount: c.votes_count || 0,
-          })),
-          totalVotes: poll.total_votes || 0,
-          hasVoted: poll.is_voted || !!selectedOptionId,
-          selectedOptionId: selectedOptionId,
-          creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
-          friendName: poll.created_by?.display_name ||
-            (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
-            poll.created_by?.username || 'User',
-          friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
-        };
+          // Map API participation flags
+          let selectedOptionId = (poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) ||
+            poll.user_choice || poll.voted_choice || poll.voted_choice_id;
 
-        const today = new Date();
-        const monthYear = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
-
-        setPullSections([
-          {
-            title: monthYear,
-            data: [mappedItem],
+          if (selectedOptionId) {
+            selectedOptionId = String(selectedOptionId);
           }
-        ]);
+
+          const mappedItem: PullItem = {
+            id: poll.id.toString(),
+            timestamp: formatRelativeTimestamp(poll.created_at),
+            question: poll.question,
+            votes: poll.total_votes || 0,
+            comments: poll.total_comments || poll.comments_count || 0,
+            category: poll.category?.name || poll.category || 'General',
+            isFavorite: poll.is_liked || false,
+            isLiked: poll.is_liked || false,
+            options: (poll.choices || []).map((c: any) => ({
+              id: String(c.id),
+              text: c.text,
+              percentage: c.percentage || 0,
+              voteCount: c.votes_count || 0,
+            })),
+            totalVotes: poll.total_votes || 0,
+            hasVoted: poll.is_voted || !!selectedOptionId,
+            selectedOptionId: selectedOptionId,
+            creatorId: poll.created_by?.id ? String(poll.created_by.id) : undefined,
+            friendName: poll.created_by?.display_name ||
+              (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
+              poll.created_by?.username || 'User',
+            friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+          };
+
+          const sectionIndex = newSections.findIndex(s => s.title === sectionTitle);
+          if (sectionIndex >= 0) {
+            if (!newSections[sectionIndex].data.find(p => p.id === mappedItem.id)) {
+              newSections[sectionIndex].data.push(mappedItem);
+            }
+          } else {
+            newSections.push({ title: sectionTitle, data: [mappedItem] });
+          }
+        });
+
+        setPullSections(newSections);
+        setNextPageUrl(data.next || null);
+        setHasMore(!!data.next);
       }
     } catch (error) {
-      console.error('Fetch POTD error:', error);
+      console.error('Fetch POTD history error:', error);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
+      setIsLoadingMore(false);
     }
-  }, [userData]);
+  }, [userData, pullSections]);
 
-  const onFocusFetch = useCallback(() => {
-    fetchPOTD();
-  }, [fetchPOTD]);
+  useEffect(() => {
+    // Listen for updates from ReelsFeed and update local state silently
+    const subscription = DeviceEventEmitter.addListener('POLL_UPDATED', (payload) => {
+      setPullSections((prev) =>
+        prev.map((section) => ({
+          ...section,
+          data: section.data.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+        }))
+      );
+    });
+    return () => subscription.remove();
+  }, []);
 
-  useFocusEffect(onFocusFetch);
+  useEffect(() => {
+    if (pullSections.length === 0) {
+      fetchHistory(null, true);
+    }
+  }, [fetchHistory, pullSections.length]);
+
+  const handleRefresh = useCallback(async () => {
+    fetchHistory(null, true);
+  }, [fetchHistory]);
+
+  const handleLoadMore = useCallback(() => {
+    if (!isLoading && !isRefreshing && !isLoadingMore && hasMore && nextPageUrl) {
+      fetchHistory(nextPageUrl);
+    }
+  }, [isLoading, isRefreshing, isLoadingMore, hasMore, nextPageUrl, fetchHistory]);
 
   const handleBack = () => {
     navigation.goBack();
@@ -125,11 +169,6 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       }
     });
   };
-
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    fetchPOTD();
-  }, [fetchPOTD]);
 
   const handleToggleLike = useCallback(async (id: string) => {
     if (!userData?.data?.tokens?.access) return;
@@ -252,9 +291,11 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
             pullSections={pullSections}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
+            isLoadingMore={isLoadingMore}
             onBack={handleBack}
             onFilterPress={handleFilterPress}
             onRefresh={handleRefresh}
+            onLoadMore={handleLoadMore}
             renderPullCard={renderPullCard}
             renderSectionHeader={renderSectionHeader}
             renderListEmpty={renderListEmpty}

@@ -48,6 +48,7 @@ export default {
 
   // Other Poll Features
   POLL_OF_THE_DAY: 'polls/get-poll-of-the-day/',
+  POLL_OF_THE_DAY_HISTORY: 'polls/poll-of-the-day-history/',
   TRENDING_POLLS: 'polls/trends/',
   FAVORITE_POLLS: 'polls/likes/',
   POLL_ANALYTICS: 'polls/analytics/overview/',
