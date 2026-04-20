@@ -241,10 +241,98 @@ const FeedScreenInner = () => {
 
       const allConversations: Message[] = [];
       const pinned: Message[] = [];
+      const pinnedIds = new Set<string>();
 
+      // 1. Process Pinned Chats FIRST
+      if (pinnedRes.status === 'fulfilled' && pinnedRes.value?.status === 200) {
+        const pinnedData = pinnedRes.value.data?.results || (Array.isArray(pinnedRes.value.data) ? pinnedRes.value.data : []);
+        pinnedData.forEach((item: any) => {
+          const itemId = String(item.id);
+          if (pinnedIds.has(itemId)) return;
+
+          let otherUser = item.other_user;
+          const isCommunity = item.type === 'community' || item.is_community === true || !!item.community_pic || !!item.image || !!item.icon;
+          const isGroup = isCommunity || item.type === 'group' || !!item.group_pic || !item.other_user;
+
+          if (!isGroup) {
+            if (!otherUser && item.members && Array.isArray(item.members)) {
+              otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
+            }
+            if (!otherUser && item.members && item.members.length > 0) {
+              otherUser = item.members[0];
+            }
+          }
+
+          let displayName = item.name || otherUser?.display_name ||
+            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
+            (isCommunity ? 'Community' : (isGroup ? 'Group' : 'User'));
+
+          if (displayName === 'User' && item.name && item.name.startsWith('Chat: ')) {
+            displayName = item.name.replace('Chat: ', '');
+          }
+
+          const rawAvatar = item.community_pic || item.image || item.icon || item.group_pic || otherUser?.profile_pic;
+          const avatarUrl = rawAvatar
+            ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
+            : (displayName[0] || 'U').toUpperCase();
+
+          const lastMsg = item.last_message;
+          let lastMsgDisplay = lastMsg?.content || 'No messages';
+          let messageType: Message['messageType'] = 'text';
+
+          const roomType = isCommunity ? 'community' : (isGroup ? 'group' : 'user');
+
+          if (lastMsg) {
+            if (lastMsg.message_type === 'system') {
+            } else {
+              if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
+                const pollObj = lastMsg.poll_data || lastMsg.poll;
+                lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
+                messageType = 'poll';
+              } else if (lastMsg.message_type === 'image' || String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app') {
+                lastMsgDisplay = 'Photo';
+                messageType = 'photo';
+              } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
+                const isImg = lastMsg.file_type === 'image' || /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]);
+                lastMsgDisplay = isImg ? 'Photo' : 'Attachment';
+                messageType = isImg ? 'photo' : 'attachment';
+              }
+              if (isGroup && lastMsg.sender && lastMsg.sender.first_name) {
+                lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
+              }
+            }
+          }
+
+          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
+          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
+          const isSystem = lastMsg?.message_type === 'system';
+
+          pinned.push({
+            id: itemId,
+            name: displayName,
+            status: otherUser?.bio || '',
+            avatar: avatarUrl,
+            message: lastMsgDisplay,
+            timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
+            rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
+            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
+            unreadCount: item.unread_count,
+            type: roomType,
+            messageType,
+            isPinned: true,
+            otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
+          });
+          pinnedIds.add(itemId);
+        });
+      }
+
+      // 2. Process Direct Chats
       if (directRes.status === 'fulfilled' && directRes.value?.status === 200) {
         const direct = directRes.value.data?.results || (Array.isArray(directRes.value.data) ? directRes.value.data : []);
         direct.forEach((item: any) => {
+          const itemId = String(item.id);
+          if (pinnedIds.has(itemId)) return;
+
           let otherUser = item.other_user;
 
           // If other_user is not provided, find it in members
@@ -472,110 +560,18 @@ const FeedScreenInner = () => {
             isPinned: !!item.is_pinned,
             subGroups: ['General', 'Announcements'] // Mocking sub-groups for now
           };
-          if (item.is_pinned) pinned.push(msg);
-          else allConversations.push(msg);
+          if (item.is_pinned || pinnedIds.has(msg.id)) {
+            if (!pinnedIds.has(msg.id)) {
+              pinned.push(msg);
+              pinnedIds.add(msg.id);
+            }
+          } else {
+            allConversations.push(msg);
+          }
         });
       }
 
-      // Process Pinned Chats (from specific pinned endpoint)
-      if (pinnedRes.status === 'fulfilled' && pinnedRes.value?.status === 200) {
-        const pinnedData = pinnedRes.value.data?.results || (Array.isArray(pinnedRes.value.data) ? pinnedRes.value.data : []);
-        pinnedData.forEach((item: any) => {
-          // Check if already in pinned (to avoid duplicates if directRes also had it)
-          if (pinned.some(p => p.id === String(item.id))) return;
-
-          let otherUser = item.other_user;
-          const isGroup = item.type === 'group' || item.type === 'community' || !!item.group_pic || !item.other_user;
-
-          if (!isGroup) {
-            if (!otherUser && item.members && Array.isArray(item.members)) {
-              otherUser = item.members.find((m: any) => String(m.id) !== String(currentUserId));
-            }
-            if (!otherUser && item.members && item.members.length > 0) {
-              otherUser = item.members[0];
-            }
-          }
-
-          let displayName = item.name || otherUser?.display_name ||
-            (otherUser?.first_name ? `${otherUser.first_name} ${otherUser.last_name || ''}`.trim() : '') ||
-            (isGroup ? 'Group' : 'User');
-
-          if (displayName === 'User' && item.name && item.name.startsWith('Chat: ')) {
-            displayName = item.name.replace('Chat: ', '');
-          }
-
-          const rawAvatar = item.community_pic || item.image || item.icon || item.group_pic || otherUser?.profile_pic;
-          const avatarUrl = rawAvatar
-            ? (rawAvatar.startsWith('http') ? rawAvatar : `https://api.pullapp.net${rawAvatar}`)
-            : null;
-
-          const lastMsg = item.last_message;
-          let lastMsgDisplay = lastMsg?.content || 'No messages';
-          let messageType: Message['messageType'] = 'text';
-
-          // Determine correct room type
-          const roomType = (item.type === 'group' || item.type === 'community')
-            ? item.type
-            : (item.group_pic || !item.other_user ? 'group' : 'user');
-
-          // Handle summaries and prefixes
-          if (lastMsg) {
-            if (lastMsg.message_type === 'system') {
-              // No prefix
-            } else {
-              if (lastMsg.message_type === 'poll' || lastMsg.poll_data || lastMsg.poll) {
-                const pollObj = lastMsg.poll_data || lastMsg.poll;
-                lastMsgDisplay = pollObj?.question ? `Poll: ${pollObj.question}` : 'Poll';
-                messageType = 'poll';
-              } else if (
-                lastMsg.message_type === 'image' ||
-                String(lastMsg.content || '').trim().toLowerCase() === 'uploaded via app'
-              ) {
-                lastMsgDisplay = 'Photo';
-                messageType = 'photo';
-              } else if (lastMsg.message_type === 'file_message' || lastMsg.file_url) {
-                const isImage =
-                  lastMsg.file_type === 'image' ||
-                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.file_url || '').split('?')[0]) ||
-                  /\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0]);
-                lastMsgDisplay = isImage ? 'Photo' : 'Attachment';
-                messageType = isImage ? 'photo' : 'attachment';
-              } else if (/\.(jpg|jpeg|png|gif|webp|heic|bmp)$/i.test(String(lastMsg.content || '').split('?')[0])) {
-                lastMsgDisplay = 'Photo';
-                messageType = 'photo';
-              }
-
-              // Prepend sender name for groups
-              if (roomType === 'group' && lastMsg.sender && lastMsg.sender.first_name) {
-                lastMsgDisplay = `${lastMsg.sender.first_name}: ${lastMsgDisplay}`;
-              }
-            }
-          }
-
-
-          const senderId = lastMsg?.sender_id || lastMsg?.sender?.id;
-          const isSentByMe = !!currentUserId && !!senderId && String(senderId) === String(currentUserId);
-          const isSystem = lastMsg?.message_type === 'system';
-
-          const msg: Message = {
-            id: String(item.id),
-            name: displayName,
-            status: otherUser?.bio || '',
-            avatar: avatarUrl || displayName[0]?.toUpperCase() || 'U',
-            message: lastMsgDisplay,
-            timestamp: formatChatTimestamp(lastMsg?.created_at || item.created_at || item.updated_at),
-            rawTimestamp: lastMsg?.created_at || item.created_at || item.updated_at,
-            isRead: !lastMsg || isSystem || (item.unread_count || 0) === 0 || isSentByMe,
-            unreadCount: item.unread_count,
-            type: roomType,
-            messageType,
-            isPinned: true,
-            otherUserId: otherUser?.id ? String(otherUser.id) : undefined,
-          };
-          pinned.push(msg);
-        });
-      }
-
+      // 5. Finalize sorting and state updates
       allConversations.sort((a, b) => {
         const timeA = a.rawTimestamp ? new Date(a.rawTimestamp).getTime() : 0;
         const timeB = b.rawTimestamp ? new Date(b.rawTimestamp).getTime() : 0;
