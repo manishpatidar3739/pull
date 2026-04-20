@@ -16,7 +16,8 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(12),
+    paddingTop: verticalScale(12),
+    paddingBottom: verticalScale(4),
     backgroundColor: 'transparent',
     gap: scale(12),
   },
@@ -51,7 +52,10 @@ export const styles = StyleSheet.create({
   },
   searchBarContainer: {
     paddingHorizontal: scale(16),
-    paddingTop: verticalScale(16),
+    paddingTop: verticalScale(8),
+    paddingBottom: verticalScale(16),
+    borderBottomWidth: 1,
+    borderBottomColor: '#3a4a5c',
   },
   searchBar: {
     flexDirection: 'row',

@@ -90,36 +90,33 @@ const NewGroupView: React.FC<NewGroupViewProps> = ({
             )}
           </View>
         </View>
-      </LinearGradient>
 
-      {/* Header Border */}
-      <View style={styles.headerBorder} />
-
-      {/* Search Bar Outside Header */}
-      <View style={styles.searchBarContainer}>
-        <View style={styles.searchBar}>
-          <Image source={SEARCH_ICON} style={styles.searchIcon} />
-          <TextInput
-            ref={inputRef}
-            style={styles.searchInput}
-            placeholder="Search"
-            placeholderTextColor="#9ca3af"
-            value={searchQuery}
-            onChangeText={onSearchChange}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity
-              style={styles.clearButton}
-              onPress={() => onSearchChange('')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.clearButtonCircle}>
-                <Text style={styles.clearButtonText}>✕</Text>
-              </View>
-            </TouchableOpacity>
-          )}
+        {/* Search Bar Inside Header */}
+        <View style={styles.searchBarContainer}>
+          <View style={styles.searchBar}>
+            <Image source={SEARCH_ICON} style={styles.searchIcon} />
+            <TextInput
+              ref={inputRef}
+              style={styles.searchInput}
+              placeholder="Search"
+              placeholderTextColor="#9ca3af"
+              value={searchQuery}
+              onChangeText={onSearchChange}
+            />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                style={styles.clearButton}
+                onPress={() => onSearchChange('')}
+                activeOpacity={0.7}
+              >
+                <View style={styles.clearButtonCircle}>
+                  <Text style={styles.clearButtonText}>✕</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Contacts List */}
       {isLoading ? (

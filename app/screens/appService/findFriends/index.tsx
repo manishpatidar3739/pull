@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect, useContext } from 'react';
-import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, StatusBar, TouchableOpacity, Image, Text, KeyboardAvoidingView, Platform, DeviceEventEmitter } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FindFriendsView, { User } from './components/FindFriendsView';
 import { useNavigation, useFocusEffect, useRoute } from '@react-navigation/native';
@@ -179,15 +179,27 @@ const FindFriendsScreen: React.FC = () => {
   }, [route.params?.initialTab]);
 
   // Initial and Focus fetch
-  useFocusEffect(
-    useCallback(() => {
-      if (activeTab === 'User') {
-        fetchUsers();
-      } else {
+  useEffect(() => {
+    if (activeTab === 'Pull') {
+      if (pulls.length === 0) {
         fetchTrendingPulls(null, true);
       }
-    }, [activeTab, fetchUsers, fetchTrendingPulls])
-  );
+    } else {
+      if (users.length === 0) {
+        fetchUsers();
+      }
+    }
+  }, [activeTab, fetchUsers, fetchTrendingPulls, pulls.length, users.length]);
+
+  useEffect(() => {
+    // Listen for updates from ReelsFeed and update local state silently
+    const subscription = DeviceEventEmitter.addListener('POLL_UPDATED', (payload) => {
+      setPulls((prev) =>
+        prev.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+      );
+    });
+    return () => subscription.remove();
+  }, []);
 
   // Handlers
   const handleBack = useCallback(() => navigation.goBack(), [navigation]);
