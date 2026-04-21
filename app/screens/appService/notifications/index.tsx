@@ -84,12 +84,12 @@ const NotificationsScreen = ({ navigation }: any) => {
           const type = notif.type;
 
           if (tag === 'friend_request') title = 'Friend Request';
-          else if (type === 'like') title = 'New Like';
+          else if (type === 'like') title = 'New Vote';
           else if (type === 'comment') title = 'New Comment';
           else if (type === 'mention') title = 'Mentioned You';
           else if (type === 'share') title = 'New Share';
           else if (type === 'follow') title = 'New Follower';
-          else if (type === 'favorite') title = 'Favorite Poll';
+          else if (type === 'favorite') title = 'Favorite Pull';
           else if (type === 'new_poll' || type === 'new_polls') title = 'New Pull';
           else if (type === 'poll_activity') title = 'New Vote on your Pull';
           else if (type === 'potd' || type === 'pull_of_the_day') title = 'Pull of the Day';

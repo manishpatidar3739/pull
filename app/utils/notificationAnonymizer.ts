@@ -9,7 +9,7 @@ export interface AnonymizedContent {
 
 /**
  * Anonymizes notification content based on type.
- * Ensures natural phrasing like "A user liked your Pull".
+ * Ensures natural phrasing like "A user voted on your Pull".
  */
 export function getAnonymizedContent(
   type: NotificationType,
@@ -42,12 +42,9 @@ export function getAnonymizedContent(
     switch (t) {
       case 'like':
       case 'poll_activity':
-        if (m.toLowerCase().includes('voted')) {
-          return `${genericSubject} has voted on your pull...`;
-        }
-        return `${genericSubject} has liked your pull...`;
+        return `${genericSubject} has voted on your pull...`;
       case 'favorite':
-        return `${genericSubject} has favorite your pull...`;
+        return `${genericSubject} has favorited your pull...`;
       case 'share':
         return `${genericSubject} has sent your pull...`;
       case 'new_poll':
@@ -73,9 +70,9 @@ export function getAnonymizedContent(
 
   // Consistency check for titles
   if (type === 'follow' || type === 'friend_request') title = 'New Follower';
-  if (type === 'like') title = 'New Like on your Pull';
+  if (type === 'like') title = 'New Vote on your Pull';
   if (type === 'share') title = 'New Share';
-  if (type === 'favorite') title = 'Favorite Poll';
+  if (type === 'favorite') title = 'Favorite Pull';
   if (type === 'comment') title = 'New Comment';
   if (type === 'poll_activity') title = 'New Vote on your Pull';
   if (type === 'potd' || type === 'pull_of_the_day') title = 'Pull of the Day';
