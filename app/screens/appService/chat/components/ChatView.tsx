@@ -37,6 +37,7 @@ import ChatProfileCard, { ChatProfileData } from './ChatProfileCard';
 import { scale, verticalScale, moderateScale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 import ChatPlusModal from './ChatPlusModal';
+import { DimensionsScale } from '../../../../theme/Dimensions';
 
 export interface ChatMessage {
   id: string;
@@ -924,7 +925,7 @@ const ChatView: React.FC<ChatViewProps> = ({
         </View>
 
         {/* Input Container */}
-        <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154' }}>
+        <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154', top: DimensionsScale.height * 0.02 }}>
           <View style={[styles.inputContainer, isDisabledPosting && { minHeight: verticalScale(50), justifyContent: 'center', backgroundColor: 'yellow' }]}>
             {isDisabledPosting ? (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: verticalScale(10) }}>
