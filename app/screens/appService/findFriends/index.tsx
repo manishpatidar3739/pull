@@ -59,7 +59,7 @@ const FindFriendsScreen: React.FC = () => {
 
 
   // Callbacks
-  const fetchTrendingPulls = useCallback(async (targetUrl?: string | null, isRefresh = false) => {
+  const fetchTrendingPulls = useCallback(async (targetUrl?: string | null, isRefresh = false, search?: string) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
@@ -69,7 +69,12 @@ const FindFriendsScreen: React.FC = () => {
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const url = targetUrl || apiEndPoints.TRENDING_POLLS;
+      let url = targetUrl || apiEndPoints.TRENDING_POLLS;
+
+      // Append search parameter if present and not already in targetUrl
+      if (search && !targetUrl) {
+        url = `${url}?search=${encodeURIComponent(search)}`;
+      }
 
       const response = await apiCall('GET', url, null, headers);
 
@@ -141,14 +146,18 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [userData]);
 
-  const fetchUsers = useCallback(async () => {
+  const fetchUsers = useCallback(async (search?: string) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
     setIsLoading(true);
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const response = await apiCall('GET', apiEndPoints.USERS_LIST, null, headers);
+      let url = apiEndPoints.USERS_LIST;
+      if (search) {
+        url = `${url}?search=${encodeURIComponent(search)}`;
+      }
+      const response = await apiCall('GET', url, null, headers);
 
       if (response?.status === 200) {
         const results = response.data?.users || (Array.isArray(response.data) ? response.data : []);
@@ -181,15 +190,38 @@ const FindFriendsScreen: React.FC = () => {
   // Initial and Focus fetch
   useEffect(() => {
     if (activeTab === 'Pull') {
-      if (pulls.length === 0) {
+      if (pulls.length === 0 && !searchQuery) {
         fetchTrendingPulls(null, true);
       }
     } else {
-      if (users.length === 0) {
+      if (users.length === 0 && !searchQuery) {
         fetchUsers();
       }
     }
   }, [activeTab, fetchUsers, fetchTrendingPulls, pulls.length, users.length]);
+
+  // Debounced Search Effect
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      // Revert to initial state if search is cleared
+      if (activeTab === 'Pull') {
+        fetchTrendingPulls(null, true);
+      } else {
+        fetchUsers();
+      }
+      return;
+    }
+
+    const delayDebounceFn = setTimeout(() => {
+      if (activeTab === 'Pull') {
+        fetchTrendingPulls(null, true, searchQuery);
+      } else {
+        fetchUsers(searchQuery);
+      }
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery, activeTab, fetchTrendingPulls, fetchUsers]);
 
   useEffect(() => {
     // Listen for updates from ReelsFeed and update local state silently
@@ -313,17 +345,23 @@ const FindFriendsScreen: React.FC = () => {
     }
   }, [activeTab, isLoading, isRefreshing, hasMore, nextPullsPageUrl, fetchTrendingPulls]);
 
-  // Filters
+  // Filters (Now primarily handles API-fetched results)
   const filteredPulls = useMemo(() => {
+    // If we have an active search query but the API hasn't updated yet, 
+    // we can still do a quick local filter for smooth UI feel, 
+    // but the API results will replace these shortly.
     if (!searchQuery.trim()) return pulls;
     const query = searchQuery.toLowerCase().trim();
-    return pulls.filter(p => p.question.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+    const localFiltered = pulls.filter(p => p.question.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+    // If we have API results that match the search, they are already in 'pulls'
+    return localFiltered.length > 0 ? localFiltered : pulls;
   }, [pulls, searchQuery]);
 
   const filteredUsers = useMemo(() => {
     if (!searchQuery.trim()) return users;
     const query = searchQuery.toLowerCase().trim();
-    return users.filter(u => u.name.toLowerCase().includes(query) || u.bio.toLowerCase().includes(query));
+    const localFiltered = users.filter(u => u.name.toLowerCase().includes(query) || u.bio.toLowerCase().includes(query));
+    return localFiltered.length > 0 ? localFiltered : users;
   }, [users, searchQuery]);
 
   // Render Helpers
