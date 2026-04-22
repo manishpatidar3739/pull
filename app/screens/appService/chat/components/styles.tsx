@@ -1,6 +1,7 @@
 import { StyleSheet, Platform, StatusBar, Dimensions } from 'react-native';
 import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
+import { DimensionsScale } from '../../../../theme/Dimensions';
 
 const { width } = Dimensions.get('window');
 
@@ -308,7 +309,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
-    backgroundColor: 'green',
+    backgroundColor: '#364154',
     borderTopWidth: 1,
     borderTopColor: '#3a4a5c',
   },
