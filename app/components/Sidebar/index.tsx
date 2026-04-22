@@ -99,6 +99,10 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
       onClose();
       // @ts-ignore
       navigation.navigate('BlockedUsers');
+    } else if (item === 'About PULL') {
+      onClose();
+      // @ts-ignore
+      navigation.navigate('AboutPull');
     }
     // Add navigation or actions for other items here
   };

@@ -41,6 +41,7 @@ import ReportIssueScreen from '../screens/appService/reportIssue';
 import RateAppScreen from '../screens/appService/rateApp';
 import SettingsScreen from '../screens/appService/settings';
 import TermsAndConditionsScreen from '../screens/appService/settings/TermsAndConditionsScreen';
+import AboutPullScreen from '../screens/appService/aboutPull';
 import ChangePasswordScreen from '../screens/appService/changePassword';
 import ChangeEmailScreen from '../screens/appService/changeEmail';
 import VerifyEmailScreen from '../screens/appService/verifyEmail';
@@ -135,6 +136,7 @@ const AppStackScreen = () => {
       <AppStack.Screen component={CreatePullScreen} name="CreatePull" />
       <AppStack.Screen component={BlockedUsersListingScreen} name="BlockedUsers" />
       <AppStack.Screen component={TermsAndConditionsScreen} name="TermsCondition" />
+      <AppStack.Screen component={AboutPullScreen} name="AboutPull" />
       <AppStack.Screen component={PullResultDetailScreen} name="PullResultDetail" />
       <AppStack.Screen component={PollDetailScreen} name="PollDetail" />
       <AppStack.Screen component={NewGroupScreen} name="NewGroup" />
