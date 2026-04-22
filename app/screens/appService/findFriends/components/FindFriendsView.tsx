@@ -290,7 +290,7 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
       {/* Tabs */}
       <View style={styles.tabsContainer}>
         <TouchableOpacity
-          style={styles.tab}
+          style={[styles.tab, { borderBottomWidth: activeTab === 'Pull' ? 1 : 0, borderColor: '#22c55e' }]}
           onPress={() => onTabChange('Pull')}
           activeOpacity={0.7}
         >
@@ -300,11 +300,10 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           ]}>
             Pull
           </Text>
-          {activeTab === 'Pull' && <View style={styles.activeIndicator} />}
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.tab}
+          style={[styles.tab, { borderBottomWidth: activeTab === 'User' ? 1 : 0, borderColor: '#22c55e' }]}
           onPress={() => onTabChange('User')}
           activeOpacity={0.7}
         >
@@ -314,7 +313,6 @@ const FindFriendsView: React.FC<FindFriendsViewProps> = ({
           ]}>
             User
           </Text>
-          {activeTab === 'User' && <View style={styles.activeIndicator} />}
         </TouchableOpacity>
       </View>
 

@@ -3,6 +3,9 @@ import { Fonts } from '../../../../theme/Fonts';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 
 export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   // Header Styles
   headerGradient: {
     backgroundColor: 'transparent',

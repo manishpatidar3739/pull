@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, Animated, Image } from 'react
 import GradientButton from '../../../../components/GradientButton';
 import { BACK_WHITE_ICON } from '../../../../theme/constantImages';
 import { styles } from './styles';
+import TermsAndConditionsContent from '../../../../components/TermsAndConditionsContent';
 
 interface TermsAndConditionsFormProps {
   onAccept: () => void;
@@ -59,7 +60,7 @@ const TermsAndConditionsForm: React.FC<TermsAndConditionsFormProps> = ({
 
       {/* Terms Content - Scrollable */}
       <View style={styles.termsContainer}>
-        <ScrollView
+        {/* <ScrollView
           style={styles.termsScrollView}
           showsVerticalScrollIndicator={true}
           nestedScrollEnabled={true}
@@ -81,7 +82,8 @@ const TermsAndConditionsForm: React.FC<TermsAndConditionsFormProps> = ({
           <Text style={styles.termsText}>
             Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).
           </Text>
-        </ScrollView>
+        </ScrollView> */}
+        <TermsAndConditionsContent style={styles.termsScrollView} />
       </View>
 
       {/* Checkbox */}

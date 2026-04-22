@@ -14,6 +14,10 @@ export const styles = StyleSheet.create({
   statusBarSpacer: {
     height: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight || 0,
   },
+  headerAvatarImage: {
+    width: '100%',
+    height: '100%',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -304,7 +308,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
-    backgroundColor: '#364154',
+    backgroundColor: 'green',
     borderTopWidth: 1,
     borderTopColor: '#3a4a5c',
   },

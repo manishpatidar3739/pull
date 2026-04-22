@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { View, StyleSheet, StatusBar } from 'react-native';
+import { View, StyleSheet, StatusBar, Linking } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import SettingsView from './components/SettingsView';
 import DeleteAccountModal from './components/DeleteAccountModal';
@@ -11,6 +11,7 @@ import {
   SETTINGS_TERMS_ICON,
   SETTINGS_PRIVACY_ICON,
   SETTINGS_DELETE_ICON,
+  SIDEBAR_CONTACTUS_ICON,
 }
   from '../../../theme/constantImages';
 import { showCustomAlertMessage } from '../../../components/showAlertMessage';
@@ -60,12 +61,17 @@ const SettingsScreen = ({ navigation, route }: any) => {
 
   const handleTermsCondition = () => {
     console.log('Navigate to Terms & Condition');
-    // navigation.navigate('TermsCondition');
+    navigation.navigate('TermsCondition');
   };
 
   const handlePrivacyPolicy = () => {
     console.log('Navigate to Privacy Policy');
-    // navigation.navigate('PrivacyPolicy');
+    Linking.openURL('https://www.pullapp.net/privacy-policy');
+  };
+
+  const handleContactUs = () => {
+    console.log('Navigate to Contact Us');
+    Linking.openURL('https://www.pullapp.net/contact');
   };
 
   const handleDeleteAccount = () => {
@@ -122,12 +128,12 @@ const SettingsScreen = ({ navigation, route }: any) => {
       icon: SETTINGS_MAIL_ICON,
       onPress: handleChangeEmail,
     },
-    {
-      id: '3',
-      title: 'Parental Control compatibility',
-      icon: SETTINGS_ADMIN_ICON,
-      onPress: handleParentalControl,
-    },
+    // {
+    //   id: '3',
+    //   title: 'Parental Control compatibility',
+    //   icon: SETTINGS_ADMIN_ICON,
+    //   onPress: handleParentalControl,
+    // },
     {
       id: '4',
       title: 'Notification Setting',
@@ -145,6 +151,12 @@ const SettingsScreen = ({ navigation, route }: any) => {
       title: 'Privacy Policy',
       icon: SETTINGS_PRIVACY_ICON,
       onPress: handlePrivacyPolicy,
+    },
+    {
+      id: '8', // id 7 is used below
+      title: 'Contact Us',
+      icon: SIDEBAR_CONTACTUS_ICON,
+      onPress: handleContactUs,
     },
     {
       id: '7',

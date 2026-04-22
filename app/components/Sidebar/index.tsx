@@ -11,6 +11,7 @@ import {
   StatusBar,
   Image,
   Animated,
+  Linking,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
@@ -81,8 +82,7 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
       navigation.navigate('PullOfTheDay');
     } else if (item === 'Contact Us') {
       onClose();
-      // @ts-ignore
-      // navigation.navigate('ContactUs');
+      Linking.openURL('https://www.pullapp.net/contact');
     } else if (item === 'Help Center') {
       onClose();
       // @ts-ignore
@@ -194,13 +194,13 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
                     <Text style={styles.menuText}>Contact Us</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     style={styles.menuItem}
                     onPress={() => handleMenuPress('Help Center')}
                   >
                     <Image source={SIDEBAR_HELPCENTRE_ICON} style={styles.menuIconImage} />
                     <Text style={styles.menuText}>Help Center</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
 
                   <TouchableOpacity
                     style={styles.menuItem}

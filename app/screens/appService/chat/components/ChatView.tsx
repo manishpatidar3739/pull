@@ -924,8 +924,8 @@ const ChatView: React.FC<ChatViewProps> = ({
         </View>
 
         {/* Input Container */}
-        <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#364154' }}>
-          <View style={[styles.inputContainer, isDisabledPosting && { minHeight: verticalScale(50), justifyContent: 'center' }]}>
+        <SafeAreaView edges={['bottom']} style={{ backgroundColor: 'red' }}>
+          <View style={[styles.inputContainer, isDisabledPosting && { minHeight: verticalScale(50), justifyContent: 'center', backgroundColor: 'yellow' }]}>
             {isDisabledPosting ? (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: verticalScale(10) }}>
                 <Text style={{ color: '#9ca3af', fontSize: moderateScale(13), fontFamily: Fonts.regular, textAlign: 'center' }}>
