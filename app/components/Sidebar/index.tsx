@@ -227,13 +227,13 @@ const Sidebar: React.FC<SidebarProps> = ({ visible, onClose, onLogout, currentTa
                 <View style={styles.section}>
                   <Text style={styles.sectionTitle}>MORE</Text>
 
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     style={styles.menuItem}
                     onPress={() => handleMenuPress('Invite Friends')}
                   >
                     <Image source={SIDEBAR_INVITEFRIENDS_ICON} style={styles.menuIconImageGreen} />
                     <Text style={styles.menuTextGreen}>Invite Friends</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
 
                   <TouchableOpacity
                     style={styles.menuItem}
