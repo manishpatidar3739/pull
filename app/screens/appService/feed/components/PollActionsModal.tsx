@@ -84,7 +84,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
           {/* Menu Options */}
           <View style={styles.menuContainer}>
             {/* Forward To Group */}
-            {!isMyPulls && onForwardToGroup && (
+            {/* {!isMyPulls && onForwardToGroup && (
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={() => {
@@ -96,7 +96,7 @@ const PollActionsModal: React.FC<PollActionsModalProps> = ({
                 <Image source={FORWARD_TO_GROUP_ICON} style={styles.menuIcon} />
                 <Text style={styles.menuText}>Forward To Group</Text>
               </TouchableOpacity>
-            )}
+            )} */}
 
             {/* Not Interested */}
             {!isMyPulls && onNotInterested && (
