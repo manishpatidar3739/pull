@@ -369,6 +369,10 @@ const CommentsModalInner = ({
   const handleReply = useCallback((commentId: string, name: string) => {
     setReplyingTo(commentId);
     setReplyingToName(name);
+    // Explicitly focus input when replying
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
   }, []);
 
   const handleCancelReply = useCallback(() => {
