@@ -22,14 +22,38 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const isLoadingMoreRef = React.useRef(false);
+  const lastRequestedPageRef = React.useRef<string | null>(null);
+
+  const dedupePollItems = useCallback((sections: PullSection[]) => {
+    const seen = new Set<string>();
+    return sections.map(section => ({
+      ...section,
+      data: section.data.filter(item => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+    })).filter(section => section.data.length > 0);
+  }, []);
 
   const fetchHistory = useCallback(async (targetUrl?: string | null, isRefresh = false) => {
     const accessToken = userData?.data?.tokens?.access;
     if (!accessToken) return;
 
-    if (isRefresh) setIsRefreshing(true);
-    else if (!targetUrl) setIsLoading(true);
-    else setIsLoadingMore(true);
+    // Prevent duplicate pagination requests
+    if (!isRefresh && targetUrl && (isLoadingMoreRef.current || lastRequestedPageRef.current === targetUrl)) return;
+
+    if (isRefresh) {
+      setIsRefreshing(true);
+      lastRequestedPageRef.current = null;
+    } else if (!targetUrl) {
+      setIsLoading(true);
+    } else {
+      setIsLoadingMore(true);
+      isLoadingMoreRef.current = true;
+      lastRequestedPageRef.current = targetUrl;
+    }
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
@@ -39,16 +63,8 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       if (response?.status === 200 && response.data) {
         const data = response.data;
         const results: any[] = data.results || (Array.isArray(data) ? data : []);
-        
-        // Filter out anonymous polls as requested
-        const filteredResults = results.filter(poll => !poll.is_anonymous);
 
-        const newSections = isRefresh ? [] : [...pullSections];
-
-        filteredResults.forEach((poll: any) => {
-          const date = new Date(poll.created_at);
-          const sectionTitle = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
-
+        const mappedPulls = results.map((poll: any) => {
           // Map API participation flags
           let selectedOptionId = (poll.user_vote && typeof poll.user_vote === 'object' ? poll.user_vote.id : poll.user_vote) ||
             poll.user_choice || poll.voted_choice || poll.voted_choice_id;
@@ -57,7 +73,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
             selectedOptionId = String(selectedOptionId);
           }
 
-          const mappedItem: PullItem = {
+          return {
             id: poll.id.toString(),
             timestamp: formatRelativeTimestamp(poll.created_at),
             question: poll.question,
@@ -80,19 +96,34 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
               (poll.created_by?.first_name ? `${poll.created_by.first_name}${poll.created_by.last_name ? ' ' + poll.created_by.last_name : ''}` : '') ||
               poll.created_by?.username || 'User',
             friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
+            createdAt: poll.created_at,
+            isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
           };
-
-          const sectionIndex = newSections.findIndex(s => s.title === sectionTitle);
-          if (sectionIndex >= 0) {
-            if (!newSections[sectionIndex].data.find(p => p.id === mappedItem.id)) {
-              newSections[sectionIndex].data.push(mappedItem);
-            }
-          } else {
-            newSections.push({ title: sectionTitle, data: [mappedItem] });
-          }
         });
 
-        setPullSections(newSections);
+        setPullSections(prevSections => {
+          const baseSections = isRefresh ? [] : [...prevSections];
+
+          mappedPulls.forEach((mappedItem: any) => {
+            const date = new Date(mappedItem.createdAt);
+            const sectionTitle = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+
+            const sectionIndex = baseSections.findIndex(s => s.title === sectionTitle);
+            if (sectionIndex >= 0) {
+              baseSections[sectionIndex] = {
+                ...baseSections[sectionIndex],
+                data: [...baseSections[sectionIndex].data, mappedItem]
+              };
+            } else {
+              baseSections.push({ title: sectionTitle, data: [mappedItem] });
+            }
+          });
+
+          // Sort sections by date if needed (usually API handles this, but just in case)
+          // And deduplicate globally across all sections
+          return dedupePollItems(baseSections);
+        });
+
         setNextPageUrl(data.next || null);
         setHasMore(!!data.next);
       }
@@ -102,8 +133,9 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       setIsLoading(false);
       setIsRefreshing(false);
       setIsLoadingMore(false);
+      isLoadingMoreRef.current = false;
     }
-  }, [userData, pullSections]);
+  }, [userData, dedupePollItems]);
 
   useEffect(() => {
     // Listen for updates from ReelsFeed and update local state silently
@@ -119,10 +151,8 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   }, []);
 
   useEffect(() => {
-    if (pullSections.length === 0) {
-      fetchHistory(null, true);
-    }
-  }, [fetchHistory, pullSections.length]);
+    fetchHistory(null, true);
+  }, [fetchHistory]);
 
   const handleRefresh = useCallback(async () => {
     fetchHistory(null, true);
@@ -200,9 +230,10 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
     navigation.navigate('ReelsFeed', {
       pulls: allPulls.map(p => ({
         ...p,
-        views: 0,
-        shares: 0,
-        likes: p.isLiked ? 1 : 0, // Simplified for this view
+        views: p.views || 0,
+        shares: p.shares || 0,
+        likes: p.isLiked ? 1 : (p.likes || 0),
+        isAnonymous: p.isAnonymous,
       })),
       initialIndex: index >= 0 ? index : 0,
       title: 'Pull of the Day'

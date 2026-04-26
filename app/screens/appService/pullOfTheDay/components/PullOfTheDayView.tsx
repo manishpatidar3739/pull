@@ -31,6 +31,7 @@ export interface PullItem {
   creatorId?: string;
   friendName: string;
   friendAvatar?: string;
+  isAnonymous?: boolean;
 }
 
 export interface PullSection {
