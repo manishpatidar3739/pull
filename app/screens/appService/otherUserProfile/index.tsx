@@ -315,7 +315,7 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
     setSelectedDateRange(rangeId);
   }, []);
 
-  const handleRefresh = useCallback(async (showInitialLoader = false) => {
+  const handleRefresh = useCallback(async (showInitialLoader = false, search = pullsSearchQuery) => {
     if (showInitialLoader) {
       setIsLoading(true);
     } else {
@@ -362,6 +362,9 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       if (selectedDateRange) {
         const { start_date, end_date } = getDateRangeParams(selectedDateRange);
         if (start_date) params.push(`start_date=${start_date}`);
+      }
+      if (search) {
+        params.push(`search=${encodeURIComponent(search)}`);
       }
 
       if (params.length > 0) {
@@ -466,7 +469,16 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [userData, userId, selectedCategories, selectedSort, selectedDateRange]);
+  }, [userData, userId, selectedCategories, selectedSort, selectedDateRange, pullsSearchQuery]);
+
+  // Debounced Search Effect
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      handleRefresh(false, pullsSearchQuery);
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [pullsSearchQuery]);
 
   const handleLoadMore = useCallback(async () => {
     if (!nextPageUrl || isNextPageLoading) return;
@@ -752,14 +764,8 @@ const OtherUserProfileScreen = ({ navigation, route }: any) => {
   }, [userPulls, route.params?.pollId, navigation, userProfile.username, nextPageUrl]);
 
   // Filter pulls based on search query and selected categories
-  const filteredPulls = userPulls.filter((pull) => {
-    const matchesSearch = pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
-      pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase());
-
-    const matchesCategory = selectedCategories.length === 0 || selectedCategories.includes(pull.category);
-
-    return matchesSearch && matchesCategory;
-  });
+  // Now using API fetched results directly
+  const filteredPulls = userPulls;
 
   const renderShareModal = () => {
     return (

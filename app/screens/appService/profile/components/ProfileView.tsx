@@ -159,13 +159,24 @@ const ProfileHeader = React.memo(({
     <View style={styles.searchContainer}>
       <View style={styles.searchBar}>
         <Image source={SEARCH_ICON} style={styles.searchIcon} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search Pulls"
-          placeholderTextColor="#677489"
-          value={searchQuery}
-          onChangeText={onSearchChange}
-        />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search Pulls"
+            placeholderTextColor="#677489"
+            value={searchQuery}
+            onChangeText={onSearchChange}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearButton}
+              onPress={() => onSearchChange('')}
+              activeOpacity={0.7}
+            >
+              <View style={styles.clearButtonCircle}>
+                <Text style={styles.clearButtonText}>✕</Text>
+              </View>
+            </TouchableOpacity>
+          )}
       </View>
     </View>
   </View>

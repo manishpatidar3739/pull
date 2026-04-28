@@ -67,7 +67,7 @@ const ProfileScreen = ({ navigation, route }: any) => {
   const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
   const [isNextPageLoading, setIsNextPageLoading] = useState(false);
 
-  const handleRefresh = useCallback(async (showInitialLoader = false) => {
+  const handleRefresh = useCallback(async (showInitialLoader = false, search = pullsSearchQuery) => {
     if (showInitialLoader) {
       setIsLoading(true);
     } else {
@@ -100,7 +100,9 @@ const ProfileScreen = ({ navigation, route }: any) => {
       if (selectedDateRange) {
         const { start_date, end_date } = getDateRangeParams(selectedDateRange);
         if (start_date) params.push(`start_date=${start_date}`);
-        // if (end_date) params.push(`end_date=${end_date}`); // Optional, depending on backend requirement
+      }
+      if (search) {
+        params.push(`search=${encodeURIComponent(search)}`);
       }
 
       if (params.length > 0) {
@@ -185,7 +187,16 @@ const ProfileScreen = ({ navigation, route }: any) => {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [userData, selectedCategories, selectedSort, selectedDateRange]);
+  }, [userData, selectedCategories, selectedSort, selectedDateRange, pullsSearchQuery]);
+
+  // Debounced Search Effect
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      handleRefresh(false, pullsSearchQuery);
+    }, 500);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [pullsSearchQuery]);
 
   const handleLoadMore = useCallback(async () => {
     if (!nextPageUrl || isNextPageLoading) return;
@@ -563,13 +574,8 @@ const ProfileScreen = ({ navigation, route }: any) => {
     );
   }, [handleDeletePull, handleToggleLike, handleCardPress, userPulls]);
   // Filter pulls based on search query
-  // Note: Backend filtering handles categories, but search is local for now or should be backend too?
-  // If we rely on backend for everything, we should probably add search param to API.
-  // For now, keeping local search filtering on top of fetched results.
-  const filteredPulls = userPulls.filter((pull) =>
-    pull.question.toLowerCase().includes(pullsSearchQuery.toLowerCase()) ||
-    pull.category.toLowerCase().includes(pullsSearchQuery.toLowerCase())
-  );
+  // Now using API fetched results directly
+  const filteredPulls = userPulls;
 
 
   const renderShareModal = () => {

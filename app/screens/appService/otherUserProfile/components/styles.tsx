@@ -213,6 +213,22 @@ export const styles = StyleSheet.create({
     fontFamily: Fonts.regular,
     fontWeight: '400',
   },
+  clearButton: {
+    padding: scale(4),
+  },
+  clearButtonCircle: {
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: 'rgba(156, 163, 175, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonText: {
+    color: '#9ca3af',
+    fontSize: moderateScale(10),
+    fontWeight: 'bold',
+  },
   filterButton: {
     width: scale(35),
     height: scale(35),

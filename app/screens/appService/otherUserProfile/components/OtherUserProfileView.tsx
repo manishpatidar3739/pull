@@ -249,6 +249,17 @@ const OtherUserProfileView: React.FC<OtherUserProfileViewProps> = ({
               value={pullsSearchQuery}
               onChangeText={onPullsSearchChange}
             />
+            {pullsSearchQuery.length > 0 && (
+              <TouchableOpacity
+                style={styles.clearButton}
+                onPress={() => onPullsSearchChange('')}
+                activeOpacity={0.7}
+              >
+                <View style={styles.clearButtonCircle}>
+                  <Text style={styles.clearButtonText}>✕</Text>
+                </View>
+              </TouchableOpacity>
+            )}
           </View>
           {/* <TouchableOpacity style={styles.filterButton} onPress={onFilterPress}>
             <Image source={PAGE_INFO} style={styles.filterIconImage} />
