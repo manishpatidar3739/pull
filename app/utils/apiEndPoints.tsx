@@ -43,6 +43,7 @@ export default {
   CREATE_COMMENT: (poll_id: string | number) => `polls/${poll_id}/comments/create/`,
   COMMENT_DETAILS: (comment_id: string | number) => `polls/comments/${comment_id}/`,
   COMMENT_DELETE: (comment_id: string | number) => `polls/comments/${comment_id}/`,
+  COMMENT_REPORT: (comment_id: string | number) => `polls/comments/${comment_id}/report/`,
   COMMENT_LIKE: (comment_id: string | number) => `polls/comments/${comment_id}/like/`,
   COMMENT_REPLY: (comment_id: string | number) => `polls/comments/${comment_id}/reply/`,
 

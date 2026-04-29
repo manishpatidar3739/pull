@@ -213,15 +213,15 @@ const ReelsFeedScreen = () => {
         }
     }, [pulls.length, navigation]);
 
-    const handleCommentUpdate = useCallback((pullId: string) => {
+    const handleCommentUpdate = useCallback((pullId: string, delta: number = 1) => {
         setPulls((prev) =>
             prev.map((pull) =>
-                pull.id === pullId ? { ...pull, comments: (pull.comments || 0) + 1 } : pull
+                pull.id === pullId ? { ...pull, comments: Math.max(0, (pull.comments || 0) + delta) } : pull
             )
         );
         DeviceEventEmitter.emit('POLL_UPDATED', {
             id: pullId,
-            comments: (pulls.find(p => p.id === pullId)?.comments || 0) + 1
+            comments: Math.max(0, (pulls.find(p => p.id === pullId)?.comments || 0) + delta)
         });
     }, [pulls]);
 

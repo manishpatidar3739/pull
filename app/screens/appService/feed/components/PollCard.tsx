@@ -94,7 +94,7 @@ interface PollCardProps {
   onReply?: (commentId: string, text: string) => void;
   onLike?: (commentId: string) => void;
   onShareSuccess?: (pullId: string) => void;
-  onCommentUpdate?: (pullId: string) => void;
+  onCommentUpdate?: (pullId: string, delta?: number) => void;
   autoOpenComments?: boolean;
   isMyPulls?: boolean;
   hidePullResult?: boolean;
@@ -350,6 +350,66 @@ const PollCardComponent = (props: PollCardProps) => {
       }
     } catch (error) {
       console.error('Like comment error:', error);
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      const response = await apiCall('DELETE', (apiEndPoints as any).COMMENT_DELETE(commentId), null, headers);
+
+      if (response?.status === 200 || response?.status === 204) {
+        // showCustomAlertMessage('Success', 'Comment deleted successfully', 'success');
+        setPollComments((prev) => {
+          // Remove the comment from root comments or replies
+          const filtered = prev.filter((c) => c.id !== commentId);
+          return filtered.map((c) => ({
+            ...c,
+            replies: (c.replies || []).filter((r) => r.id !== commentId)
+          }));
+        });
+        onCommentUpdate?.(item.id, -1);
+      } else {
+        showCustomAlertMessage('Error', 'Failed to delete comment', 'danger');
+      }
+    } catch (error) {
+      console.error('Delete comment error:', error);
+      showCustomAlertMessage('Error', 'Something went wrong while deleting comment', 'danger');
+    }
+  };
+
+  const handleReportComment = async (commentId: string, reason: string) => {
+    if (!userData?.data?.tokens?.access) return;
+
+    try {
+      const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
+      
+      const reasonMap: Record<string, string> = {
+        'Spam': 'spam',
+        'Sexual content': 'sexual_content',
+        'Profanity': 'profanity',
+        'Harassment': 'harassment',
+        'Other': 'other',
+      };
+
+      const apiReason = reasonMap[reason] || 'other';
+      const payload = {
+        reason: apiReason,
+        detail: reason
+      };
+
+      const response = await apiCall('POST', (apiEndPoints as any).COMMENT_REPORT(commentId), payload, headers);
+
+      if (response?.status === 200 || response?.status === 201) {
+        showCustomAlertMessage('Success', 'Comment reported successfully', 'success');
+      } else {
+        showCustomAlertMessage('Error', response?.data?.message || 'Failed to report comment', 'danger');
+      }
+    } catch (error: any) {
+      console.error('Report comment error:', error);
+      showCustomAlertMessage('Error', error.message || 'Something went wrong while reporting comment', 'danger');
     }
   };
 
@@ -692,6 +752,8 @@ const PollCardComponent = (props: PollCardProps) => {
         onSendComment={handleSendComment}
         onReply={handleReplyComment}
         onLike={handleLikeComment}
+        onDeleteComment={handleDeleteComment}
+        onReportComment={handleReportComment}
         onUserProfilePress={handleUserProfilePress}
         onBlockUser={(userId) => {
           if (userId) {
@@ -714,6 +776,7 @@ const PollCardComponent = (props: PollCardProps) => {
         onReportUser={(userId, reason) => {
           onReport?.(item, reason);
         }}
+        pullCreatorId={item.creatorId ? String(item.creatorId) : undefined}
       />
 
       <SafetyModal

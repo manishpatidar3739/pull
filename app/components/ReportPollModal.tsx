@@ -20,7 +20,7 @@ interface ReportPollModalProps {
   visible: boolean;
   onClose: () => void;
   onSubmit?: (selectedCategories: string) => void; // Will be comma-separated string
-  type?: 'pull' | 'user';
+  type?: 'pull' | 'user' | 'comment';
   userName?: string;
 }
 
@@ -109,7 +109,9 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
 
             {/* Header */}
             <View style={styles.header}>
-              <Text style={styles.headerTitle}>{type === 'user' ? 'Report User' : 'Report'}</Text>
+              <Text style={styles.headerTitle}>
+                {type === 'user' ? 'Report User' : type === 'comment' ? 'Report Comment' : 'Report'}
+              </Text>
             </View>
 
             {/* Divider */}
@@ -128,12 +130,12 @@ const ReportPollModal: React.FC<ReportPollModalProps> = ({
               >
                 {/* Question */}
                 <Text style={styles.questionText}>
-                  Why are you reporting this {type === 'user' ? (userName || 'user') : 'pull'}?
+                  Why are you reporting this {type === 'user' ? (userName || 'user') : type === 'comment' ? 'comment' : 'pull'}?
                 </Text>
 
                 {/* Info Message */}
                 <Text style={styles.infoText}>
-                  {type === 'user'
+                  {type === 'user' || type === 'comment'
                     ? 'Help us understand what is happening. Your report is anonymous.'
                     : "Your report is anonymous. If someone is in immediate danger, call the local emergency services- don't wait."}
                 </Text>

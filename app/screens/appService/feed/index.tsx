@@ -1359,11 +1359,11 @@ const FeedScreenInner = () => {
   }, []);
 
   // Comment handlers
-  const handleFriendPullCommentUpdate = useCallback((pullId: string) => {
+  const handleFriendPullCommentUpdate = useCallback((pullId: string, delta: number = 1) => {
     const updatePulls = (prev: FriendPullItem[]) =>
       prev.map((pull) =>
         pull.id === pullId
-          ? { ...pull, comments: (pull.comments || 0) + 1 }
+          ? { ...pull, comments: Math.max(0, (pull.comments || 0) + delta) }
           : pull
       );
     setFriendPulls(updatePulls);

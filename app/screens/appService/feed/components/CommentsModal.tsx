@@ -13,6 +13,7 @@ import {
   Keyboard,
   Animated,
   Pressable,
+  Alert,
 } from 'react-native';
 import Modal from 'react-native-modal';
 import { Fonts } from '../../../../theme/Fonts';
@@ -56,8 +57,11 @@ interface CommentsModalProps {
   onBlockUser?: (userId: string) => void;
   onUnblockUser?: (userId: string) => void;
   onReportUser?: (userId: string, reason: string) => void;
+  onDeleteComment?: (commentId: string) => void;
+  onReportComment?: (commentId: string, reason: string) => void;
   currentUserIsGhost?: boolean;
   currentUserId?: string;
+  pullCreatorId?: string;
 }
 
 interface CommentItemProps {
@@ -69,6 +73,7 @@ interface CommentItemProps {
   onLike: (id: string) => void;
   onUserProfilePress?: (userId: string, userName: string) => void;
   onSafetyPress?: (userId: string, userName: string, isBlocked?: boolean) => void;
+  onLongPress?: (comment: Comment) => void;
   currentUserId?: string;
   currentUserName?: string;
 }
@@ -82,6 +87,7 @@ const CommentItem = memo<CommentItemProps>(({
   onLike,
   onUserProfilePress,
   onSafetyPress,
+  onLongPress,
   currentUserId,
   currentUserName,
 }) => {
@@ -92,10 +98,14 @@ const CommentItem = memo<CommentItemProps>(({
     <View style={styles.commentItemWrapper}>
       <View style={styles.commentContainer}>
         {/* Indented content area */}
-        <View style={[
-          styles.commentMainContent,
-          level > 0 && { marginLeft: scale(32 * level), marginTop: verticalScale(12) }
-        ]}>
+        <Pressable
+          onLongPress={() => onLongPress?.(comment)}
+          delayLongPress={500}
+          style={[
+            styles.commentMainContent,
+            level > 0 && { marginLeft: scale(32 * level), marginTop: verticalScale(12) }
+          ]}
+        >
           {/* Avatar */}
           <TouchableOpacity
             style={[
@@ -221,7 +231,7 @@ const CommentItem = memo<CommentItemProps>(({
               </TouchableOpacity>
             )}
           </View>
-        </View>
+        </Pressable>
 
         {/* Heart Icon - Guaranteed alignment at the far right of the full-width container */}
         <TouchableOpacity
@@ -255,6 +265,7 @@ const CommentItem = memo<CommentItemProps>(({
               onLike={onLike}
               onUserProfilePress={onUserProfilePress}
               onSafetyPress={onSafetyPress}
+              onLongPress={onLongPress}
               currentUserId={currentUserId}
               currentUserName={currentUserName}
             />
@@ -279,8 +290,11 @@ const CommentsModalInner = ({
   onBlockUser,
   onUnblockUser,
   onReportUser,
+  onDeleteComment,
+  onReportComment,
   currentUserIsGhost,
   currentUserId,
+  pullCreatorId,
 }: CommentsModalProps) => {
   const modalHeight = useRef(new Animated.Value(SCREEN_HEIGHT * 0.75)).current;
   const inputRef = useRef<any>(null);
@@ -294,6 +308,7 @@ const CommentsModalInner = ({
   const prevVisible = useRef(visible);
   const [reportTarget, setReportTarget] = useState<{ userId: string, userName: string } | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [commentReportTarget, setCommentReportTarget] = useState<Comment | null>(null);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -418,11 +433,56 @@ const CommentsModalInner = ({
   }, [safetyTarget]);
 
   const handleReportSubmit = useCallback((reason: string) => {
-    if (reportTarget) {
+    if (commentReportTarget) {
+      onReportComment?.(commentReportTarget.id, reason);
+      setCommentReportTarget(null);
+    } else if (reportTarget) {
       onReportUser?.(reportTarget.userId, reason);
       setReportTarget(null);
     }
-  }, [reportTarget, onReportUser]);
+  }, [reportTarget, commentReportTarget, onReportUser, onReportComment]);
+
+  const handleCommentLongPress = useCallback((comment: Comment) => {
+    const isMyComment = String(comment.userId) === String(currentUserId);
+    const isPullCreator = String(currentUserId) === String(pullCreatorId);
+
+    const options = [];
+    if (isMyComment || isPullCreator) {
+      options.push({
+        text: 'Delete',
+        onPress: () => {
+          Alert.alert(
+            'Delete Comment',
+            'Are you sure you want to delete this comment?',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: () => onDeleteComment?.(comment.id)
+              }
+            ]
+          );
+        },
+        style: 'destructive'
+      });
+    }
+
+    if (!isMyComment) {
+      options.push({
+        text: 'Report',
+        onPress: () => setCommentReportTarget(comment)
+      });
+    }
+
+    if (options.length > 0) {
+      Alert.alert(
+        'Comment Options',
+        '',
+        [...options, { text: 'Cancel', style: 'cancel' }]
+      );
+    }
+  }, [currentUserId, pullCreatorId, onDeleteComment]);
 
   const renderItem = useCallback(({ item }: { item: Comment }) => (
     <CommentItem
@@ -433,10 +493,11 @@ const CommentsModalInner = ({
       onLike={handleLike}
       onUserProfilePress={onUserProfilePress}
       onSafetyPress={handleSafetyPress}
+      onLongPress={handleCommentLongPress}
       currentUserId={currentUserId}
       currentUserName={currentUserName}
     />
-  ), [expandedReplies, handleToggleReplies, handleReply, handleLike, onUserProfilePress, handleSafetyPress, currentUserId, currentUserName]);
+  ), [expandedReplies, handleToggleReplies, handleReply, handleLike, onUserProfilePress, handleSafetyPress, handleCommentLongPress, currentUserId, currentUserName]);
 
   const keyExtractor = useCallback((item: Comment) => item.id, []);
 
@@ -595,11 +656,14 @@ const CommentsModalInner = ({
       />
 
       <ReportPollModal
-        visible={!!reportTarget}
-        onClose={() => setReportTarget(null)}
+        visible={!!reportTarget || !!commentReportTarget}
+        onClose={() => {
+          setReportTarget(null);
+          setCommentReportTarget(null);
+        }}
         onSubmit={handleReportSubmit}
-        type="user"
-        userName={reportTarget?.userName}
+        type={commentReportTarget ? 'comment' : 'user'}
+        userName={commentReportTarget ? 'comment' : reportTarget?.userName}
       />
     </Modal >
   );

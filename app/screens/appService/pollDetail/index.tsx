@@ -189,12 +189,12 @@ const PollDetailScreen = () => {
             navigation.navigate('OtherUserProfile', { userId: item.creatorId, userName: item.friendName });
         }
     };
-    const handleCommentUpdate = (pullId: string) => {
+    const handleCommentUpdate = (pullId: string, delta: number = 1) => {
         setPoll(prev => {
             if (!prev) return null;
             return {
                 ...prev,
-                comments: (prev.comments || 0) + 1
+                comments: Math.max(0, (prev.comments || 0) + delta)
             };
         });
     };
