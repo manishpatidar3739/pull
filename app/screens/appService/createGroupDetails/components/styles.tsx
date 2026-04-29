@@ -135,7 +135,7 @@ export const styles = StyleSheet.create({
   },
   descriptionInput: {
     backgroundColor: '#1B2438',
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(8),
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     color: '#ffffff',
@@ -188,7 +188,7 @@ export const styles = StyleSheet.create({
   groupNameInput: {
     flex: 1,
     backgroundColor: '#1B2438',
-    borderRadius: moderateScale(30),
+    borderRadius: moderateScale(8),
     paddingHorizontal: scale(16),
     paddingVertical: verticalScale(12),
     color: '#ffffff',

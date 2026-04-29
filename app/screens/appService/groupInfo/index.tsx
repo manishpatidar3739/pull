@@ -35,7 +35,8 @@ const GroupInfoScreen: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isGroupOptionsVisible, setIsGroupOptionsVisible] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [pendingGroupAction, setPendingGroupAction] = useState<'changePhoto' | null>(null);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [pendingGroupAction, setPendingGroupAction] = useState<'changePhoto' | 'editSettings' | null>(null);
   const isOpeningPhotoPickerRef = useRef(false);
 
   const fetchGroupDetails = useCallback(async () => {
@@ -100,6 +101,7 @@ const GroupInfoScreen: React.FC = () => {
           };
         });
         setIsMuted(!!groupData.is_muted);
+        setIsPrivate(!!groupData.is_private);
         setMembers(formattedMembers);
       }
     } catch (error) {
@@ -321,6 +323,11 @@ const GroupInfoScreen: React.FC = () => {
     closeGroupOptions();
   }, [closeGroupOptions]);
 
+  const onEditSettingsFromMenu = useCallback(() => {
+    setPendingGroupAction('editSettings');
+    closeGroupOptions();
+  }, [closeGroupOptions]);
+
   const onShareFromMenu = useCallback(() => {
     closeGroupOptions();
     handleShareGroup();
@@ -337,8 +344,20 @@ const GroupInfoScreen: React.FC = () => {
       setTimeout(() => {
         handleChangeGroupPhoto();
       }, 350);
+    } else if (pendingGroupAction === 'editSettings') {
+      setPendingGroupAction(null);
+      setTimeout(() => {
+        // @ts-ignore
+        navigation.navigate('EditCommunitySettings', {
+          groupId,
+          groupName,
+          groupDescription: groupStatus,
+          isPrivate,
+          onUpdate: fetchGroupDetails
+        });
+      }, 350);
     }
-  }, [pendingGroupAction, handleChangeGroupPhoto]);
+  }, [pendingGroupAction, handleChangeGroupPhoto, navigation, groupId, groupName, groupStatus, isPrivate, fetchGroupDetails]);
 
   const handleMemberPress = useCallback((member: GroupMember) => {
     const currentUserId = String(userData?.data?.user?.id);
@@ -578,6 +597,8 @@ const GroupInfoScreen: React.FC = () => {
             onDeleteGroup={handleDeleteGroup}
             isCommunity={isCommunity}
             isUserCreator={isUserCreator}
+            isUserAdmin={isUserAdmin}
+            onEditCommunitySettings={onEditSettingsFromMenu}
           />
         </View>
       </LinearGradient>

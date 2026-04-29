@@ -16,8 +16,9 @@ interface GroupOptionsModalProps {
   onShareConversation: () => void;
   onLeaveConversation: () => void;
   onDeleteGroup?: () => void;
-  isCommunity?: boolean;
   isUserCreator?: boolean;
+  isUserAdmin?: boolean;
+  onEditCommunitySettings?: () => void;
 }
 
 const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
@@ -33,6 +34,8 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
   onDeleteGroup,
   isCommunity = false,
   isUserCreator = false,
+  isUserAdmin = false,
+  onEditCommunitySettings,
 }) => {
   return (
     <Modal
@@ -59,6 +62,12 @@ const GroupOptionsModal: React.FC<GroupOptionsModalProps> = ({
           <TouchableOpacity style={styles.actionItem} onPress={onAddMembers} activeOpacity={0.8}>
             <Text style={styles.actionText}>Add Members</Text>
           </TouchableOpacity>
+          
+          {isCommunity && (isUserCreator || isUserAdmin) && (
+            <TouchableOpacity style={styles.actionItem} onPress={onEditCommunitySettings} activeOpacity={0.8}>
+              <Text style={styles.actionText}>Edit Community Settings</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity style={styles.actionItem} onPress={onChangeGroupPhoto} activeOpacity={0.8}>
             <Text style={styles.actionText}>{isCommunity ? 'Change Community Chat Photo' : 'Change Group Chat Photo'}</Text>
