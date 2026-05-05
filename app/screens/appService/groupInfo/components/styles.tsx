@@ -135,9 +135,9 @@ export const styles = StyleSheet.create({
     position: 'absolute',
   },
   groupAvatarImage: {
-    width: moderateScale(60),
-    height: moderateScale(60),
-    top: 10
+    width: moderateScale(90),
+    height: moderateScale(90),
+    borderRadius: verticalScale(10)
   },
   houseShapeContainer: {
     width: moderateScale(85),
