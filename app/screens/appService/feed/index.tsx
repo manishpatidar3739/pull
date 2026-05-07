@@ -648,23 +648,35 @@ const FeedScreenInner = () => {
         let mappedForYou = rawPolls.map(mapApiToPollItem);
 
         // POTD Logic:
-        // 1. Try to get POTD from the specific endpoint first (already handled above)
-        // 2. If not found or if we want to ensure it's in the list, check the main feed for any poll flagged as POTD
-        let potdFromList = mappedForYou.find((p: FriendPullItem) => (p as any).isPotd);
+        // 1. We already have 'potd' from the specific endpoint (lines 619-624)
+        // 2. Check the main feed for the same poll or any poll flagged as POTD
+        let potdFromList = mappedForYou.find((p: FriendPullItem) => (p as any).isPotd || (potd && p.id === potd.id));
 
-        // If we found a POTD in the main list, update the POTD state if it hasn't been set by the specific endpoint
-        if (potdFromList && !potd) {
+        let finalPotd = potd;
+
+        // Merge logic: If the POTD is in the main list, use the list's version for interaction data
+        // but keep the expiry info from the specific endpoint.
+        if (potd && potdFromList) {
+          finalPotd = {
+            ...potd,
+            ...potdFromList,
+            isPotd: true,
+            // Prefer interaction data from the main list as it is typically more up-to-date with user state
+            selectedOptionId: potdFromList.selectedOptionId || potd.selectedOptionId,
+            hasVoted: potdFromList.hasVoted || potd.hasVoted,
+          };
+          setPotd(finalPotd);
+        } else if (potdFromList && !potd) {
           const rawPotdData = rawPolls.find((p: any) => String(p.id) === potdFromList?.id);
+          finalPotd = potdFromList;
           setPotd(potdFromList);
           setPotdExpiresAt(rawPotdData?.potd_expires_at || rawPotdData?.expires_at || null);
           setPotdIsExpired(rawPotdData?.potd_expired || rawPotdData?.is_expired || false);
         }
 
-        // Prepend POTD if it exists and we're not filtering by a specific pollId
-        if (!pollId && (potd || potdFromList)) {
-          const potdItem = potd || potdFromList!;
-          // Avoid duplicating and ensure it's at index 0
-          mappedForYou = [potdItem, ...mappedForYou.filter((p: FriendPullItem) => p.id !== potdItem.id)];
+        // Ensure the POTD is at the top of the list
+        if (!pollId && finalPotd) {
+          mappedForYou = [finalPotd, ...mappedForYou.filter((p: FriendPullItem) => p.id !== finalPotd!.id)];
         }
 
         setForYouPulls(dedupePollItems(mappedForYou));

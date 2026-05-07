@@ -346,7 +346,7 @@ function ForYouSection({
           isLastItem={index === pulls.length - 1}
           timeLeft={timeLeft}
           isPotd={index === 0 && item.isPotd}
-          isExpired={index === 0 && item.isPotd && (potdIsExpired || (timeLeft === '00:00:00'))}
+          isExpired={index === 0 && item.isPotd && (timeLeft === '00:00:00' || (potdIsExpired && (timeLeft === '--:--:--' || timeLeft === '00:00:00')))}
           onOptionSelect={onOptionSelect}
           onToggleFavorite={onToggleFavorite}
           onToggleLike={onToggleLike}
