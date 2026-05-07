@@ -475,7 +475,10 @@ const CommentsModalInner = ({
       });
     }
 
-    if (options.length > 0) {
+    if (options.length === 1) {
+      // If only one option, trigger it directly to avoid unnecessary menu step
+      options[0].onPress();
+    } else if (options.length > 1) {
       Alert.alert(
         'Comment Options',
         '',
