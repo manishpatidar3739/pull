@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'react-native';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, COMMENT_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, COMMENT_ICON, VOTE_REMAINING_ICON, VOTE_AGAIN_ICON } from '../../../../theme/constantImages';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
 
@@ -25,6 +25,11 @@ interface ChatPollData {
     sharesCount?: number;
     category?: string;
     isFavorite?: boolean;
+    allow_change_vote?: boolean;
+    allow_multiple_votes?: boolean;
+    votes_remaining?: number;
+    max_votes_per_user?: number;
+    voted_choice_ids?: number[];
 }
 
 interface ChatPollCardProps {
@@ -37,11 +42,12 @@ interface ChatPollCardProps {
 }
 
 const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, onToggleFavorite, isMe }) => {
-    const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite } = data;
+    const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite, allow_change_vote, allow_multiple_votes, votes_remaining, voted_choice_ids } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
         console.log('Poll Option Pressed:', choiceId, 'Has Voted:', hasVoted);
-        if (!hasVoted) {
+        // Allow voting if not voted, OR if change_vote is enabled, OR if multiple votes are allowed and there are remaining votes or it's a toggle
+        if (!hasVoted || allow_change_vote || allow_multiple_votes) {
             onVote?.(data.id, choiceId);
         }
     };
@@ -118,7 +124,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
 
             <View style={styles.optionsContainer}>
                 {options.map((option) => {
-                    const isSelected = String(selectedOptionId) === String(option.id);
+                    const isSelected = voted_choice_ids ? voted_choice_ids.includes(Number(option.id)) : String(selectedOptionId) === String(option.id);
                     const showResults = hasVoted || isSelected;
                     const percentage = option.percentage ?? 0;
 
@@ -131,7 +137,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                             ]}
                             onPress={() => handleOptionPress(option.id)}
                             onLongPress={onLongPress}
-                            disabled={hasVoted}
+                            disabled={hasVoted && !allow_change_vote && !allow_multiple_votes}
                             activeOpacity={0.7}
                             delayLongPress={500}
                         >
@@ -182,6 +188,43 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                         {totalVotes.toLocaleString()}
                     </Text>
                 </TouchableOpacity>
+
+                {/* Votes Remaining Icon (Bag icon) */}
+                {allow_multiple_votes && (votes_remaining !== undefined || max_votes_per_user !== undefined) && (
+                    <View style={[styles.statItem, { marginLeft: scale(15) }]}>
+                        <Image
+                            source={VOTE_REMAINING_ICON}
+                            style={styles.voteSettingIcon}
+                            resizeMode="contain"
+                        />
+                        <Text style={styles.totalVotesText}>
+                            {votes_remaining ?? max_votes_per_user} <Text style={styles.voteLabelText}>Votes remaining</Text>
+                        </Text>
+                    </View>
+                )}
+
+                {/* Change Vote Icon (Refresh icon) */}
+                {allow_change_vote && (
+                    <TouchableOpacity
+                        style={styles.voteAgainButton}
+                        activeOpacity={0.7}
+                        disabled={!hasVoted} // Only enabled if the user has actually cast a vote
+                        onPress={() => {
+                            // Clear all current votes to allow re-voting
+                            if (voted_choice_ids && voted_choice_ids.length > 0) {
+                                voted_choice_ids.forEach(id => onVote?.(data.id, id));
+                            } else if (selectedOptionId) {
+                                onVote?.(data.id, selectedOptionId);
+                            }
+                        }}
+                    >
+                        <Image
+                            source={VOTE_AGAIN_ICON}
+                            style={styles.voteSettingIcon}
+                            resizeMode="contain"
+                        />
+                    </TouchableOpacity>
+                )}
             </View>
         </View>
     );
@@ -370,7 +413,22 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         textTransform: 'capitalize'
     },
-
+    voteSettingIcon: {
+        width: scale(17),
+        height: scale(17),
+        tintColor: '#fff',
+        marginRight: scale(6),
+    },
+    voteAgainButton: {
+        marginLeft: 'auto',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    voteLabelText: {
+        color: '#94A3B8',
+        fontSize: moderateScale(13),
+        fontFamily: Fonts.regular,
+    }
 });
 
 export default ChatPollCard;

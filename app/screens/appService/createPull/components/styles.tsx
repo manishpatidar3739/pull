@@ -386,5 +386,94 @@ export const styles = StyleSheet.create({
   swipeActionIconDisabled: {
     opacity: 0.5,
   },
+
+  // Vote Settings Styles
+  voteSettingsContainer: {
+    marginBottom: verticalScale(24),
+  },
+  voteSettingsHeader: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.semiBold,
+    fontWeight: '600',
+    marginBottom: verticalScale(16),
+  },
+  voteSettingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#1B2438',
+    borderRadius: moderateScale(12),
+    padding: scale(16),
+    marginBottom: verticalScale(12),
+    borderWidth: 1,
+    borderColor: '#2a3a4c',
+  },
+  voteSettingRow2: {
+    backgroundColor: '#1B2438',
+    borderRadius: moderateScale(12),
+    padding: scale(16),
+    marginTop: verticalScale(12),
+    borderWidth: 1,
+    borderColor: '#2a3a4c',
+  },
+  voteSettingMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  voteSettingInfo: {
+    flex: 1,
+    marginRight: scale(16),
+  },
+  voteSettingTitle: {
+    color: '#ffffff',
+    fontSize: moderateScale(14),
+    fontFamily: Fonts.medium,
+    fontWeight: '500',
+    marginBottom: verticalScale(4),
+  },
+  voteSettingDescription: {
+    color: '#9ca3af',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+    lineHeight: moderateScale(18),
+  },
+  possibleAnswersContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  possibleAnswersLabel: {
+    color: '#ffffff',
+    fontSize: moderateScale(13),
+    fontFamily: Fonts.regular,
+    fontWeight: '400',
+  },
+  possibleAnswersDropdown: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1D2537',
+    borderRadius: moderateScale(8),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(8),
+    borderWidth: 1,
+    borderColor: '#475569',
+    minWidth: scale(120),
+    justifyContent: 'space-between',
+  },
+  dropdownText: {
+    color: '#ffffff',
+    fontSize: moderateScale(12),
+    fontFamily: Fonts.regular,
+  },
+  dropdownIcon: {
+    width: scale(10),
+    height: scale(10),
+    tintColor: '#94A3B8',
+    marginLeft: scale(8),
+    transform: [{ rotate: '90deg' }],
+  },
 });
 

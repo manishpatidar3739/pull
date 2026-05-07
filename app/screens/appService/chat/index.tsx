@@ -318,6 +318,10 @@ const ChatScreen: React.FC = () => {
               isAnonymous: (msgData.poll_data || data.poll).is_anonymous || (msgData.poll_data || data.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msgData.poll_data || data.poll).created_by?.id || (msgData.poll_data || data.poll).user?.id || ''),
               isShared: !!(msgData.is_shared_pull || data.message?.is_shared_pull),
+              allow_change_vote: (msgData.poll_data || data.poll).allow_change_vote,
+              allow_multiple_votes: (msgData.poll_data || data.poll).allow_multiple_votes,
+              votes_remaining: (msgData.poll_data || data.poll).votes_remaining ?? data.message?.votes_remaining ?? msgData.votes_remaining,
+              max_votes_per_user: (msgData.poll_data || data.poll).max_votes_per_user,
             } : null,
             profileData: (() => {
               const profile = msgData.profile_data || data.profile || msgData.shared_user || data.shared_user;
@@ -547,6 +551,10 @@ const ChatScreen: React.FC = () => {
               isAnonymous: (msg.poll_data || msg.poll).is_anonymous || (msg.poll_data || msg.poll).created_by?.is_anonymous_poll || false,
               creatorId: String((msg.poll_data || msg.poll).created_by?.id || (msg.poll_data || msg.poll).user?.id || ''),
               isShared: !!msg.is_shared_pull,
+              allow_change_vote: (msg.poll_data || msg.poll).allow_change_vote,
+              allow_multiple_votes: (msg.poll_data || msg.poll).allow_multiple_votes,
+              votes_remaining: (msg.poll_data || msg.poll).votes_remaining ?? msg.votes_remaining,
+              max_votes_per_user: (msg.poll_data || msg.poll).max_votes_per_user,
             } : null,
             profileData: (() => {
               const profile = msg.profile_data || msg.profile || msg.shared_user;

@@ -14,6 +14,7 @@ import {
   Keyboard,
   Animated,
 } from 'react-native';
+import CustomToggle from '../../notificationSettings/components/CustomToggle';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { Swipeable } from 'react-native-gesture-handler';
@@ -22,6 +23,7 @@ import { BACK_GREY_ICON, SETTINGS_RIGHT_ARROW_ICON, PUBLIC_ICON, FRIENDS_ONLY_IC
 import GradientButton from '../../../../components/GradientButton';
 import { CreatePullFormData, Category } from '../index';
 import { styles } from './styles.tsx';
+import { verticalScale } from '../../../../utils/scale.tsx';
 
 interface CreatePullViewProps {
   formData: CreatePullFormData;
@@ -236,6 +238,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
   onSubmit,
   fromChat,
 }) => {
+  const [showMaxAnswersPicker, setShowMaxAnswersPicker] = useState(false);
   return (
     <Formik
       initialValues={formData}
@@ -465,6 +468,69 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                   )}
                 </View>
 
+                {/* Vote Settings Section (Only for Chat Polls) */}
+                {fromChat && (
+                  <View style={styles.voteSettingsContainer}>
+                    <Text style={styles.voteSettingsHeader}>Vote Settings</Text>
+
+                    {/* Change Vote Toggle */}
+                    <View style={styles.voteSettingRow}>
+                      <View style={styles.voteSettingInfo}>
+                        <Text style={styles.voteSettingTitle}>Change Vote</Text>
+                        <Text style={styles.voteSettingDescription}>
+                          Ability to change vote after submitting
+                        </Text>
+                      </View>
+                      <CustomToggle
+                        //@ts-ignore
+                        value={values.allow_change_vote}
+                        onToggle={() => setFieldValue('allow_change_vote', !values.allow_change_vote)}
+                      />
+                    </View>
+
+                    {/* Multiple Answers Section */}
+                    <View style={styles.voteSettingRow2}>
+                      <View style={styles.voteSettingMain}>
+                        <View style={styles.voteSettingInfo}>
+                          <Text style={styles.voteSettingTitle}>Allow the ability to vote on multiple answers</Text>
+                        </View>
+                        <CustomToggle
+                          //@ts-ignore
+                          value={values.allow_multiple_votes}
+                          onToggle={() => {
+                            const val = !values.allow_multiple_votes;
+                            setFieldValue('allow_multiple_votes', val);
+                            if (!val) {
+                              setFieldValue('max_votes_per_user', 1);
+                            } else {
+                              // Show "Select Number" by default when enabled
+                              setFieldValue('max_votes_per_user', 0);
+                            }
+                          }}
+                        />
+                      </View>
+
+                      {/* Max Answers Selection (Only if Multiple Answers is enabled) */}
+                      <View style={{ height: 1, backgroundColor: '#2A3A4C', marginVertical: verticalScale(15) }} />
+                      <View style={styles.possibleAnswersContainer}>
+                        <Text style={styles.possibleAnswersLabel}>How many possible answers</Text>
+                        <TouchableOpacity
+                          style={[styles.possibleAnswersDropdown, !values.allow_multiple_votes && { opacity: 0.5 }]}
+                          onPress={() => setShowMaxAnswersPicker(true)}
+                          disabled={!values.allow_multiple_votes}
+                        >
+                          <Text style={styles.dropdownText}>
+                            {values.max_votes_per_user === 0 ? 'Select Number' : values.max_votes_per_user}
+                          </Text>
+                          <Image source={SETTINGS_RIGHT_ARROW_ICON} resizeMode='contain' style={styles.dropdownIcon} />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+
+
+                  </View>
+                )}
+
                 {/* Visibility Options */}
                 <View style={styles.inputGroup}>
                   <Text style={styles.label}>
@@ -616,8 +682,54 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                         showsVerticalScrollIndicator={false}
                         initialNumToRender={5}
                         maxToRenderPerBatch={5}
-                        windowSize={5}
-                        removeClippedSubviews={Platform.OS === 'android'}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </TouchableOpacity>
+              </Modal>
+
+              {/* Max Answers Picker Modal */}
+              <Modal
+                visible={showMaxAnswersPicker}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setShowMaxAnswersPicker(false)}
+              >
+                <TouchableOpacity
+                  style={styles.modalOverlay}
+                  activeOpacity={1}
+                  onPress={() => setShowMaxAnswersPicker(false)}
+                >
+                  <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={(e) => e.stopPropagation()}
+                  >
+                    <View style={styles.pickerContainer}>
+                      <Text style={styles.pickerTitle}>How many possible answers</Text>
+                      <FlatList
+                        data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+                        keyExtractor={(item) => item.toString()}
+                        renderItem={({ item, index }) => {
+                          const isSelected = values.max_votes_per_user === item;
+                          return (
+                            <TouchableOpacity
+                              style={[
+                                styles.pickerItem,
+                                index !== 9 && styles.pickerItemWithBorder,
+                              ]}
+                              onPress={() => {
+                                setFieldValue('max_votes_per_user', item);
+                                setShowMaxAnswersPicker(false);
+                              }}
+                              activeOpacity={0.7}
+                            >
+                              <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+                                {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                              </View>
+                              <Text style={styles.pickerItemText}>{item}</Text>
+                            </TouchableOpacity>
+                          );
+                        }}
                       />
                     </View>
                   </TouchableOpacity>

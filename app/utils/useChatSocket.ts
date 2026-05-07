@@ -39,6 +39,7 @@ export interface SocketMessage {
     poll?: any;
     question?: string;
     choices?: string[];
+    data?: any;
 }
 
 export const useChatSocket = (roomId: string | number, token: string, roomType: 'direct' | 'group' | 'community' = 'direct') => {

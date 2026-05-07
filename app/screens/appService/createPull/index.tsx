@@ -22,6 +22,9 @@ export interface CreatePullFormData {
   categories: Category[];
   visibility: 'public' | 'friends' | 'anonymous' | '';
   poll_of_the_day?: boolean;
+  allow_change_vote?: boolean;
+  allow_multiple_votes?: boolean;
+  max_votes_per_user?: number;
 }
 
 const CreatePullScreen = ({ navigation, route }: any) => {
@@ -35,6 +38,9 @@ const CreatePullScreen = ({ navigation, route }: any) => {
     categories: [],
     visibility: fromChat ? 'public' : '',
     poll_of_the_day: false,
+    allow_change_vote: false,
+    allow_multiple_votes: false,
+    max_votes_per_user: 0,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
@@ -77,6 +83,11 @@ const CreatePullScreen = ({ navigation, route }: any) => {
       return;
     }
 
+    if (values.allow_multiple_votes && values.max_votes_per_user === 0) {
+      showCustomAlertMessage('Error', 'Please select how many possible answers', 'danger');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -92,32 +103,23 @@ const CreatePullScreen = ({ navigation, route }: any) => {
 
       let response: any;
       if (fromChat) {
-        // Create poll from WebSocket as requested
-        if (isConnected) {
-          sendMessage({
-            type: 'create_poll',
-            question: values.question.trim(),
-            choices: choices
-          });
-          showCustomAlertMessage('Success', 'Pull sent to chat!', 'success');
+        // Create poll from REST API as requested (Send to Chat)
+        const choicesPayload = choices.map((text) => ({ text: text }));
+        const payload: any = {
+          question: values.question.trim(),
+          choices: choicesPayload,
+          is_chat_poll: true,
+          room_id: roomId,
+          room_type: roomType,
+          allow_change_vote: values.allow_change_vote,
+          allow_multiple_votes: values.allow_multiple_votes,
+          max_votes_per_user: values.allow_multiple_votes ? values.max_votes_per_user : 1,
+          visibility: values.visibility,
+        };
 
-          setFormData({
-            question: '',
-            options: ['', ''],
-            categories: [],
-            visibility: '',
-            poll_of_the_day: false,
-          });
-
-          navigation.goBack();
-          return;
-        } else {
-          showCustomAlertMessage('Error', 'WebSocket not connected. Please try again.', 'danger');
-          setIsLoading(false);
-          return;
-        }
+        response = await apiCall('POST', apiEndPoints.CREATE_POLL, payload, headers);
       } else {
-        // Original logic for creating a general poll
+        // Original logic for creating a general poll (Untouched)
         const choicesPayload = choices.map((text) => ({ text: text }));
         const category_ids = values.categories.map((cat) => cat.id);
 
@@ -126,6 +128,9 @@ const CreatePullScreen = ({ navigation, route }: any) => {
           choices: choicesPayload,
           visibility: values.visibility,
           poll_of_the_day: values.poll_of_the_day || false,
+          allow_change_vote: values.allow_change_vote,
+          allow_multiple_votes: values.allow_multiple_votes,
+          max_votes_per_user: values.allow_multiple_votes ? values.max_votes_per_user : 1,
         };
 
         if (category_ids.length > 0) {
@@ -139,17 +144,15 @@ const CreatePullScreen = ({ navigation, route }: any) => {
       if (response?.status === 201 || response?.status === 200) {
         showCustomAlertMessage('Success', fromChat ? 'Pull sent to chat!' : 'Your Pull has been posted!', 'success');
 
-        if (!fromChat) {
-          // General poll creation might need to share if it was being shared elsewhere
-          // but based on current logic, if not fromChat, just go back.
-        }
-
         setFormData({
           question: '',
           options: ['', ''],
           categories: [],
           visibility: '',
           poll_of_the_day: false,
+          allow_change_vote: false,
+          allow_multiple_votes: false,
+          max_votes_per_user: 0,
         });
 
         navigation.goBack();
@@ -157,7 +160,6 @@ const CreatePullScreen = ({ navigation, route }: any) => {
         const errorData = response?.data;
         let errorMsg = 'Failed to create pull. Please try again.';
         if (errorData) {
-          // Flatten errors if they are objects
           if (typeof errorData === 'object') {
             errorMsg = Object.values(errorData).flat().join(', ') || errorMsg;
           } else if (typeof errorData === 'string') {

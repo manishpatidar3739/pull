@@ -135,3 +135,5 @@ export const CHAT_FRAME_ICON = require('../assets/chat/Frame.png');
 export const CHAT_ALERT_ICON = require('../assets/chat/release_alert.png');
 export const CHAT_TAB_GROUP_ICON = require('../assets/chat/tab_group.png');
 export const NEW_COMMUNITY_ICON = require('../assets/chat/newcommunity.png');
+export const VOTE_REMAINING_ICON = require('../assets/chat/voteremaning.png');
+export const VOTE_AGAIN_ICON = require('../assets/chat/voteagain.png');

@@ -452,17 +452,22 @@ const ChatView: React.FC<ChatViewProps> = ({
             <View style={{ marginBottom: verticalScale(10) }}>
               <ChatPollCard
                 data={{
-                  id: item.pollData?.id || item.id,
-                  question: item.pollData?.question || item.message.replace(/^Poll: /i, ''),
-                  options: item.pollData?.options || [],
-                  hasVoted: item.pollData?.has_voted || item.pollData?.selected_option_id !== undefined,
-                  selectedOptionId: item.pollData?.selected_option_id,
-                  totalVotes: item.pollData?.totalVotes || item.pollData?.total_votes || 0,
-                  isShared: !!item.pollData?.isShared,
-                  commentsCount: item.pollData?.commentsCount || 0,
-                  sharesCount: item.pollData?.sharesCount || 0,
-                  category: item.pollData?.category || '',
-                  isFavorite: item.pollData?.isFavorite || false
+                  id: item.poll?.id || item.pollData?.id || item.id,
+                  question: item.poll?.question || item.pollData?.question || item.message.replace(/^Poll: /i, ''),
+                  options: item.poll?.choices || item.poll?.options || item.pollData?.choices || item.pollData?.options || [],
+                  hasVoted: item.poll?.is_voted || item.poll?.has_voted || item.pollData?.is_voted || item.pollData?.has_voted || item.poll?.selected_option_id !== undefined || item.pollData?.selected_option_id !== undefined,
+                  selectedOptionId: item.poll?.selected_option_id || item.pollData?.selected_option_id,
+                  totalVotes: item.poll?.totalVotes || item.poll?.total_votes || item.pollData?.totalVotes || item.pollData?.total_votes || 0,
+                  isShared: !!item.poll?.isShared || !!item.pollData?.isShared,
+                  commentsCount: item.poll?.commentsCount || item.pollData?.commentsCount || 0,
+                  sharesCount: item.poll?.sharesCount || item.pollData?.sharesCount || 0,
+                  category: item.poll?.category || item.pollData?.category || '',
+                  isFavorite: item.poll?.isFavorite || item.pollData?.isFavorite || false,
+                  allow_change_vote: item.poll?.allow_change_vote || item.pollData?.allow_change_vote,
+                  allow_multiple_votes: item.poll?.allow_multiple_votes || item.pollData?.allow_multiple_votes,
+                  votes_remaining: item.poll?.votes_remaining ?? item.pollData?.votes_remaining ?? item.votes_remaining,
+                  max_votes_per_user: item.poll?.max_votes_per_user || item.pollData?.max_votes_per_user,
+                  voted_choice_ids: item.poll?.voted_choice_ids || item.pollData?.voted_choice_ids,
                 }}
                 onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
                 onLongPress={() => onMessageLongPress?.(item)}
