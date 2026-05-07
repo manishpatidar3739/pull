@@ -15,6 +15,8 @@ export type SocketMessageType =
     | 'user_left'
     | 'poll'
     | 'system'
+    | 'profile'
+    | 'profile_message'
     | 'vote_poll'
     | 'create_poll'
     | 'poll_update';
@@ -40,6 +42,8 @@ export interface SocketMessage {
     question?: string;
     choices?: string[];
     data?: any;
+    profile?: any;
+    shared_user?: any;
 }
 
 export const useChatSocket = (roomId: string | number, token: string, roomType: 'direct' | 'group' | 'community' = 'direct') => {

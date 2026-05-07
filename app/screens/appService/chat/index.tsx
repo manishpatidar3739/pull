@@ -222,7 +222,9 @@ const ChatScreen: React.FC = () => {
       case 'poll':
       case 'poll_update':
       case 'system':
-        if (data.message || data.poll) {
+      case 'profile':
+      case 'profile_message':
+        if (data.message || data.poll || data.profile) {
           const currentUserId = String(userDataRef.current?.data?.user?.id);
 
           if (data.type === 'poll_update') {
@@ -322,6 +324,7 @@ const ChatScreen: React.FC = () => {
               allow_multiple_votes: (msgData.poll_data || data.poll).allow_multiple_votes,
               votes_remaining: (msgData.poll_data || data.poll).votes_remaining ?? data.message?.votes_remaining ?? msgData.votes_remaining,
               max_votes_per_user: (msgData.poll_data || data.poll).max_votes_per_user,
+              voted_choice_ids: (msgData.poll_data || data.poll).voted_choice_ids || [],
             } : null,
             profileData: (() => {
               const profile = msgData.profile_data || data.profile || msgData.shared_user || data.shared_user;
@@ -349,7 +352,7 @@ const ChatScreen: React.FC = () => {
                   stats: { pullsCreated: 0, followers: 0, votesReceived: 0 }
                 };
               }
-              return null;
+              return undefined;
             })(),
           };
 
@@ -555,6 +558,7 @@ const ChatScreen: React.FC = () => {
               allow_multiple_votes: (msg.poll_data || msg.poll).allow_multiple_votes,
               votes_remaining: (msg.poll_data || msg.poll).votes_remaining ?? msg.votes_remaining,
               max_votes_per_user: (msg.poll_data || msg.poll).max_votes_per_user,
+              voted_choice_ids: (msg.poll_data || msg.poll).voted_choice_ids || [],
             } : null,
             profileData: (() => {
               const profile = msg.profile_data || msg.profile || msg.shared_user;
@@ -582,7 +586,7 @@ const ChatScreen: React.FC = () => {
                   stats: { pullsCreated: 0, followers: 0, votesReceived: 0 }
                 };
               }
-              return null;
+              return undefined;
             })(),
           };
         }).reverse();
@@ -996,26 +1000,73 @@ const ChatScreen: React.FC = () => {
 
     // Optimistically update the UI
     setMessages((prev: ChatMessage[]) => prev.map((m: ChatMessage) => {
-      if (m.type === 'poll' && m.pollData?.id === pollId && !m.pollData.has_voted) {
-        const totalVotes = (m.pollData.totalVotes || m.pollData.options.reduce((acc: number, opt: any) => acc + (opt.voteCount || 0), 0) || 0) + 1;
-        const updatedOptions = m.pollData.options.map((opt: any) => {
-          const isThisOptionVoted = String(opt.id) === String(choiceId);
-          const newVoteCount = (opt.voteCount || 0) + (isThisOptionVoted ? 1 : 0);
-          return {
-            ...opt,
-            voteCount: newVoteCount,
-            percentage: totalVotes > 0 ? Math.round((newVoteCount / totalVotes) * 100) : 0
-          };
+      if (m.type === 'poll' && m.pollData?.id === pollId) {
+        const poll = m.pollData;
+        const votedChoiceIds = poll.voted_choice_ids ? [...poll.voted_choice_ids] : (poll.selected_option_id ? [poll.selected_option_id] : []);
+        const numericChoiceId = Number(choiceId);
+        const isSelected = votedChoiceIds.includes(numericChoiceId);
+
+        let newVotedChoiceIds = [...votedChoiceIds];
+        let votesRemaining = poll.votes_remaining ?? poll.max_votes_per_user ?? 1;
+
+        if (isSelected) {
+          // Unvote logic
+          newVotedChoiceIds = newVotedChoiceIds.filter(id => id !== numericChoiceId);
+          votesRemaining += 1;
+        } else {
+          // Vote logic
+          if (poll.allow_multiple_votes) {
+            if (votesRemaining > 0) {
+              newVotedChoiceIds.push(numericChoiceId);
+              votesRemaining -= 1;
+            } else {
+              // No votes left, cannot select more
+              return m;
+            }
+          } else {
+            // Single vote logic (toggles or replaces)
+            if (newVotedChoiceIds.length > 0) {
+              if (poll.allow_change_vote || !poll.has_voted) {
+                newVotedChoiceIds = [numericChoiceId];
+                votesRemaining = 0;
+              } else {
+                return m;
+              }
+            } else {
+              newVotedChoiceIds = [numericChoiceId];
+              votesRemaining = 0;
+            }
+          }
+        }
+
+        // Update option counts and percentages
+        const updatedOptions = poll.options.map((opt: any) => {
+          const wasSelectedBefore = votedChoiceIds.includes(Number(opt.id));
+          const isSelectedNow = newVotedChoiceIds.includes(Number(opt.id));
+          let newVoteCount = opt.voteCount || 0;
+          if (!wasSelectedBefore && isSelectedNow) newVoteCount += 1;
+          if (wasSelectedBefore && !isSelectedNow) newVoteCount -= 1;
+
+          return { ...opt, voteCount: Math.max(0, newVoteCount) };
         });
+
+        const totalVotes = updatedOptions.reduce((acc: number, opt: any) => acc + (opt.voteCount || 0), 0);
+
+        const finalOptions = updatedOptions.map((opt: any) => ({
+          ...opt,
+          percentage: totalVotes > 0 ? Math.round((opt.voteCount / totalVotes) * 100) : 0
+        }));
 
         return {
           ...m,
           pollData: {
-            ...m.pollData,
-            has_voted: true,
-            selected_option_id: choiceId,
+            ...poll,
+            has_voted: newVotedChoiceIds.length > 0,
+            voted_choice_ids: newVotedChoiceIds,
+            selected_option_id: newVotedChoiceIds[0],
             totalVotes: totalVotes,
-            options: updatedOptions
+            votes_remaining: Math.max(0, votesRemaining),
+            options: finalOptions
           }
         };
       }
@@ -1172,7 +1223,7 @@ const ChatScreen: React.FC = () => {
             onSendPull={handleSendPull}
             isCommunity={roomType === 'community'}
             isDisabledPosting={isDisabledPosting}
-            roomType={roomType}
+            roomType={roomType === 'direct' ? 'user' : roomType}
             onViewProfile={handleViewProfile}
           />
           <PullResultModal
