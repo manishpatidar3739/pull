@@ -189,7 +189,12 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
                   {isValidImageUri(groupAvatar) ? (
                     <Image
                       source={{ uri: groupAvatar! }}
-                      style={styles.groupAvatarImage}
+                      style={[styles.groupAvatarImage, {
+                        width: moderateScale(60),
+                        height: moderateScale(60),
+                        borderRadius: verticalScale(0),
+                        top: verticalScale(10)
+                      }]}
                       resizeMode="cover"
                     />
                   ) : (

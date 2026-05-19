@@ -385,7 +385,7 @@ const PollCardComponent = (props: PollCardProps) => {
 
     try {
       const headers = { Authorization: `Bearer ${userData.data.tokens.access}` };
-      
+
       const reasonMap: Record<string, string> = {
         'Spam': 'spam',
         'Sexual content': 'sexual_content',
@@ -422,7 +422,7 @@ const PollCardComponent = (props: PollCardProps) => {
     e?.stopPropagation();
 
     if (isExpired) {
-      showCustomAlertMessage('Results Locked', 'Results are locked. Voting is closed for this poll.', 'info');
+      showCustomAlertMessage('Results Locked', 'Results are locked. Voting is closed for this pull.', 'info');
       return;
     }
 

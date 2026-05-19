@@ -433,7 +433,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                 </View>
 
                 {/* Category Dropdown */}
-                <View style={styles.inputGroup}>
+                {!fromChat && (<View style={styles.inputGroup}>
                   <Text style={styles.label}>Category (optional)</Text>
                   <TouchableOpacity
                     style={styles.selectButton}
@@ -466,7 +466,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                       ))}
                     </View>
                   )}
-                </View>
+                </View>)}
 
                 {/* Vote Settings Section (Only for Chat Polls) */}
                 {fromChat && (
@@ -513,7 +513,7 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                       {/* Max Answers Selection (Only if Multiple Answers is enabled) */}
                       <View style={{ height: 1, backgroundColor: '#2A3A4C', marginVertical: verticalScale(15) }} />
                       <View style={styles.possibleAnswersContainer}>
-                        <Text style={styles.possibleAnswersLabel}>How many possible answers</Text>
+                        <Text style={styles.possibleAnswersLabel}>How many votes</Text>
                         <TouchableOpacity
                           style={[styles.possibleAnswersDropdown, !values.allow_multiple_votes && { opacity: 0.5 }]}
                           onPress={() => setShowMaxAnswersPicker(true)}
@@ -705,9 +705,9 @@ const CreatePullView: React.FC<CreatePullViewProps> = ({
                     onPress={(e) => e.stopPropagation()}
                   >
                     <View style={styles.pickerContainer}>
-                      <Text style={styles.pickerTitle}>How many possible answers</Text>
+                      <Text style={styles.pickerTitle}>How many votes</Text>
                       <FlatList
-                        data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+                        data={[1, 2, 3, 4]}
                         keyExtractor={(item) => item.toString()}
                         renderItem={({ item, index }) => {
                           const isSelected = values.max_votes_per_user === item;

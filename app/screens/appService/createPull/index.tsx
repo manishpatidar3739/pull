@@ -84,7 +84,7 @@ const CreatePullScreen = ({ navigation, route }: any) => {
     }
 
     if (values.allow_multiple_votes && values.max_votes_per_user === 0) {
-      showCustomAlertMessage('Error', 'Please select how many possible answers', 'danger');
+      showCustomAlertMessage('Error', 'Please select how many votes', 'danger');
       return;
     }
 
