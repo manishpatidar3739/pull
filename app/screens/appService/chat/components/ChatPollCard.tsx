@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image, StyleSheet, Dimensions } from 'rea
 import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, THREE_DOT_ICON, STATES_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, COMMENT_ICON, VOTE_REMAINING_ICON, VOTE_AGAIN_ICON } from '../../../../theme/constantImages';
 import { moderateScale, verticalScale, scale } from '../../../../utils/scale';
 import { Fonts } from '../../../../theme/Fonts';
+import LinearGradient from 'react-native-linear-gradient';
 
 const { width } = Dimensions.get('window');
 
@@ -42,7 +43,7 @@ interface ChatPollCardProps {
 }
 
 const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, onShowResults, onToggleFavorite, isMe }) => {
-    const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite, allow_change_vote, allow_multiple_votes, votes_remaining, voted_choice_ids } = data;
+    const { question, options, hasVoted, selectedOptionId, totalVotes = 0, isShared, commentsCount = 0, sharesCount = 0, category, isFavorite, allow_change_vote, allow_multiple_votes, votes_remaining, voted_choice_ids, max_votes_per_user } = data;
 
     const handleOptionPress = (choiceId: string | number) => {
         console.log('Poll Option Pressed:', choiceId, 'Has Voted:', hasVoted);
@@ -124,7 +125,7 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
 
             <View style={styles.optionsContainer}>
                 {options.map((option) => {
-                    const isSelected = voted_choice_ids ? voted_choice_ids.includes(Number(option.id)) : String(selectedOptionId) === String(option.id);
+                    const isSelected = (voted_choice_ids && voted_choice_ids.length > 0) ? voted_choice_ids.includes(Number(option.id)) : (selectedOptionId !== undefined && selectedOptionId !== null && String(selectedOptionId) === String(option.id));
                     const showResults = hasVoted || isSelected;
                     const percentage = option.percentage ?? 0;
 
@@ -203,26 +204,50 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                     </View>
                 )}
 
-                {/* Change Vote Icon (Refresh icon) */}
+                {/* Change Vote Button */}
                 {allow_change_vote && (
                     <TouchableOpacity
-                        style={styles.voteAgainButton}
+                        style={styles.changeVoteBtnWrapper}
                         activeOpacity={0.7}
                         disabled={!hasVoted} // Only enabled if the user has actually cast a vote
                         onPress={() => {
                             // Clear all current votes to allow re-voting
                             if (voted_choice_ids && voted_choice_ids.length > 0) {
                                 voted_choice_ids.forEach(id => onVote?.(data.id, id));
-                            } else if (selectedOptionId) {
+                            } else if (selectedOptionId !== undefined && selectedOptionId !== null) {
                                 onVote?.(data.id, selectedOptionId);
                             }
                         }}
                     >
-                        <Image
-                            source={VOTE_AGAIN_ICON}
-                            style={styles.voteSettingIcon}
-                            resizeMode="contain"
-                        />
+                        {hasVoted ? (
+                            <View style={[styles.changeVoteGradientBorder, { borderWidth: 0.4, borderColor: "#ffffff" }]}>
+                                <View style={styles.changeVoteBtnInner}>
+                                    <Text style={[styles.changeVoteBtnText, { color: '#ffffff' }]}>
+                                        Change Vote
+                                    </Text>
+                                </View>
+                            </View>
+                            // <LinearGradient
+                            //     colors={['#00C6FF', '#0B8DE9']}
+                            //     start={{ x: 0, y: 0 }}
+                            //     end={{ x: 1, y: 0 }}
+                            //     style={styles.changeVoteGradientBorder}
+                            // >
+                            //     <View style={styles.changeVoteBtnInner}>
+                            //         <Text style={[styles.changeVoteBtnText, { color: '#ffffff' }]}>
+                            //             Change Vote
+                            //         </Text>
+                            //     </View>
+                            // </LinearGradient>
+                        ) : (
+                            <View style={[styles.changeVoteGradientBorder, { backgroundColor: '#677489' }]}>
+                                <View style={styles.changeVoteBtnInner}>
+                                    <Text style={[styles.changeVoteBtnText, { color: '#94A3B8' }]}>
+                                        Change Vote
+                                    </Text>
+                                </View>
+                            </View>
+                        )}
                     </TouchableOpacity>
                 )}
             </View>
@@ -419,10 +444,27 @@ const styles = StyleSheet.create({
         tintColor: '#fff',
         marginRight: scale(6),
     },
-    voteAgainButton: {
+    changeVoteBtnWrapper: {
         marginLeft: 'auto',
-        flexDirection: 'row',
+    },
+    changeVoteGradientBorder: {
+        borderRadius: moderateScale(20),
+        padding: 1.5,
+        justifyContent: 'center',
         alignItems: 'center',
+    },
+    changeVoteBtnInner: {
+        backgroundColor: '#364154', // match the container background
+        borderRadius: moderateScale(19),
+        paddingHorizontal: scale(12),
+        paddingVertical: verticalScale(6),
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    changeVoteBtnText: {
+        fontSize: moderateScale(12),
+        fontFamily: Fonts.medium,
+        fontWeight: '500',
     },
     voteLabelText: {
         color: '#94A3B8',
