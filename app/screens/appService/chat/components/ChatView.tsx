@@ -148,6 +148,7 @@ const ChatView: React.FC<ChatViewProps> = ({
   const loadedAvatarRef = useRef<string | null>(null);
   const isMenuOpenRef = useRef(false);
   const handleMessageLongPressRef = useRef<(message: ChatMessage) => void>(() => { });
+  const prevLastMessageId = useRef<string | null>(null);
 
   // Reset menu state when selectedMessage changes
   useEffect(() => {
@@ -915,15 +916,19 @@ const ChatView: React.FC<ChatViewProps> = ({
                 onLoadMore?.();
               }
             }}
-            onContentSizeChange={() => {
+            onContentSizeChange={(w, h) => {
               if (messages && messages.length > 0 && !selectedMessage && !isMenuOpenRef.current && !isLoadingMore) {
-                setTimeout(() => {
-                  try {
-                    listRef.current?.scrollToEnd({ animated: false });
-                  } catch (error) {
-                    // Ignore scroll errors
-                  }
-                }, 100);
+                const currentLastId = messages[messages.length - 1].id;
+                if (currentLastId !== prevLastMessageId.current) {
+                  prevLastMessageId.current = currentLastId;
+                  setTimeout(() => {
+                    try {
+                      listRef.current?.scrollToEnd({ animated: false });
+                    } catch (error) {
+                      // Ignore scroll errors
+                    }
+                  }, 100);
+                }
               }
             }}
           />
