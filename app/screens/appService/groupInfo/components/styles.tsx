@@ -132,7 +132,8 @@ export const styles = StyleSheet.create({
   communityIconBackground: {
     width: scale(100),
     height: scale(100),
-    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   groupAvatarImage: {
     width: moderateScale(90),

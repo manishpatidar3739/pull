@@ -716,7 +716,7 @@ const ChatView: React.FC<ChatViewProps> = ({
               <View style={styles.headerProfileContainer}>
                 {roomType === 'community' ? (
                   <View style={styles.headerAvatarCommunity}>
-                    <Image
+                    {/* <Image
                       source={COMMUNITY_ICON}
                       style={styles.communityIconBackground}
                       resizeMode="contain"
@@ -735,7 +735,37 @@ const ChatView: React.FC<ChatViewProps> = ({
                           </Text>
                         )}
                       </View>
-                    </View>
+                    </View> */}
+
+                    <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{ zIndex: 1 }} >
+                      <View style={styles.houseShapeContainer}>
+                        <View style={styles.housePhotoWrapper}>
+                          {isValidImageUri(contactAvatar) ? (
+                            <Image
+                              source={{ uri: contactAvatar! }}
+                              style={[styles.houseAvatarImage, {
+                                width: verticalScale(40),
+                                height: verticalScale(30),
+                                borderRadius: verticalScale(0),
+                                zIndex: 1,
+                                borderTopLeftRadius: verticalScale(10),
+                                borderTopRightRadius: verticalScale(10),
+                              }]}
+                            />
+                          ) : (
+                            <Text style={[styles.headerAvatarText, { marginBottom: verticalScale(10), fontSize: verticalScale(12) }]}>
+                              {contactName
+                                .split(' ')
+                                .map(word => word[0])
+                                .join('')
+                                .toUpperCase()
+                                .substring(0, 2)}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                    </ImageBackground>
+
                   </View>
                 ) : roomType === 'group' ? (
 

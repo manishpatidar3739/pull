@@ -345,7 +345,7 @@ function ReelsFeed({
           showPullOfTheDay={showPullOfTheDay}
           timeLeft={timeLeft}
           isPotd={index === 0 && item.isPotd && showPullOfTheDay}
-          isExpired={index === 0 && item.isPotd && showPullOfTheDay && (potdIsExpired || (timeLeft === '00:00:00'))}
+          isExpired={item.isExpired || (index === 0 && item.isPotd && showPullOfTheDay && (potdIsExpired || (timeLeft === '00:00:00')))}
           onOptionSelect={onOptionSelect}
           onToggleFavorite={onToggleFavorite}
           onToggleLike={onToggleLike}

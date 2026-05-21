@@ -9,6 +9,7 @@ import {
   ListRenderItem,
   Platform,
   ActivityIndicator,
+  ImageBackground,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BACK_GREY_ICON, THREE_DOT_ICON, USER_AVATAR_ICON, COMMUNITY_ICON, REQUEST_ICON, GROUP_ICON } from '../../../../theme/constantImages';
@@ -179,39 +180,41 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
         <View style={styles.profileSection}>
           {isCommunity ? (
             <View style={styles.groupAvatarCommunity}>
-              <Image
+              {/* <Image
                 source={COMMUNITY_ICON}
                 style={styles.communityIconBackground}
                 resizeMode="contain"
-              />
-              <View style={styles.houseShapeContainer}>
-                <View style={styles.housePhotoWrapper}>
-                  {isValidImageUri(groupAvatar) ? (
-                    <Image
-                      source={{ uri: groupAvatar! }}
-                      style={[styles.groupAvatarImage, {
-                        width: moderateScale(60),
-                        height: moderateScale(60),
-                        borderRadius: verticalScale(0),
-                        top: verticalScale(10)
-                      }]}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <Text style={[styles.groupAvatarText, { fontSize: moderateScale(30), marginTop: verticalScale(10) }]}>
-                      {groupName
-                        .split(' ')
-                        .map(word => word[0])
-                        .join('')
-                        .toUpperCase()
-                        .substring(0, 2)}
-                    </Text>
-                  )}
+              /> */}
+              <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{ zIndex: 1 }} >
+                <View style={styles.houseShapeContainer}>
+                  <View style={styles.housePhotoWrapper}>
+                    {isValidImageUri(groupAvatar) ? (
+                      <Image
+                        source={{ uri: groupAvatar! }}
+                        style={[styles.groupAvatarImage, {
+                          width: '100%',
+                          height: '100%',
+                          borderRadius: verticalScale(0),
+                          zIndex: 1,
+                          borderTopLeftRadius: verticalScale(30),
+                          borderTopRightRadius: verticalScale(30),
+                          top: verticalScale(8)
+                        }]}
+                      />
+                    ) : (
+                      <Text style={[styles.groupAvatarText, { fontSize: moderateScale(30), marginBottom: verticalScale(10) }]}>
+                        {groupName
+                          .split(' ')
+                          .map(word => word[0])
+                          .join('')
+                          .toUpperCase()
+                          .substring(0, 2)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
-                {/* Masking elements to create house shape */}
-                <View style={[styles.houseCornerBlocker, styles.houseCornerLeft]} />
-                <View style={[styles.houseCornerBlocker, styles.houseCornerRight]} />
-              </View>
+              </ImageBackground>
+
             </View>
           ) : (
             <View style={styles.groupAvatarCommunity}>

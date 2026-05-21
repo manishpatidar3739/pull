@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, FlatList, ListRenderItem, useWindowDimensions, ActivityIndicator, ScrollView, ImageBackground } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { styles } from './styles';
 import { SEARCH_ICON, CHART_ICON, USER_AVATAR_ICON, BOTTOM_PLUS_ICON, PIN_ICON, REQUEST_ICON, COMMUNITY_ICON, CHAT_TAB_GROUP_ICON, NEW_COMMUNITY_ICON, GROUP_ICON } from '../../../../theme/constantImages';
@@ -173,7 +173,7 @@ const MessageSection: React.FC<MessageSectionProps> = ({
         const size = scale(40);
         return (
           <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
-            <Image
+            {/* <Image
               source={COMMUNITY_ICON}
               style={{ width: size, height: size, position: 'absolute' }}
               resizeMode="contain"
@@ -187,12 +187,53 @@ const MessageSection: React.FC<MessageSectionProps> = ({
                     resizeMode="cover"
                   />
                 ) : (
-                  <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(14), marginTop: verticalScale(8) }]}>
-                    {getInitials(item.name)[0]}
+                  <Text style={[styles.conversationAvatarText, { fontSize: moderateScale(10), marginBottom: verticalScale(10) }]}>
+                    {item.name
+                      .split(' ')
+                      .map(word => word[0])
+                      .join('')
+                      .toUpperCase()
+                      .substring(0, 2)}
                   </Text>
                 )}
               </View>
-            </View>
+            </View> */}
+
+            <ImageBackground source={COMMUNITY_ICON} style={{
+              width: scale(45),
+              height: scale(45),
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 1
+            }} imageStyle={{ zIndex: 1 }} >
+              <View style={styles.houseShapeContainer}>
+                <View style={styles.housePhotoWrapper}>
+                  {isValidImageUri(item.avatar) ? (
+                    <Image
+                      source={{ uri: item.avatar }}
+                      style={[styles.houseAvatarImage, {
+                        width: verticalScale(40),
+                        height: verticalScale(30),
+                        borderRadius: verticalScale(0),
+                        zIndex: 1,
+                        borderTopLeftRadius: verticalScale(10),
+                        borderTopRightRadius: verticalScale(10),
+                      }]}
+                    />
+                  ) : (
+                    <Text style={[styles.conversationAvatarText, { marginBottom: verticalScale(8), fontSize: verticalScale(12) }]}>
+                      {item.name
+                        .split(' ')
+                        .map(word => word[0])
+                        .join('')
+                        .toUpperCase()
+                        .substring(0, 2)}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            </ImageBackground>
+
           </View>
         );
       }

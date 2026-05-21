@@ -1,7 +1,7 @@
 import React, { useState, useContext, useEffect, useCallback, memo } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { styles } from './styles';
-import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON, LOCK_ICON } from '../../../../theme/constantImages';
+import { CHECK_CIRCLE_ICON, RADIO_BUTTON_UNCHECKED_ICON, STAR_FILLED_ICON, STAR_UNFILLED_ICON, STATES_ICON, COMMENT_ICON, SHARE_ICON, THREE_DOT_ICON, HEART_COMMENT_ICON, UNHEART_COMMENT_ICON, CHART_ICON, LOCK_ICON, LOGO_ICON } from '../../../../theme/constantImages';
 import PollActionsModal from './PollActionsModal';
 import ReportPollModal from '../../../../components/ReportPollModal';
 import SharePollModal from './SharePollModal';
@@ -539,13 +539,20 @@ const PollCardComponent = (props: PollCardProps) => {
       {/* Header with Avatar and Star */}
       <View style={styles.friendPullHeader}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {!item.isAnonymous && (
+          {(!item.isAnonymous || isPotd || item.isPotd) && (
             <TouchableOpacity
               style={styles.friendPullAvatarContainer}
               onPress={(e) => handleAvatarPress(e)}
               activeOpacity={0.7}
+              disabled={isPotd || item.isPotd}
             >
-              {item.isGhost ? (
+              {isPotd || item.isPotd ? (
+                <Image
+                  source={LOGO_ICON}
+                  style={styles.friendPullAvatarImage}
+                  resizeMode="cover"
+                />
+              ) : item.isGhost ? (
                 <GhostUserIcon size={moderateScale(32)} />
               ) : item.friendAvatar ? (
                 <Image

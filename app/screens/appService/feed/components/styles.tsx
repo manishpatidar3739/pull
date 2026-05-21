@@ -407,11 +407,10 @@ export const styles = StyleSheet.create({
     marginTop: verticalScale(5),
   },
   houseShapeContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-    width: scale(42),
-    height: scale(42),
+    width: moderateScale(85),
+    height: moderateScale(85),
+    overflow: 'hidden',
+    marginTop: verticalScale(10),
   },
   houseRoof: {
     width: 0,
@@ -484,7 +483,6 @@ export const styles = StyleSheet.create({
   houseAvatarImage: {
     width: moderateScale(26),
     height: moderateScale(26),
-    top: verticalScale(4),
   },
   houseAvatarImageMedium: {
     width: moderateScale(34),

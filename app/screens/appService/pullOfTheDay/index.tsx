@@ -57,7 +57,10 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
 
     try {
       const headers = { Authorization: `Bearer ${accessToken}` };
-      const url = targetUrl || apiEndPoints.POLL_OF_THE_DAY_HISTORY;
+      let url = targetUrl || apiEndPoints.POLL_OF_THE_DAY_HISTORY;
+      if (!targetUrl && selectedCategories.length > 0) {
+        url = `${url}?categories=${selectedCategories.join(',')}`;
+      }
       const response = await apiCall('GET', url, null, headers);
 
       if (response?.status === 200 && response.data) {
@@ -73,9 +76,25 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
             selectedOptionId = String(selectedOptionId);
           }
 
+          // Safely parse potd_date
+          let potdDateObj = new Date(poll.created_at);
+          if (poll.potd_date) {
+            const parts = poll.potd_date.split('-');
+            if (parts.length === 3) {
+              const y = parseInt(parts[0], 10);
+              const m = parseInt(parts[1], 10) - 1;
+              const d = parseInt(parts[2], 10);
+              potdDateObj = new Date(y, m, d);
+            }
+          }
+
+          const monthName = potdDateObj.toLocaleDateString('en-US', { month: 'short' });
+          const dayNum = potdDateObj.getDate();
+          const formattedTimestamp = poll.potd_date ? `${dayNum} ${monthName}` : formatRelativeTimestamp(poll.created_at);
+
           return {
             id: poll.id.toString(),
-            timestamp: formatRelativeTimestamp(poll.created_at),
+            timestamp: formattedTimestamp,
             question: poll.question,
             votes: poll.total_votes || 0,
             comments: poll.total_comments || poll.comments_count || 0,
@@ -97,31 +116,44 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
               poll.created_by?.username || 'User',
             friendAvatar: poll.created_by?.profile_pic ? (poll.created_by.profile_pic.startsWith('http') ? poll.created_by.profile_pic : `https://api.pullapp.net${poll.created_by.profile_pic}`) : undefined,
             createdAt: poll.created_at,
+            potdDate: poll.potd_date || '',
+            potdDateObj: potdDateObj,
+            isExpired: poll.is_potd_expired || poll.potd_expired || false,
             isAnonymous: poll.is_anonymous || poll.created_by?.is_anonymous_poll || false,
           };
         });
 
         setPullSections(prevSections => {
-          const baseSections = isRefresh ? [] : [...prevSections];
+          const allItems = isRefresh ? [...mappedPulls] : [
+            ...prevSections.flatMap(s => s.data),
+            ...mappedPulls
+          ];
 
-          mappedPulls.forEach((mappedItem: any) => {
-            const date = new Date(mappedItem.createdAt);
-            const sectionTitle = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+          // Deduplicate by ID
+          const seen = new Set<string>();
+          const uniqueItems = allItems.filter(item => {
+            if (seen.has(item.id)) return false;
+            seen.add(item.id);
+            return true;
+          });
+
+          // Sort by potdDateObj descending (newest POTD first)
+          uniqueItems.sort((a: any, b: any) => b.potdDateObj.getTime() - a.potdDateObj.getTime());
+
+          const baseSections: PullSection[] = [];
+          uniqueItems.forEach((mappedItem: any) => {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const sectionTitle = `${monthNames[mappedItem.potdDateObj.getMonth()]} ${mappedItem.potdDateObj.getFullYear()}`.toUpperCase();
 
             const sectionIndex = baseSections.findIndex(s => s.title === sectionTitle);
             if (sectionIndex >= 0) {
-              baseSections[sectionIndex] = {
-                ...baseSections[sectionIndex],
-                data: [...baseSections[sectionIndex].data, mappedItem]
-              };
+              baseSections[sectionIndex].data.push(mappedItem);
             } else {
               baseSections.push({ title: sectionTitle, data: [mappedItem] });
             }
           });
 
-          // Sort sections by date if needed (usually API handles this, but just in case)
-          // And deduplicate globally across all sections
-          return dedupePollItems(baseSections);
+          return baseSections;
         });
 
         setNextPageUrl(data.next || null);
@@ -135,7 +167,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
       setIsLoadingMore(false);
       isLoadingMoreRef.current = false;
     }
-  }, [userData, dedupePollItems]);
+  }, [userData, dedupePollItems, selectedCategories]);
 
   useEffect(() => {
     // Listen for updates from ReelsFeed and update local state silently
@@ -184,6 +216,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
     // Apply filter logic here
     console.log('Applying filters:', selectedCategories);
     setFilterModalVisible(false);
+    fetchHistory(null, true);
   };
 
   const handleFilterTabPress = (tab: 'sort' | 'dateRange' | 'categories') => {
@@ -234,6 +267,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
         shares: p.shares || 0,
         likes: p.isLiked ? 1 : (p.likes || 0),
         isAnonymous: p.isAnonymous,
+        isExpired: p.isExpired,
       })),
       initialIndex: index >= 0 ? index : 0,
       title: 'Pull of the Day'
@@ -290,6 +324,7 @@ const PullOfTheDayScreen = ({ navigation }: any) => {
   }, [handleCardPress, handleToggleLike]);
 
   const renderSectionHeader = useCallback(({ section }: { section: PullSection }) => {
+    console.log('DEBUG: renderSectionHeader called for section:', section.title);
     return (
       <View style={pullStyles.sectionHeaderContainer}>
         <View style={pullStyles.sectionHeaderLine} />

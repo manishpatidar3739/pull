@@ -104,15 +104,14 @@ export const styles = StyleSheet.create({
   communityIconBackground: {
     width: scale(45),
     height: scale(45),
-    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   houseShapeContainer: {
-    width: scale(38),
-    height: scale(38),
+    width: moderateScale(85),
+    height: moderateScale(85),
     overflow: 'hidden',
-    marginTop: verticalScale(6),
-    position: 'relative',
-    backgroundColor: 'transparent',
+    marginTop: verticalScale(10),
   },
   housePhotoWrapper: {
     width: '100%',
@@ -137,9 +136,9 @@ export const styles = StyleSheet.create({
     right: scale(-12),
   },
   houseAvatarImage: {
-    width: moderateScale(28),
-    height: moderateScale(28),
-    top: verticalScale(6),
+    width: moderateScale(20),
+    height: moderateScale(20),
+    zIndex: 1
   },
   headerAvatarText: {
     color: '#ffffff',
