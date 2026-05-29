@@ -35,7 +35,7 @@ interface ChatPollData {
 
 interface ChatPollCardProps {
     data: ChatPollData;
-    onVote?: (pollId: string | number, choiceId: string | number) => void;
+    onVote?: (pollId: string | number, optionId: string | number, isChangeVote?: boolean) => void;
     onLongPress?: () => void;
     onShowResults?: () => void;
     onToggleFavorite?: (pollId: string | number) => void;
@@ -136,16 +136,19 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                                 styles.optionButton,
                                 isSelected && styles.optionSelected,
                             ]}
-                            onPress={() => handleOptionPress(option.id)}
+                            onPress={() => {
+                                if (isSelected) return; // LOCKED! Cannot unvote by tapping option.
+                                handleOptionPress(option.id);
+                            }}
                             onLongPress={onLongPress}
                             disabled={hasVoted && !allow_change_vote && !allow_multiple_votes}
-                            activeOpacity={0.7}
+                            activeOpacity={isSelected ? 1 : 0.7}
                             delayLongPress={500}
                         >
                             <View style={styles.optionRow}>
                                 <Image
                                     source={isSelected ? CHECK_CIRCLE_ICON : RADIO_BUTTON_UNCHECKED_ICON}
-                                    style={styles.radioIcon}
+                                    style={[styles.radioIcon, isSelected && { tintColor: '#0B8DE9' }]}
                                     resizeMode="contain"
                                 />
                                 <View style={styles.optionContent}>
@@ -213,32 +216,20 @@ const ChatPollCard: React.FC<ChatPollCardProps> = ({ data, onVote, onLongPress, 
                         onPress={() => {
                             // Clear all current votes to allow re-voting
                             if (voted_choice_ids && voted_choice_ids.length > 0) {
-                                voted_choice_ids.forEach(id => onVote?.(data.id, id));
+                                voted_choice_ids.forEach(id => onVote?.(data.id, id, true));
                             } else if (selectedOptionId !== undefined && selectedOptionId !== null) {
-                                onVote?.(data.id, selectedOptionId);
+                                onVote?.(data.id, selectedOptionId, true);
                             }
                         }}
                     >
                         {hasVoted ? (
-                            <View style={[styles.changeVoteGradientBorder, { borderWidth: 0.4, borderColor: "#ffffff" }]}>
-                                <View style={styles.changeVoteBtnInner}>
-                                    <Text style={[styles.changeVoteBtnText, { color: '#ffffff' }]}>
+                            <View style={[styles.changeVoteGradientBorder, { borderWidth: 1, borderColor: "#0B8DE9", backgroundColor: 'rgba(11, 141, 233, 0.15)' }]}>
+                                <View style={[styles.changeVoteBtnInner, { backgroundColor: 'transparent' }]}>
+                                    <Text style={[styles.changeVoteBtnText, { color: '#0B8DE9', fontWeight: 'bold' }]}>
                                         Change Vote
                                     </Text>
                                 </View>
                             </View>
-                            // <LinearGradient
-                            //     colors={['#00C6FF', '#0B8DE9']}
-                            //     start={{ x: 0, y: 0 }}
-                            //     end={{ x: 1, y: 0 }}
-                            //     style={styles.changeVoteGradientBorder}
-                            // >
-                            //     <View style={styles.changeVoteBtnInner}>
-                            //         <Text style={[styles.changeVoteBtnText, { color: '#ffffff' }]}>
-                            //             Change Vote
-                            //         </Text>
-                            //     </View>
-                            // </LinearGradient>
                         ) : (
                             <View style={[styles.changeVoteGradientBorder, { backgroundColor: '#677489' }]}>
                                 <View style={styles.changeVoteBtnInner}>

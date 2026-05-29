@@ -294,7 +294,7 @@
 				CODE_SIGN_ENTITLEMENTS = Pull/Pull.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = AB9Q54PGK8;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Pull/Info.plist;
@@ -330,7 +330,7 @@
 				CODE_SIGN_ENTITLEMENTS = Pull/Pull.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = AB9Q54PGK8;
 				INFOPLIST_FILE = Pull/Info.plist;

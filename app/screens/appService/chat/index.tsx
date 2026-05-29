@@ -238,13 +238,18 @@ const ChatScreen: React.FC = () => {
                   pollData: {
                     ...m.pollData,
                     ...pollData,
+                    // Preserve user-specific state since poll_update is broadcast to all users
+                    has_voted: m.pollData?.has_voted ?? pollData.has_voted,
+                    voted_choice_ids: m.pollData?.voted_choice_ids ?? pollData.voted_choice_ids,
+                    selected_option_id: m.pollData?.selected_option_id ?? pollData.selected_option_id,
+                    votes_remaining: m.pollData?.votes_remaining ?? pollData.votes_remaining,
                     options: pollData.choices.map((c: any) => ({
                       id: String(c.id),
                       text: c.text,
                       percentage: c.percentage,
                       voteCount: c.votes_count
                     })),
-                    totalVotes: pollData.choices.reduce((acc: number, c: any) => acc + (c.votes_count || 0), 0)
+                    totalVotes: pollData.total_votes ?? pollData.choices.reduce((acc: number, c: any) => acc + (c.votes_count || 0), 0)
                   }
                 };
               }
@@ -995,7 +1000,9 @@ const ChatScreen: React.FC = () => {
     showCustomAlertMessage('Message Info', info, 'info');
   }, []);
 
-  const handleVote = useCallback((pollId: string | number, choiceId: string | number) => {
+
+
+  const handleVote = useCallback((pollId: string | number, choiceId: string | number, isChangeVote?: boolean) => {
     if (!isConnected) return;
 
     // Optimistically update the UI
@@ -1010,9 +1017,14 @@ const ChatScreen: React.FC = () => {
         let votesRemaining = poll.votes_remaining ?? poll.max_votes_per_user ?? 1;
 
         if (isSelected) {
-          // Unvote logic
-          newVotedChoiceIds = newVotedChoiceIds.filter(id => id !== numericChoiceId);
-          votesRemaining += 1;
+          if (isChangeVote) {
+            // Unvote logic
+            newVotedChoiceIds = newVotedChoiceIds.filter(id => id !== numericChoiceId);
+            votesRemaining += 1;
+          } else {
+            // Unvoting by tapping the option is disabled. Unvoting happens via "Change Vote".
+            return m;
+          }
         } else {
           // Vote logic
           if (poll.allow_multiple_votes) {

@@ -87,7 +87,7 @@ interface ChatViewProps {
   isLoadingMore?: boolean;
   isInitialLoading?: boolean;
   pinnedMessages?: ChatMessage[];
-  onVote?: (pollId: string | number, choiceId: string | number) => void;
+  onVote?: (pollId: string | number, choiceId: string | number, isChangeVote?: boolean) => void;
   onShowResults?: (message: ChatMessage) => void;
   onUnpinMessage?: (message: ChatMessage) => void;
   onToggleFavorite?: (pollId: string | number) => void;
@@ -441,7 +441,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                 styles.senderName,
                 isMe ? styles.senderNameRight : styles.senderNameLeft
               ]}>
-                {item.senderName}
+                {item.pollData?.isAnonymous ? (isMe ? 'Me (Anonymous)' : 'Anonymous') : item.senderName}
               </Text>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.messageTimestamp}>{item.timestamp}</Text>
@@ -470,7 +470,7 @@ const ChatView: React.FC<ChatViewProps> = ({
                   max_votes_per_user: item.poll?.max_votes_per_user || item.pollData?.max_votes_per_user,
                   voted_choice_ids: item.poll?.voted_choice_ids || item.pollData?.voted_choice_ids,
                 }}
-                onVote={(pollId, optionId) => onVote?.(pollId, optionId)}
+                onVote={(pollId, optionId, isChangeVote) => onVote?.(pollId, optionId, isChangeVote)}
                 onLongPress={() => onMessageLongPress?.(item)}
                 onShowResults={() => onShowResults?.(item)}
                 onToggleFavorite={(pollId) => onToggleFavorite?.(pollId)}
