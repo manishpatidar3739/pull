@@ -185,24 +185,22 @@ const GroupInfoView: React.FC<GroupInfoViewProps> = ({
                 style={styles.communityIconBackground}
                 resizeMode="contain"
               /> */}
-              <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{ zIndex: 1 }} >
+              <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{  }} >
                 <View style={styles.houseShapeContainer}>
                   <View style={styles.housePhotoWrapper}>
                     {isValidImageUri(groupAvatar) ? (
                       <Image
                         source={{ uri: groupAvatar! }}
                         style={[styles.groupAvatarImage, {
-                          width: '100%',
-                          height: '100%',
+                          width: '75%',
+                          height: '75%',
                           borderRadius: verticalScale(0),
                           zIndex: 1,
-                          borderTopLeftRadius: verticalScale(30),
-                          borderTopRightRadius: verticalScale(30),
                           top: verticalScale(8)
                         }]}
                       />
                     ) : (
-                      <Text style={[styles.groupAvatarText, { fontSize: moderateScale(30), marginBottom: verticalScale(10) }]}>
+                      <Text style={[styles.groupAvatarText, { fontSize: moderateScale(30), marginBottom: verticalScale(0) }]}>
                         {groupName
                           .split(' ')
                           .map(word => word[0])

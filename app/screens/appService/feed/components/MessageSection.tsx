@@ -205,23 +205,21 @@ const MessageSection: React.FC<MessageSectionProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               zIndex: 1
-            }} imageStyle={{ zIndex: 1 }} >
+            }} imageStyle={{  }} >
               <View style={styles.houseShapeContainer}>
                 <View style={styles.housePhotoWrapper}>
                   {isValidImageUri(item.avatar) ? (
                     <Image
                       source={{ uri: item.avatar }}
                       style={[styles.houseAvatarImage, {
-                        width: verticalScale(40),
-                        height: verticalScale(30),
+                        width: verticalScale(30),
+                        height: verticalScale(25),
                         borderRadius: verticalScale(0),
                         zIndex: 1,
-                        borderTopLeftRadius: verticalScale(10),
-                        borderTopRightRadius: verticalScale(10),
                       }]}
                     />
                   ) : (
-                    <Text style={[styles.conversationAvatarText, { marginBottom: verticalScale(8), fontSize: verticalScale(12) }]}>
+                    <Text style={[styles.conversationAvatarText, { marginBottom: verticalScale(0), fontSize: verticalScale(12) }]}>
                       {item.name
                         .split(' ')
                         .map(word => word[0])

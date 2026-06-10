@@ -737,23 +737,21 @@ const ChatView: React.FC<ChatViewProps> = ({
                       </View>
                     </View> */}
 
-                    <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{ zIndex: 1 }} >
+                    <ImageBackground source={COMMUNITY_ICON} style={styles.communityIconBackground} imageStyle={{  }} >
                       <View style={styles.houseShapeContainer}>
                         <View style={styles.housePhotoWrapper}>
                           {isValidImageUri(contactAvatar) ? (
                             <Image
                               source={{ uri: contactAvatar! }}
                               style={[styles.houseAvatarImage, {
-                                width: verticalScale(40),
-                                height: verticalScale(30),
+                                width: verticalScale(30),
+                                height: verticalScale(25),
                                 borderRadius: verticalScale(0),
                                 zIndex: 1,
-                                borderTopLeftRadius: verticalScale(10),
-                                borderTopRightRadius: verticalScale(10),
                               }]}
                             />
                           ) : (
-                            <Text style={[styles.headerAvatarText, { marginBottom: verticalScale(10), fontSize: verticalScale(12) }]}>
+                            <Text style={[styles.headerAvatarText, { marginBottom: verticalScale(0), fontSize: verticalScale(12) }]}>
                               {contactName
                                 .split(' ')
                                 .map(word => word[0])
