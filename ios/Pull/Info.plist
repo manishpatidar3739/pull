@@ -28,10 +28,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.pull.community</string>
+			<string>com.pullsocial.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.702853966050-k3ievjmrnia2mk503qtcn3a8vvkvf6gg</string>
+				<string>com.googleusercontent.apps.1026162290471-vhakka3u9c5k9nim134anbrac83kb1p3</string>
 			</array>
 		</dict>
 	</array>

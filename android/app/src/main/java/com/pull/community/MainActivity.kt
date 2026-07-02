@@ -1,4 +1,4 @@
-package com.pull.community
+package com.pullsocial.app
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

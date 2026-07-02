@@ -2,6 +2,6 @@
   "name": "Pull",
   "displayName": "Pull",
   "android": {
-    "package": "com.pull.community"
+    "package": "com.pullsocial.app"
   }
 }

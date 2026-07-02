@@ -22,7 +22,7 @@ const SignInScreen = ({ navigation }: any) => {
   const { setUserData }: any = useContext(UserContext);
 
   GoogleSignin.configure({
-    webClientId: '702853966050-ef90h1da3bl9ptqpq2tgg2i45o4gt04f.apps.googleusercontent.com',
+    webClientId: '1026162290471-j55gh08csib7anb830dccitnuqatseq9.apps.googleusercontent.com',
     offlineAccess: true,
     scopes: [
       'https://www.googleapis.com/auth/userinfo.email', // request email access
